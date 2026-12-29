@@ -7,6 +7,7 @@ import HigherAlgebra.Quasicategory.MappingSpaceComponents
 -- the projection of the cylinder, so its definition is unfolded.
 import all HigherToposTheory.Chapter5.Localizations
 import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
+import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 
@@ -35,6 +36,7 @@ public section
 open CategoryTheory MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory hiding firstOuterHornInitialEdge firstOuterHornInitialEdge_ι
+open HigherToposTheory.ColimitCompletion (edgeTarget_yonedaEquiv_symm)
 open LeanFormalizations.Quasicategories (firstOuterHornInitialEdge firstOuterHornInitialEdge_ι)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
@@ -44,20 +46,6 @@ universe u
 namespace HigherAlgebra.Quasicategory
 
 variable {X : SSet.{u}} {N : ℕ}
-
-/-- The source of the map given by an edge. -/
-theorem edgeSource_yonedaEquiv_symm {x y : X _⦋0⦌} (e : Edge x y) :
-    edgeSource (SSet.yonedaEquiv.symm e.edge) = x := by
-  have h := congrArg SSet.yonedaEquiv e.δ_one_yonedaEquiv_symm
-  rwa [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-    Equiv.apply_symm_apply] at h
-
-/-- The target of the map given by an edge. -/
-theorem edgeTarget_yonedaEquiv_symm {x y : X _⦋0⦌} (e : Edge x y) :
-    edgeTarget (SSet.yonedaEquiv.symm e.edge) = y := by
-  have h := congrArg SSet.yonedaEquiv e.δ_zero_yonedaEquiv_symm
-  rwa [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-    Equiv.apply_symm_apply] at h
 
 /-! ### Cancellation -/
 

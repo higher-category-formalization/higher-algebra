@@ -6,6 +6,7 @@ import HigherAlgebra.Quasicategory.LocalizationHorns
 import HigherAlgebra.Quasicategory.MappingSpacePullback
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.CylinderUniverseLift
+import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
@@ -32,6 +33,7 @@ public section
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift snd)
 open HigherToposTheory
+open HigherToposTheory.ColimitCompletion (edgeSource_yonedaEquiv_symm edgeTarget_yonedaEquiv_symm)
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open LeanFormalizations.Quasicategories (isTerminal_rightMappingSpace_stdSimplex)
 open scoped Simplicial

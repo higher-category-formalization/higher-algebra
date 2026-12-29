@@ -12,12 +12,15 @@ import HigherAlgebra.Quasicategory.CocartesianHomotopies
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.LocalizationHorns
--- The components of a localization unit have no public description, so their definition is
--- unfolded.
-import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
+import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
+import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.LocalizationIntersection
+import HigherToposTheory.Chapter6.TruncationFiniteProducts
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
+-- The map of `simplicialHomotopyOfCylinder` has no public description, so its definition is
+-- unfolded.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Reflections over a base
@@ -41,6 +44,7 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory
+open HigherToposTheory.ColimitCompletion (edgeSource_yonedaEquiv_symm edgeTarget_yonedaEquiv_symm)
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
 open LeanFormalizations.Quasicategories (simplicialHomotopyOfCylinder)
@@ -256,7 +260,8 @@ private theorem comp_mem_arrowsInvertedBy_top
     (hFp : F ≫ (fullSubcategory X P).ι ≫ p = p) {f : (Δ[1] : SSet.{u}) ⟶ X}
     (hf : f ∈ arrowsInvertedBy P) :
     f ≫ p ∈ arrowsInvertedBy (⊤ : ObjectProperty O.HomotopyCategory) := by
-  obtain ⟨hL, hP⟩ := isLocalizationEndofunctor_of_isQuasicategoryLeftAdjoint hF
+  have hL := isLocalizationEndofunctor_of_leftAdjoint_fullSubcategory hF
+  have hP := essentialImageProperty_of_leftAdjoint_fullSubcategory hF
   have h := UniversalToposSheafMorphisms.IsEquivalenceEdge.comp_functor
     ((isEquivalenceEdge_iff_invertedBy_essentialImage hL f).2 (hP.symm ▸ hf)) p
   rw [Category.assoc, Category.assoc, hFp] at h

@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter5.AdjointEquivalenceCriterion
 -- unfolded.
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import HigherToposTheory.Chapter5.ReflectorUnitEdges
+import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 import HigherToposTheory.Chapter6.LocalizationIntersection
@@ -39,6 +40,7 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory
+open HigherToposTheory.ColimitCompletion (edgeTarget_yonedaEquiv_symm)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
 open LeanFormalizations.Quasicategories (simplicialHomotopyOfCylinder)
 open SSet.HomotopyCategory (homMk)
@@ -133,18 +135,6 @@ theorem isUnit_iff_forall_isLocalizationMorphism [P.IsClosedUnderIsomorphisms]
       exact isQuasicategoryLeftAdjoint_of_comp_eq this.1 this.2 F rfl
     · exact ((h x).bijective_homMk_comp ((mem_fullSubcategory_obj_zero P _).1 y.property)).comp
         (bijective_map_ι _ y)
-
-/-- The composite of a reflector onto a full subcategory with the inclusion is a localization
-functor, and its essential image is the full subcategory. -/
-theorem isLocalizationEndofunctor_of_isQuasicategoryLeftAdjoint [P.IsClosedUnderIsomorphisms]
-    {F : X ⟶ (fullSubcategory X P : SSet.{u})}
-    (hF : IsQuasicategoryLeftAdjoint F (fullSubcategory X P).ι) :
-    IsLocalizationEndofunctor (F ≫ (fullSubcategory X P).ι) ∧
-      essentialImageProperty (F ≫ (fullSubcategory X P).ι) = P := by
-  obtain ⟨α, hα⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hF
-  exact isLocalizationEndofunctor_of_isLocalizationMorphism (F := F ≫ _) α fun x ↦ by
-    rw [LocalizationUnit.app]
-    exact (isUnit_iff_forall_isLocalizationMorphism α).1 hα x
 
 /-- A localization functor has a unit whose components are localization morphisms for its essential
 image. -/
