@@ -1,6 +1,6 @@
 {
   "ref": "2.2.1.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.monoidalLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5204#issuecomment-8154090262",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.monoidalLocalization",
   "implementation": "HigherAlgebra.Operad.IsCompatibleFamily.exists_reflection",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5421#issuecomment-8191637512",
+    "sha256": "df5fe9e0d8a8071548edbbe19b9f18d52da55de43c021e0cd519f26abf89c3f7"
+  }
 }

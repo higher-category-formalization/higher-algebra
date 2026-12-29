@@ -1,6 +1,6 @@
 {
   "ref": "2.2.1.7",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.compatibleSymmetricLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5204#issuecomment-8154090262",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.compatibleSymmetricLocalization",
   "implementation": "HigherAlgebra.Operad.isCompatibleFamily_id_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5421#issuecomment-8191637512",
+    "sha256": "c39d65db7f3b79b5a1d06a35f11f8aac9e71ba3537bcb97eb20cb24a02527636"
+  }
 }
