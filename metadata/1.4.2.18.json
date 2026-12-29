@@ -1,5 +1,9 @@
 {
   "ref": "1.4.2.18",
-  "state": "draft",
-  "spec": "HASpec.spectrumObjectsForgetPoint"
+  "state": "reviewed",
+  "spec": "HASpec.spectrumObjectsForgetPoint",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5544#issuecomment-8187519472",
+    "sha256": "f9f5e1784e07447e889c7f7abda692c156fb01eb614e5d6c04e3aae4ddec8269"
+  }
 }

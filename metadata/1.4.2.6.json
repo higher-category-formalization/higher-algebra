@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.6",
+  "state": "reviewed",
+  "spec": "HASpec.finiteSpacesUniversalProperty",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5529#issuecomment-8180161765",
+    "sha256": "f1e53fc8d7774cddc29dafcc3493e57ef78f0fd78eb1b5fa5fe357ad47cae004"
+  }
+}
