@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Localization.ProductTests
+import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.LocalizationHorns
 import HigherToposTheory.Chapter5.AccessibleLocalizationGenerators
 import HigherToposTheory.Chapter5.AccessibleProducts
@@ -128,7 +129,8 @@ theorem isUnit_iff_forall_isLocalizationMorphism [P.IsClosedUnderIsomorphisms]
     obtain ⟨ψ, hψ⟩ := (hβ.bijective_homMk_comp (hF x)).2 (homMk (homEdge α x))
     dsimp only at hφ hψ
     have : IsIso ψ := isIso_of_comp_eq (hβ.bijective_homMk_comp (hF x)).1 hα.1 hψ hφ
-    exact isLocalizationMorphism_of_comp_isIso hβ this hψ
+    obtain ⟨m, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom ψ
+    exact hβ.of_comp_isIso (hm := this) inferInstance m hψ
   · refine IsQuasicategoryLeftAdjoint.isUnit_of_bijective_component_comp ?_ α fun x y ↦ ?_
     · have := isLocalizationEndofunctor_of_isLocalizationMorphism (F := F ≫ _) α
         fun x ↦ by rw [LocalizationUnit.app]; exact h x
@@ -239,13 +241,15 @@ theorem exists_isLocalizationMorphism_inverseImage (hΦ : categoricalEquivalence
     (HomotopyCategory.mk (M.app (op ⦋0⦌) (Φ.app (op ⦋0⦌) a)))
   induction b using SSet.HomotopyCategory.rec with
   | mk b =>
+    obtain ⟨j, hj⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom i.inv
+    have hj' : IsIso (homMk j) := hj ▸ i.isIso_inv
     obtain ⟨m, hm⟩ := (mapHomotopyCategory Φ).map_surjective (X := HomotopyCategory.mk a)
-      (Y := HomotopyCategory.mk b) (homMk l ≫ i.inv)
+      (Y := HomotopyCategory.mk b) (homMk l ≫ homMk j)
     obtain ⟨e, rfl⟩ : ∃ e : Edge a b, homMk e = m :=
       LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom m
     have h : IsLocalizationMorphism (essentialImageProperty M)
         (SSet.yonedaEquiv.symm (e.map Φ).edge) :=
-      isLocalizationMorphism_of_comp_isIso (hα _) (inferInstance : IsIso i.inv) hm.symm
+      (hα _).of_comp_isIso (hm := hj') inferInstance j hm.symm
     rw [isLocalizationMorphism_iff_mem_arrowsInvertedBy, edgeTarget_yonedaEquiv_symm] at h
     refine ⟨b, e, (isLocalizationMorphism_iff_mem_arrowsInvertedBy _ _).2 ⟨?_, ?_⟩⟩
     · rw [edgeTarget_yonedaEquiv_symm]

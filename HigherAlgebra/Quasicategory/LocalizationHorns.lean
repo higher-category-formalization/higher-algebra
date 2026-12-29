@@ -2,12 +2,9 @@ module
 
 public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
-import HigherAlgebra.Quasicategories.LocalizationMorphisms
-import HigherAlgebra.Quasicategory.MappingSpaceComponents
 -- The projection of the localization correspondence has no public description as the restriction of
 -- the projection of the cylinder, so its definition is unfolded.
 import all HigherToposTheory.Chapter5.Localizations
-import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
@@ -22,10 +19,7 @@ morphism if and only if every outer horn `Λ[n, 0] ⟶ X` extends to `Δ[n]` if 
 and its vertices other than the first one have the property `P`.
 
 The edges that are inverted by the objects with the property `P` satisfy the two out of three
-property (`arrowsInvertedBy_twoOfThree`). Hence two localization morphisms with the same source
-differ by an isomorphism (`exists_isIso_of_isLocalizationMorphism`), and the composite of a
-localization morphism with an isomorphism is a localization morphism
-(`isLocalizationMorphism_of_comp_isIso`).
+property (`arrowsInvertedBy_twoOfThree`).
 
 As a consequence, if `q : X ⟶ Δ[N]` is a map to a simplex, then composition with a `q`-coCartesian
 edge with target over `i` is an equivalence on the mapping spaces into the objects over the vertices
@@ -39,7 +33,6 @@ open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory hiding firstOuterHornInitialEdge firstOuterHornInitialEdge_ι
 open LeanFormalizations.Quasicategories (firstOuterHornInitialEdge firstOuterHornInitialEdge_ι
   stdSimplex_hom_ext_on_vertices)
-open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
 universe u
@@ -79,45 +72,6 @@ theorem mem_arrowsInvertedBy_of_isEquivalenceEdge (P : ObjectProperty X.Homotopy
     {f : (Δ[1] : SSet.{u}) ⟶ X} (hf : HigherToposTheory.IsEquivalenceEdge f) :
     f ∈ arrowsInvertedBy P :=
   (isSEquivalence_arrowsInvertedBy_iff P f).1 (isSEquivalence_of_isEquivalenceEdge _ hf)
-
-variable [X.Quasicategory] in
-/-- Let `h` be the composite of `f` and `g` in the homotopy category. If `f` is inverted by a class
-of objects, then `g` is inverted if and only if `h` is, and similarly for `g` and `f`. -/
-theorem mem_arrowsInvertedBy_iff_of_comp (P : ObjectProperty X.HomotopyCategory) {x y z : X _⦋0⦌}
-    {f : Edge x y} {g : Edge y z} {h : Edge x z} (w : homMk f ≫ homMk g = homMk h) :
-    (SSet.yonedaEquiv.symm f.edge ∈ arrowsInvertedBy P →
-      (SSet.yonedaEquiv.symm g.edge ∈ arrowsInvertedBy P ↔
-        SSet.yonedaEquiv.symm h.edge ∈ arrowsInvertedBy P)) ∧
-    (SSet.yonedaEquiv.symm g.edge ∈ arrowsInvertedBy P →
-      (SSet.yonedaEquiv.symm f.edge ∈ arrowsInvertedBy P ↔
-        SSet.yonedaEquiv.symm h.edge ∈ arrowsInvertedBy P)) := by
-  obtain ⟨τ⟩ := nonempty_compStruct_iff.2 w
-  obtain ⟨h₁, h₂, h₃⟩ := arrowsInvertedBy_twoOfThree P (SSet.yonedaEquiv.symm τ.simplex)
-  simp only [stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₀, τ.d₁, τ.d₂] at h₁ h₂ h₃
-  exact ⟨fun hf ↦ ⟨h₁ hf, h₂ hf⟩, fun hg ↦ ⟨fun hf ↦ h₁ hf hg, h₃ hg⟩⟩
-
-variable [X.Quasicategory] in
-/-- Two localization morphisms with the same source differ by an isomorphism of the homotopy
-category. -/
-theorem exists_isIso_of_isLocalizationMorphism {P : ObjectProperty X.HomotopyCategory}
-    {x y y' : X _⦋0⦌} {e : Edge x y} {e' : Edge x y'}
-    (h : IsLocalizationMorphism P (SSet.yonedaEquiv.symm e.edge))
-    (h' : IsLocalizationMorphism P (SSet.yonedaEquiv.symm e'.edge)) :
-    ∃ g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk y', IsIso g ∧ homMk e ≫ g = homMk e' :=
-  let ⟨m, hm⟩ := h.exists_isIso_comp h'
-  ⟨homMk m, hm⟩
-
-variable [X.Quasicategory] in
-/-- A localization morphism followed by an isomorphism of the homotopy category is a localization
-morphism. -/
-theorem isLocalizationMorphism_of_comp_isIso {P : ObjectProperty X.HomotopyCategory}
-    [P.IsClosedUnderIsomorphisms] {x y y' : X _⦋0⦌} {e : Edge x y} {e' : Edge x y'}
-    (h : IsLocalizationMorphism P (SSet.yonedaEquiv.symm e.edge))
-    {g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk y'} (hg : IsIso g)
-    (w : homMk e ≫ g = homMk e') :
-    IsLocalizationMorphism P (SSet.yonedaEquiv.symm e'.edge) := by
-  obtain ⟨m, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
-  exact h.of_comp_isIso (hm := hg) inferInstance m w
 
 /-! ### Vertices of an outer horn -/
 

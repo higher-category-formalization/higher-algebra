@@ -8,6 +8,7 @@ public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.ProductTests
+import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.CocartesianHomotopies
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
@@ -216,8 +217,9 @@ theorem exists_reflection_over [P.IsClosedUnderIsomorphisms] (hp : IsCocartesian
   have hβ' := (isUnit_iff_forall_isLocalizationMorphism β).1 hβ
   obtain ⟨G, B, C, hC, hB, hBC⟩ := exists_homotopy_over_of_isIso_map hp β fun x ↦ by
     obtain ⟨y, e, he, he'⟩ := h x
-    obtain ⟨g, hg, hg'⟩ := exists_isIso_of_isLocalizationMorphism he (hβ' x)
-    have h' : IsIso ((mapHomotopyCategory p).map (homMk e) ≫ (mapHomotopyCategory p).map g) :=
+    obtain ⟨g, hg, hg'⟩ := he.exists_isIso_comp (hβ' x)
+    have h' : IsIso ((mapHomotopyCategory p).map (homMk e) ≫
+        (mapHomotopyCategory p).map (homMk g)) :=
       @IsIso.comp_isIso _ _ _ _ _ _ _ he' inferInstance
     rw [← Functor.map_comp, hg'] at h'
     exact h'
@@ -234,7 +236,7 @@ theorem exists_reflection_over [P.IsClosedUnderIsomorphisms] (hp : IsCocartesian
       Category.id_comp] at h₁
     rw [← Category.assoc, hF, h₁]
   · exact hC.trans (by rw [Category.id_comp])
-  · exact isLocalizationMorphism_of_comp_isIso (hβ' x) (hB x) (hBC x)
+  · exact (hβ' x).of_comp_isIso (hm := hB x) inferInstance _ (hBC x)
 
 omit [O.Quasicategory] in
 /-- A map to `O` factors through the full subcategory on all objects, and it is a pullback of the
@@ -360,9 +362,9 @@ theorem isLocalizationMorphism_essentialImageProperty [InnerFibration p]
   rw [prop_iff_essentialImageProperty hL h] at hb
   obtain ⟨g, hg⟩ := ((hα a).bijective_homMk_comp hb).2 (homMk k)
   obtain ⟨d, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
-  refine isLocalizationMorphism_of_comp_isIso (hα a) (isIso_homMk_of_map_fst d ?_) hg
-  obtain ⟨g', hg', hg''⟩ := exists_isIso_of_isLocalizationMorphism h₁ hk
-  have hd : homMk (d.map (pullback.fst p (SSet.const T))) = g' :=
+  refine (hα a).of_comp_isIso (hm := isIso_homMk_of_map_fst d ?_) inferInstance d hg
+  obtain ⟨g', hg', hg''⟩ := h₁.exists_isIso_comp hk
+  have hd : homMk (d.map (pullback.fst p (SSet.const T))) = homMk g' :=
     (h₁.bijective_homMk_comp hP).1 (Eq.trans ?_ hg''.symm)
   · rwa [hd]
   · exact (((mapHomotopyCategory (pullback.fst p (SSet.const T))).map_comp _ _).symm.trans
