@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
+import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 -- The projection of the localization correspondence has no public description as the restriction of
 -- the projection of the cylinder, so its definition is unfolded.
@@ -9,7 +10,7 @@ import all HigherToposTheory.Chapter5.Localizations
 import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
-import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Localization morphisms and outer horns
@@ -36,8 +37,8 @@ public section
 open CategoryTheory MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory hiding firstOuterHornInitialEdge firstOuterHornInitialEdge_ι
-open HigherToposTheory.ColimitCompletion (edgeTarget_yonedaEquiv_symm)
-open LeanFormalizations.Quasicategories (firstOuterHornInitialEdge firstOuterHornInitialEdge_ι)
+open LeanFormalizations.Quasicategories (firstOuterHornInitialEdge firstOuterHornInitialEdge_ι
+  stdSimplex_hom_ext_on_vertices)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -102,15 +103,9 @@ theorem exists_isIso_of_isLocalizationMorphism {P : ObjectProperty X.HomotopyCat
     {x y y' : X _⦋0⦌} {e : Edge x y} {e' : Edge x y'}
     (h : IsLocalizationMorphism P (SSet.yonedaEquiv.symm e.edge))
     (h' : IsLocalizationMorphism P (SSet.yonedaEquiv.symm e'.edge)) :
-    ∃ g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk y', IsIso g ∧ homMk e ≫ g = homMk e' := by
-  have hy := ((isLocalizationMorphism_iff_isIso_precompose_edge P e).1 h).1
-  have hy' := ((isLocalizationMorphism_iff_isIso_precompose_edge P e').1 h').1
-  obtain ⟨g, hg⟩ := (h.bijective_homMk_comp hy').2 (homMk e')
-  obtain ⟨k, hk⟩ := (h'.bijective_homMk_comp hy).2 (homMk e)
-  dsimp only at hg hk
-  refine ⟨g, ⟨k, (h.bijective_homMk_comp hy).1 ?_, (h'.bijective_homMk_comp hy').1 ?_⟩, hg⟩
-  · simp only [← Category.assoc, hg, hk, Category.comp_id]
-  · simp only [← Category.assoc, hg, hk, Category.comp_id]
+    ∃ g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk y', IsIso g ∧ homMk e ≫ g = homMk e' :=
+  let ⟨m, hm⟩ := h.exists_isIso_comp h'
+  ⟨homMk m, hm⟩
 
 variable [X.Quasicategory] in
 /-- A localization morphism followed by an isomorphism of the homotopy category is a localization
@@ -121,13 +116,8 @@ theorem isLocalizationMorphism_of_comp_isIso {P : ObjectProperty X.HomotopyCateg
     {g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk y'} (hg : IsIso g)
     (w : homMk e ≫ g = homMk e') :
     IsLocalizationMorphism P (SSet.yonedaEquiv.symm e'.edge) := by
-  obtain ⟨d, hd⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
-  have hd' : IsIso (homMk d) := by rwa [hd]
-  rw [← hd] at w
-  rw [isLocalizationMorphism_iff_mem_arrowsInvertedBy, edgeTarget_yonedaEquiv_symm] at h ⊢
-  refine ⟨(P.prop_iff_of_isIso g).1 h.1, ((mem_arrowsInvertedBy_iff_of_comp P w).2 ?_).1 h.2⟩
-  exact mem_arrowsInvertedBy_of_isEquivalenceEdge P
-    (isIso_homMk_of_edge_eq d _ (Equiv.apply_symm_apply _ _).symm hd')
+  obtain ⟨m, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
+  exact h.of_comp_isIso (hm := hg) inferInstance m w
 
 /-! ### Vertices of an outer horn -/
 
@@ -164,15 +154,6 @@ private theorem app_coe {B : SSet.{u}} {m : ℕ} (d : B ⟶ Δ[N]) (s : B _⦋m�
       (d.app (op ⦋0⦌) (B.map (SimplexCategory.const ⦋0⦌ ⦋m⦌ i).op s)) 0 := by
   rw [NatTrans.naturality_apply]
   rfl
-
-/-- Maps to a standard simplex are determined by their values on vertices. -/
-private theorem hom_ext_vertices {B : SSet.{u}} {f g : B ⟶ Δ[N]}
-    (h : ∀ b : B _⦋0⦌, f.app (op ⦋0⦌) b = g.app (op ⦋0⦌) b) : f = g := by
-  ext ⟨m⟩ b
-  induction m with | _ m
-  exact SSet.stdSimplex.ext _ _ fun i ↦
-    (app_coe f b i).trans ((congrArg (fun x : (Δ[N] : SSet.{u}) _⦋0⦌ ↦ x 0) (h _)).trans
-      (app_coe g b i).symm)
 
 private theorem monotone_app {m : ℕ} (c : (Δ[m] : SSet.{u}) ⟶ Δ[N]) :
     Monotone fun k : Fin (m + 1) ↦ (c.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm k)) 0 := by
@@ -214,7 +195,8 @@ private theorem exists_extension {n : ℕ} (d : (Λ[0 + n + 2, 0] : SSet.{u}) �
         change a.val = 1
         omega
       exact hd b hab
-  refine ⟨SSet.stdSimplex.map (SimplexCategory.mkHom ⟨φ, hφ⟩), hom_ext_vertices fun v ↦ ?_⟩
+  refine ⟨SSet.stdSimplex.map (SimplexCategory.mkHom ⟨φ, hφ⟩),
+    stdSimplex_hom_ext_on_vertices fun v ↦ ?_⟩
   rw [eq_hornVertex v]
   apply SSet.stdSimplex.ext
   intro i
@@ -235,7 +217,7 @@ private def firstVertex (m : ℕ) : (Δ[m] : SSet.{u}) ⟶ Δ[1] :=
 
 private theorem initialEdge_firstVertex (n : ℕ) :
     firstOuterHornInitialEdge.{u} n ≫ (horn (0 + n + 2) 0).ι ≫ firstVertex _ = 𝟙 _ := by
-  refine hom_ext_vertices fun v ↦ ?_
+  refine stdSimplex_hom_ext_on_vertices fun v ↦ ?_
   obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
   change (firstVertex _).app _ ((horn (0 + n + 2) 0).ι.app _
     ((firstOuterHornInitialEdge.{u} n).app _ _)) = _

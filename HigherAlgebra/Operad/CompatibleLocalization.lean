@@ -9,6 +9,8 @@ import HigherAlgebra.Localization.FiberwiseLocalization
 import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.InertActiveFactorization
+-- The uniqueness of coCartesian lifts in a fiber is a private lemma of this file.
+import all HigherAlgebra.Operad.TensorFunctorStability
 import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
@@ -192,24 +194,6 @@ private theorem categoricalEquivalences_of_isEdgeTransport (hp : IsCocartesianFi
       (h₁.areHomotopic hp (isEdgeTransport_id T)),
     (HigherToposTheory.areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
       (h₂.areHomotopic hp (isEdgeTransport_id U))⟩
-
-omit [X.Quasicategory] in
-/-- Two coCartesian lifts of an edge with the same source have equivalent targets in the fiber. -/
-private theorem nonempty_iso_of_isCocartesianEdge [InnerFibration p] {T U : O _⦋0⦌} {f : Edge T U}
-    {x : X _⦋0⦌} {a b : (strictFiber p U) _⦋0⦌}
-    {d : Edge x ((pullback.fst p (SSet.const U)).app (op ⦋0⦌) a)}
-    {e : Edge x ((pullback.fst p (SSet.const U)).app (op ⦋0⦌) b)}
-    (hd : p.app (op ⦋1⦌) d.edge = f.edge)
-    (hdc : IsCocartesianEdge p (SSet.yonedaEquiv.symm d.edge))
-    (he : p.app (op ⦋1⦌) e.edge = f.edge)
-    (hec : IsCocartesianEdge p (SSet.yonedaEquiv.symm e.edge)) :
-    Nonempty (HomotopyCategory.mk a ≅ HomotopyCategory.mk b) := by
-  have := quasicategory_strictFiber (p := p) U
-  obtain ⟨k, -, ⟨τ⟩, hk⟩ := exists_invStruct_of_isCocartesianEdge d e hdc hec (hd.trans he.symm)
-  obtain ⟨l, hl⟩ := exists_strictFiber_edge k (hk.trans (congrArg _ (strictFiber_over a)))
-    ((isCocartesianEdge_iff_of_compStruct τ hdc).2 hec)
-  have := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct l).2 hl
-  exact ⟨asIso (homMk l)⟩
 
 /-! ### Local objects -/
 

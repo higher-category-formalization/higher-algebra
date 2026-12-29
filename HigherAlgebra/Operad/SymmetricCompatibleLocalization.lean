@@ -4,7 +4,8 @@ public import HigherAlgebra.Operad.CompatibleLocalization
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.Examples
-import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
+-- Two private lemmas on morphisms of finite pointed sets are in this file.
+import all HigherAlgebra.Operad.SymmetricMonoidalSubcategory
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherToposTheory.Chapter6.ToposSectionProperties
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
@@ -44,19 +45,6 @@ namespace HigherAlgebra.Operad
 /-! ### Morphisms of finite pointed sets -/
 
 section
-
-private theorem hom_ext {M N : FinitePointed.{u}} {f g : M ⟶ N}
-    (h : ∀ i, f.toFun (some i) = g.toFun (some i)) : f = g := by
-  apply Pointed.Hom.ext
-  funext x
-  cases x with
-  | none => exact f.map_point.trans g.map_point.symm
-  | some i => exact h i
-
-private theorem ρ_some (N : FinitePointed.{u}) (i j : ULift.{u} (Fin N.arity)) :
-    (ρ N i).toFun (some j) = if j = i then some ⟨0⟩ else none := by
-  change (if some j = some i then _ else _) = _
-  simp only [Option.some.injEq]
 
 variable {N : FinitePointed.{u}} (j : ULift.{u} (Fin N.arity))
 
