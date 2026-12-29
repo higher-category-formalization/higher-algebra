@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.projectiveObjectsNerve",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5160#issuecomment-8150565683",
     "sha256": "13f04e6d5adb843f754a9a17710a83a749e5695c1dbd0415fb7e731cfa7a95ee"
+  },
+  "proof": "HABook.projectiveObjectsNerve",
+  "implementation": "HigherAlgebra.isProjectiveObject_nerve_iff_isZero",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5404#issuecomment-8173398800",
+    "sha256": "d54b6db5407ed6e481e51445684f0df4e6355cfd48c347921fa96a926227b3b2"
   }
 }

@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.16",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.splitHomotopyPushout",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5143#issuecomment-8149711617",
     "sha256": "62543b2b4bc5fe9bb3cc20a4add6cd3187b4655fb5e2e28da1f48cbe3fa7eb42"
+  },
+  "proof": "HABook.splitHomotopyPushout",
+  "implementation": "HigherAlgebra.DoldKan.exists_isHomotopyPullback_of_isPushout",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5358#issuecomment-8172189844",
+    "sha256": "db12318c23542a98363aed5453be314d8e898ee02ef0805c74c6542b0ebe7203"
   }
 }

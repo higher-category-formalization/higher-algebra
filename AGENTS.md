@@ -16,6 +16,12 @@ before work. Track 04 is active for Lean. Respect individual holds and the
 classification or generated row never grants a work claim or coverage credit.
 Keep the [accepted dependency baseline](docs/dependencies.md) stable.
 
+Before each nontrivial proof or new prerequisite, [search HTT for reusable
+declarations](docs/dependencies.md#find-reusable-htt-results), including work
+on paused, deferred and partially formalized items. Check the exact statement
+at the HA pin and record what it discharges for the HA consumer. Respect
+existing holds and ownership.
+
 ## Lean work units
 
 - Choose a `lane:lean` and `track:04-ha` work unit with `status:ready`.

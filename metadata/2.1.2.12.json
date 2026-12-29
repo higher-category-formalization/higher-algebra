@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadCocartesianCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5111#issuecomment-8147939133",
     "sha256": "8d76a9d262750b1551a4faffdcb19b8dfa34ac7cd9fd07ddbf41b48ae41deea0"
+  },
+  "proof": "HABook.operadCocartesianCriterion",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_comp_tfae",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5370#issuecomment-8172531843",
+    "sha256": "25f97faec1d0673dc1ec8945518dbfa727186dec0a605dd387c5d3f9a222aeee"
   }
 }

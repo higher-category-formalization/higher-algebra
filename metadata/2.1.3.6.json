@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.trivialOperadMaps",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5137#issuecomment-8150459468",
     "sha256": "6f9da078a7635f8210f18b569dc33c56f2ef51de84f0e7db57b3010c1d1d109e"
+  },
+  "proof": "HABook.trivialOperadMaps",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.exists_trivialKanFibrations_trivialAlgebras",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5390#issuecomment-8177092048",
+    "sha256": "9527f972db6d6b1788db71b0fabe68b9e50704f611fd39d387f7662de73dfe9d"
   }
 }

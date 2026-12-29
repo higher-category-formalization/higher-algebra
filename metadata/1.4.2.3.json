@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.3",
+  "state": "reviewed",
+  "spec": "HASpec.limitsOfExcisiveFunctors",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5436#issuecomment-8175295883",
+    "sha256": "760bee595aa0e55237f6c9f3be4f41f0febd3837b9947ff67b49474a3519bfb3"
+  }
+}
