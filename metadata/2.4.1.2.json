@@ -1,0 +1,16 @@
+{
+  "ref": "2.4.1.2",
+  "state": "verified",
+  "spec": "HASpec.pointedSubsetFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5525#issuecomment-8180190767",
+    "sha256": "ba2bb3487a62672a4fc0bbeab323e29b1bd006992d87d46407489e8002f86caa"
+  },
+  "proof": "HABook.pointedSubsetFibration",
+  "implementation": "HigherAlgebra.FinitePointed.ChosenSubset.fibration",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5563#issuecomment-8182166259",
+    "sha256": "72d8b84097298c99a4371e3c5ffa2b1f05f728e7bd30c29e190767ff1196bfb2"
+  }
+}

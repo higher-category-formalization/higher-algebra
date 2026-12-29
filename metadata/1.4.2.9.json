@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.9",
+  "state": "reviewed",
+  "spec": "HASpec.spectrumObjectsFunctorCategory",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5512#issuecomment-8179621303",
+    "sha256": "a700202e33d1e818bfc61e3e70dc79b19fdb52b23897415a7860e36845465d4b"
+  }
+}
