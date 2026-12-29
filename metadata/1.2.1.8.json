@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.truncationPreserves",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5132#issuecomment-8149068327",
     "sha256": "065e29e3f603f9c1aba7238f5ed2df19693ebcdce24d519c6e0a584d5bf8e8dd"
+  },
+  "proof": "HABook.truncationPreserves",
+  "implementation": "HigherAlgebra.Stable.IsTruncationPair.exists_isFiberSequence_of_adjoints",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5391#issuecomment-8173782169",
+    "sha256": "97931ea6c59841acec68bf48c5b8b31194c399b3c262eaed740a683006b932e1"
   }
 }

@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadFullSubcategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5200#issuecomment-8153536528",
     "sha256": "3a6b7381275a3f8b3510a0c924cedb18db66fc441cb2718bfef844334f38f8d2"
+  },
+  "proof": "HABook.operadFullSubcategory",
+  "implementation": "HigherAlgebra.Operad.IsStableUnderOperations.exists_colocalization",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5373#issuecomment-8172950058",
+    "sha256": "f4d0d9c6c49a857365d0881ff884bfad3c8f6b267ff410c3b9f9c81d97af7e9e"
   }
 }

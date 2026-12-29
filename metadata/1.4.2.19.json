@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.19",
+  "state": "reviewed",
+  "spec": "HASpec.excisionAlongFreePointing",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5521#issuecomment-8179620382",
+    "sha256": "511730da238a0c72cfe19f275345fa44d81ce3c67d9d27a9ba3ec43f5400db93"
+  }
+}

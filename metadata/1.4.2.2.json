@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.2",
+  "state": "reviewed",
+  "spec": "HASpec.reducedExcisiveIffExact",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5428#issuecomment-8175295460",
+    "sha256": "039be97ba1e22d150ceade3e3c44162c943434d7b5cb89fb47c2462912cf68d1"
+  }
+}

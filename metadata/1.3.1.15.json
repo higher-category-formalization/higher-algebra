@@ -1,9 +1,16 @@
 {
   "ref": "1.3.1.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.coherentNerveChains",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5123#issuecomment-8148654856",
     "sha256": "ec191a98ed1a3b13614db2d4ef86913f282a1d5f8a72963bdadcbfa08978a258"
+  },
+  "proof": "HABook.coherentNerveChains",
+  "implementation": "HigherAlgebra.SimplicialCategory.existsUnique_flagSimplices",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5343#issuecomment-8172021262",
+    "sha256": "fc18b7936e6c219772cd853e9e1c1243ca94d46f26c3a341222795d21fd4623c"
   }
 }

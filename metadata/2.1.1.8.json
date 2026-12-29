@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.inertMorphism",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5066#issuecomment-8145295852",
     "sha256": "98bc2bbbadd84f746f63b7c78492d63fc4f4e40dc7a2a315820ff7a74b3fa98f"
+  },
+  "proof": "HABook.inertMorphism",
+  "implementation": "HigherAlgebra.FinitePointed.isInert_iff_projection",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5415#issuecomment-8173927169",
+    "sha256": "eaf4df58d356fc2f1a2d05541fbe0518d4aa15c2fb16aca1e1f4dbf02109e0ea"
   }
 }

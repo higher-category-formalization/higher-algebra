@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.tStructureClosure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5132#issuecomment-8149068327",
     "sha256": "7caaa62a3099f74195e22edd9bc8a3d68eb527d4c956bad51a5ac7815c6dc708"
+  },
+  "proof": "HABook.tStructureClosure",
+  "implementation": "HigherAlgebra.Stable.IsTruncationPair.range_le_of_isLimitDiagram",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5391#issuecomment-8173782169",
+    "sha256": "f26c10c5c7a509147df7dbdaa6d877f075de08d08d5f44cdd1b0b9dbc8dcb222"
   }
 }

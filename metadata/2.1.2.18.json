@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.18",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.symmetricMonoidalCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5129#issuecomment-8148318149",
     "sha256": "46a025d236fb8f9bedf08eeb956a5eec07d2c7418af2509872c2c02a094ef717"
+  },
+  "proof": "HABook.symmetricMonoidalCategory",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_iff_forall_categoricalEquivalences",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5369#issuecomment-8189625763",
+    "sha256": "dab999b6f47ac87699781bf3ea492bfbad2b77bcff69810915142faf2154cb38"
   }
 }

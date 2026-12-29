@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.closedUnderExtensions",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5154#issuecomment-8150431802",
     "sha256": "06c198ee46772bc394488ca9336e7f06bd8eff7aca0f0ae658f23491046ed644"
+  },
+  "proof": "HABook.closedUnderExtensions",
+  "implementation": "HigherAlgebra.Stable.closedUnderExtensions_iff_distinguished",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5394#issuecomment-8173913788",
+    "sha256": "7fa657024fdb595ab6caada1628c03eee4959ce651c28af5ea65e323eacfe958"
   }
 }

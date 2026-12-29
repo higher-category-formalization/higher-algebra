@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.transposedSquareNegative",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5102#issuecomment-8148182069",
     "sha256": "b072bad7e0ff8e7228e20bd0cfa3779c8179e92ac2bceb4322c9227bec90f5ed"
+  },
+  "proof": "HABook.transposedSquareNegative",
+  "implementation": "HigherAlgebra.Pointed.IsSuspensionSquare.hasSquareMap_swap",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5383#issuecomment-8172844413",
+    "sha256": "f85c5a1b277d39ee08e97a38d8af4348217470f45a9da2659deac5f0468e905e"
   }
 }
