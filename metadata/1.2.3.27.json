@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.27",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.latticeTensorAlexanderWhitney",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5170#issuecomment-8151313709",
     "sha256": "7d3c29b6ef28596d7e642b5338d35e8084815e1e5722bd798bc7df692831068b"
+  },
+  "proof": "HABook.latticeTensorAlexanderWhitney",
+  "implementation": "HigherAlgebra.BifunctorTotalData.IsAssociator.normalizedAlexanderWhitney",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5367#issuecomment-8172305163",
+    "sha256": "e5196b6bb37f64ca005818475a3180af20f2486e72a82be1a58117040b15766a"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.1",
+  "state": "reviewed",
+  "spec": "HASpec.reducedExcisiveFunctors",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5426#issuecomment-8175294957",
+    "sha256": "5bdb02b126e4fb7d0d90685f329b89013a43ac595f6c26fc81e20cd06e0c1bbd"
+  }
+}

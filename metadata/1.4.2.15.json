@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.15",
+  "state": "reviewed",
+  "spec": "HASpec.loopedExcisionComparison",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5466#issuecomment-8176981950",
+    "sha256": "b5c423af7a050db7a87087abb0872d2f699b9faff1dcc0ea8cd709203aeb032e"
+  }
+}

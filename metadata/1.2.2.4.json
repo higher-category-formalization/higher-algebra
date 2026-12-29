@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.gapRestriction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5187#issuecomment-8152218855",
     "sha256": "8f9f156057c1e13ceb2ccc33a12024b70f1693359e0a83ef72e015cc5e9de95e"
+  },
+  "proof": "HABook.gapRestriction",
+  "implementation": "HigherAlgebra.GappedObjects.trivialKanFibrations_restriction",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5399#issuecomment-8173445938",
+    "sha256": "f322e38df17971f5f79452cdfda847edff6b9cd43095e72c19d7c326d5906c4c"
   }
 }

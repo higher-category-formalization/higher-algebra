@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.complexesInfinityCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5143#issuecomment-8149711617",
     "sha256": "baa24e266c959dcf8a690739d206a9b5588424dc566558217514c0be9d9ad0ec"
+  },
+  "proof": "HABook.complexesInfinityCategory",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.quasicategory_and_edges_of_chainComplexes",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5358#issuecomment-8172189844",
+    "sha256": "c4c10ee32be882fefd823201b271c995053dea30eaef1cf81ff17e0e0a7d11f8"
   }
 }

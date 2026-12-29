@@ -1,0 +1,16 @@
+{
+  "ref": "2.1.4.1",
+  "state": "verified",
+  "spec": "HASpec.infinityCategoryOfOperads",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5432#issuecomment-8174343785",
+    "sha256": "1dfa6f1284d182478f816ed5eca25421b1b37519ddcf8ff0ad0bf3a2814fac50"
+  },
+  "proof": "HABook.infinityCategoryOfOperads",
+  "implementation": "HigherAlgebra.Operad.SmallOperad.quasicategory_nerve",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5486#issuecomment-8178687221",
+    "sha256": "add2467c3fb8ad4da951c3491d9e023ec6f524ec40ab94cadad165920c3cb4b0"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "ref": "1.2.1.7",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.truncationFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5132#issuecomment-8149068327",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.truncationFunctors",
   "implementation": "HigherAlgebra.Stable.IsTruncationPair.exists_isQuasicategoryLeftAdjoint_ι",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5391#issuecomment-8173782169",
+    "sha256": "402bfe106c3c1eba7b4f5273c9087b34ceb3184fa3065aa14c3a82db5aad88df"
+  }
 }
