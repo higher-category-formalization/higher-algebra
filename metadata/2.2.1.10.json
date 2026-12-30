@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.truncatedConnectiveMonoidal",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5204#issuecomment-8154090262",
     "sha256": "c0fe18b74d549969d78a1b88db2ffc37a20d62e59f2a18d778abd84f177f8799"
+  },
+  "proof": "HABook.truncatedConnectiveMonoidal",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.exists_symmetricCategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5445#issuecomment-8227777203",
+    "sha256": "eb6e6b8cefdd19e9e64c6698446644ffc5134cf8f6f18aea04c5a2bbcab9699f"
   }
 }

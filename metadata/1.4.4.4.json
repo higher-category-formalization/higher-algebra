@@ -1,0 +1,16 @@
+{
+  "ref": "1.4.4.4",
+  "state": "verified",
+  "spec": "HASpec.presentableSpectrumObjects",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5784#issuecomment-8206462702",
+    "sha256": "5b105bbd76a0a3c0caf562829ea8f36e26798e3777411c032f5cd39cc8ee95a2"
+  },
+  "proof": "HABook.presentableSpectrumObjects",
+  "implementation": "HigherAlgebra.Spectra.exists_leftAdjoint_iff_comp_omegaInfinity",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5930#issuecomment-8235952428",
+    "sha256": "c3ad09b96d90235c9882c28a3928e8dd2a4901442748b7e987241cea1829a47d"
+  }
+}

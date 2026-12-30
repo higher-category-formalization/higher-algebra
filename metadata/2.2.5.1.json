@@ -1,0 +1,16 @@
+{
+  "ref": "2.2.5.1",
+  "state": "verified",
+  "spec": "HASpec.lexicographicSmashFunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5595#issuecomment-8183955192",
+    "sha256": "c3140f48c864017fe2512f7109e23e2df0c62aa499878788aee2bc1e02969a57"
+  },
+  "proof": "HABook.lexicographicSmashFunctor",
+  "implementation": "HigherAlgebra.FinitePointed.smashFunctor_map_pair",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5782#issuecomment-8206852118",
+    "sha256": "6bd05e5fc89d799edcfac7d7fc05aa1a225fa1f109f41cd49089d5af98185837"
+  }
+}

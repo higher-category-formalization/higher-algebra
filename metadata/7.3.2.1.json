@@ -1,0 +1,9 @@
+{
+  "ref": "7.3.2.1",
+  "state": "reviewed",
+  "spec": "HASpec.relativeAdjointEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
+    "sha256": "538d79ce16faf537c09f2beac0ee32fb90ac502868e189de2f4a9a013c7d6e05"
+  }
+}

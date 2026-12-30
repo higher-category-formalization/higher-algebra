@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.filteredSpectralSequenceUnique",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5210#issuecomment-8154557283",
     "sha256": "6d4021d3ebc302843d617e12fe4033939c38a09eb34f55c84e9142b37720fd92"
+  },
+  "proof": "HABook.filteredSpectralSequenceUnique",
+  "implementation": "HigherAlgebra.GappedObjects.IsGapped.existsUnique_iso",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5420#issuecomment-8225958181",
+    "sha256": "203a9748693fcf9c417e1dfca8067fe917d8f17c626bfe4cb56bec7a7f71013f"
   }
 }

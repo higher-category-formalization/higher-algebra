@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.spectralSequencePages",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5188#issuecomment-8152025006",
     "sha256": "a9df4df7c4020c68e279087f1715fb6688df8a6a0e92a481fb37829ace01c90c"
+  },
+  "proof": "HABook.spectralSequencePages",
+  "implementation": "CategoryTheory.Abelian.SpectralObject.existsUnique_isImageDifferential",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5433#issuecomment-8225433074",
+    "sha256": "eeb7b357db7f9c2934f4aa346598fac9027690559290d710821138958faae12a"
   }
 }

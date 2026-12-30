@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.15",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.loopedExcisionComparison",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5466#issuecomment-8176981950",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.loopedExcisionComparison",
   "implementation": "HigherAlgebra.Excision.loopedExcisionComparison",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5657#issuecomment-8221402849",
+    "sha256": "10a0861a5fabf6116dca6920c37a2da9488528b393861f9cb6504db736d6a4c3"
+  }
 }

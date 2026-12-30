@@ -1,0 +1,9 @@
+{
+  "ref": "5.2.1.11",
+  "state": "reviewed",
+  "spec": "HASpec.twistedArrowsYoneda",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5694#issuecomment-8191821207",
+    "sha256": "2b9024a5ea98c1f571b3d9b09318c0bd4526e85640c51db998f7220652f6d8d1"
+  }
+}
