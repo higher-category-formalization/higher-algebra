@@ -184,6 +184,7 @@ import HASpec.Ch01.S04.S02.I014
 import HASpec.Ch01.S04.S02.I015
 import HASpec.Ch01.S04.S02.I019
 import HASpec.Ch01.S04.S02.I025
+import HASpec.Ch01.S04.S04.I001
 import HASpec.Ch02.S01.S01.I001
 import HASpec.Ch02.S01.S01.I002
 import HASpec.Ch02.S01.S01.I003

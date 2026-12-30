@@ -3,6 +3,7 @@ import HigherAlgebra.Additive.AbelianCriterion
 import HigherAlgebra.Additive.AbelianFullSubcategory
 import HigherAlgebra.Additive.Biadditive
 import HigherAlgebra.Additive.ComplementedSections
+import HigherAlgebra.Additive.CoproductComparison
 import HigherAlgebra.Additive.FiniteFreeModule
 import HigherAlgebra.Additive.FiniteIdentityMatrix
 import HigherAlgebra.Additive.FreeMultiAdditive
@@ -213,9 +214,11 @@ import HigherAlgebra.Limits.ColimitsOfShape
 import HigherAlgebra.Limits.ConeComparison
 import HigherAlgebra.Limits.ConstantTransformations
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
+import HigherAlgebra.Limits.FiniteSubcoproducts
 import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.InitialPart
 import HigherAlgebra.Limits.KernelFamily
+import HigherAlgebra.Limits.LiftedCoproducts
 import HigherAlgebra.Limits.LocalColimits
 import HigherAlgebra.Limits.LowDegreeCofinality
 import HigherAlgebra.Limits.NerveSquares
@@ -602,6 +605,7 @@ import HigherAlgebra.Stable.TruncationSequence
 import HigherAlgebra.Stable.UniverseLift
 import HigherAlgebra.Topology.SortedTuples
 import HigherAlgebra.Triangulated.Axioms
+import HigherAlgebra.Triangulated.ColimitDetection
 import HigherAlgebra.Triangulated.ForwardRotation
 import HigherAlgebra.Triangulated.ShiftOfEquivalence
 import HigherAlgebra.Triangulated.TStructureOfPair
