@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.13",
+  "state": "reviewed",
+  "spec": "HASpec.excisiveIffSuspensionComparison",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5457#issuecomment-8190620996",
+    "sha256": "919718d46162e7dba975fe468ef8277edc0fa827aa59a1cb11f778a16e2bde82"
+  }
+}

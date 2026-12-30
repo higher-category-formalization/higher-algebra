@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Stable.isColimitDiagram_cube_iff_isLimitDiagram",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5384#issuecomment-8191406937",
-    "sha256": "92c0e1d19111812686d35af7fa97fce6e2edf2174f1a01538803f15b64d4c9e3"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "ceadac0e9077a116f648878036f0fef13b2d5c5b1ee6083348772aae1e050ca2"
   }
 }

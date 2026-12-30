@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.11",
+  "state": "reviewed",
+  "spec": "HASpec.stabilityOfLoopEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5458#issuecomment-8188980377",
+    "sha256": "6e252c11b6cdfcbdd3e804c76564d40c914f900bf9cec03f7d09e2be2597240d"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.5.1",
+  "state": "reviewed",
+  "spec": "HASpec.lexicographicSmashFunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5595#issuecomment-8183955192",
+    "sha256": "c3140f48c864017fe2512f7109e23e2df0c62aa499878788aee2bc1e02969a57"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.4",
+  "state": "reviewed",
+  "spec": "HASpec.excisionAccessibleLocalizations",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5446#issuecomment-8190152291",
+    "sha256": "97682cd95cc74c140877e547da40c1826f47142cff3d7018effedf6212d58016"
+  }
+}
