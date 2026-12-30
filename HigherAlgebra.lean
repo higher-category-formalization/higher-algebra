@@ -475,6 +475,7 @@ import HigherAlgebra.Operad.PointedOperadTensorSquare
 import HigherAlgebra.Operad.PointedOperadTensorUnit
 import HigherAlgebra.Operad.PointedPreorder
 import HigherAlgebra.Operad.PointedSetsWithSubset
+import HigherAlgebra.Operad.PointedSmashEquivalence
 import HigherAlgebra.Operad.PowerOperad
 import HigherAlgebra.Operad.PreoperadModel
 import HigherAlgebra.Operad.PreoperadNotRightProper
@@ -512,6 +513,7 @@ import HigherAlgebra.Operad.UnderlyingCategoryFunctor
 import HigherAlgebra.Operad.UnderlyingCategoryUnit
 import HigherAlgebra.Operad.UnderlyingMarked
 import HigherAlgebra.Operad.UnitalAlgebrasUnder
+import HigherAlgebra.Operad.UnitalEssentialImage
 import HigherAlgebra.Operad.Unitality
 import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Operads.InertImage
