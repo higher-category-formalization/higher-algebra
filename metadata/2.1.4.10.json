@@ -1,9 +1,16 @@
 {
   "ref": "2.1.4.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicSliceModelStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5244#issuecomment-8159148891",
     "sha256": "eb82d9b6fa766a496c5e5b255b79699586b97612a347afd44c194e2ec8cba1bc"
+  },
+  "proof": "HABook.operadicSliceModelStructure",
+  "implementation": "HigherAlgebra.MarkedOver.slicePoint_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5461#issuecomment-8191476155",
+    "sha256": "1f8c00a690adb3d4a193f2ce1d1ef94f442ca50a26c8cf9dbd3b5371036d2b41"
   }
 }
