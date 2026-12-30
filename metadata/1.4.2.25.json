@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.25",
+  "state": "reviewed",
+  "spec": "HASpec.spectrumObjectsPointedLoopTower",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5734#issuecomment-8195287979",
+    "sha256": "e26934695feaab0229fce707ecd667d815bee24d08432330f90d36bd67405e5d"
+  }
+}

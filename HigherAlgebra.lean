@@ -110,9 +110,14 @@ import HigherAlgebra.DoldKan.SimplexFamilyProduct
 import HigherAlgebra.DoldKan.SimplicialSphere
 import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.DoldKan.SumFormula
+import HigherAlgebra.Excision.ChangeOfSource
+import HigherAlgebra.Excision.Cofiber
 import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
+import HigherAlgebra.Excision.Evaluation
+import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Excision.FunctorCategory
+import HigherAlgebra.Excision.LoopComparison
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
 import HigherAlgebra.Excision.Reduction
@@ -130,6 +135,7 @@ import HigherAlgebra.Fibrations.RelativeInitialVertices
 import HigherAlgebra.Fibrations.SectionsOfInnerFibrations
 import HigherAlgebra.FinitePointed.Active
 import HigherAlgebra.FinitePointed.ChosenSubset
+import HigherAlgebra.FinitePointed.ChosenSubsetFiber
 import HigherAlgebra.FinitePointed.Defs
 import HigherAlgebra.FinitePointed.DisjointMaps
 import HigherAlgebra.FinitePointed.Fiber
@@ -145,6 +151,7 @@ import HigherAlgebra.FinitePointed.UniqueLifting
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.FiniteSpaces.Colimits
 import HigherAlgebra.FiniteSpaces.Defs
+import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.Gap.Complex
 import HigherAlgebra.GappedObjects.Basic
 import HigherAlgebra.GappedObjects.Restriction
@@ -217,6 +224,8 @@ import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Localization.CocartesianFibration
+import HigherAlgebra.Localization.InvertingEdges
+import HigherAlgebra.Localization.MarkedReplacement
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
@@ -252,6 +261,8 @@ import HigherAlgebra.Nerve.Integers
 import HigherAlgebra.Nerve.PosetContractibility
 import HigherAlgebra.Nerve.ProjectiveObjects
 import HigherAlgebra.Operad.AlgebraCategory
+import HigherAlgebra.Operad.AlgebraColocalization
+import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CommutativeAlgebras
 import HigherAlgebra.Operad.CoproductDiagrams
@@ -259,6 +270,7 @@ import HigherAlgebra.Operad.DiagramOperad
 import HigherAlgebra.Operad.DirectSum
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.FiberProducts
+import HigherAlgebra.Operad.FiberwiseClass
 import HigherAlgebra.Operad.FullSubcategory
 import HigherAlgebra.Operad.HomotopySymmetricMonoidal
 import HigherAlgebra.Operad.HomotopyTensorProduct
@@ -270,6 +282,7 @@ import HigherAlgebra.Operad.InfinityOperad
 import HigherAlgebra.Operad.MarkedElements
 import HigherAlgebra.Operad.MonoidalColocalization
 import HigherAlgebra.Operad.MonoidalFunctorEquivalence
+import HigherAlgebra.Operad.MonoidalFunctorImage
 import HigherAlgebra.Operad.MonoidalSubcategory
 import HigherAlgebra.Operad.MultimorphismSpace
 import HigherAlgebra.Operad.NerveCriterion
@@ -282,10 +295,12 @@ import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Operad.OperadMapLifts
 import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedPreorder
+import HigherAlgebra.Operad.PointedSetsWithSubset
 import HigherAlgebra.Operad.PreoperadModel
 import HigherAlgebra.Operad.RelativeAlgebras
 import HigherAlgebra.Operad.RelativeAlgebrasExample
 import HigherAlgebra.Operad.SimplicialNerveCriterion
+import HigherAlgebra.Operad.StableTensorFunctor
 import HigherAlgebra.Operad.SymmetricMonoidal
 import HigherAlgebra.Operad.SymmetricMonoidalNerve
 import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
@@ -339,6 +354,7 @@ import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Quasicategories.OppositeSections
 import HigherAlgebra.Quasicategories.SectionAdjunction
 import HigherAlgebra.Quasicategories.SimplexVertices
+import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
 import HigherAlgebra.Quasicategory.CategoricalFibrationNerve
@@ -356,6 +372,8 @@ import HigherAlgebra.Quasicategory.CocartesianTransport
 import HigherAlgebra.Quasicategory.ColocalizingEdge
 import HigherAlgebra.Quasicategory.ColocalizingEdgeComponents
 import HigherAlgebra.Quasicategory.ColocalizingEdgeFiber
+import HigherAlgebra.Quasicategory.ColocalizingEdgeLift
+import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherAlgebra.Quasicategory.DiscreteCommaLimits
 import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
@@ -363,6 +381,7 @@ import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.EssentiallySmall
+import HigherAlgebra.Quasicategory.FiberEquivalences
 import HigherAlgebra.Quasicategory.FiberProducts
 import HigherAlgebra.Quasicategory.FiberwiseDiagrams
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
@@ -380,6 +399,7 @@ import HigherAlgebra.Quasicategory.MappingSpaceProductTransfer
 import HigherAlgebra.Quasicategory.MappingSpacePullback
 import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
+import HigherAlgebra.Quasicategory.MapsOverColocalization
 import HigherAlgebra.Quasicategory.MapsOverFiberwiseDiagrams
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
 import HigherAlgebra.Quasicategory.MapsOverSubcategory
@@ -388,6 +408,7 @@ import HigherAlgebra.Quasicategory.NerveCocartesianFibration
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.NerveFiber
 import HigherAlgebra.Quasicategory.NerveFiberIso
+import HigherAlgebra.Quasicategory.NerveFiberMap
 import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
@@ -446,12 +467,14 @@ import HigherAlgebra.Stable.CofiberFunctor
 import HigherAlgebra.Stable.DirectSum
 import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.ExactFunctor
+import HigherAlgebra.Stable.ExactInEachVariable
 import HigherAlgebra.Stable.ExtensionClosure
 import HigherAlgebra.Stable.FiberSequences
 import HigherAlgebra.Stable.FilteredColimits
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.FunctorCategory
+import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.HomotopyPullback
 import HigherAlgebra.Stable.IdempotentCompletion
 import HigherAlgebra.Stable.IndObjects
@@ -467,6 +490,7 @@ import HigherAlgebra.Stable.StableSubcategory
 import HigherAlgebra.Stable.SuspensionObjects
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TStructure
+import HigherAlgebra.Stable.TruncationExchange
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Stable.TruncationSequence
