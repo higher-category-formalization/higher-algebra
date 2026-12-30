@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Stable.isPointwiseLeftKan_iff_isPointwiseRightKan_truncated",
   "mode": "exact",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5387#issuecomment-8191484629",
-    "sha256": "8b71789f7a6e534a525f675df0418e9bc57a6d65ccbca41737469dda9732bc86"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5387#issuecomment-8207559471",
+    "sha256": "82d453336c7347600071ec3b05a79a296ba83deec2ab9dc75a93df5a9012338a"
   }
 }

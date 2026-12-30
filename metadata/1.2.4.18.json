@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Pointed.exists_homotopy_truncatedColimit",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5387#issuecomment-8191484629",
-    "sha256": "ea9bc5a67f00a35d6a116a0e15ed919b82b06df6ea66f88aa960fb88f2d64cb6"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5387#issuecomment-8207559471",
+    "sha256": "76278fe1bddcdfe01c65e4441031e72913c56a0699b88c65961d05e6bac4c335"
   }
 }
