@@ -1,5 +1,9 @@
 {
   "ref": "7.1.1.4",
-  "state": "draft",
-  "spec": "HASpec.leftModulesStable"
+  "state": "reviewed",
+  "spec": "HASpec.leftModulesStable",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/458#issuecomment-8221862739",
+    "sha256": "e9408d4be0305003f588830328c51f67d31c1576389456150450410a5655da7a"
+  }
 }
