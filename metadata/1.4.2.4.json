@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.excisionAccessibleLocalizations",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5446#issuecomment-8190152291",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.excisionAccessibleLocalizations",
   "implementation": "HigherAlgebra.Excision.isStronglyReflective_reducedExcisive",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5756#issuecomment-8203523081",
+    "sha256": "b18cfe7935e3271d2b096e506e746066bedaac46d6768449721600a92a3588d7"
+  }
 }
