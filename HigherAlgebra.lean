@@ -174,6 +174,8 @@ import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.FiniteSpaces.Subdivision
 import HigherAlgebra.Gap.Complex
 import HigherAlgebra.GappedObjects.Basic
+import HigherAlgebra.GappedObjects.BoundaryMaps
+import HigherAlgebra.GappedObjects.ChainComplex
 import HigherAlgebra.GappedObjects.Restriction
 import HigherAlgebra.GrothendieckAbelian.BoundedInjectiveNerve
 import HigherAlgebra.GrothendieckAbelian.FibrantComplex
@@ -214,6 +216,7 @@ import HigherAlgebra.Homology.MultiAdditiveTotalHomotopy
 import HigherAlgebra.Homology.MultiAdditiveTotalLift
 import HigherAlgebra.Homology.MultiAdditiveTotalReindex
 import HigherAlgebra.Homology.NonnegativeTruncation
+import HigherAlgebra.Homology.ShiftedDifferentials
 import HigherAlgebra.Homology.SplitReplacement
 import HigherAlgebra.Homology.StrictSupport
 import HigherAlgebra.Homology.TruncatedChainMap
@@ -225,10 +228,12 @@ import HigherAlgebra.Limits.ColimitConeAt
 import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Limits.ColimitsOfShape
 import HigherAlgebra.Limits.ConeComparison
+import HigherAlgebra.Limits.ConeTransformations
 import HigherAlgebra.Limits.ConstantTransformations
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
 import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.InitialPart
+import HigherAlgebra.Limits.KanExtensionAtObject
 import HigherAlgebra.Limits.KernelFamily
 import HigherAlgebra.Limits.LocalColimits
 import HigherAlgebra.Limits.LowDegreeCofinality
@@ -297,6 +302,7 @@ import HigherAlgebra.Monoidal.OperationPairing
 import HigherAlgebra.Monoidal.OplaxQuotient
 import HigherAlgebra.Monoidal.SymmetricMonoidalFiber
 import HigherAlgebra.Nerve.AbelianProjectiveObjects
+import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.Integers
 import HigherAlgebra.Nerve.PosetContractibility
 import HigherAlgebra.Nerve.ProjectiveObjects
@@ -398,11 +404,14 @@ import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Pointed.SuspensionColimits
 import HigherAlgebra.Pointed.SuspensionCoproducts
 import HigherAlgebra.Pointed.SuspensionFunctor
+import HigherAlgebra.Pointed.SuspensionGrid
+import HigherAlgebra.Pointed.SuspensionGridColimit
 import HigherAlgebra.Pointed.SuspensionGroup
 import HigherAlgebra.Pointed.SuspensionLoopAdjunction
 import HigherAlgebra.Pointed.TriangleHomotopies
 import HigherAlgebra.Pointed.TriangleRectangles
 import HigherAlgebra.Pointed.TriangleRotation
+import HigherAlgebra.Pointed.TruncatedColimit
 import HigherAlgebra.Pointed.VerticalTriangles
 import HigherAlgebra.Pointed.ZeroEdges
 import HigherAlgebra.Pointed.ZeroMorphism
@@ -521,7 +530,9 @@ import HigherAlgebra.SemiSimplicial.LeftKanExtension
 import HigherAlgebra.SemiSimplicial.NormalizedKanExtension
 import HigherAlgebra.SimplexCategory.Block
 import HigherAlgebra.SimplexCategory.CodimensionOne
+import HigherAlgebra.SimplexCategory.Faces
 import HigherAlgebra.SimplexCategory.InjectiveSimplices
+import HigherAlgebra.SimplexCategory.KanExtensionOnFaces
 import HigherAlgebra.SimplexCategory.Surjections
 import HigherAlgebra.SimplicialAbelian.Chains
 import HigherAlgebra.SimplicialAbelian.DiscreteMappingSpace
@@ -609,11 +620,13 @@ import HigherAlgebra.Stable.SuspensionLoopClass
 import HigherAlgebra.Stable.SuspensionMappingSpace
 import HigherAlgebra.Stable.SuspensionObjects
 import HigherAlgebra.Stable.SuspensionSquares
+import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Stable.TowerFibration
 import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Stable.Triangulated
+import HigherAlgebra.Stable.TruncatedKanExtension
 import HigherAlgebra.Stable.TruncatedMappingSpaces
 import HigherAlgebra.Stable.TruncatedObjects
 import HigherAlgebra.Stable.TruncationExchange

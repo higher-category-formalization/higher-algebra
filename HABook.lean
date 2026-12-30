@@ -52,6 +52,7 @@ import HABook.Ch01.S02.S01.I014
 import HABook.Ch01.S02.S01.I015
 import HABook.Ch01.S02.S01.I017
 import HABook.Ch01.S02.S02.I002
+import HABook.Ch01.S02.S02.I003
 import HABook.Ch01.S02.S02.I004
 import HABook.Ch01.S02.S03.I001
 import HABook.Ch01.S02.S03.I004
@@ -86,6 +87,8 @@ import HABook.Ch01.S02.S04.I014
 import HABook.Ch01.S02.S04.I015
 import HABook.Ch01.S02.S04.I016
 import HABook.Ch01.S02.S04.I017
+import HABook.Ch01.S02.S04.I018
+import HABook.Ch01.S02.S04.I019
 import HABook.Ch01.S03.S01.I001
 import HABook.Ch01.S03.S01.I002
 import HABook.Ch01.S03.S01.I003
