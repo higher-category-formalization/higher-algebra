@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.spectralSequence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5188#issuecomment-8152025006",
     "sha256": "403c13fbd4e63bd2e677a52926b9d20e0e2212afec0dd9789f0a56bcedb9aa7d"
+  },
+  "proof": "HABook.spectralSequence",
+  "implementation": "CategoryTheory.Abelian.SpectralObject.exists_isAssociated",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5433#issuecomment-8225433074",
+    "sha256": "c56476dba32895072d6dc93fd27e5b4847eda65d2535af48c723f7579dfc44bd"
   }
 }
