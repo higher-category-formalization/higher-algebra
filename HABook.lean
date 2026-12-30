@@ -210,8 +210,11 @@ import HABook.Ch02.S02.S01.I003
 import HABook.Ch02.S02.S01.I004
 import HABook.Ch02.S02.S01.I005
 import HABook.Ch02.S02.S01.I006
+import HABook.Ch02.S02.S01.I007
+import HABook.Ch02.S02.S01.I009
 import HABook.Ch02.S02.S01.I011
 import HABook.Ch02.S02.S05.I001
+import HABook.Ch02.S02.S05.I002
 import HABook.Ch02.S03.S01.I001
 import HABook.Ch02.S03.S01.I003
 import HABook.Ch02.S03.S01.I005

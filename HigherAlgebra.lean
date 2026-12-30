@@ -161,6 +161,7 @@ import HigherAlgebra.FinitePointed.OrthogonalFactorization
 import HigherAlgebra.FinitePointed.Pullback
 import HigherAlgebra.FinitePointed.Pushout
 import HigherAlgebra.FinitePointed.Smash
+import HigherAlgebra.FinitePointed.SmashLaws
 import HigherAlgebra.FinitePointed.Square
 import HigherAlgebra.FinitePointed.Triangles
 import HigherAlgebra.FinitePointed.UniqueLifting
@@ -257,10 +258,13 @@ import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Localization.CocartesianFibration
+import HigherAlgebra.Localization.FiberwiseLocalization
 import HigherAlgebra.Localization.InvertingEdges
+import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.MarkedReplacement
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
+import HigherAlgebra.Localization.RelativeReflection
 import HigherAlgebra.MarkedSimplicialSet.AbsoluteEquivalences
 import HigherAlgebra.MarkedSimplicialSet.BifibrantNerve
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
@@ -314,6 +318,7 @@ import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.BifibrantPreoperads
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CommutativeAlgebras
+import HigherAlgebra.Operad.CompatibleLocalization
 import HigherAlgebra.Operad.ConstantPreoperads
 import HigherAlgebra.Operad.CoproductDiagrams
 import HigherAlgebra.Operad.DiagramOperad
@@ -334,6 +339,7 @@ import HigherAlgebra.Operad.MarkedElements
 import HigherAlgebra.Operad.MonoidalColocalization
 import HigherAlgebra.Operad.MonoidalFunctorEquivalence
 import HigherAlgebra.Operad.MonoidalFunctorImage
+import HigherAlgebra.Operad.MonoidalLocalization
 import HigherAlgebra.Operad.MonoidalSubcategory
 import HigherAlgebra.Operad.MultimorphismSpace
 import HigherAlgebra.Operad.NaturalPreoperad
@@ -362,6 +368,7 @@ import HigherAlgebra.Operad.SimplicialNerveCriterion
 import HigherAlgebra.Operad.StableTensorFunctor
 import HigherAlgebra.Operad.SubsetDiagramEdges
 import HigherAlgebra.Operad.SubsetDiagrams
+import HigherAlgebra.Operad.SymmetricCompatibleLocalization
 import HigherAlgebra.Operad.SymmetricMonoidal
 import HigherAlgebra.Operad.SymmetricMonoidalNerve
 import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
@@ -486,6 +493,7 @@ import HigherAlgebra.Quasicategory.FunctionSpaceExchange
 import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.InitialObjectUndercategory
+import HigherAlgebra.Quasicategory.LocalizationHorns
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.MappingSpaceOver
 import HigherAlgebra.Quasicategory.MappingSpacePrecomposition
