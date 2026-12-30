@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.20",
+  "state": "reviewed",
+  "spec": "HASpec.shiftedSpectrumEvaluation",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5748#issuecomment-8198825100",
+    "sha256": "9d6d571cff6808636390215e96cb336b28e85526f91a672a9bad5f1dd350f945"
+  }
+}

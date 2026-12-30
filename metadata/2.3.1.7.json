@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.1.7",
+  "state": "reviewed",
+  "spec": "HASpec.pointedOperadTensorUnit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5792#issuecomment-8209199774",
+    "sha256": "491f633fccd0983d368ac5e6649c06264f04f2c372a2927e1ef9277e43e4b00b"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.1.4",
+  "state": "reviewed",
+  "spec": "HASpec.pointedIffUnitalOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5783#issuecomment-8208220695",
+    "sha256": "c34923623f934a60ce97d423d35641698e000b8279822d69f538627053d39061"
+  }
+}
