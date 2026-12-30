@@ -1,9 +1,12 @@
 {
   "ref": "2.2.5.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.strictSmashSimplicialMonoid",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5787#issuecomment-8207274834",
     "sha256": "9ad76182c382bd265534da57481f78fd5a701a8bcfb697e6f6ae44bb515296ec"
-  }
+  },
+  "proof": "HABook.strictSmashSimplicialMonoid",
+  "implementation": "HigherAlgebra.FinitePointed.smashFunctor_strict",
+  "mode": "derived"
 }
