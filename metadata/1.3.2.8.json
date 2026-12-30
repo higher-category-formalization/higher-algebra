@@ -1,6 +1,6 @@
 {
   "ref": "1.3.2.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.derivedInfinityCategoryInjective",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5160#issuecomment-8150565683",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.derivedInfinityCategoryInjective",
   "implementation": "HigherAlgebra.existsUnique_iso_op_nerve_dualComplex",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5389#issuecomment-8190839529",
+    "sha256": "4de9c51f7c63a16b486097738609dde3788cdf3c5e5717cafd42196468a7b736"
+  }
 }

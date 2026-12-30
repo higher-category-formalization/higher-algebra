@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.diagramOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5137#issuecomment-8150459468",
     "sha256": "51caafa599ea39340b4dd98eab29d0e8dff965e3cbfa5d3c578c96da4d8aefc6"
+  },
+  "proof": "HABook.diagramOperad",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.fiberwiseDiagrams",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5407#issuecomment-8177701133",
+    "sha256": "156f89c698cc5ee9146f154784343510b0d1af08d8cc5aa6b756d3e50372387a"
   }
 }

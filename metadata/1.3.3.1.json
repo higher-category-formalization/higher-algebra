@@ -1,9 +1,16 @@
 {
   "ref": "1.3.3.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.tExactFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5219#issuecomment-8155005623",
     "sha256": "aa244fa77e1104908f5099ad37ceb0f248fca53876c85b3c9d879d8a4b79a558"
+  },
+  "proof": "HABook.tExactFunctors",
+  "implementation": "HigherAlgebra.Stable.IsExact.maps_degree_bounds",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5411#issuecomment-8173926763",
+    "sha256": "f8153addf8fd4bbd4b7070d4d9ac0d20661e5b40ae5119b9ce5dca04e6038c4d"
   }
 }

@@ -1,9 +1,16 @@
 {
   "ref": "1.1.3.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.indStable",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5169#issuecomment-8151288770",
     "sha256": "08fdb8bf00537acbcc47f846f452ac1b1359db8bd357684c296975c1b5ea412d"
+  },
+  "proof": "HABook.indStable",
+  "implementation": "HigherAlgebra.Stable.IsStable.indObjects",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5392#issuecomment-8173049431",
+    "sha256": "376c402d74fb05f6756d12db8509d55c2353fb19607cf1bdc30fe2f856202514"
   }
 }

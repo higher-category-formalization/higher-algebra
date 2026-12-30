@@ -2,7 +2,7 @@ module
 
 public import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Quasicategories.TruncatedKanComplexes
-import HigherAlgebra.Stable.TruncatedMappingSpaces
+import HigherAlgebra.Stable.TruncatedObjects
 import HigherAlgebra.Stable.TruncationPair
 
 /-!
@@ -45,10 +45,9 @@ theorem IsTStructure.subsingleton_hom_of_pos (hC : IsStable C) (h : IsTStructure
 /-- The mapping spaces from objects of `C≥0` to objects of `C≤0` are `0`-truncated. -/
 theorem IsTStructure.isHomotopyTruncated_zero (hC : IsStable C) (h : IsTStructure P Q)
     {x y : C _⦋0⦌} (hx : P (mk x)) (hy : Q (mk y)) :
-    IsHomotopyTruncated 0 (cylinderMappingFiber x y) := by
-  obtain ⟨s, hs, rfl⟩ := hC.exists_isSuspensionFamily x 0
-  exact hs.isHomotopyTruncated hC (k := 0) fun n hn =>
-    h.subsingleton_hom_of_pos hC hs hx hy (by simpa using hn)
+    IsHomotopyTruncated 0 (cylinderMappingFiber x y) :=
+  (h.shift_right_iff_isHomotopyTruncated hC (by norm_num)).1
+    (by rwa [shift_zero hC h.2.1]) x hx
 
 /-- The heart of a t-structure is equivalent to the nerve of its homotopy category. The equivalence
 is the unit of the adjunction between the homotopy category and the nerve. -/

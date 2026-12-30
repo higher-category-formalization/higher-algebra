@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter2.TruncatedKanComplexes
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroups
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import HigherToposTheory.Chapter2.NCategoryTruncation
+import HigherToposTheory.Chapter2.PathSpaceTruncation
 import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
 import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
 import HigherToposTheory.Foundations.SimplicialHomotopyGroupsSphereClasses
@@ -51,17 +52,6 @@ theorem isHomotopyTruncated_of_subsingleton {K : SSet.{u}} [K.KanComplex] {k : �
   refine (exists_simplex_extension_iff_simplicialMapClass_eq_const a).2 ⟨y, ?_⟩
   simpa only [sphereClassLift_sphereClass, F] using congrArg (sphereClassLift F hF) e
 
-/-- The two models of the mapping space are `k`-truncated at the same time. -/
-theorem isHomotopyTruncated_rightMappingSpace_iff_cylinderMappingFiber {C : SSet.{u}}
-    [C.Quasicategory] (x y : C _⦋0⦌) (k : ℤ) :
-    IsHomotopyTruncated k (HigherToposTheory.rightMappingSpace x y) ↔
-      IsHomotopyTruncated k (cylinderMappingFiber x y) :=
-  (isHomotopyTruncated_iff_of_geometricWeakEquivalence
-    (simplicialGeometricWeakEquivalences.of_isIso (rightMappingSpaceIso x y).hom) k).trans
-      (isHomotopyTruncated_iff_of_geometricWeakEquivalence
-        (simplicialGeometricWeakEquivalences_of_homotopyInverse
-          (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y)) k)
-
 /-- A mapping space of a full subcategory is `k`-truncated if and only if the mapping space of the
 quasicategory is `k`-truncated. -/
 theorem isHomotopyTruncated_fullSubcategory_iff {C : SSet.{u}} [C.Quasicategory]
@@ -87,7 +77,7 @@ theorem categoricalEquivalences_nerveAdjunction_unit {C : SSet.{u}} [C.Quasicate
     categoricalEquivalences (nerveAdjunction.unit.app C) := by
   obtain ⟨D, f, hD, hf⟩ := ((tfae_categoricalEquivalence_isNCategory (C := C) (n := 1)
     (by norm_num)).out 3 2).1 fun x y =>
-      (isHomotopyTruncated_rightMappingSpace_iff_cylinderMappingFiber x y 0).2 (hC x y)
+      (isHomotopyTruncated_rightMappingSpace_iff_cylinderMappingFiber 0 x y).2 (hC x y)
   have := hD.quasicategory
   have := hD.isIso_nerveAdjunction_unit
   have := hf.isEquivalence_mapHomotopyCategory

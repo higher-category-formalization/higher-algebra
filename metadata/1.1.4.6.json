@@ -1,9 +1,16 @@
 {
   "ref": "1.1.4.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.stableCategoriesFilteredColimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5115#issuecomment-8148084940",
     "sha256": "3250e33541921442d61bc5e2b3181b4940aac6f9e1704423673b9e85123c5c54"
+  },
+  "proof": "HABook.stableCategoriesFilteredColimits",
+  "implementation": "HigherAlgebra.Stable.exists_isColimitDiagram_stableQuasicategories",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5365#issuecomment-8172432200",
+    "sha256": "8518b6b2e981c4b0b7946f6a998f9d6eaaf6387dd390b24a503fcee582417e7e"
   }
 }

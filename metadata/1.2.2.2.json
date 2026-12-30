@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.gapComplexes",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5187#issuecomment-8152218855",
     "sha256": "db777eac156d935168e9ed76fa368ca7bfd41d742fead10c42da8ff84947069b"
+  },
+  "proof": "HABook.gapComplexes",
+  "implementation": "HigherAlgebra.GappedObjects.isGapped_iff_of_lt",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5705#issuecomment-8191303261",
+    "sha256": "955c76fbc94cdd4402ee1a4dd6bde5092b0c575215e7d196f117c5de5d7f1e0d"
   }
 }
