@@ -1,9 +1,16 @@
 {
   "ref": "2.4.4.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.wreathProductConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
     "sha256": "2bfb9e83d3cfed656372e8913770bae1f5f6e34ae5797f6ef294d579acf82778"
+  },
+  "proof": "HABook.wreathProductConstruction",
+  "implementation": "HigherAlgebra.Operad.CoproductDiagrams.quasicategory_family",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6133#issuecomment-8248934657",
+    "sha256": "489754a0fab7a244ba8f2a0b8abacd44697aed080d38c4aa29dfebfd16b48f32"
   }
 }

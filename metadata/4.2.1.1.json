@@ -1,9 +1,16 @@
 {
   "ref": "4.2.1.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftModuleColoredOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
     "sha256": "3217803ad8e0cd77ea1a0dfd5d794e05cc5619bca8fe5bd5738aede7eca6fba0"
+  },
+  "proof": "HABook.leftModuleColoredOperad",
+  "implementation": "HigherAlgebra.ColoredOperad.substitutionOrder_lt_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6119#issuecomment-8247804138",
+    "sha256": "96983ce670e329683e14634eef7365dcd5ac59f8fa94eb59c014a9a31bd17f21"
   }
 }
