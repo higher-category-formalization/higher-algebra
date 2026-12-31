@@ -1,5 +1,9 @@
 {
   "ref": "2.3.3.16",
-  "state": "draft",
-  "spec": "HASpec.weakApproximationIffActiveFiberEquivalences"
+  "state": "reviewed",
+  "spec": "HASpec.weakApproximationIffActiveFiberEquivalences",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/838#issuecomment-8263203465",
+    "sha256": "292d96d24d47e568c470eda855f834f5f27b4b20d0f5a22a6f6bc6454f127b4b"
+  }
 }
