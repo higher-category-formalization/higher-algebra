@@ -1,9 +1,16 @@
 {
   "ref": "B.2.11",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.patternFiberedEquivalenceMarking",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/828#issuecomment-8261997503",
     "sha256": "2da8cfddb901b75641b54f944adb90961fa69de7b9c1c2c4fe54e6b1332e58eb"
+  },
+  "proof": "HABook.patternFiberedEquivalenceMarking",
+  "implementation": "HigherAlgebra.HasCocartesianMarking.mem_iff_isEquivalenceEdge",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/862#issuecomment-8265230404",
+    "sha256": "8a05c10b460c8accdc74f0ae9b3eca702f4801714058e2dc059235c46a8fbeb6"
   }
 }
