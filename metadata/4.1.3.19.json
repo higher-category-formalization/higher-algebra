@@ -1,5 +1,9 @@
 {
   "ref": "4.1.3.19",
-  "state": "draft",
-  "spec": "HASpec.algebrasAInfinityComparison"
+  "state": "reviewed",
+  "spec": "HASpec.algebrasAInfinityComparison",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6310#issuecomment-8263832907",
+    "sha256": "43f705400d20f7908c3dc632ca74171871aa17978326caddc6e974c18cbb4e23"
+  }
 }
