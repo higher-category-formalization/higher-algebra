@@ -1,9 +1,12 @@
 {
   "ref": "4.2.2.6",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.leftCutConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6268#issuecomment-8258017557",
     "sha256": "2d232fff49323fbc3aff1164d2195179816277415edb0886d7261a47217fe01a"
-  }
+  },
+  "proof": "HABook.leftCutConstruction",
+  "implementation": "Set.Iic_ssubset_Iic",
+  "mode": "derived"
 }
