@@ -3,6 +3,7 @@ module
 public import HASpec.Ch02.S04.S04.I001
 import HigherAlgebra.Operad.CoproductDiagrams
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
 
 /-!
 # The wreath-product construction
@@ -285,5 +286,115 @@ private def flattenFunctor : Sequence FinitePointed.{u} ⥤ FinitePointed.{u} wh
   map := flattenMap
   map_id := flattenMap_id
   map_comp := flattenMap_comp
+
+/-! The pullback of the chosen-input projection along an ordinary functor. -/
+
+private def InputOver {K : Type u} [SmallCategory K] (F : K ⥤ FinitePointed.{u}) :=
+  Σ x : K, Input (F.obj x)
+
+private instance inputOverCategory {K : Type u} [SmallCategory K]
+    (F : K ⥤ FinitePointed.{u}) : SmallCategory (InputOver F) where
+  Hom x y := {f : x.1 ⟶ y.1 // (F.map f).toFun (some x.2) = some y.2}
+  id x := ⟨𝟙 x.1, by rw [F.map_id]; rfl⟩
+  comp f g := ⟨f.1 ≫ g.1, by
+    rw [F.map_comp]
+    exact survives_comp _ _ f.2 g.2⟩
+  id_comp f := Subtype.ext (Category.id_comp f.1)
+  comp_id f := Subtype.ext (Category.comp_id f.1)
+  assoc f g h := Subtype.ext (Category.assoc f.1 g.1 h.1)
+
+private def inputParam {K : Type u} [SmallCategory K] (F : K ⥤ FinitePointed.{u}) :
+    InputOver F ⥤ K where
+  obj x := x.1
+  map f := f.1
+
+private def inputPick {K : Type u} [SmallCategory K] (F : K ⥤ FinitePointed.{u}) :
+    InputOver F ⥤ ChosenInput.{u} where
+  obj x := ⟨F.obj x.1, x.2⟩
+  map f := ⟨F.map f.1, f.2⟩
+  map_id x := Subtype.ext (F.map_id x.1)
+  map_comp f g := Subtype.ext (F.map_comp f.1 g.1)
+
+private theorem cast_survives {M N M' N' : FinitePointed.{u}}
+    (p : M = M') (q : N = N') (f : M ⟶ N) (g : M' ⟶ N')
+    (h : f = eqToHom p ≫ g ≫ eqToHom q.symm) (i : Input M) (j : Input N)
+    (s : f.toFun (some i) = some j) :
+    g.toFun (some (p ▸ i)) = some (q ▸ j) := by
+  subst M'
+  subst N'
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at h
+  subst g
+  exact s
+
+private def inputLift {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (F : K ⥤ FinitePointed.{u}) (a : L ⥤ ChosenInput.{u}) (b : L ⥤ K)
+    (h : a ⋙ ChosenInput.projection = b ⋙ F) : L ⥤ InputOver F where
+  obj x := ⟨b.obj x, Functor.congr_obj h x ▸ (a.obj x).2⟩
+  map f := ⟨b.map f, cast_survives _ _ _ _ (Functor.congr_hom h f) _ _ (a.map f).2⟩
+  map_id x := Subtype.ext (b.map_id x)
+  map_comp f g := Subtype.ext (b.map_comp f g)
+
+private theorem inputLift_pick {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (F : K ⥤ FinitePointed.{u}) (a : L ⥤ ChosenInput.{u}) (b : L ⥤ K)
+    (h : a ⋙ ChosenInput.projection = b ⋙ F) :
+    inputLift F a b h ⋙ inputPick F = a := by
+  apply Functor.hext
+  · intro x
+    have check {A : ChosenInput.{u}} (M : FinitePointed.{u}) (p : A.1 = M) :
+        (⟨M, p ▸ A.2⟩ : ChosenInput.{u}) = A := by
+      subst M
+      rfl
+    exact check _ (Functor.congr_obj h x)
+  · intro x y f
+    have check {A B : ChosenInput.{u}} (M N : FinitePointed.{u}) (p : A.1 = M)
+        (q : B.1 = N) (g : M ⟶ N) (a' : A ⟶ B)
+        (e : a'.1 = eqToHom p ≫ g ≫ eqToHom q.symm)
+        (s : g.toFun (some (p ▸ A.2)) = some (q ▸ B.2)) :
+        (⟨g, s⟩ : @Quiver.Hom ChosenInput.{u} inferInstance ⟨M, p ▸ A.2⟩ ⟨N, q ▸ B.2⟩) ≍ a' := by
+      subst M
+      subst N
+      apply heq_of_eq
+      exact Subtype.ext (by simpa using e.symm)
+    exact check _ _ (Functor.congr_obj h x) (Functor.congr_obj h y) _ _
+      (Functor.congr_hom h f) _
+
+private theorem inputFunctor_ext {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (F : K ⥤ FinitePointed.{u}) {a b : L ⥤ InputOver F}
+    (hpick : a ⋙ inputPick F = b ⋙ inputPick F) (hparam : a ⋙ inputParam F = b ⋙ inputParam F) :
+    a = b := by
+  have hob (x : L) : a.obj x = b.obj x := by
+    have h₁ := Functor.congr_obj hparam x
+    have h₂ := Sigma.mk.inj_iff.mp (Functor.congr_obj hpick x)
+    exact Sigma.ext h₁ h₂.2
+  refine CategoryTheory.Functor.ext hob fun x y f ↦ Subtype.ext ?_
+  change (a.map f).1 = (eqToHom (hob x) ≫ b.map f ≫ eqToHom (hob y).symm).1
+  change (inputParam F).map (a.map f) =
+    (inputParam F).map (eqToHom (hob x) ≫ b.map f ≫ eqToHom (hob y).symm)
+  rw [Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+  exact Functor.congr_hom hparam f
+
+private theorem inputCatPullback {K : Type u} [SmallCategory K] (F : K ⥤ FinitePointed.{u}) :
+    IsPullback (inputPick F).toCatHom (inputParam F).toCatHom
+      ChosenInput.projection.toCatHom F.toCatHom := by
+  have comm : (inputPick F).toCatHom ≫ ChosenInput.projection.toCatHom =
+      (inputParam F).toCatHom ≫ F.toCatHom := rfl
+  apply IsPullback.mk' comm
+  · intro W a b hpick hparam
+    exact congrArg Functor.toCatHom (inputFunctor_ext F
+      (congrArg Cat.Hom.toFunctor hpick) (congrArg Cat.Hom.toFunctor hparam))
+  · intro W a b h
+    let h' : a.toFunctor ⋙ ChosenInput.projection = b.toFunctor ⋙ F :=
+      congrArg Cat.Hom.toFunctor h
+    refine ⟨(inputLift F a.toFunctor b.toFunctor h').toCatHom, ?_, ?_⟩
+    · exact congrArg Functor.toCatHom (inputLift_pick F _ _ h')
+    · apply congrArg Functor.toCatHom
+      exact Functor.hext (fun _ ↦ rfl) (fun _ _ _ ↦ HEq.rfl)
+
+private theorem inputNervePullback {K : Type u} [SmallCategory K]
+    (F : K ⥤ FinitePointed.{u}) :
+    IsPullback (nerveMap (inputPick F)) (nerveMap (inputParam F))
+      (nerveMap ChosenInput.projection) (nerveMap F) := by
+  let := nerveAdjunction.{u}.rightAdjoint_preservesLimits
+  exact (inputCatPullback F).map nerveFunctor
 
 end HABook
