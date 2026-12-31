@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.4.18",
+  "state": "reviewed",
+  "spec": "HASpec.adjointableDiagramsPresentable",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5696#issuecomment-8191887262",
+    "sha256": "52acbf5b3eeae11981e6dd1b7b4c97d3fb763565c459f0a81f933a5fb6085dcc"
+  }
+}
