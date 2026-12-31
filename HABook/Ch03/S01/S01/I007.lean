@@ -406,6 +406,97 @@ private theorem joinedLift_of_fiberFace {K X Y F G : SSet.{u}}
     · rw [← Category.assoc, sh.right_ι, Category.assoc, sh.shape.hom_inv_id_assoc, eR]
   · rw [Category.assoc, eG, sh.shape.inv_hom_id_assoc]
 
+private abbrev fiberPoint : (Δ[0] : SSet.{u}) ⟶ HigherAlgebra.FinitePointed.nerve.{u} :=
+  SSet.const (ComposableArrows.mk₀ (HigherAlgebra.FinitePointed.obj 1))
+
+private theorem lastVertex_coface (n : ℕ) :
+    lastVertex.{u} n ≫ SSet.stdSimplex.δ (0 : Fin (n + 2)) = lastVertex (n + 1) := by
+  rw [SSet.const_comp]
+  rfl
+
+private abbrev JoinedLifting {K X Y N : SSet.{u}} (pbar : simplicialRightCone K ⟶ X)
+    (q : X ⟶ Y) (t : X ⟶ N) (w : (Δ[0] : SSet.{u}) ⟶ N) :=
+  ∀ (n : ℕ) (b : simplicialJoin K (∂Δ[n + 1] : SSet.{u}) ⟶ X)
+    (g : simplicialJoin K Δ[n + 1] ⟶ Y),
+    b ≫ q = joinLeft K (∂Δ[n + 1]).ι ≫ g →
+    joinLeft K (boundaryFirstVertexMap n) ≫ b = pbar →
+    boundaryLastVertex n ≫ simplicialJoinInr K (∂Δ[n + 1] : SSet.{u}) ≫ b ≫ t = w →
+    ∃ f : simplicialJoin K Δ[n + 1] ⟶ X,
+      joinLeft K (∂Δ[n + 1]).ι ≫ f = b ∧ f ≫ q = g
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem assembly
+    (forward : ∀ {K X Y F G : SSet.{u}} (pbar : simplicialRightCone K ⟶ X)
+      (t : X ⟶ HigherAlgebra.FinitePointed.nerve.{u}) (q : X ⟶ Y)
+      (iX : F ⟶ X) (iY : G ⟶ Y) (v : F ⟶ G) [Mono iX] [Mono iY]
+      (hv : v ≫ iY = iX ≫ q),
+      trivialKanFibrations (fiberComparison (simplicialRightConeDiagram.app K) pbar q v hv) →
+      JoinedLifting pbar q t fiberPoint) :
+    HASpec.weakOperadicColimitLifting.{u} := by
+  unfold HASpec.weakOperadicColimitLifting
+  intro inert active ρ isInfinityOperad inertEdge activeEdge isOperadMap isOperadFibration actSub
+    fiberOne fiberOneToAct underOneAct boundaryVertex O C hOq hCq r q hO hC hq qAct weak K pbar
+  let tC := (actSub (q ≫ r)).ι ≫ (q ≫ r)
+  let tO := (actSub r).ι ≫ r
+  let m := fiberOneToAct (q ≫ r)
+  let l := fiberOneToAct r
+  have hqAct : qAct ≫ (actSub r).ι = (actSub (q ≫ r)).ι ≫ q := SSet.Subcomplex.lift_ι _ _
+  have hl : l ≫ (actSub r).ι = pullback.fst r fiberPoint := SSet.Subcomplex.lift_ι _ _
+  have hm : m ≫ (actSub (q ≫ r)).ι = pullback.fst (q ≫ r) fiberPoint := SSet.Subcomplex.lift_ι _ _
+  have : Mono (fiberPoint.{u}) := ⟨fun _ _ _ ↦ SSet.stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+  have : Mono m := by
+    have : Mono (m ≫ (actSub (q ≫ r)).ι) := hm.symm ▸ inferInstanceAs
+      (Mono (pullback.fst (q ≫ r) fiberPoint))
+    exact mono_of_mono m (actSub (q ≫ r)).ι
+  have : Mono l := by
+    have : Mono (l ≫ (actSub r).ι) := hl.symm ▸ inferInstanceAs (Mono (pullback.fst r fiberPoint))
+    exact mono_of_mono l (actSub r).ι
+  let v : fiberOne (q ≫ r) ⟶ fiberOne r :=
+    pullback.lift (pullback.fst _ _ ≫ q) (pullback.snd _ _)
+      (by rw [Category.assoc, pullback.condition])
+  have hv : v ≫ l = m ≫ qAct := by
+    apply (cancel_mono (actSub r).ι).1
+    rw [Category.assoc, hl, pullback.lift_fst, Category.assoc, hqAct, ← Category.assoc, hm]
+  let ψ := fiberComparison (simplicialRightConeDiagram.app K) pbar qAct v hv
+  change trivialKanFibrations ψ ↔ _
+  have hfirst (n : ℕ) :
+      boundaryVertex (n + 1) (Nat.succ_pos _) 0 = boundaryFirstVertexMap n := by
+    apply (cancel_mono (∂Δ[n + 1]).ι).1
+    rw [boundaryFirstVertexMap_ι]
+    rfl
+  have hlast (n : ℕ) :
+      boundaryVertex (n + 1) (Nat.succ_pos _) (Fin.last (n + 1)) = boundaryLastVertex n := by
+    apply (cancel_mono (∂Δ[n + 1]).ι).1
+    change lastVertex (n + 1) = (lastVertex n ≫ SSet.boundary.ι 0) ≫ (∂Δ[n + 1]).ι
+    rw [Category.assoc, SSet.boundary.ι_ι, lastVertex_coface]
+  have hlastCondition (z : (Δ[0] : SSet.{u}) ⟶ HigherAlgebra.FinitePointed.nerve.{u}) :
+      z = fiberPoint ↔ z.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0) =
+        ComposableArrows.mk₀ (HigherAlgebra.FinitePointed.obj 1) := by
+    rw [← SSet.yonedaEquiv.injective.eq_iff, SSet.yonedaEquiv_const, ← Category.id_comp z,
+      SSet.yonedaEquiv_comp]
+    have key : SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})) = SSet.stdSimplex.obj₀Equiv.symm 0 :=
+      SSet.stdSimplex.ext _ _ (fun i ↦ Fin.eq_zero _ |>.trans (Fin.eq_zero _).symm)
+    simp only [key, Category.id_comp]
+  constructor
+  · intro hc n hn f₀ fbar hq' htip hlast'
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    rw [hfirst] at htip
+    rw [hlast] at hlast'
+    have hlastEq := (hlastCondition _).2 hlast'
+    -- The actual forward proof uses the fiber expressed over the ambient operad.
+    exact (forward pbar tC qAct m l v hv hc) n f₀ fbar hq' htip hlastEq
+  · intro h
+    have hm' : m ≫ tC = SSet.stdSimplex.isTerminalObj₀.from _ ≫ fiberPoint := by
+      dsimp only [tC]
+      rw [← Category.assoc, hm, pullback.condition]
+      exact congrArg (· ≫ fiberPoint) (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
+    apply comparison_of_joinedLifts pbar qAct v hv tC fiberPoint hm'
+    intro n b g hb ht hz
+    apply h (n + 1) (Nat.succ_pos _) b g hb
+    · rwa [hfirst]
+    · rw [hlast]
+      exact (hlastCondition _).1 hz
+
 end
 
 end HABook
