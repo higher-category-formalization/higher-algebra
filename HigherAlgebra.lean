@@ -3,6 +3,7 @@ import HigherAlgebra.Additive.AbelianCriterion
 import HigherAlgebra.Additive.AbelianFullSubcategory
 import HigherAlgebra.Additive.Biadditive
 import HigherAlgebra.Additive.ComplementedSections
+import HigherAlgebra.Additive.CoproductComparison
 import HigherAlgebra.Additive.Corepresentable
 import HigherAlgebra.Additive.FiniteFreeModule
 import HigherAlgebra.Additive.FiniteIdentityMatrix
@@ -312,6 +313,7 @@ import HigherAlgebra.Limits.ConstantSequences
 import HigherAlgebra.Limits.ConstantTransformations
 import HigherAlgebra.Limits.CoproductLifting
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
+import HigherAlgebra.Limits.FiniteSubcoproducts
 import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.InitialPart
 import HigherAlgebra.Limits.JointReflection
@@ -319,6 +321,7 @@ import HigherAlgebra.Limits.KanExtensionAtObject
 import HigherAlgebra.Limits.KanExtensionGluing
 import HigherAlgebra.Limits.KanExtensionHomotopies
 import HigherAlgebra.Limits.KernelFamily
+import HigherAlgebra.Limits.LiftedCoproducts
 import HigherAlgebra.Limits.LocalColimits
 import HigherAlgebra.Limits.LocalizedCones
 import HigherAlgebra.Limits.LowDegreeCofinality
@@ -902,6 +905,7 @@ import HigherAlgebra.Stable.TruncationSequence
 import HigherAlgebra.Stable.UniverseLift
 import HigherAlgebra.Topology.SortedTuples
 import HigherAlgebra.Triangulated.Axioms
+import HigherAlgebra.Triangulated.ColimitDetection
 import HigherAlgebra.Triangulated.ForwardRotation
 import HigherAlgebra.Triangulated.GivenShift
 import HigherAlgebra.Triangulated.HeartShortExact
