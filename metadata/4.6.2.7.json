@@ -1,9 +1,12 @@
 {
   "ref": "4.6.2.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.linearFunctorsCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5712#issuecomment-8239662938",
     "sha256": "72e86b697841d3faea94454c1e87062f43c231f5aea75e8bbcfc31c8c3ed15a2"
-  }
+  },
+  "proof": "HABook.linearFunctorsCategory",
+  "implementation": "HigherAlgebra.Quasicategory.categoricalFibrations_overMappingRestriction",
+  "mode": "derived"
 }
