@@ -41,6 +41,8 @@ import HigherAlgebra.Adjunction.FreeDiagramLifts
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
 import HigherAlgebra.Adjunction.RelativeUnit
 import HigherAlgebra.Adjunction.UniversalArrowCancellation
+import HigherAlgebra.Adjunction.UniversalArrowColimits
+import HigherAlgebra.Adjunction.UniversalEquivalences
 import HigherAlgebra.BrownRepresentability.Detection
 import HigherAlgebra.BrownRepresentability.Diagonals
 import HigherAlgebra.BrownRepresentability.Differences
@@ -189,6 +191,7 @@ import HigherAlgebra.DGCategory.UnderlyingSimplicialCategory
 import HigherAlgebra.DGCategory.UniverseLift
 import HigherAlgebra.Differentiation.Defs
 import HigherAlgebra.Differentiation.UnaryComparison
+import HigherAlgebra.Differentiation.UnaryDerivativeExistence
 import HigherAlgebra.DoldKan.AlexanderWhitney.Basic
 import HigherAlgebra.DoldKan.AlexanderWhitney.Bifunctor
 import HigherAlgebra.DoldKan.AlexanderWhitney.BifunctorAssociativity
@@ -676,6 +679,8 @@ import HigherAlgebra.Operad.AlgebraLimits.InertRecognition
 import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.Operad.AlgebraLimits.Restriction
 import HigherAlgebra.Operad.AlgebraLimits.VertexExtension
+import HigherAlgebra.Operad.ApproximationMonoidReplacement
+import HigherAlgebra.Operad.ApproximationMonoidRestriction
 import HigherAlgebra.Operad.ApproximationMonoids
 import HigherAlgebra.Operad.Assembly
 import HigherAlgebra.Operad.Associative
@@ -747,6 +752,7 @@ import HigherAlgebra.Operad.HomotopyTensorProduct
 import HigherAlgebra.Operad.InertActiveFactorization
 import HigherAlgebra.Operad.InertCones
 import HigherAlgebra.Operad.InertEdge
+import HigherAlgebra.Operad.InertFactorizations
 import HigherAlgebra.Operad.InertLimit
 import HigherAlgebra.Operad.InertLimitInterchange
 import HigherAlgebra.Operad.InfinityOperad
