@@ -1,0 +1,9 @@
+{
+  "ref": "4.4.2.8",
+  "state": "reviewed",
+  "spec": "HASpec.relativeTensorBarTheorem",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5714#issuecomment-8220778959",
+    "sha256": "2790aca15a29eac001553cc5ca2bc74cf47742a72e8dc05032e01b677bd6fab4"
+  }
+}
