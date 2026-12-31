@@ -9,7 +9,12 @@ import all HigherAlgebra.FactorizationSystems.Nerve
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.FinitePointed.Active
 
-import HigherAlgebra.Quasicategory.CocartesianLifts
+import all HigherAlgebra.Quasicategory.CocartesianLifts
+import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
+import HigherAlgebra.Operad.BaseChange
+import HigherAlgebra.Operad.OperadMap
+import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import all HigherToposTheory.Chapter4.RelativeColimitCocartesianHomotopy
 import HigherToposTheory.Chapter4.RelativeColimitMappingFibers
@@ -596,6 +601,78 @@ private theorem activeWeakComparison {C O CV OV K : SSet.{u}} [C.Quasicategory] 
     ((restrictedComparison_iff_of_cocartesianCylinder qA v H
       (fun x ↦ isCocartesianEdge_of_isPullback sq _ (h x)) hApex).trans
       (trivialKanFibrations_targets_iff m hm _ _).symm)
+
+open HigherAlgebra.Operad HigherToposTheory.SliceClassification
+open SSet.HomotopyCategory (homMk homMk_comp_homMk)
+
+section
+variable {C O : SSet.{u}} [C.Quasicategory] [O.Quasicategory]
+  {q : C ⟶ O} {r : O ⟶ FinitePointed.nerve.{u}} [InnerFibration q]
+
+-- Factor the candidate through a chosen lift. Detect the vertical comparison
+-- using the one-output projections, grouped into the two blocks of the sum.
+private theorem cocartesian_of_projected_composites
+    (hr : HasInertLifts r) (hC : IsInfinityOperad (q ≫ r)) (hq : IsCocartesianFibration q)
+    {x y : C _⦋0⦌} (g : Edge x y) {M : FinitePointed.{u}}
+    (hy : (q ≫ r).app (op ⦋0⦌) y = ComposableArrows.mk₀ M)
+    (h : ∀ k : ULift.{u} (Fin M.arity), ∃ (N : FinitePointed.{u}) (f : M ⟶ N)
+        (j : ULift.{u} (Fin N.arity)) (z : C _⦋0⦌) (b : Edge y z) (d : Edge x z),
+      FinitePointed.IsInert f ∧ f.toFun (some k) = some j ∧ IsCocartesianLift (q ≫ r) b f ∧
+      Nonempty (Edge.CompStruct g b d) ∧ IsCocartesianEdge q (SSet.yonedaEquiv.symm d.edge)) :
+    IsCocartesianEdge q (SSet.yonedaEquiv.symm g.edge) := by
+  have : InnerFibration r := (innerFibration_nerve_iff_quasicategory r).2 ‹_›
+  have : InnerFibration (q ≫ r) := (innerFibration_nerve_iff_quasicategory _).2 ‹_›
+  obtain ⟨w, a, ha, hca⟩ := exists_cocartesian_edge hq (g.map q) (x := x) rfl
+  obtain ⟨v, ⟨t⟩, hv⟩ := exists_edge_of_isCocartesianEdge a g hca ha
+  have hvi : q.app (op ⦋1⦌) v.edge = (Edge.id (q.app _ y)).edge := by
+    have eq := (v.map q).tgt_eq
+    change O.δ 0 (q.app _ v.edge) = q.app _ y at eq
+    rw [hv] at eq
+    have hwy := (Edge.id (q.app _ w)).tgt_eq.symm.trans eq
+    rw [hv, hwy]; rfl
+  have hvo : EdgeOver (q ≫ r) v (𝟙 M) := by
+    change r.app _ (q.app _ v.edge) = _
+    rw [hvi]
+    exact EdgeOver.id (p := r) (x := q.app _ y) hy
+  have hi : FinitePointed.IsInert (𝟙 M) :=
+    fun i ↦ ⟨some i, rfl, fun _ e ↦ e⟩
+  have hvr : IsCocartesianEdge r (SSet.yonedaEquiv.symm (v.map q).edge) := by
+    change IsCocartesianEdge r (SSet.yonedaEquiv.symm (q.app _ v.edge))
+    rw [hvi]
+    have : IsIso (homMk (Edge.id (q.app _ y))) := by rw [HomotopyCategory.homMk_id]; infer_instance
+    exact isCocartesianEdge_of_isIso_homMk r (Edge.id _)
+  have each (k : ULift.{u} (Fin M.arity)) :
+      ∃ (u : C _⦋0⦌) (c : Edge y u) (l : Edge w u),
+        IsCocartesianLift (q ≫ r) c (FinitePointed.ρ M k) ∧ Nonempty (Edge.CompStruct v c l) ∧
+        IsCocartesianEdge (q ≫ r) (SSet.yonedaEquiv.symm l.edge) := by
+    obtain ⟨N, f, j, z, b, d, hf, hk, hb, ⟨s⟩, hd⟩ := h k
+    obtain ⟨m, ⟨tm⟩⟩ := exists_compStruct v b
+    obtain ⟨td⟩ : Nonempty (Edge.CompStruct a m d) := nonempty_compStruct_iff.2 (by
+      rw [← homMk_comp_homMk tm, ← Category.assoc, homMk_comp_homMk t, homMk_comp_homMk s])
+    have hm := (isCocartesianEdge_iff_of_compStruct td hca).2 hd
+    have hb' := ((hr.isInertEdge_comp_iff hq).1
+      (isInertEdge_iff.2 ⟨M, N, f, hf, hb⟩)).1.2
+    rw [SSet.yonedaEquiv_symm_comp] at hb'
+    have hmr := (isCocartesianEdge_iff_of_compStruct (tm.map q) hvr).1 hb'
+    have hmo : EdgeOver (q ≫ r) m f := by simpa using hvo.comp tm hb.1
+    have hm' : IsCocartesianEdge (q ≫ r) (SSet.yonedaEquiv.symm m.edge) := by
+      refine ((hr.isInertEdge_comp_iff hq).2 ⟨⟨⟨M, N, f, ?_, hf⟩, ?_⟩, hm⟩).2
+      · rw [Category.assoc]; exact (symm_edge_comp_eq_nerveEdge_iff m f).2 hmo
+      · rw [SSet.yonedaEquiv_symm_comp]; exact hmr
+    obtain ⟨u, e, he⟩ := hC.1 N _ _ (FinitePointed.isInert_ρ N j) z hb.1.target
+    obtain ⟨c, ⟨tc⟩⟩ := exists_compStruct b e
+    obtain ⟨l, ⟨tl⟩⟩ := exists_compStruct m e
+    refine ⟨u, c, l, ⟨?_, (isCocartesianEdge_iff_of_compStruct tc hb.2).1 he.2⟩,
+      nonempty_compStruct_iff.2 ?_, (isCocartesianEdge_iff_of_compStruct tl hm').1 he.2⟩
+    · rw [← comp_ρ_eq hf hk]; exact hb.1.comp tc he.1
+    · rw [← homMk_comp_homMk tc, ← Category.assoc, homMk_comp_homMk tm, homMk_comp_homMk tl]
+  choose u c l hc ht hl using each
+  have hv' := (isCocartesianEdge_iff_forall_ρ hC.1 hC.2.1 hi hvo hc
+    (fun k ↦ (ht k).some)).2 hl
+  exact (isCocartesianEdge_iff_of_compStruct t hca).1
+    ((hr.isInertEdge_comp_iff hq).1 (isInertEdge_iff.2 ⟨M, M, 𝟙 M, hi, hvo, hv'⟩)).2
+
+end
 
 end
 end HABook
