@@ -2,24 +2,45 @@ module
 
 public import HASpec.Ch01.S04.S04.I013
 import HigherAlgebra.Limits.ColimitPreservation
+import HigherAlgebra.Localization.InvertedEdges
+import HigherAlgebra.Localization.InvertingEdgeClasses
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.ConnectiveColimits
+import HigherAlgebra.Stable.FiniteLimits
+import HigherAlgebra.Stable.Generation.Presentability
+import HigherAlgebra.Stable.Generation.Recognition
+import HigherAlgebra.Stable.PointwiseTruncationPair
 import HigherAlgebra.Stable.TStructureColimits
 import HigherAlgebra.Stable.TruncationColimits
+import HigherAlgebra.Stable.TruncationExchange
+import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter5.PresentableJoyalPullbacks
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import HigherToposTheory.Chapter6.AdjunctionCounits
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
+import HigherToposTheory.Chapter6.InvertedArrowsSmallGeneration
+import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 import HigherToposTheory.Chapter6.PresheafMappingContractibility
+import HigherToposTheory.Chapter6.TruncationFiniteProducts
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter7.ClosedComplementSubtopos
+import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherToposTheory.Chapter5.AccessibleLocalizations
+import HigherToposTheory.Chapter5.AccessibleLocalizationGenerators
+import HigherToposTheory.Chapter5.SmallSetLocalizations
 import HigherToposTheory.Chapter5.LiteralAccessibleProducts
+import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
-open CategoryTheory Opposite HigherToposTheory
+open CategoryTheory MonoidalCategory Opposite HigherToposTheory
+open HigherToposTheory.LocalEquivalences
+open HigherToposTheory.SliceClassification (homEdge homEdge_naturality)
+open HigherAlgebra.Localization HigherAlgebra.Quasicategories
+open HigherAlgebra.Stable.Generation
 open HigherAlgebra.Limits HigherAlgebra.Stable HigherAlgebra.Pointed
 open LeanFormalizations.Quasicategories (IsZero)
-open SSet.HomotopyCategory (mk)
+open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
 universe u
@@ -147,5 +168,115 @@ private theorem accessible_truncations_iff {C : SSet.{u + 1}} [C.Quasicategory]
     rw [shift_shift st ht.2.1, neg_add_cancel, shift_zero st ht.2.1] at stableQ
     have hKC : HasColimitsOfShape K C := fun p ↦ hc.2 p
     exact right.preservesColimitsOfShape_leftAdjoint_comp_ι st hKC stableQ hL
+
+/-- Small generation of the inverted arrows gives a small family of connective objects.
+Use the fibers of the reflection units at the endpoints of the generating arrows. -/
+private theorem presentable_connective_of_continuous_reflection {C : SSet.{u + 1}} [C.Quasicategory]
+    (st : IsStable C) (hc : IsPresentableQuasicategory.{u, u + 1} C)
+    {P Q : ObjectProperty C.HomotopyCategory} (ht : IsTStructure P Q)
+    {L : C ⟶ (fullSubcategory C (shift Q (-1)) : SSet.{u + 1})}
+    (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory C (shift Q (-1))).ι)
+    (hCont : ∃ κ : Cardinal.{u}, IsSmallKappaContinuous.{u + 1, u, u}
+      (L ≫ (fullSubcategory C (shift Q (-1))).ι) κ) :
+    IsPresentableQuasicategory.{u, u + 1} (fullSubcategory C P : SSet.{u + 1}) := by
+  classical
+  let B := shift Q (-1)
+  let pair : IsTruncationPair P B := ht.isTruncationPair_left st
+  let := pair.isClosedUnderIsomorphisms_right
+  let := fullSubcategory_quasicategory B
+  let F := L ≫ (fullSubcategory C B).ι
+  have loc : IsLocalizationEndofunctor F := isLocalizationEndofunctor_of_leftAdjoint_fullSubcategory hL
+  have image : essentialImageProperty F = B := essentialImageProperty_of_leftAdjoint_fullSubcategory hL
+  have inverted : invertedEdges F = arrowsInvertedBy B := by
+    rw [invertedEdges_eq_arrowsInvertedBy loc, image]
+  obtain ⟨S, hsmall, hS, hclosure⟩ :=
+    isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp hc hc.1
+      (G := F) (hCont.imp fun _ h ↦ h.toIsKappaContinuousOfSize)
+      (fun m ↦ by rw [← inverted]; rfl) (isStronglySaturated_arrowsInvertedBy hc.2 B)
+  let := hsmall
+  obtain ⟨η, hη⟩ := ((localizationUnitCriterion F).out 1 3).1 loc
+  have units (x) : IsLocalizationMorphism B (SSet.yonedaEquiv.symm (η.app x).edge) :=
+    image ▸ η.isLocalizationMorphism_app hη x
+  choose a f hf using fun x ↦ st.exists_hasFiberSequence_left (η.app x)
+  have ha (x) : P (mk (a x)) := pair.left_of_isLocalizationMorphism st (hf x) (units x)
+  let J := Shrink.{u} S × Fin 2
+  let endpoint (i : J) : C _⦋0⦌ :=
+    ((equivShrink.{u} S).symm i.1).val.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm i.2)
+  let X (i : J) : C _⦋0⦌ := a (endpoint i)
+  obtain ⟨D, hD, -⟩ := Generation.least X
+  have presD := Generation.presentable hc st X D hD
+  have leP : D ≤ P := hD.2 ⟨fun i ↦ ha (endpoint i), by
+    intro σ hσ h₁ h₂
+    obtain ⟨f₁, f₂, hf₁₂⟩ := hσ.exists_hasFiberSequence
+    exact pair.left_of_hasFiberSequence st hf₁₂ h₁ h₂, by
+    rw [isStableUnderSmallColimits_iff]
+    intro K _ q hq hbase
+    exact (stableUnderColimitsOfShape_iff.1 (pair.stableUnderColimitsOfShape_left st)) q hq
+      hbase⟩
+  obtain ⟨Q', ht', -⟩ := Generation.recognition hc st D presD hD.1.2.2 hD.1.2.1
+  let B' := shift Q' (-1)
+  have pair' : IsTruncationPair D B' := ht'.isTruncationPair_left st
+  have hBB' : B ≤ B' := by
+    intro Z hZ
+    induction Z using SSet.HomotopyCategory.rec with
+    | mk z => exact (pair'.right_iff st).2 fun x hx ↦ pair.subsingleton_hom (leP _ hx) hZ
+  have hunit (i : J) : SSet.yonedaEquiv.symm (η.app (endpoint i)).edge ∈ arrowsInvertedBy B' :=
+    ((isLocalizationMorphism_iff_mem_arrowsInvertedBy _ _).1
+      (pair'.isLocalizationMorphism st (hf (endpoint i)) (hD.1.1 i)
+        (hBB' _ ((mem_fullSubcategory_obj_zero B _).1
+          (L.app (op ⦋0⦌) (endpoint i)).property)))).2
+  have hgen : S ⊆ arrowsInvertedBy B' := by
+    intro m hm
+    let e := SSet.Edge.mk' (SSet.yonedaEquiv m)
+    have em : SSet.yonedaEquiv.symm e.edge = m := Equiv.symm_apply_apply _ _
+    have he : IsIso (homMk (e.map F)) :=
+      (isEquivalenceEdge_yonedaEquiv_symm_comp_iff e F).1 (by rw [em]; exact (show m ∈ invertedEdges F from inverted.symm ▸ hS hm))
+    have hIso := (EdgeClass.isEquivalenceEdge_edge_iff (e.map F)).2 he
+    have hSat := isQuasisaturated_arrowsInvertedBy
+      (isStable_iff_admitsPullbacks_and_admitsPushouts.1 st).2.2.1 B'
+    let i := equivShrink.{u} S ⟨m, hm⟩
+    have src : endpoint (i, 0) = C.δ 1 (SSet.yonedaEquiv m) := by
+      dsimp only [endpoint, i]
+      rw [Equiv.symm_apply_apply]
+      exact (congrArg (fun w : Δ[1] ⟶ C ↦ w.app (op ⦋0⦌)
+        (SSet.stdSimplex.obj₀Equiv.symm 0)) em.symm).trans (edge_app_zero e)
+    have tgt : endpoint (i, 1) = C.δ 0 (SSet.yonedaEquiv m) := by
+      dsimp only [endpoint, i]
+      rw [Equiv.symm_apply_apply]
+      exact (congrArg (fun w : Δ[1] ⟶ C ↦ w.app (op ⦋0⦌)
+        (SSet.stdSimplex.obj₀Equiv.symm 1)) em.symm).trans (edge_app_one e)
+    have h₀ := hunit (i, 0)
+    have h₁ := hunit (i, 1)
+    rw [src] at h₀
+    rw [tgt] at h₁
+    have square := homEdge_naturality η e
+    have idEdge : e.map (𝟙 C) = e := SSet.Edge.ext rfl
+    rw [idEdge] at square
+    have naturality : homMk e ≫ homMk (η.app _) = homMk (η.app _) ≫ homMk (e.map F) := by
+      simpa only [LocalizationUnit.app] using square
+    obtain ⟨k, hk⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom
+      (homMk (η.app _) ≫ homMk (e.map F))
+    have hm₀ := (hSat.mem_of_comp_eq hk.symm).1 h₀ (hSat.mem_of_isEquivalenceEdge _ hIso)
+    rw [← em]
+    exact (hSat.mem_of_comp_eq (naturality.trans hk.symm)).2.2 h₁ hm₀
+  have hInv : invertedArrows F = arrowsInvertedBy B :=
+    (Set.ext fun _ ↦ (isIso_homMk_iff_nonempty_invStruct _).symm).trans inverted
+  have hB'B : B' ≤ B := by
+    intro Z hZ
+    induction Z using SSet.HomotopyCategory.rec with
+    | mk z =>
+      rw [← image, ← loc.isLocal_invertedArrows_iff z, hInv, isLocal_iff_nativePrecomposition]
+      intro m hm
+      have localS : IsLocal S z := (isLocal_iff_nativePrecomposition _ _).2
+        fun n hn ↦ (isIso_nativePrecomposition_iff_representedEdge z n).2 (hgen hn z hZ)
+      exact (isLocalEquivalence_iff_nativePrecomposition _ _).1
+        ((IsPresentableQuasicategory.isLocalEquivalence_iff_mem_stronglySaturatedClosure.{u + 1, u}
+          hc S m).2 (hclosure.symm ▸ hm))
+        z ((isLocal_iff_nativePrecomposition _ _).1 localS)
+  have same : D = P := by
+    ext Z
+    induction Z using SSet.HomotopyCategory.rec with
+    | mk z => rw [pair'.left_iff st, pair.left_iff st, le_antisymm hB'B hBB']
+  exact same ▸ presD
 
 end HABook
