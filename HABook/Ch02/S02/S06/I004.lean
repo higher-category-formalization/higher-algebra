@@ -1,27 +1,31 @@
 module
 
 public import HASpec.Ch02.S02.S06.I004
-import HigherAlgebra.Operad.TrivialOperadAlgebras
-import HigherToposTheory.Chapter5.LocalObjectLimits
-import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
-import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
-
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.Product
+import HigherAlgebra.Operad.TrivialOperadAlgebras
 import HigherAlgebra.Operad.TrivialOperadFiber
-import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
+import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
+import all HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
+import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
+import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter5.LocalObjectLimits
+import HigherToposTheory.Chapter5.PresentableFibrations
+import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
+import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
 namespace HABook
 
-open CategoryTheory CartesianMonoidalCategory HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory
-  HomotopicalAlgebra Limits
-  MonoidalCategory MonoidalClosed Opposite SSet
+open CategoryTheory CartesianMonoidalCategory HigherAlgebra HigherAlgebra.Operad
+  HigherAlgebra.Quasicategory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory LeanFormalizations.Quasicategories
+open HigherToposTheory.PresentableFibrations (strictFiber)
 open scoped Simplicial
 
 universe u
@@ -253,5 +257,233 @@ private theorem relativeRestriction {P A Z S : SSet.{u}}
   rw [Category.assoc, allMapsIso_hom_forget, ← hj', ← Category.assoc, hL, Category.assoc,
     eqZ]
   exact (Category.assoc _ _ _).symm.trans (congrArg (fun m ↦ m ≫ (pre b).app Z) hj)
+
+private theorem isPullback_unaryFiber {P O : SSet.{u}} (p : P ⟶ O) (f : Triv ⟶ O)
+    {X : O _⦋0⦌} (hf : point ≫ f = (SSet.const X : (Δ[0] : SSet.{u}) ⟶ O)) :
+    ∃ j : strictFiber p X ⟶ pullback f p,
+      j ≫ pullback.snd f p = pullback.fst p (SSet.const X) ∧
+      IsPullback j (pullback.snd p (SSet.const X)) (pullback.fst f p) point := by
+  let v : (Δ[0] : SSet.{u}) ⟶ O := SSet.const X
+  let t := pullback.snd p v
+  let π := pullback.fst p v
+  let j := pullback.lift (t ≫ point) π (by rw [Category.assoc, hf, pullback.condition])
+  have h : IsPullback π t p (point ≫ f) := hf.symm ▸ IsPullback.of_hasPullback p v
+  have hj : j ≫ pullback.snd f p = π := pullback.lift_snd _ _ _
+  refine ⟨j, hj, IsPullback.of_right ?_ (pullback.lift_fst _ _ _)
+    (IsPullback.of_hasPullback f p).flip⟩
+  rwa [hj]
+
+private theorem isPullback_fiberProjection {C Ct O : SSet.{u}} (p : C ⟶ O) (q : Ct ⟶ C)
+    (X : O _⦋0⦌) :
+    let v : (Δ[0] : SSet.{u}) ⟶ O := SSet.const X
+    let qX : strictFiber (q ≫ p) X ⟶ strictFiber p X :=
+      pullback.lift (pullback.fst (q ≫ p) v ≫ q) (pullback.snd (q ≫ p) v) (by
+        rw [Category.assoc, pullback.condition])
+    IsPullback (pullback.fst (q ≫ p) v) qX q (pullback.fst p v) := by
+  dsimp only
+  apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback _ _)
+  rw [pullback.lift_snd]
+  exact IsPullback.of_hasPullback _ _
+
+private theorem unaryBaseChange {C O : SSet.{u}} [C.Quasicategory] [O.Quasicategory]
+    {r : O ⟶ FinitePointed.nerve.{u}} {p : C ⟶ O} {f : Triv ⟶ O}
+    (hO : IsInfinityOperad r) (hC : IsInfinityOperad (p ≫ r))
+    (hp : IsCocartesianFibration p) (hf : IsOperadMap trivialOperad r f) :
+    let a := pullback.snd f p
+    let d := pullback.fst f p
+    ∃ _ : (pullback f p).Quasicategory,
+      a ≫ p ≫ r = d ≫ trivialOperad ∧
+      IsInfinityOperad (d ≫ trivialOperad) ∧
+      IsOperadMap (a ≫ p ≫ r) (p ≫ r) a := by
+  dsimp only
+  let a := pullback.snd f p
+  let d := pullback.fst f p
+  have sq : IsPullback a d p f := (IsPullback.of_hasPullback _ _).flip
+  have := quasicategory_of_isPullback_isCocartesianFibration sq hp
+  have hp' := isCocartesianFibration_of_isPullback sq hp
+  have hw : a ≫ p ≫ r = d ≫ trivialOperad := by
+    rw [← Category.assoc, sq.w, Category.assoc, hf.1]
+  refine ⟨‹_›, hw, IsInfinityOperad.of_isPullback sq isInfinityOperad_inert hO hf hp hC,
+    rfl, fun e he ↦ ?_⟩
+  rw [hw] at he
+  obtain ⟨hd, hc⟩ := (isInfinityOperad_inert.1.isInertEdge_comp_iff hp').1 he
+  refine (hO.1.isInertEdge_comp_iff hp).2 ⟨?_, ?_⟩
+  · rw [Category.assoc, sq.w, ← Category.assoc]
+    exact hf.2 _ hd
+  · exact (HigherToposTheory.CocartesianSliceExponentials.isCocartesianEdge_iff_of_isPullback hp sq e).1 hc
+
+private theorem uncurry_forget {P X S K : SSet.{u}} (a : P ⟶ S) (q : X ⟶ S)
+    (F : { f : P ⊗ K ⟶ X // f ≫ q = fst P K ≫ a }) :
+    uncurry ((overMappingSpaceHomEquiv (Over.mk a) (Over.mk q) K).symm F ≫ forget a q) =
+      F.val :=
+  congrArg Subtype.val ((overMappingSpaceHomEquiv (Over.mk a) (Over.mk q) K).apply_symm_apply F)
+
+set_option maxHeartbeats 1500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Higher Algebra, Proposition 2.2.6.4. The comparison for the given norm restricts to an
+equivalence on the strict fiber over a unary object. -/
+public theorem operadNormFiber : HASpec.operadNormFiber.{u} := by
+  unfold HASpec.operadNormFiber
+  dsimp only
+  intro O C Ct Ot qo qc qct qot r p qC qO α hO hp hCt hqC hOt hqO hNorm hα X hX
+  change IsInfinityOperad r at hO
+  change IsCocartesianFibration p ∧ IsInfinityOperad (p ≫ r) at hp
+  change IsInfinityOperad (qC ≫ p ≫ r) at hCt
+  change IsInfinityOperad (qO ≫ r) at hOt
+  change IsOperadFibration (qC ≫ p ≫ r) (p ≫ r) qC at hqC
+  change IsOperadFibration (qO ≫ r) r qO at hqO
+  obtain ⟨f, hf, hfX⟩ := exists_trivialOperadMap hO X hX
+  have hfX' : point ≫ f = (SSet.const X : (Δ[0] : SSet.{u}) ⟶ O) :=
+    (SSet.const_comp one f).trans (congrArg SSet.const hfX)
+  let P := pullback f p
+  let a : P ⟶ C := pullback.snd f p
+  let d : P ⟶ Triv := pullback.fst f p
+  obtain ⟨hPq, hpw, hP, ha⟩ := unaryBaseChange hO hp.2 hp.1 hf
+  let := hPq
+  obtain ⟨j, hj, sqj⟩ := isPullback_unaryFiber p f hfX'
+  obtain ⟨_, -, algNorm⟩ := hNorm
+  have hTriv : IsInfinityOperad (f ≫ r) := hf.1.symm ▸ isInfinityOperad_inert
+  have hfop : IsOperadMap (f ≫ r) r f := hf.1.symm ▸ hf
+  obtain ⟨Φ, hΦ, hΦe⟩ := algNorm Triv f hTriv hfop
+  let CX := strictFiber p X
+  let OtX := strictFiber qO X
+  let CtX := strictFiber (qC ≫ p) X
+  let v : (Δ[0] : SSet.{u}) ⟶ O := SSet.const X
+  let πC := pullback.fst p v
+  let πO := pullback.fst qO v
+  let πt := pullback.fst (qC ≫ p) v
+  let qX : CtX ⟶ CX := pullback.lift (πt ≫ qC) (pullback.snd (qC ≫ p) v) (by
+    rw [Category.assoc, pullback.condition])
+  have sqp : IsPullback point (𝟙 _) (𝟙 _) point := IsPullback.id_vert point
+  have idOp : IsInfinityOperad ((𝟙 Triv) ≫ trivialOperad) :=
+    (Category.id_comp trivialOperad).symm ▸ isInfinityOperad_inert
+  obtain ⟨L₀, hL₀, eL₀⟩ := relativeRestriction sqp hfop
+    (hf.1.trans (Category.id_comp _).symm) idOp hO hOt hqO
+  obtain ⟨eL, heL⟩ := exists_overMappingSpace_iso_fiber
+    (fun _ ↦ stdSimplex.isTerminalObj₀.hom_ext) (stdSimplex.obj₀Equiv.symm 0)
+    (point ≫ f) qO (s := X) (by
+      rw [hfX', SSet.const_app]
+      change O.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op X = X
+      rw [SimplexCategory.Hom.ext_zero_left (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) (𝟙 _) rfl]
+      simp)
+  let K := (relativeAlgebraSubcomplex r f qO : SSet.{u})
+  let K' := (relativeAlgebraSubcomplex (p ≫ r) a qC : SSet.{u})
+  let L : K ⟶ OtX := L₀ ≫ eL.hom
+  have hL : L ≫ πO = mapsOverInclusion f qO _ ≫ evalAtVertex one Ot := by
+    change (L₀ ≫ eL.hom) ≫ πO = _
+    rw [Category.assoc, heL]
+    change L₀ ≫ forget (point ≫ f) qO ≫ _ = _
+    rw [← Category.assoc, hL₀, Category.assoc, pre_app_comp_evalAtVertex]
+    have hpt : point.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = one := by
+      change (SSet.const one : (Δ[0] : SSet.{u}) ⟶ Triv).app (op ⦋0⦌)
+        (stdSimplex.obj₀Equiv.symm 0) = one
+      rw [SSet.const_app]
+      change Triv.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op one = one
+      rw [SimplexCategory.Hom.ext_zero_left (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) (𝟙 _) rfl]
+      simp
+    rw [hpt]
+  obtain ⟨R₀, hR₀, eR₀⟩ := relativeRestriction sqj ha hpw hP hp.2 hCt hqC
+  obtain ⟨eR, heR⟩ := exists_overMappingSpace_iso_of_isPullback (isPullback_fiberProjection p qC X)
+    (a := 𝟙 CX) (a' := j ≫ a) ((Category.id_comp _).trans hj.symm)
+  let R : K' ⟶ overMappingSpace (Over.mk (𝟙 CX)) (Over.mk qX) := R₀ ≫ eR.inv
+  have hR : R ≫ forget (𝟙 CX) qX ≫ (ihom CX).map πt =
+      mapsOverInclusion a qC _ ≫ (pre j).app Ct := by
+    change R₀ ≫ eR.inv ≫ (forget (𝟙 CX) qX ≫ (ihom CX).map πt) = _
+    have he := (Iso.inv_comp_eq eR).2 heR.symm
+    rw [he]
+    exact hR₀
+  let T := overMappingSpace (Over.mk f) (Over.mk qO)
+  let η : K ⟶ T := (relativeAlgebraSubcomplex r f qO).ι
+  let ev := overMappingSpaceHomEquiv (Over.mk f) (Over.mk qO) T (𝟙 T)
+  let G : P ⊗ T ⟶ pullback qO p := pullback.lift ((d ▷ T) ≫ ev.val)
+      (fst P T ≫ a) (by
+        have w : ev.val ≫ qO = fst Triv T ≫ f := ev.property
+        rw [Category.assoc, w, ← Category.assoc, whiskerRight_fst, Category.assoc,
+          Category.assoc, pullback.condition])
+  let Gx : OtX ⊗ CX ⟶ pullback qO p :=
+    pullback.lift (fst OtX CX ≫ πO) (snd OtX CX ≫ πC) (by
+      rw [Category.assoc, pullback.condition, Category.assoc, pullback.condition,
+        ← Category.assoc, ← Category.assoc,
+        stdSimplex.isTerminalObj₀.hom_ext (fst OtX CX ≫ pullback.snd qO v)
+          (snd OtX CX ≫ pullback.snd p v)])
+  let αX : OtX ⊗ CX ⟶ CtX :=
+    pullback.lift (Gx ≫ α) (snd OtX CX ≫ pullback.snd p v) (by
+      dsimp only [Gx]
+      rw [Category.assoc, ← Category.assoc α qC p, hα, ← Category.assoc,
+          pullback.lift_snd, Category.assoc, pullback.condition, ← Category.assoc])
+  have hqXf : qX ≫ πC = πt ≫ qC := pullback.lift_fst _ _ _
+  have hqXs : qX ≫ pullback.snd p v = pullback.snd (qC ≫ p) v := pullback.lift_snd _ _ _
+  have hαXf : αX ≫ πt = Gx ≫ α := pullback.lift_fst _ _ _
+  have hαXs : αX ≫ pullback.snd (qC ≫ p) v = snd OtX CX ≫ pullback.snd p v :=
+    pullback.lift_snd _ _ _
+  have hGxs : Gx ≫ pullback.snd qO p = snd OtX CX ≫ πC := pullback.lift_snd _ _ _
+  have hαXq : αX ≫ qX = snd OtX CX := by
+    apply pullback.hom_ext
+    · change (αX ≫ qX) ≫ πC = _
+      rw [Category.assoc, hqXf, ← Category.assoc, hαXf, Category.assoc, hα, hGxs]
+    · change (αX ≫ qX) ≫ pullback.snd p v = _
+      rw [Category.assoc, hqXs, hαXs]
+  have hαX : ((β_ CX OtX).hom ≫ αX) ≫ qX = fst CX OtX ≫ 𝟙 CX := by
+    rw [Category.assoc, hαXq, braiding_hom_snd, Category.comp_id]
+  let θ : OtX ⟶ overMappingSpace (Over.mk (𝟙 CX)) (Over.mk qX) :=
+    (overMappingSpaceHomEquiv (Over.mk (𝟙 CX)) (Over.mk qX) OtX).symm
+      ⟨(β_ CX OtX).hom ≫ αX, hαX⟩
+  change categoricalEquivalences θ
+  let comp : T ⟶ overMappingSpace (Over.mk a) (Over.mk qC) :=
+    (overMappingSpaceHomEquiv (Over.mk a) (Over.mk qC) T).symm
+      ⟨G ≫ α, by
+        change (G ≫ α) ≫ qC = fst P T ≫ a
+        rw [Category.assoc, hα, pullback.lift_snd]⟩
+  change K ⟶ K' at Φ
+  change Φ ≫ (relativeAlgebraSubcomplex (p ≫ r) a qC).ι = η ≫ comp at hΦ
+  have topFamily : uncurry (Φ ≫ mapsOverInclusion a qC (IsOperadMap (a ≫ p ≫ r) (qC ≫ p ≫ r))) = (P ◁ η) ≫ G ≫ α := by
+    change uncurry (Φ ≫ (relativeAlgebraSubcomplex (p ≫ r) a qC).ι ≫ forget a qC) = _
+    rw [← Category.assoc, hΦ, Category.assoc, uncurry_natural_left]
+    exact congrArg ((P ◁ η) ≫ ·) (uncurry_forget a qC _)
+  have leftFamily : L ≫ πO = lift (SSet.const one) (𝟙 K) ≫ (Triv ◁ η) ≫ ev.val := by
+    rw [hL, comp_evalAtVertex]
+    change _ ≫ uncurry (η ≫ forget f qO) = _
+    rw [uncurry_natural_left]
+    rfl
+  have rightFamily :
+      uncurry ((Φ ≫ R) ≫ forget (𝟙 CX) qX) ≫ πt =
+        (j ▷ K) ≫ (P ◁ η) ≫ G ≫ α := by
+    rw [← uncurry_natural_right, Category.assoc, Category.assoc, hR, ← Category.assoc,
+      uncurry_pre_app, topFamily]
+  have bottomFamily :
+      uncurry ((L ≫ θ) ≫ forget (𝟙 CX) qX) ≫ πt =
+        (CX ◁ L) ≫ (β_ CX OtX).hom ≫ Gx ≫ α := by
+    rw [Category.assoc, uncurry_natural_left]
+    change ((CX ◁ L) ≫ uncurry (θ ≫ forget (𝟙 CX) qX)) ≫ πt = _
+    rw [uncurry_forget, Category.assoc, Category.assoc, hαXf]
+  have naturality : Φ ≫ R = L ≫ θ := by
+    apply (cancel_mono (forget (𝟙 CX) qX)).1
+    apply uncurry_injective
+    apply pullback.hom_ext
+    · rw [rightFamily, bottomFamily]
+      have jd : j ≫ d = (SSet.const one : CX ⟶ Triv) := sqj.w.trans (SSet.comp_const _ _)
+      have leg : (j ▷ K) ≫ (P ◁ η) ≫ (d ▷ T) =
+          snd CX K ≫ lift (SSet.const one) (𝟙 K) ≫ (Triv ◁ η) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp only [Category.assoc, whiskerRight_fst, whiskerLeft_fst_assoc, whiskerLeft_fst]
+          rw [whiskerRight_fst_assoc, jd, lift_fst, SSet.comp_const, SSet.comp_const]
+        · simp only [Category.assoc, whiskerRight_snd, whiskerLeft_snd,
+            lift_snd_assoc, Category.id_comp]
+          rw [whiskerRight_snd_assoc]
+      suffices w : (j ▷ K) ≫ (P ◁ η) ≫ G =
+          (CX ◁ L) ≫ (β_ CX OtX).hom ≫ Gx by
+        simpa only [Category.assoc] using congrArg (· ≫ α) w
+      apply pullback.hom_ext
+      · simp only [Category.assoc, G, Gx, pullback.lift_fst, braiding_hom_fst_assoc,
+          whiskerLeft_snd_assoc, leftFamily]
+        simpa only [Category.assoc] using congrArg (· ≫ ev.val) leg
+      · simp only [Category.assoc, G, Gx, pullback.lift_snd, braiding_hom_snd_assoc,
+          whiskerLeft_fst_assoc]
+        rw [whiskerRight_fst_assoc, hj]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  exact categoricalEquivalences.of_precomp L θ
+    (categoricalEquivalences.comp_mem _ _ eL₀ (MorphismProperty.of_isIso _ _))
+    (naturality ▸ categoricalEquivalences.comp_mem _ _ hΦe
+      (categoricalEquivalences.comp_mem _ _ eR₀ (MorphismProperty.of_isIso _ _)))
 
 end HABook
