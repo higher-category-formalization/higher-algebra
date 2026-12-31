@@ -1,6 +1,6 @@
 {
   "ref": "2.2.4.14",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.monoidalEnvelopeReflective",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.monoidalEnvelopeReflective",
   "implementation": "HigherToposTheory.IsFactorizationSystem.rightClassLocalization",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5997#issuecomment-8240490739",
+    "sha256": "b9b9e3f2b9d2f6dd777f256eed41cf4b8d3e02b646e77e6a4b21c35549f63126"
+  }
 }
