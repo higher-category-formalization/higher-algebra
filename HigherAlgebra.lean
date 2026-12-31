@@ -591,6 +591,7 @@ import HigherAlgebra.MarkedSimplicialSet.MarkedFibrations
 import HigherAlgebra.MarkedSimplicialSet.NaturalMarking
 import HigherAlgebra.MarkedSimplicialSet.PatternAnodyne
 import HigherAlgebra.MarkedSimplicialSet.PatternBaseChange
+import HigherAlgebra.MarkedSimplicialSet.PatternEquivalences
 import HigherAlgebra.MarkedSimplicialSet.ProductPattern
 import HigherAlgebra.MarkedSimplicialSet.RestrictedMarking
 import HigherAlgebra.MarkedSimplicialSet.SimplexMarking
@@ -603,6 +604,7 @@ import HigherAlgebra.ModelCategory.BifibrantNerve
 import HigherAlgebra.ModelCategory.DerivedAdjunction
 import HigherAlgebra.ModelCategory.DerivedImage
 import HigherAlgebra.ModelCategory.DerivedLocalization
+import HigherAlgebra.ModelCategory.FibrantComparisons
 import HigherAlgebra.ModelCategory.HomotopyPullbackSymmetry
 import HigherAlgebra.ModelCategory.QuillenCofibrantNerve
 import HigherAlgebra.ModelCategory.QuillenFibrantTest
@@ -681,6 +683,7 @@ import HigherAlgebra.Operad.AssociativeFiberOrders
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.BifibrantPreoperads
 import HigherAlgebra.Operad.Bifunctor
+import HigherAlgebra.Operad.Cartesian.AlgebraComparison
 import HigherAlgebra.Operad.Cartesian.Algebras
 import HigherAlgebra.Operad.Cartesian.CanonicalStructure
 import HigherAlgebra.Operad.Cartesian.CartesianCategories

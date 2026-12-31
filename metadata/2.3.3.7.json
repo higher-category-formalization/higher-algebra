@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.3.7",
+  "state": "reviewed",
+  "spec": "HASpec.approximationFactorizationIndependence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/859#issuecomment-8265045417",
+    "sha256": "077122c242c1b0cdf3fc25d10249dab84024a6eb3b701e840f5b1e3987b2a7f7"
+  }
+}

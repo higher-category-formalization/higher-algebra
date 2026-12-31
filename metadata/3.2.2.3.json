@@ -1,9 +1,16 @@
 {
   "ref": "3.2.2.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.relativeAlgebraRelativeLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/307#issuecomment-8190679365",
     "sha256": "aab2ff2b219f596d8ce3ba15babe34f5cc3f0c9c6f17c5dfe0b6af80e3893222"
+  },
+  "proof": "HABook.relativeAlgebraRelativeLimits",
+  "implementation": "HigherAlgebra.Quasicategory.isRelativeLimitDiagram_of_isPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6081#issuecomment-8247069671",
+    "sha256": "f49d7bae33b3aef01c6b571b7a82877d369439e9be0f3259981fff2e8beaeb72"
   }
 }
