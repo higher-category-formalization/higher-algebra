@@ -1,5 +1,9 @@
 {
   "ref": "4.6.2.13",
-  "state": "draft",
-  "spec": "HASpec.leftDualizableRestriction"
+  "state": "reviewed",
+  "spec": "HASpec.leftDualizableRestriction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5712#issuecomment-8257264678",
+    "sha256": "db0dbd86f49094afff8188b9c5bdf9f6a725a63fd66f1de7e2f765a2c8c47274"
+  }
 }
