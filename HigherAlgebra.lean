@@ -831,6 +831,7 @@ import HigherAlgebra.SimplicialCategory.Recognition
 import HigherAlgebra.SimplicialCategory.SimplicialObjectTensor
 import HigherAlgebra.SimplicialCategory.ThickeningFunctorEquiv
 import HigherAlgebra.SimplicialCategory.ThickeningPaths
+import HigherAlgebra.SimplicialCategory.TopologicalNerve
 import HigherAlgebra.SimplicialSet.ConePoint
 import HigherAlgebra.SimplicialSet.CotransitiveRelations
 import HigherAlgebra.SimplicialSet.Cube
@@ -1002,6 +1003,7 @@ import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Stable.TruncationSequence
 import HigherAlgebra.Stable.UniverseLift
 import HigherAlgebra.Topology.ConfigurationSpace
+import HigherAlgebra.Topology.RectilinearEmbeddings
 import HigherAlgebra.Topology.SortedTuples
 import HigherAlgebra.Triangulated.Axioms
 import HigherAlgebra.Triangulated.ColimitDetection
