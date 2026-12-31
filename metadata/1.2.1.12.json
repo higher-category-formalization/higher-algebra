@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.heartAbelian",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5152#issuecomment-8151549503",
     "sha256": "8bf14cc2c4eb462bfff134209d043d9ebfb803280663ff820fb72754d25476bb"
+  },
+  "proof": "HABook.heartAbelian",
+  "implementation": "HigherAlgebra.Stable.IsTStructure.nonempty_abelian_heart",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5423#issuecomment-8205554256",
+    "sha256": "4d3904d4e15ffd0f198d3eeafe3e96b7eac3762d2ae737d4bed6dd7d0396a271"
   }
 }

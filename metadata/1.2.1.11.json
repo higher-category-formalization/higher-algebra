@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Stable.IsTStructure.exists_isHomotopyObjectFunctor",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5409#issuecomment-8191403669",
-    "sha256": "85188632ec7cfec3146626ccbf1a761f32c22208c2f46c8e410e576ca4a20812"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "6b8a5308d5cb1a72ce64096f47f5f602cc6fd39859180ecc0a68b061e9198f47"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.4.9",
+  "state": "reviewed",
+  "spec": "HASpec.presentableStableCharacterization",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
+    "sha256": "e1c2c17f7efecbf5b06e68e47c6057cc0f64492bf20a1a311aaaed059cd5a6c4"
+  }
+}

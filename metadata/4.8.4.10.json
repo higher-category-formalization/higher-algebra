@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.4.10",
+  "state": "reviewed",
+  "spec": "HASpec.rightModuleForgetfulRelativeLeftAdjoint",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5720#issuecomment-8231220230",
+    "sha256": "74d3f7369771477c95e8cf2935c16b556005a889e2bef5a8246eb2e0d26b41ba"
+  }
+}

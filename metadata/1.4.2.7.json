@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.7",
+  "state": "reviewed",
+  "spec": "HASpec.finiteAndCompactSpaces",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5785#issuecomment-8209661266",
+    "sha256": "3d3f0e9ca011c1fde6b90d64d37f29e0459a6a3a458ccda65693c4aba7e63ec0"
+  }
+}

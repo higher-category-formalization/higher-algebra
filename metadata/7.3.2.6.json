@@ -1,0 +1,9 @@
+{
+  "ref": "7.3.2.6",
+  "state": "reviewed",
+  "spec": "HASpec.relativeLeftAdjointCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
+    "sha256": "4e348717c46e3b9b9cf817db1767d1bdb72facd2cd6da2a078bf3512a5ede12f"
+  }
+}

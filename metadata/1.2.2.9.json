@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.filteredObjectSpectralSequence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5210#issuecomment-8154557283",
     "sha256": "7bd06e8f5ecc87301aad474136d5a2e0df4932000d3eb811173d6fce34889c9a"
+  },
+  "proof": "HABook.filteredObjectSpectralSequence",
+  "implementation": "HigherAlgebra.GappedObjects.exists_isExtension",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5420#issuecomment-8225958181",
+    "sha256": "1e6c1b4ae69705c054a6ef04fc38e6e21dd8b8e87702f75dafbabb0a737af710"
   }
 }

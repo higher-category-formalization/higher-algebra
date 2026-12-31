@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.1.6",
+  "state": "verified",
+  "spec": "HASpec.pointedOperadTensorSquare",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5788#issuecomment-8210822759",
+    "sha256": "9cfa34d42bb52aea7c8159353d3a449e22555ae368e081c6b45c41abb92038a8"
+  },
+  "proof": "HABook.pointedOperadTensorSquare",
+  "implementation": "HigherAlgebra.Operad.exists_categoricalEquivalences_pointedOperadTensorSquare",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5908#issuecomment-8231212818",
+    "sha256": "81901c39f9672e654335551c42838ad19e0fb5c69c3d2e1a41b4434957f7b957"
+  }
+}

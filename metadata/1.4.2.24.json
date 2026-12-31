@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.24",
+  "state": "reviewed",
+  "spec": "HASpec.spectrumObjectsLoopTower",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
+    "sha256": "2d5a624ffd0253291a513ff7f6f78eecc384c3571b9278f80e84752e6de68a28"
+  }
+}

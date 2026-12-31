@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.18",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.truncatedColimitShift",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5195#issuecomment-8153129456",
     "sha256": "ad2f1fe809c1557906b18de44550c7a76aedffee81d83c4e6f1094e49f515ae8"
+  },
+  "proof": "HABook.truncatedColimitShift",
+  "implementation": "HigherAlgebra.Pointed.exists_homotopy_truncatedColimit",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5387#issuecomment-8207559471",
+    "sha256": "76278fe1bddcdfe01c65e4441031e72913c56a0699b88c65961d05e6bac4c335"
   }
 }

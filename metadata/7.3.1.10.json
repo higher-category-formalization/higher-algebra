@@ -1,0 +1,9 @@
+{
+  "ref": "7.3.1.10",
+  "state": "reviewed",
+  "spec": "HASpec.excisiveTangentBundle",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
+    "sha256": "1d588e4f17b459594ece4e1d701fa9807147711a028844f9dc0fdfffa65f4ae8"
+  }
+}
