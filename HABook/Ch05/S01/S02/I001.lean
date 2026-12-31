@@ -230,7 +230,8 @@ private theorem inert_smashMap {M N M' N' : FinitePointed.{u}}
           (g.toFun (some ⟨(finProdFinEquiv.symm
             (HASpec.LittleCubesBifunctorSpec.pair a b).down).2⟩)).map
               (HASpec.LittleCubesBifunctorSpec.pair u)) = some c
-        rw [HASpec.LittleCubesBifunctorSpec.pair, Equiv.symm_apply_apply]
+        dsimp only [HASpec.LittleCubesBifunctorSpec.pair]
+        rw [Equiv.symm_apply_apply]
         change (f.toFun (some a)).bind
           (fun u ↦ (g.toFun (some b)).map (HASpec.LittleCubesBifunctorSpec.pair u)) = some c
         rw [hx, hy]
@@ -504,7 +505,9 @@ private theorem exists_path_to_idInertRect (m : ℕ) (e : (Δ[1] : SSet.{u}) ⟶
     have h1 : (toNerve (singularToDiscrete (tForget.{u} m))).app (op ⦋1⦌) e'.edge =
         ComposableArrows.mk₁ h := by
       have hy := congrArg SSet.yonedaEquiv he
-      rw [SSet.yonedaEquiv_comp, proj, topologicalToNerve_eq_toNerve (tForget.{u} m)] at hy
+      rw [SSet.yonedaEquiv_comp] at hy
+      dsimp only [proj] at hy
+      rw [topologicalToNerve_eq_toNerve (tForget.{u} m)] at hy
       exact hy
     have h2 : ComposableArrows.mk₁ (baseMap (singularToDiscrete (tForget.{u} m)) (edgeMap e')) =
         ComposableArrows.mk₁ h := by
