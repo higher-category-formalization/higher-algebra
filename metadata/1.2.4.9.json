@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.4.9",
+  "state": "reviewed",
+  "spec": "HASpec.semisimplicialSpectralSequence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5697#issuecomment-8191959313",
+    "sha256": "d8b49955d63e2c228d80badbe08c234449e290b5560432c6bc06ef964be6b982"
+  }
+}
