@@ -1,0 +1,9 @@
+{
+  "ref": "7.1.3.5",
+  "state": "reviewed",
+  "spec": "HASpec.algebrasOverRingSpectrum",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5718#issuecomment-8227616752",
+    "sha256": "d9db62579ae51f3121f10bd0151a6fa2e99a283ec024e0ce5ea5295ddc6c0058"
+  }
+}

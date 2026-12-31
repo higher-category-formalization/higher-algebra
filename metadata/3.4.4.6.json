@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.4.6",
+  "state": "reviewed",
+  "spec": "HASpec.moduleKappaSmallColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/353#issuecomment-8194254660",
+    "sha256": "373499d99ff2cda8e5eee5b27c3458a2024e13cb59c028b3451082bfd3296802"
+  }
+}

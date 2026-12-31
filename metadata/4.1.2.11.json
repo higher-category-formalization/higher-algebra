@@ -1,0 +1,9 @@
+{
+  "ref": "4.1.2.11",
+  "state": "reviewed",
+  "spec": "HASpec.cutIsApproximation",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
+    "sha256": "ef03da64487161f77352ae370b455178ff4b38c8ab4a070d1f893aad58485ef7"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.5.2",
+  "state": "reviewed",
+  "spec": "HASpec.cosimplicialTotalizationMonadic",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8242318382",
+    "sha256": "541d92154c8efd81b05c7e66a676da7a138c08b799b955ae244fb70070677779"
+  }
+}

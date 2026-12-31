@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.4.1",
+  "state": "reviewed",
+  "spec": "HASpec.presentableOMonoidal",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/353#issuecomment-8194254660",
+    "sha256": "0487cfbf20b8d58d513b922905c2a76c64ef294cc0a593ae95bb525e08048560"
+  }
+}
