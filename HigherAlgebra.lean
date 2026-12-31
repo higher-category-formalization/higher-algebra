@@ -257,10 +257,13 @@ import HigherAlgebra.Excision.NExcisive.ApproximationValues
 import HigherAlgebra.Excision.NExcisive.CartesianReplacement
 import HigherAlgebra.Excision.NExcisive.FunctorCubes
 import HigherAlgebra.Excision.NExcisive.JoinCubes
+import HigherAlgebra.Excision.NExcisive.SequentialPostcomposition
 import HigherAlgebra.Excision.NExcisive.TransfiniteApproximation
+import HigherAlgebra.Excision.NExcisive.TransfiniteExcision
 import HigherAlgebra.Excision.PointedFiniteLimits
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
+import HigherAlgebra.Excision.ReducedExcisiveReflector
 import HigherAlgebra.Excision.Reduction
 import HigherAlgebra.Excision.Reflective
 import HigherAlgebra.Excision.RightExact
@@ -269,6 +272,7 @@ import HigherAlgebra.Excision.StableReducedExcisive
 import HigherAlgebra.FactorizationSystems.Basic
 import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.CorepresentableLifting
+import HigherAlgebra.FactorizationSystems.FinalFactorization
 import HigherAlgebra.FactorizationSystems.Nerve
 import HigherAlgebra.Fibrations.ArrowTargetTransport
 import HigherAlgebra.Fibrations.AssociatedFunctor
@@ -551,6 +555,7 @@ import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.MarkedReplacement
 import HigherAlgebra.Localization.OvercategoryCriterion
+import HigherAlgebra.Localization.PointwiseReflections
 import HigherAlgebra.Localization.PresheafRestriction
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
@@ -644,6 +649,7 @@ import HigherAlgebra.Nerve.HomotopyDiagram
 import HigherAlgebra.Nerve.IntegerSpine
 import HigherAlgebra.Nerve.Integers
 import HigherAlgebra.Nerve.IntegersReflection
+import HigherAlgebra.Nerve.InterleavedColimits
 import HigherAlgebra.Nerve.InterleavedOrder
 import HigherAlgebra.Nerve.KanExtensionRestriction
 import HigherAlgebra.Nerve.LinearOrderPairing
@@ -668,6 +674,7 @@ import HigherAlgebra.Operad.AlgebraLimits.InertRecognition
 import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.Operad.AlgebraLimits.Restriction
 import HigherAlgebra.Operad.AlgebraLimits.VertexExtension
+import HigherAlgebra.Operad.ApproximationMonoids
 import HigherAlgebra.Operad.Assembly
 import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.AssociativeFiberOrders
@@ -961,6 +968,7 @@ import HigherAlgebra.Quasicategories.TruncatedKanComplexes
 import HigherAlgebra.Quasicategories.TwistedArrow
 import HigherAlgebra.Quasicategories.TwistedArrowConstruction
 import HigherAlgebra.Quasicategories.TwistedArrowRepresentability
+import HigherAlgebra.Quasicategories.TwoSidedSliceLift
 import HigherAlgebra.Quasicategories.UniversalArrows
 import HigherAlgebra.Quasicategory.AdjunctionContractibility
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
@@ -1085,6 +1093,7 @@ import HigherAlgebra.Quasicategory.RelativeLimitExponent
 import HigherAlgebra.Quasicategory.RelativeLimitExtension
 import HigherAlgebra.Quasicategory.RelativeLimitFamilies
 import HigherAlgebra.Quasicategory.RelativeLimitFiber
+import HigherAlgebra.Quasicategory.RelativeLimitFinality
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherAlgebra.Quasicategory.RelativeLimitProductCones
 import HigherAlgebra.Quasicategory.RelativeLimitReflection
