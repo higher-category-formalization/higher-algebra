@@ -1,9 +1,12 @@
 {
   "ref": "1.3.5.18",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.dgNerveChainComplexTStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/300#issuecomment-8190191586",
     "sha256": "1ca3876d6232e14f1b29db4ce3f4615c402b9f0a7c9a3a934f16e0a6f9053ff7"
-  }
+  },
+  "proof": "HABook.dgNerveChainComplexTStructure",
+  "implementation": "HigherAlgebra.GrothendieckAbelian.quasicategory_and_isStable_and_isTStructure_of_chainComplexes",
+  "mode": "derived"
 }
