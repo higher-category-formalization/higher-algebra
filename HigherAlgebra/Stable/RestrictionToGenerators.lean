@@ -4,6 +4,7 @@ public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.RightTExactRestriction
 import HigherAlgebra.Limits.ColimitPreservation
+import HigherAlgebra.Quasicategory.FunctorSubcategories
 import HigherAlgebra.Stable.LeftCompleteRealizations
 import HigherToposTheory.Chapter6.LocalicLeftRestrictionInputs
 import HigherToposTheory.Chapter7.EilenbergMacLaneDelooping
@@ -33,22 +34,10 @@ universe u
 
 namespace HigherAlgebra.Stable
 
-/-- The quasicategory of functors that preserve colimits of shape `K`. -/
-@[expose] def colimitPreservingFunctors (K B E : SSet.{u}) : ((ihom B).obj E).Subcomplex :=
-  fullSubcategory _ fun X ↦ PreservesColimitsOfShape K (functorOfObject X)
-
 /-- The quasicategory of functors that preserve finite coproducts. -/
 @[expose] def coproductPreservingFunctors (B E : SSet.{u}) : ((ihom B).obj E).Subcomplex :=
   fullSubcategory _ fun X ↦
     ∀ (J : Type u) [Finite J], PreservesColimitsOfShape (nerve (Discrete J)) (functorOfObject X)
-
-/-- Restriction along `j` sends a functor `F` to `j ≫ F`. -/
-private theorem functorOfObject_pre_app {B K E : SSet.{u}} (j : B ⟶ K) (X : ((ihom K).obj E) _⦋0⦌) :
-    functorOfObject (mk (((pre j).app E).app (op ⦋0⦌) X)) = j ≫ functorOfObject (mk X) := by
-  have h {T : SSet.{u}} (F : T ⟶ E) :
-      functorOfObject (mk (SSet.functionSpaceVertexEquiv T E F)) = F := Equiv.symm_apply_apply _ _
-  obtain ⟨F, rfl⟩ := (SSet.functionSpaceVertexEquiv K E).surjective X
-  rw [SSet.functionSpaceVertexEquiv_pre, h, h]
 
 /-- Let `Φ : X ⟶ Y` be an equivalence on the full subcategory on `R`, and let `A ≤ R`. Suppose that
 an object `x` of `R` lies in `A` exactly when `Φ x` lies in `T`. Then `Φ` restricts to an
@@ -114,8 +103,9 @@ theorem IsTStructure.exists_categoricalEquivalences_coproductPreservingFunctors 
     (hb : ∀ x : C _⦋0⦌, ∃ n : ℤ, shift P n (mk x)) (hQ : IsLeftComplete Q)
     (hQ' : IsLeftComplete Q') {B : SSet.{u}} (j : B ⟶ (fullSubcategory C P : SSet.{u}))
     (hj : SSet.categoricalEquivalences
-      ((colimitPreservingFunctors simplicialObjectShape (fullSubcategory C P)
-        (fullSubcategory D P')).ι ≫ (pre j).app (fullSubcategory D P' : SSet.{u})))
+      ((fullSubcategory ((ihom (fullSubcategory C P : SSet.{u})).obj
+        (fullSubcategory D P' : SSet.{u})) fun F ↦
+          PreservesColimitsOfShape simplicialObjectShape (functorOfObject F)).ι ≫ (pre j).app _))
     (hj' : ∀ F : (fullSubcategory C P : SSet.{u}) ⟶ (fullSubcategory D P' : SSet.{u}),
       PreservesColimitsOfShape simplicialObjectShape F →
         ((∀ (J : Type u) [Finite J], PreservesColimitsOfShape (nerve (Discrete J)) F) ↔
@@ -140,7 +130,9 @@ theorem IsTStructure.exists_categoricalEquivalences_coproductPreservingFunctors 
       r ≫ (coproductPreservingFunctors B (fullSubcategory D P')).ι =
         (rightExactFunctors P P').ι ≫ (pre j).app _ ∧ SSet.categoricalEquivalences r :=
     exists_categoricalEquivalences_fullSubcategory (fun X hX ↦ ((key _).1 hX).2) hj fun X hX ↦ by
-      rw [functorOfObject_pre_app, ← hj' _ hX, key]
+      have e : functorOfObject (mk (((pre j).app _).app (op ⦋0⦌) X)) = j ≫ functorOfObject (mk X) :=
+        Quasicategory.functionSpaceVertexEquiv_symm_pre j X
+      rw [e, ← hj' _ hX, key]
       exact and_iff_left hX
   refine ⟨θ ≫ r, ?_, SSet.categoricalEquivalences.comp_mem _ _ hθe hre⟩
   rw [Category.assoc, reassoc_of% hr, ← NatTrans.naturality, reassoc_of% hθ, pre_map,
