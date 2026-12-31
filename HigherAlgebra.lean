@@ -273,6 +273,7 @@ import HigherAlgebra.Excision.RightExact
 import HigherAlgebra.Excision.StableCubes
 import HigherAlgebra.Excision.StableReducedExcisive
 import HigherAlgebra.FactorizationSystems.Basic
+import HigherAlgebra.FactorizationSystems.CartesianLift
 import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.CorepresentableLifting
 import HigherAlgebra.FactorizationSystems.FinalFactorization
@@ -361,6 +362,7 @@ import HigherAlgebra.FinitePointed.SmashLaws
 import HigherAlgebra.FinitePointed.Square
 import HigherAlgebra.FinitePointed.SubsetReflection
 import HigherAlgebra.FinitePointed.Triangles
+import HigherAlgebra.FinitePointed.UnaryFiber
 import HigherAlgebra.FinitePointed.UniqueLifting
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.FiniteSpaces.Colimits
@@ -679,6 +681,7 @@ import HigherAlgebra.Operad.AlgebraLimits.InertRecognition
 import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.Operad.AlgebraLimits.Restriction
 import HigherAlgebra.Operad.AlgebraLimits.VertexExtension
+import HigherAlgebra.Operad.Approximation
 import HigherAlgebra.Operad.ApproximationMonoidReplacement
 import HigherAlgebra.Operad.ApproximationMonoidRestriction
 import HigherAlgebra.Operad.ApproximationMonoids
