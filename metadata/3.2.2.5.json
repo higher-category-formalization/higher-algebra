@@ -1,9 +1,16 @@
 {
   "ref": "3.2.2.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.relativeAlgebraLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/307#issuecomment-8190679365",
     "sha256": "1e39ffd4b08589a6a2beb269f2ddfddcffe901f78e41a1f096485c1293ff2958"
+  },
+  "proof": "HABook.relativeAlgebraLimits",
+  "implementation": "HigherToposTheory.exists_isLimitDiagram_pi",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6086#issuecomment-8247633550",
+    "sha256": "50bde551e048a2b304640c2e15b668f7a1c630746d6d6f5155c11e106102a9b3"
   }
 }
