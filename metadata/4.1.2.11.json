@@ -1,9 +1,12 @@
 {
   "ref": "4.1.2.11",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.cutIsApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
     "sha256": "ef03da64487161f77352ae370b455178ff4b38c8ab4a070d1f893aad58485ef7"
-  }
+  },
+  "proof": "HABook.cutIsApproximation",
+  "implementation": "HigherToposTheory.isCartesianEdge_nerveMap_iff_isStronglyCartesian",
+  "mode": "derived"
 }
