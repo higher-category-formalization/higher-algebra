@@ -23,7 +23,7 @@ theorem localizationInvertsMorphisms : HASpec.localizationInvertsMorphisms.{u} :
   have hW : (fun ⦃x y : C _⦋0⦌⦄ (e : C.Edge x y) ↦ SSet.yonedaEquiv.symm e.edge ∈ W) =
       fun _ _ e ↦ IsIso (SSet.HomotopyCategory.homMk (e.map L)) := by
     funext x y e
-    exact propext (isEquivalenceEdge_comp_iff e L)
+    exact propext (isEquivalenceEdge_yonedaEquiv_symm_comp_iff e L)
   refine ⟨isLocalizationAt_mem_iff.1 ?_, fun D _ f hf ↦ ?_⟩
   · rw [hW]
     exact (isLocalizationFunctor_of_leftAdjoint_fullSubcategory P h).isLocalizationAt

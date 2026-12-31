@@ -6,8 +6,7 @@ public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.MarkedReplacement
-import HigherToposTheory.Chapter3.CartesianEquivalenceCharacterization
-import HigherToposTheory.Chapter3.CartesianFibrantCharacterization
+import HigherAlgebra.ModelCategory.ReplacementNerves
 import HigherToposTheory.Chapter3.LeftConeCartesianRestriction
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.LocalizationAtMorphismsAdjoint
@@ -28,14 +27,14 @@ with the functors from `C` to `E` that invert the collection. This file proves t
   homotopic to `f'` is a categorical equivalence, and any two such functors are homotopic.
 * A localization followed by a categorical equivalence is again a localization.
 * Mark the edges in `W` and the degenerate edges of `C`. Every fibrant replacement of this marked
-  simplicial set over the point is a localization of `C` at `W`. For the proof, compare the given
-  replacement with a marked anodyne one: the two differ by a Cartesian equivalence between fibrant
-  objects over the point, and such a map is a categorical equivalence.
+  simplicial set over the point is a localization of `C` at `W`. For the proof, the given
+  replacement is compared with a marked anodyne one, which is known to be a localization. Two
+  fibrant replacements over the point differ by a categorical equivalence.
 -/
 
 public section
 
-open CategoryTheory Limits MonoidalClosed SSet HigherToposTheory HigherToposTheory.MarkedSSet
+open CategoryTheory MonoidalClosed SSet HigherToposTheory HigherToposTheory.MarkedSSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -49,7 +48,8 @@ variable {C D D' E : SSet.{u}}
 
 /-- An edge is carried to an equivalence by `F` if and only if the map from `Δ[1]` that classifies
 it is. -/
-theorem isEquivalenceEdge_comp_iff [E.Quasicategory] {x y : C _⦋0⦌} (e : C.Edge x y) (F : C ⟶ E) :
+theorem isEquivalenceEdge_yonedaEquiv_symm_comp_iff [E.Quasicategory] {x y : C _⦋0⦌}
+    (e : C.Edge x y) (F : C ⟶ E) :
     IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge ≫ F) ↔
       IsIso (HomotopyCategory.homMk (e.map F)) := by
   rw [yonedaEquiv_symm_comp, ← Edge.map_edge]
@@ -60,9 +60,10 @@ each member of `W` to an equivalence. -/
 theorem invertsMorphisms_mem_iff [E.Quasicategory] {W : Set ((Δ[1] : SSet.{u}) ⟶ C)} {F : C ⟶ E} :
     InvertsMorphisms (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ W) F ↔
       ∀ w ∈ W, IsEquivalenceEdge (w ≫ F) := by
-  refine ⟨fun h w hw ↦ ?_, fun h _ _ e he ↦ (isEquivalenceEdge_comp_iff e F).1 (h _ he)⟩
+  refine ⟨fun h w hw ↦ ?_, fun h _ _ e he ↦
+    (isEquivalenceEdge_yonedaEquiv_symm_comp_iff e F).1 (h _ he)⟩
   obtain ⟨v, rfl⟩ := SSet.yonedaEquiv.symm.surjective w
-  exact (isEquivalenceEdge_comp_iff (Edge.mk' v) F).2 (h (Edge.mk' v) hw)
+  exact (isEquivalenceEdge_yonedaEquiv_symm_comp_iff (Edge.mk' v) F).2 (h (Edge.mk' v) hw)
 
 /-- A functor is a localization at the edges classified by a set `W` of maps `Δ[1] ⟶ C` if and only
 if, for every quasicategory `E`, precomposition with it is fully faithful and its essential image
@@ -125,32 +126,6 @@ end Uniqueness
 
 /-! ### Fibrant replacements of marked simplicial sets -/
 
-/-- Over the point, a Cartesian equivalence between fibrant objects is a categorical equivalence of
-the underlying simplicial sets. -/
-theorem categoricalEquivalences_of_isCartesianFibrant {X Y : MarkedSSetOver (Δ[0] : SSet.{u})}
-    (hX : IsCartesianFibrant X) (hY : IsCartesianFibrant Y) {k : X ⟶ Y}
-    (hk : IsCartesianEquivalence k) : categoricalEquivalences k.left.hom := by
-  obtain ⟨_, p, hp, ⟨a⟩⟩ := (isCartesianFibrant_iff_exists_iso_natural X).1 hX
-  obtain ⟨_, q, hq, ⟨b⟩⟩ := (isCartesianFibrant_iff_exists_iso_natural Y).1 hY
-  let P := categoricalEquivalences.{u}
-  let Q := cartesianEquivalences (Δ[0] : SSet.{u})
-  let U := Over.forget (sharp.obj (Δ[0] : SSet.{u})) ⋙ MarkedSSet.forget
-  let l := a.inv ≫ k ≫ b.hom
-  have hl : IsCartesianEquivalence l := Q.comp_mem _ _ (isCartesianEquivalence_of_isIso _)
-    (Q.comp_mem _ _ hk (isCartesianEquivalence_of_isIso _))
-  let s := 𝟙 (Δ[0] : SSet.{u})
-  have hs {T : SSet.{u}} (r : T ⟶ Δ[0]) : P (pullback.fst r s) :=
-    P.of_isIso (pullback.fst r (𝟙 _))
-  let w : l.left.hom ≫ q = p := congrArg Hom.hom (Over.w l)
-  -- The point has only one vertex, and the fiber over it is the whole simplicial set.
-  have h := ((cartesianEquivalence_tfae hp hq l).out 1 3).1 hl
-  have hl' : P (U.map l) := P.of_precomp (pullback.fst p s) _ (hs p)
-    (baseChangeMap_fst w s ▸ P.comp_mem _ _
-      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1 (h s)) (hs q))
-  rw [U.map_comp, U.map_comp] at hl'
-  exact P.of_postcomp _ _ (P.of_isIso (U.map b.hom))
-    (P.of_precomp (U.map a.inv) _ (P.of_isIso _) hl')
-
 /-- Mark the edges in `W` and the degenerate edges of `C`. A Cartesian equivalence over the point
 from this marked simplicial set to a fibrant object `X` is a localization of `C` at `W`, and the
 underlying simplicial set of `X` is a quasicategory. -/
@@ -168,10 +143,12 @@ theorem isLocalizationAt_of_isCartesianFibrant {W : Set ((Δ[1] : SSet.{u}) ⟶ 
   obtain ⟨D, p, hp, j, hj⟩ := exists_markedAnodyne_to_natural (overPointFunctor.obj (ofEdges C W))
   have : D.Quasicategory := this (.mk (natural p hp) p) hp
   obtain rfl := stdSimplex.isTerminalObj₀.hom_ext p (stdSimplex.isTerminalObj₀.from D)
-  have hjc := isCartesianEquivalence_of_markedAnodyne j hj
-  obtain ⟨k, rfl⟩ := hX j (markedAnodyne_le_cofibrations _ hj) hjc i
-  have hk := categoricalEquivalences_of_isCartesianFibrant (isCartesianFibrant_natural _ hp) hX
-    ((cartesianEquivalences _).of_precomp j k hjc hi)
+  have hj' := isCartesianEquivalence_of_markedAnodyne j hj
+  obtain ⟨k, rfl⟩ := hX j (markedAnodyne_le_cofibrations _ hj) hj' i
+  have hk := ModelCategory.categoricalEquivalence_replacementComparison (𝟙 (ofEdges C W))
+    (isCartesianEquivalence_of_isIso _) j (j ≫ k) hj' hi (rlp_markedAnodyne_naturalHom hp)
+    hX.rlp_markedAnodyne k
+    ((congrArg (· ≫ j ≫ k) (overPointFunctor.map_id _)).trans (Category.id_comp _))
   have hW : {s | ∃ (x y : C _⦋0⦌) (e : C.Edge x y),
       SSet.yonedaEquiv.symm e.edge ∈ W ∧ SSet.yonedaEquiv.symm e.edge = s} = W := by
     ext s
@@ -182,6 +159,7 @@ theorem isLocalizationAt_of_isCartesianFibrant {W : Set ((Δ[1] : SSet.{u}) ⟶ 
     (D := D)
   rw [hW] at hl
   exact isLocalizationAt_comp_of_categoricalEquivalences (D := D)
-    (D' := X.left.obj) (hl j hj) hk
+    (D' := X.left.obj) (hl j hj)
+    ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1 hk)
 
 end HigherAlgebra.Localization
