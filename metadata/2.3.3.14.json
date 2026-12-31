@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.3.14",
+  "state": "reviewed",
+  "spec": "HASpec.weakApproximationIffTupleEquivalences",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/838#issuecomment-8263203465",
+    "sha256": "b635fcf6bf1ffe1d92ed70c7a445c12cae7ce11e95e411c9d7ee3e77a7c09a21"
+  }
+}
