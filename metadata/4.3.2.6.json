@@ -1,0 +1,9 @@
+{
+  "ref": "4.3.2.6",
+  "state": "reviewed",
+  "spec": "HASpec.leftModuleOperadAlgebraFiber",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
+    "sha256": "eba2f9f4e505d860f697e8547dd01ec04520be6abd75ffe2fbbc673412f66541"
+  }
+}
