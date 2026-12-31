@@ -1,0 +1,9 @@
+{
+  "ref": "5.1.2.1",
+  "state": "reviewed",
+  "spec": "HASpec.littleCubesBifunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5709#issuecomment-8232687414",
+    "sha256": "7a352b23bf99f8bf277397144338006b791b061c2e3211986d5b686dd8902bfc"
+  }
+}

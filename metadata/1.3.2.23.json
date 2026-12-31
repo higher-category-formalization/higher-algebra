@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.23",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanWeakEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5182#issuecomment-8152185174",
     "sha256": "88e215b167de3a25ea81b4e3a78c388f5c4247c383623eafec7210a6a1dead79"
+  },
+  "proof": "HABook.doldKanWeakEquivalence",
+  "implementation": "HigherAlgebra.DoldKan.isGeometricEquivalence_enrichedFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5430#issuecomment-8226238053",
+    "sha256": "67ba1e724e78584b569c53b8ddd5055f06ded913394d787e174895b129a42813"
   }
 }

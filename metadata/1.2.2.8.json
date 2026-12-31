@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.firstPageComplex",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5188#issuecomment-8152025006",
     "sha256": "0e69a06375dd6314d3989ad92f71acc4a5a48f390c4472caa4e994d0ee826767"
+  },
+  "proof": "HABook.firstPageComplex",
+  "implementation": "CategoryTheory.Triangulated.SpectralObject.exists_firstPageIso",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5433#issuecomment-8225433074",
+    "sha256": "55441875847748d1584ae62a390d77230d27e581747358bb6f73b37b4e454684"
   }
 }

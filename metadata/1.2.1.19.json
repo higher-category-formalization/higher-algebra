@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.19",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftCompleteCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5164#issuecomment-8155025709",
     "sha256": "c09c6c6bc07761150054a5596ab2f76227c9064fff5a0241aaa960ac0a35b0d9"
+  },
+  "proof": "HABook.leftCompleteCriterion",
+  "implementation": "HigherAlgebra.Stable.IsTStructure.isLeftComplete_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5450#issuecomment-8228314574",
+    "sha256": "4c72d1646f979ab6621f0b1bfba13dfb534cea5974ce78446fd7e9b148a6ca84"
   }
 }

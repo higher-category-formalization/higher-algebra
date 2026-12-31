@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.4.1",
+  "state": "reviewed",
+  "spec": "HASpec.linearFunctorsFromRightModules",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5720#issuecomment-8231220230",
+    "sha256": "504de9d93276ab8070bb5c2a7c3bcbb43b3af05fd6822ea6a921813b2f13d7ba"
+  }
+}

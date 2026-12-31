@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.5.10",
+  "state": "reviewed",
+  "spec": "HASpec.boundedGrothendieckDerived",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/291#issuecomment-8189675542",
+    "sha256": "291d7bdca6ecedf7090dffa0e6cad7a7004f058d30632fa7232b994ab67086e9"
+  }
+}
