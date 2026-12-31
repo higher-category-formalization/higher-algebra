@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.approximationImpliesWeakApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/859#issuecomment-8265045417",
     "sha256": "2a8c9c9052e28fc5ed54614fac42fd5e888d3b8f40852e99f3a433512fd697de"
+  },
+  "proof": "HABook.approximationImpliesWeakApproximation",
+  "implementation": "HigherAlgebra.Operad.HasActiveCartesianLifts.hasContractibleInertFactorizations",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/878#issuecomment-8266282304",
+    "sha256": "a2dabb769766d71941b388a1ac1eeb9b5bc1977b6b7c8e1cf511859caf412e44"
   }
 }
