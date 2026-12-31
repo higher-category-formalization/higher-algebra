@@ -1,9 +1,12 @@
 {
   "ref": "4.1.1.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.closedMonoidalCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/310#issuecomment-8190924771",
     "sha256": "d0bbb0262b8aac45ccfb47f148f07cfa2ee3f22b469e3f00016e1e6a3ba120d8"
-  }
+  },
+  "proof": "HABook.closedMonoidalCategory",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.exists_isTensorFunctor",
+  "mode": "derived"
 }
