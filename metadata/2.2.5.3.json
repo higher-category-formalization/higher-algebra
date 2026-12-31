@@ -1,0 +1,16 @@
+{
+  "ref": "2.2.5.3",
+  "state": "verified",
+  "spec": "HASpec.operadBifunctorsAndTensorProduct",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5791#issuecomment-8228656121",
+    "sha256": "f08236d131498d8ef00af7bd4d7669717d8eb9096783238f91717ae0062f0849"
+  },
+  "proof": "HABook.operadBifunctorsAndTensorProduct",
+  "implementation": "HigherAlgebra.Operad.IsOperadBifunctor.existsUnique_precomp",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5913#issuecomment-8231205038",
+    "sha256": "d8a48f11f8d795b2f6ae0908e8157c46e865a1773f92afc137acd454a66e4871"
+  }
+}

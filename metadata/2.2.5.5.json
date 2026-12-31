@@ -1,0 +1,16 @@
+{
+  "ref": "2.2.5.5",
+  "state": "verified",
+  "spec": "HASpec.preoperadSmashAndTensorProduct",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5797#issuecomment-8211047661",
+    "sha256": "a3e9f64d803359d5c5f4e1283c0f1b5ae0cc1b98619e93bbf7c5a4889cbb3b6a"
+  },
+  "proof": "HABook.preoperadSmashAndTensorProduct",
+  "implementation": "HigherAlgebra.Operad.preoperadSmash_tensorProduct_characterization",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5918#issuecomment-8232729759",
+    "sha256": "b2acf96ade0ff908ae1f8e7d5ef986ee29de9fd09d3aaeb97e2ad951d920117f"
+  }
+}

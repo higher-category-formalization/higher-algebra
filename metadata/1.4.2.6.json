@@ -1,9 +1,16 @@
 {
   "ref": "1.4.2.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.finiteSpacesUniversalProperty",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5529#issuecomment-8180161765",
     "sha256": "f1e53fc8d7774cddc29dafcc3493e57ef78f0fd78eb1b5fa5fe357ad47cae004"
+  },
+  "proof": "HABook.finiteSpacesUniversalProperty",
+  "implementation": "HigherAlgebra.FiniteSpaces.isCategoricalEquivalence_evalAtPoint_rightExact",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5658#issuecomment-8235812190",
+    "sha256": "7dfd559dc39ce15654f051af69c0a0c6a1852cb056b70c6fde92e4e726d90b9c"
   }
 }

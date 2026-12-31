@@ -1,0 +1,16 @@
+{
+  "ref": "2.2.4.1",
+  "state": "verified",
+  "spec": "HASpec.monoidalEnvelope",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
+    "sha256": "2de72307bcef6effb288b048c7b7d20f6a461c93699637ccf46848369aa00062"
+  },
+  "proof": "HABook.monoidalEnvelope",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isFactorizationSystem",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5990#issuecomment-8240261951",
+    "sha256": "1a029892929306f8acef0603f334c1a1b06b08789545b74d22763e060f3fdf87"
+  }
+}

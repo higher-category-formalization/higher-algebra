@@ -1,9 +1,16 @@
 {
   "ref": "2.3.1.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.unitalOperadLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5796#issuecomment-8211046717",
     "sha256": "b06541cbd01a6ac10be58e2da18529ac02b8937f7e80244b442cc739e1aef0e8"
+  },
+  "proof": "HABook.unitalOperadLocalization",
+  "implementation": "HigherAlgebra.Operad.unitalOperadLocalization_of_modelCategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5941#issuecomment-8238605456",
+    "sha256": "57dbe79b6574088678590e3f5e3463fda58fcb752392d9975d1a8fb40ff76754"
   }
 }

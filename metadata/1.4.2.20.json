@@ -1,9 +1,16 @@
 {
   "ref": "1.4.2.20",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.shiftedSpectrumEvaluation",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5748#issuecomment-8198825100",
     "sha256": "9d6d571cff6808636390215e96cb336b28e85526f91a672a9bad5f1dd350f945"
+  },
+  "proof": "HABook.shiftedSpectrumEvaluation",
+  "implementation": "HigherAlgebra.Spectra.areHomotopic_shiftedOmegaInfinity_evalAtVertex",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5938#issuecomment-8234952767",
+    "sha256": "08da5ef27053e65087140f588250401bb83777f1f558c156736f518889e0a121"
   }
 }

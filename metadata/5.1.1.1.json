@@ -1,0 +1,9 @@
+{
+  "ref": "5.1.1.1",
+  "state": "reviewed",
+  "spec": "HASpec.littleCubesCoherent",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
+    "sha256": "36589dbecb09945f5fa73952d8ed8537b3d8883d8085639e5102bc2858026505"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "5.1.2.12",
+  "state": "reviewed",
+  "spec": "HASpec.littleCubesWreathPreoperadEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5709#issuecomment-8232687414",
+    "sha256": "66bc799a0da4c803f179a09ce9ab9d7b805aded766c80eb3c73c152f9082d2e4"
+  }
+}
