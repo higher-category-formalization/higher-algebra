@@ -1,5 +1,9 @@
 {
   "ref": "2.3.3.15",
-  "state": "draft",
-  "spec": "HASpec.tupleComparisonKan"
+  "state": "reviewed",
+  "spec": "HASpec.tupleComparisonKan",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/872#issuecomment-8265907683",
+    "sha256": "c1e3cdd27c6b9eeea33bd42c1085eee723082bf28671eeefdea493b807d8e8ed"
+  }
 }
