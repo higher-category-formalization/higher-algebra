@@ -5,6 +5,29 @@ import HigherToposTheory.Chapter4.PointwiseKanExtensionRelativeCells
 import LeanFormalizations.Quasicategories.PrefixPointJoinHornPushout
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 
+import HigherAlgebra.FinitePointed.Active
+import HigherToposTheory.Chapter2.OuterHornCategoricalEquivalence
+import HigherToposTheory.Chapter4.GeneralLeftExtension
+import HigherToposTheory.Chapter2.PrismEdgeAndAttachment
+import HigherToposTheory.Chapter4.RelativeColimitBaseChange
+import LeanFormalizations.Quasicategories.InitialObjects
+import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
+import LeanFormalizations.Quasicategories.CocartesianInverseEdges
+import LeanFormalizations.Quasicategories.RightHornTerminalPrism
+import all LeanFormalizations.Quasicategories.FilteredRightFibrationInitialFiber
+import all HigherToposTheory.Chapter2.EquivalencePrismStages
+import all HigherToposTheory.Chapter2.CocartesianEdges
+import all HigherToposTheory.Chapter2.EquivalenceCylinderExtension
+import all HigherToposTheory.Chapter2.HomotopySubcategories
+import all LeanFormalizations.Quasicategories.InitialPrismFiberLift
+
+open CategoryTheory CartesianMonoidalCategory MonoidalCategory SSet
+open LeanFormalizations.Quasicategories
+  (opBoundaryIso opBoundaryIso_hom_ι boundaryFirstVertex opEdgeMap
+    existsUnique_standardCylinderInitialPrism_desc
+    rightHornPrismClamp rightHornPrismClamp_lower rightHornPrismClamp_app_apply
+    lastHornToBoundary boundaryToLastHorn boundaryToLastHorn_comp_ι lastHornBoundary_isPushout)
+
 open CategoryTheory Limits Opposite
 open scoped Simplicial CategoryTheory.Prod
 open HigherToposTheory HigherToposTheory.PointwiseKanExtension
@@ -423,6 +446,516 @@ private abbrev JoinedLifting {K X Y N : SSet.{u}} (pbar : simplicialRightCone K 
     boundaryLastVertex n ≫ simplicialJoinInr K (∂Δ[n + 1] : SSet.{u}) ≫ b ≫ t = w →
     ∃ f : simplicialJoin K Δ[n + 1] ⟶ X,
       joinLeft K (∂Δ[n + 1]).ι ≫ f = b ∧ f ≫ q = g
+
+private theorem firstHorn_le_boundary (n : ℕ) :
+    SSet.horn.{u} (n + 1) (0 : Fin (n + 2)) ≤ SSet.boundary (n + 1) := by
+  rw [SSet.horn_eq_iSup, SSet.boundary_eq_iSup]
+  exact iSup_le fun i ↦ le_iSup (fun j : Fin (n + 2) ↦ SSet.stdSimplex.face {j}ᶜ) i.val
+
+private abbrev fromFirstHorn (n : ℕ) : (Λ[n + 1, 0] : SSet.{u}) ⟶ ∂Δ[n + 1] :=
+  SSet.Subcomplex.homOfLE (firstHorn_le_boundary n)
+
+private abbrev firstHornVertex (n : ℕ) : (Δ[0] : SSet.{u}) ⟶ Λ[n + 1, 0] :=
+  LeanFormalizations.Quasicategories.simplicialJoinInl Δ[0] (∂Δ[n] : SSet.{u}) ≫
+    (LeanFormalizations.Quasicategories.prefixPointJoinBoundaryIso n).hom
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem firstHornVertex_ι (n : ℕ) :
+    firstHornVertex.{u} n ≫ (SSet.horn (n + 1) 0).ι = firstVertex (n + 1) := by
+  dsimp only [firstHornVertex]
+  rw [Category.assoc, LeanFormalizations.Quasicategories.prefixPointJoinBoundaryIso_hom_ι,
+    ← Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
+    Category.id_comp, prefixPointJoinStdIso_point]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem firstHornBoundaryPushout (n : ℕ) :
+    IsPushout (firstOuterHornBaseBoundary.{u} n) (∂Δ[n]).ι (fromFirstHorn n) (SSet.boundary.ι 0) := by
+  let e := LeanFormalizations.Quasicategories.prefixPointJoinBoundaryIso.{u} n
+  refine (prefixPointJoinBoundary_isPushout n).of_iso' (Iso.refl _) e.symm (Iso.refl _) (Iso.refl _)
+    ?_ ?_ ?_ ?_
+  · change LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] (∂Δ[n] : SSet.{u}) =
+        (LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] (∂Δ[n] : SSet.{u}) ≫ e.hom) ≫ e.inv
+    rw [Category.assoc, e.hom_inv_id, Category.comp_id]
+  · simp
+  · change e.inv ≫ prefixPointJoinBoundaryToBoundary n = fromFirstHorn n
+    apply (cancel_mono (∂Δ[n + 1]).ι).1
+    rw [Category.assoc, SSet.Subcomplex.homOfLE_ι, prefixPointJoinBoundaryToBoundary_ι]
+    have he := LeanFormalizations.Quasicategories.prefixPointJoinBoundaryIso_hom_ι.{u} n
+    exact (congrArg (e.inv ≫ ·) he).symm.trans (e.inv_hom_id_assoc _)
+  · simp
+
+private theorem underJoin_comp {K X A B : SSet.{u}} {p : K ⟶ X}
+    (a : B ⟶ simplicialUndercategory p) (j : A ⟶ B) :
+    underJoin (j ≫ a) = joinLeft K j ≫ underJoin a :=
+  simplicialUndercategoryHomEquiv_naturality p j a
+
+private abbrev postUnder {K X Y : SSet.{u}} (p : K ⟶ X) (q : X ⟶ Y) :
+    simplicialUndercategory p ⟶ simplicialUndercategory (p ≫ q) :=
+  simplicialUndercategoryChange p (𝟙 K) q (by simp)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem underJoin_post {K X Y A : SSet.{u}} {p : K ⟶ X} (q : X ⟶ Y)
+    (a : A ⟶ simplicialUndercategory p) : underJoin (a ≫ postUnder p q) = underJoin a ≫ q := by
+  change (simplicialUndercategoryHomEquiv _ _ (_ ≫ simplicialUndercategoryChange p (𝟙 _) q
+    (by simp))).val = _
+  rw [simplicialUndercategoryHomEquiv_change, ← prod_id, simplicialJoinBifunctor.map_id,
+    Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem fill_firstPrismCell {K X Y F G : SSet.{u}} (pbar : simplicialRightCone K ⟶ X)
+    {m : F ⟶ X} {l : G ⟶ Y} [Mono m] [Mono l]
+    (q : X ⟶ Y) (v : F ⟶ G) (hv : v ≫ l = m ≫ q)
+    (hc : trivialKanFibrations (fiberComparison (simplicialRightConeDiagram.app K) pbar q v hv))
+    (n : ℕ)
+    (a : (Λ[n + 1, 0] : SSet.{u}) ⟶
+      simplicialUndercategory (simplicialRightConeDiagram.app K ≫ pbar))
+    (c : (Δ[n] : SSet.{u}) ⟶ simplicialUndercategory (simplicialRightConeDiagram.app K ≫ pbar))
+    (g : (Δ[n + 1] : SSet.{u}) ⟶ simplicialUndercategory
+      ((simplicialRightConeDiagram.app K ≫ pbar) ≫ q))
+    (ha : a ≫ postUnder _ q = (SSet.horn (n + 1) 0).ι ≫ g)
+    (hg : c ≫ postUnder _ q = SSet.stdSimplex.δ 0 ≫ g)
+    (hs : firstOuterHornBaseBoundary n ≫ a = (∂Δ[n]).ι ≫ c)
+    (hpoint : underJoin (firstHornVertex n ≫ a) = pbar)
+    (cF : (Δ[n] : SSet.{u}) ⟶ F)
+    (hF : cF ≫ m = c ≫ simplicialUndercategoryProjection _) :
+    ∃ d : (Δ[n + 1] : SSet.{u}) ⟶
+      simplicialUndercategory (simplicialRightConeDiagram.app K ≫ pbar),
+      (SSet.horn (n + 1) 0).ι ≫ d = a ∧ SSet.stdSimplex.δ 0 ≫ d = c ∧
+        d ≫ postUnder _ q = g := by
+  let po := firstHornBoundaryPushout n
+  let b := po.desc a c hs
+  have wb : b ≫ postUnder _ q = (∂Δ[n + 1]).ι ≫ g := by
+    apply po.hom_ext
+    · rw [← Category.assoc, po.inl_desc, ha, ← Category.assoc, SSet.Subcomplex.homOfLE_ι]
+    · rw [← Category.assoc, po.inr_desc, hg, ← Category.assoc, SSet.boundary.ι_ι]
+  have h0 : boundaryFirstVertexMap n = firstHornVertex n ≫ fromFirstHorn n := by
+    apply (cancel_mono (∂Δ[n + 1]).ι).1
+    rw [boundaryFirstVertexMap_ι, Category.assoc, SSet.Subcomplex.homOfLE_ι, firstHornVertex_ι]
+  have p0 : joinLeft K (boundaryFirstVertexMap n) ≫ underJoin b = pbar := by
+    rw [← simplicialUndercategoryHomEquiv_naturality, h0, Category.assoc, po.inl_desc]
+    exact hpoint
+  have hb : underJoin b ≫ q = joinLeft K (∂Δ[n + 1]).ι ≫ underJoin g := by
+    rw [← underJoin_post, wb]
+    exact simplicialUndercategoryHomEquiv_naturality _ _ _
+  have hF' : cF ≫ m =
+      simplicialJoinInr K Δ[n] ≫ joinLeft K (SSet.boundary.ι 0) ≫ underJoin b := by
+    rw [← simplicialUndercategoryHomEquiv_naturality, po.inr_desc,
+      ← simplicialUndercategoryProjection_homEquiv, hF]
+  obtain ⟨f, hf, hq⟩ := joinedLift_of_fiberFace pbar q v hv hc n hb p0 cF hF'
+  have hrest : simplicialJoinInl K Δ[n + 1] ≫ f = simplicialRightConeDiagram.app K ≫ pbar := by
+    have h := congrArg (simplicialJoinInl K (∂Δ[n + 1] : SSet.{u}) ≫ ·) hf
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp] at h
+    exact h.trans (underJoin_inl b)
+  let d := (simplicialUndercategoryHomEquiv _ _).symm ⟨f, hrest⟩
+  have hd : underJoin d = f := by
+    change ((simplicialUndercategoryHomEquiv _ _) ((simplicialUndercategoryHomEquiv _ _).symm _)).val = _
+    rw [Equiv.apply_symm_apply]
+  have hdB : (∂Δ[n + 1]).ι ≫ d = b := by
+    apply (simplicialUndercategoryHomEquiv _ _).injective
+    apply Subtype.ext
+    change underJoin ((∂Δ[n + 1]).ι ≫ d) = underJoin b
+    rw [underJoin_comp, hd, hf]
+  refine ⟨d, ?_, ?_, ?_⟩
+  · rw [← SSet.Subcomplex.homOfLE_ι (firstHorn_le_boundary n),
+      Category.assoc, hdB, po.inl_desc]
+  · rw [← SSet.boundary.ι_ι, Category.assoc, hdB, po.inr_desc]
+  · apply (simplicialUndercategoryHomEquiv _ _).injective
+    apply Subtype.ext
+    change underJoin (d ≫ postUnder _ q) = underJoin g
+    rw [underJoin_post, hd, hq]
+    rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem initialPrism_innerStages {U W : SSet.{u}} (p : U ⟶ W)
+    [InnerFibration p] (n : ℕ) :
+    HasLiftingProperty (initialPrismToStageOne.{u} n) p := by
+  change HasLiftingProperty (SSet.Subcomplex.homOfLE (initialPrism_le_prismStage.{u} n 1)) p
+  have h := hasLiftingProperty_initialPrism_le_prismStage p n n le_rfl
+  rwa [show n + 1 - n = 1 by omega] at h
+
+private theorem zeroPrismAttachingMap_ι (n : ℕ) :
+    prismAttachingMap.{u} (0 : Fin (n + 1)) ≫ (prismStage n 1).ι =
+      (SSet.horn (n + 1) 0).ι ≫ prismSimplex (0 : Fin (n + 1)) :=
+  prismAttachingMap_comp_inclusion (0 : Fin (n + 1))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem initialPrism_horn_base (n : ℕ) :
+    firstOuterHornBaseBoundary.{u} n ≫ prismAttachingMap (0 : Fin (n + 1)) =
+      SSet.ι₁ ≫ SSet.Subcomplex.unionProd.ι₂ (∂Δ[n]) initialEndpoint ≫
+        initialPrismToStageOne n := by
+  apply (cancel_mono (prismStage n 1).ι).1
+  have hi : SSet.Subcomplex.unionProd.ι₂ (∂Δ[n]) initialEndpoint ≫ (initialPrism n).ι =
+      (∂Δ[n]).ι ▷ Δ[1] := SSet.Subcomplex.unionProd.ι₂_ι _ _
+  rw [Category.assoc, zeroPrismAttachingMap_ι, ← Category.assoc (firstOuterHornBaseBoundary n),
+    firstOuterHornBaseBoundary_ι, Category.assoc, prismSimplex_zero_topFace,
+    Category.assoc, Category.assoc, initialPrismToStageOne_ι, hi, SSet.ι₁_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem initialPrism_horn_vertex (n : ℕ)
+    (bottomIn : (Δ[n] : SSet.{u}) ⟶ initialPrism n)
+    (hb : bottomIn ≫ (initialPrism n).ι = SSet.ι₀) :
+    firstHornVertex.{u} n ≫ prismAttachingMap (0 : Fin (n + 1)) =
+      firstVertex n ≫ bottomIn ≫ initialPrismToStageOne n := by
+  apply (cancel_mono (prismStage n 1).ι).1
+  rw [Category.assoc, zeroPrismAttachingMap_ι, ← Category.assoc (firstHornVertex n),
+    firstHornVertex_ι, Category.assoc, Category.assoc, initialPrismToStageOne_ι, hb]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Extend across the inner cells on the missing face of the last horn and then
+attach the first outer cell with its already prescribed top face. -/
+private theorem fill_missingFacePrism {U W : SSet.{u}} (p : U ⟶ W) [InnerFibration p]
+    (n : ℕ) (bottom top : (Δ[n] : SSet.{u}) ⟶ U)
+    (side : (∂Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ U)
+    (g : (Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ W)
+    (hB : bottom ≫ p = SSet.ι₀ ≫ g)
+    (hS : side ≫ p = ((∂Δ[n]).ι ▷ Δ[1]) ≫ g)
+    (h₀ : SSet.ι₀ ≫ side = (∂Δ[n]).ι ≫ bottom)
+    (h₁ : SSet.ι₁ ≫ side = (∂Δ[n]).ι ≫ top)
+    (fillCell : ∀ a : (Λ[n + 1, 0] : SSet.{u}) ⟶ U,
+      a ≫ p = (SSet.horn (n + 1) 0).ι ≫ prismSimplex (0 : Fin (n + 1)) ≫ g →
+      firstOuterHornBaseBoundary n ≫ a = (∂Δ[n]).ι ≫ top →
+      firstHornVertex n ≫ a = firstVertex n ≫ bottom →
+      ∃ d : (Δ[n + 1] : SSet.{u}) ⟶ U,
+        (SSet.horn (n + 1) 0).ι ≫ d = a ∧ SSet.stdSimplex.δ 0 ≫ d = top ∧
+          d ≫ p = prismSimplex (0 : Fin (n + 1)) ≫ g) :
+    ∃ f : (Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ U,
+      SSet.ι₀ ≫ f = bottom ∧ SSet.ι₁ ≫ f = top ∧
+        ((∂Δ[n]).ι ▷ Δ[1]) ≫ f = side ∧ f ≫ p = g := by
+  let S := SSet.Subcomplex.unionProd.ι₂ (∂Δ[n]) initialEndpoint
+  let B := SSet.Subcomplex.unionProd.ι₁ (∂Δ[n]) initialEndpoint
+  have hSι : S ≫ (initialPrism n).ι = (∂Δ[n]).ι ▷ Δ[1] := SSet.Subcomplex.unionProd.ι₂_ι _ _
+  have hBι : B ≫ (initialPrism n).ι = fst _ _ ≫ SSet.ι₀ := by
+    have h := SSet.Subcomplex.unionProd.ι₁_ι (∂Δ[n]) initialEndpoint
+    exact h.trans (LeanFormalizations.Quasicategories.whiskerLeft_lowerEndpoint _)
+  obtain ⟨x, hx, _⟩ := existsUnique_standardCylinderInitialPrism_desc n bottom side h₀
+  have hxB : B ≫ x = fst _ _ ≫ bottom := hx.1
+  have hxS : S ≫ x = side := hx.2
+  have hxg : x ≫ p = (initialPrism n).ι ≫ g := by
+    apply (SSet.Subcomplex.unionProd.isPushout (∂Δ[n]) initialEndpoint).hom_ext
+    · change B ≫ x ≫ p = B ≫ (initialPrism n).ι ≫ g
+      rw [← Category.assoc, hxB, Category.assoc, hB, ← Category.assoc, ← hBι, Category.assoc]
+    · change S ≫ x ≫ p = S ≫ (initialPrism n).ι ≫ g
+      rw [← Category.assoc, hxS, hS, ← hSι, Category.assoc]
+  obtain ⟨bIn, hIn, hInFst⟩ :=
+    HigherToposTheory.EquivalenceCylinderBoundaryReduction.initialPrism_leftArm_bottom.{u} n
+  let bottomIn := bIn ≫ B
+  have hIn' : bottomIn ≫ (initialPrism n).ι = SSet.ι₀ := hIn
+  have hxIn : bottomIn ≫ x = bottom := by
+    rw [Category.assoc, hxB, ← Category.assoc, hInFst, Category.id_comp]
+  let j := initialPrismToStageOne.{u} n
+  have sq : CommSq x j p ((prismStage n 1).ι ≫ g) := ⟨by
+    rw [← Category.assoc, initialPrismToStageOne_ι, hxg]⟩
+  obtain ⟨L⟩ := ((initialPrism_innerStages p n).sq_hasLift sq).exists_lift
+  let atHorn := prismAttachingMap.{u} (0 : Fin (n + 1))
+  have hbHorn : (atHorn ≫ L.l) ≫ p = (SSet.horn (n + 1) 0).ι ≫ prismSimplex 0 ≫ g := by
+    rw [Category.assoc, L.fac_right, ← Category.assoc, zeroPrismAttachingMap_ι,
+      Category.assoc]
+  have hbTop : firstOuterHornBaseBoundary n ≫ atHorn ≫ L.l = (∂Δ[n]).ι ≫ top := by
+    rw [← Category.assoc, initialPrism_horn_base, Category.assoc, Category.assoc,
+      L.fac_left, hxS, h₁]
+  have hbPoint : firstHornVertex n ≫ atHorn ≫ L.l = firstVertex n ≫ bottom := by
+    rw [← Category.assoc, initialPrism_horn_vertex n bottomIn hIn', Category.assoc,
+      Category.assoc, L.fac_left, hxIn]
+  obtain ⟨d, hd, hdt, hdg⟩ := fillCell (atHorn ≫ L.l) hbHorn hbTop hbPoint
+  obtain ⟨f, hf, hd', ht'⟩ := exists_extension_prism_of_stageOne n L.l d hd
+  have hInit : (initialPrism n).ι ≫ f = x := by
+    rw [← initialPrismToStageOne_ι, Category.assoc, hf, L.fac_left]
+  have hTop : SSet.ι₁ ≫ f = top := ht'.trans hdt
+  have hSide : ((∂Δ[n]).ι ▷ Δ[1]) ≫ f = side := by
+    rw [← hSι, Category.assoc, hInit, hxS]
+  have hBottom : SSet.ι₀ ≫ f = bottom := by
+    rw [← hIn', Category.assoc, hInit, hxIn]
+  refine ⟨f, hBottom, hTop, hSide, ?_⟩
+  have : IsIso (prismStage n 0).ι := by
+    rw [prismStage_end]
+    infer_instance
+  apply (cancel_epi (prismStage n 0).ι).1
+  apply (prismStage_isPushout.{u} (0 : Fin (n + 1))).hom_ext
+  · have hι : (prismStage n 0).lift (prismSimplex (0 : Fin (n + 1)))
+          (prismSimplex_range_le_stage _) ≫ (prismStage n 0).ι = prismSimplex 0 :=
+      SSet.Subcomplex.lift_ι _ _
+    rw [← Category.assoc, hι, ← Category.assoc, hd', hdg]
+    rfl
+  · have hι : SSet.Subcomplex.homOfLE (prismStage_step_le (0 : Fin (n + 1))) ≫
+          (prismStage n 0).ι = (prismStage n 1).ι := SSet.Subcomplex.homOfLE_ι _
+    rw [← Category.assoc, hι, ← Category.assoc, hf, L.fac_right]
+    rfl
+
+private abbrev simplexOpp (n : ℕ) := stdSimplex.opIso.{u} ⦋n⦌
+
+private def prismOpp {A B : SSet.{u}} (e : A.op ≅ B) :
+    (A ⊗ (Δ[1] : SSet.{u})).op ≅ B ⊗ Δ[1]  := by
+  letI : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
+  exact (CartesianMonoidalCategory.prodComparisonIso SSet.opFunctor A Δ[1]) ≪≫
+    tensorIso e (simplexOpp 1)
+
+private theorem prismOpp_fst {A B : SSet.{u}} (e : A.op ≅ B) :
+    (prismOpp e).hom ≫ fst B Δ[1] =
+      opFunctor.map (fst A Δ[1]) ≫ e.hom := by
+  simp [prismOpp, simplexOpp]
+
+private theorem prismOpp_snd {A B : SSet.{u}} (e : A.op ≅ B) :
+    (prismOpp e).hom ≫ snd B Δ[1] =
+      opFunctor.map (snd A Δ[1]) ≫ (simplexOpp 1).hom := by
+  simp [prismOpp, simplexOpp]
+
+private theorem prismOpp_whisker {A B A' B' : SSet.{u}} (e : A.op ≅ B) (e' : A'.op ≅ B')
+    (i : A ⟶ A') (j : B ⟶ B') (h : e.hom ≫ j = opFunctor.map i ≫ e'.hom) :
+    (prismOpp e).hom ≫ (j ▷ Δ[1]) = opFunctor.map (i ▷ Δ[1]) ≫ (prismOpp e').hom := by
+  apply CartesianMonoidalCategory.hom_ext
+  · rw [Category.assoc, whiskerRight_fst, ← Category.assoc, prismOpp_fst,
+      Category.assoc, h, ← opFunctor.map_comp_assoc, ← whiskerRight_fst,
+      opFunctor.map_comp_assoc, Category.assoc, prismOpp_fst]
+  · rw [Category.assoc, whiskerRight_snd, prismOpp_snd, Category.assoc, prismOpp_snd,
+      ← opFunctor.map_comp_assoc, whiskerRight_snd]
+
+private theorem prismOpp_top {A B : SSet.{u}} (e : A.op ≅ B) :
+    opFunctor.map (SSet.ι₁ : A ⟶ A ⊗ Δ[1]) ≫ (prismOpp e).hom =
+      e.hom ≫ (SSet.ι₀ : B ⟶ B ⊗ Δ[1]) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [Category.assoc, prismOpp_fst, SSet.ι₀_fst, ← opFunctor.map_comp_assoc,
+      SSet.ι₁_fst, Category.comp_id]
+    rw [opFunctor.map_id, Category.id_comp]
+  · simp only [Category.assoc, prismOpp_snd, ← opFunctor.map_comp_assoc, SSet.ι₁_snd,
+      SSet.ι₀_snd, SSet.comp_const]
+    rfl
+
+private theorem prismOpp_const {A B : SSet.{u}} (e : A.op ≅ B)
+    (a : A _⦋0⦌) (b : B _⦋0⦌) (hab : e.hom.app (op ⦋0⦌) (opObjEquiv.symm a) = b) :
+    opEdgeMap (CartesianMonoidalCategory.lift (SSet.const a) (𝟙 (Δ[1] : SSet.{u}))) ≫
+      (prismOpp e).hom = CartesianMonoidalCategory.lift (SSet.const b) (𝟙 _) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [Category.assoc, prismOpp_fst, lift_fst, opEdgeMap, ← opFunctor.map_comp_assoc]
+    rw [← Category.assoc, show (simplexOpp 1).inv ≫ opFunctor.map
+      (SSet.const a : (Δ[1] : SSet.{u}) ⟶ A) = SSet.const (opObjEquiv.symm a) from by rfl,
+      SSet.const_comp, hab]
+  · simp only [Category.assoc, prismOpp_snd, lift_snd, opEdgeMap, ← opFunctor.map_comp_assoc,
+      ]
+    rw [opFunctor.map_id, Category.id_comp, Iso.inv_hom_id]
+
+private theorem opBoundaryIso_last (n : ℕ) :
+    (opBoundaryIso (n + 1)).hom.app (op ⦋0⦌)
+      (opObjEquiv.symm (LeanFormalizations.Quasicategories.boundaryLastVertex.{u} n)) =
+        boundaryFirstVertex n := by
+  apply Subtype.ext
+  have h := ConcreteCategory.congr_hom (NatTrans.congr_app
+    (opBoundaryIso_hom_ι.{u} (n + 1)) (op ⦋0⦌))
+      (opObjEquiv.symm (LeanFormalizations.Quasicategories.boundaryLastVertex n))
+  refine h.trans ?_
+  apply stdSimplex.ext
+  intro i
+  exact Fin.rev_last (n + 1)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem initialPrism_edge_in_side (n : ℕ) :
+    initialPrismVerticalEdge.{u} n =
+      CartesianMonoidalCategory.lift (SSet.const (boundaryFirstVertex n)) (𝟙 Δ[1]) ≫
+        Subcomplex.unionProd.ι₂ (boundary (n + 1)) initialEndpoint := by
+  apply (cancel_mono (initialPrism (n + 1)).ι).1
+  have hi : Subcomplex.unionProd.ι₂ (boundary (n + 1)) initialEndpoint ≫
+      (initialPrism (n + 1)).ι = (boundary (n + 1)).ι ▷ Δ[1] :=
+    Subcomplex.unionProd.ι₂_ι _ _
+  rw [initialPrismVerticalEdge_ι, Category.assoc, hi]
+  rfl
+
+private theorem op_const_edge {A : SSet.{u}} (a : A _⦋0⦌) :
+    opEdgeMap (SSet.const a : (Δ[1] : SSet.{u}) ⟶ A) = SSet.const (opObjEquiv.symm a) :=
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The second prism stage is the opposite of the initial prism filtration. The final
+vertical edge is degenerate, so the last horn fills by the coCartesian prism criterion
+applied in the opposite. -/
+private theorem extend_terminalPrism {U W : SSet.{u}} [W.Quasicategory] (p : U ⟶ W)
+    [InnerFibration p] (n : ℕ)
+    (top : (Δ[n + 1] : SSet.{u}) ⟶ U)
+    (side : (∂Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ U)
+    (g : (Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ W)
+    (ht : top ≫ p = SSet.ι₁ ≫ g)
+    (hs : side ≫ p = ((∂Δ[n + 1]).ι ▷ Δ[1]) ≫ g)
+    (hw : SSet.ι₁ ≫ side = (∂Δ[n + 1]).ι ≫ top)
+    (e : U _⦋0⦌)
+    (he : CartesianMonoidalCategory.lift
+      (SSet.const (LeanFormalizations.Quasicategories.boundaryLastVertex n)) (𝟙 Δ[1]) ≫ side =
+        SSet.const e) :
+    ∃ f : (Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ U,
+      ((∂Δ[n + 1]).ι ▷ Δ[1]) ≫ f = side ∧ f ≫ p = g := by
+  let m := n + 1
+  let j := (∂Δ[n + 1]).ι
+  let E := simplexOpp m
+  let D := opBoundaryIso m
+  let T := prismOpp E
+  let S := prismOpp D
+  let top' := E.inv ≫ opFunctor.map top
+  let side' := S.inv ≫ opFunctor.map side
+  let g' := T.inv ≫ opFunctor.map g
+  have hT : (ι₀ : (Δ[m] : SSet.{u}) ⟶ Δ[m] ⊗ Δ[1]) ≫ T.inv =
+      E.inv ≫ opFunctor.map (ι₁ : (Δ[m] : SSet.{u}) ⟶ Δ[m] ⊗ Δ[1]) := by
+    rw [← cancel_mono T.hom, Category.assoc, T.inv_hom_id, Category.comp_id,
+      Category.assoc, prismOpp_top, E.inv_hom_id_assoc]
+  have hS : (ι₀ : (∂Δ[m] : SSet.{u}) ⟶ ∂Δ[m] ⊗ Δ[1]) ≫ S.inv =
+      D.inv ≫ opFunctor.map (ι₁ : (∂Δ[m] : SSet.{u}) ⟶ ∂Δ[m] ⊗ Δ[1]) := by
+    rw [← cancel_mono S.hom, Category.assoc, S.inv_hom_id, Category.comp_id,
+      Category.assoc, prismOpp_top, D.inv_hom_id_assoc]
+  have hJ : j ≫ E.inv = D.inv ≫ opFunctor.map j := by
+    rw [← cancel_mono E.hom, Category.assoc, E.inv_hom_id, Category.comp_id,
+      Category.assoc, ← opBoundaryIso_hom_ι, D.inv_hom_id_assoc]
+  have hPrismJ : (j ▷ Δ[1]) ≫ T.inv = S.inv ≫ opFunctor.map (j ▷ Δ[1]) := by
+    rw [← cancel_mono T.hom, Category.assoc, T.inv_hom_id, Category.comp_id,
+      Category.assoc, ← prismOpp_whisker D E j j (opBoundaryIso_hom_ι m), S.inv_hom_id_assoc]
+  have compat : ι₀ ≫ side' = j ≫ top' := by
+    rw [← Category.assoc, hS, Category.assoc, ← opFunctor.map_comp, hw,
+      opFunctor.map_comp, ← Category.assoc, ← hJ, Category.assoc]
+  obtain ⟨a, ⟨haTop, haSide⟩, _⟩ :=
+    existsUnique_standardCylinderInitialPrism_desc m top' side' compat
+  change Subcomplex.unionProd.ι₁ (boundary m) initialEndpoint ≫ a = _ at haTop
+  change Subcomplex.unionProd.ι₂ (boundary m) initialEndpoint ≫ a = _ at haSide
+  let p' := opFunctor.map p
+  have : InnerFibration p' := (innerFibration_iff _).2
+    ((LeanFormalizations.Quasicategories.innerFibrations_iff_op_innerFibrations p).1
+      (mem_innerFibrations p))
+  have hcTop : top' ≫ p' = ι₀ ≫ g' := by
+    rw [Category.assoc, ← opFunctor.map_comp, ht, opFunctor.map_comp,
+      ← Category.assoc, ← hT, Category.assoc]
+  have hcSide : side' ≫ p' = (j ▷ Δ[1]) ≫ g' := by
+    rw [Category.assoc, ← opFunctor.map_comp, hs, opFunctor.map_comp,
+      ← Category.assoc, ← hPrismJ, Category.assoc]
+  have hi₁ : Subcomplex.unionProd.ι₁ (boundary m) initialEndpoint ≫ (initialPrism m).ι =
+      fst _ _ ≫ ι₀ := by
+    have h : Subcomplex.unionProd.ι₁ (boundary m) initialEndpoint ≫ (initialPrism m).ι =
+        Δ[m] ◁ initialEndpoint.ι := Subcomplex.unionProd.ι₁_ι _ _
+    rw [h]
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · rw [whiskerLeft_snd, Category.assoc, ι₀_snd, SSet.comp_const]
+      apply SSet.hom_ext
+      rintro ⟨⟨k⟩⟩
+      apply ConcreteCategory.hom_ext
+      intro z
+      apply stdSimplex.ext
+      intro a
+      exact Finset.mem_singleton.mp ((stdSimplex.mem_face_iff _ _).1 z.2.property a)
+  have hi₂ : Subcomplex.unionProd.ι₂ (boundary m) initialEndpoint ≫ (initialPrism m).ι =
+      j ▷ Δ[1] := Subcomplex.unionProd.ι₂_ι _ _
+  have hc : a ≫ p' = (initialPrism m).ι ≫ g' := by
+    let po := Subcomplex.unionProd.isPushout (boundary m) initialEndpoint
+    apply po.hom_ext
+    · rw [← Category.assoc, haTop, Category.assoc, hcTop, ← Category.assoc
+        (Subcomplex.unionProd.ι₁ (boundary m) initialEndpoint), hi₁, Category.assoc]
+      rfl
+    · rw [← Category.assoc, haSide, hcSide, ← Category.assoc
+        (Subcomplex.unionProd.ι₂ (boundary m) initialEndpoint), hi₂]
+  have he' : initialPrismVerticalEdge n ≫ a = SSet.const (opObjEquiv.symm e) := by
+    have hflip := prismOpp_const D _ _ (opBoundaryIso_last n)
+    have hf := congrArg (· ≫ S.inv) hflip
+    rw [Category.assoc, S.hom_inv_id, Category.comp_id] at hf
+    rw [initialPrism_edge_in_side, Category.assoc, haSide, ← Category.assoc, ← hf]
+    exact (LeanFormalizations.Quasicategories.opEdgeMap_comp _ _).symm.trans
+      ((congrArg opEdgeMap he).trans (op_const_edge e))
+  have : W.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  have hpCart : IsPCocartesianEdge p' (SSet.const (opObjEquiv.symm e)) :=
+    (isPCocartesianEdge_iff_shared _ _).2
+      (LeanFormalizations.Quasicategories.isCocartesianEdge_const _ _)
+  have sq : CommSq a (initialPrism m).ι p' g' := ⟨hc⟩
+  obtain ⟨L⟩ := ((isPCocartesianEdge_iff_hasLift_initialPrism p' _).1 hpCart n sq he').exists_lift
+  have hL : (j ▷ Δ[1]) ≫ L.l = side' := by
+    have hi : Subcomplex.unionProd.ι₂ (boundary m) initialEndpoint ≫ (initialPrism m).ι =
+        j ▷ Δ[1] := Subcomplex.unionProd.ι₂_ι _ _
+    rw [← hi, Category.assoc, L.fac_left, haSide]
+  let FF := SSet.opEquivalence.{u}.fullyFaithfulFunctor
+  let f := FF.preimage (T.hom ≫ L.l)
+  have hf : opFunctor.map f = T.hom ≫ L.l := FF.map_preimage _
+  refine ⟨f, FF.map_injective ?_, FF.map_injective ?_⟩
+  · change opFunctor.map ((j ▷ Δ[1]) ≫ f) = opFunctor.map side
+    rw [Functor.map_comp, hf, ← Category.assoc, ← prismOpp_whisker D E j j (opBoundaryIso_hom_ι m),
+      Category.assoc, hL, S.hom_inv_id_assoc]
+  · change opFunctor.map (f ≫ p) = opFunctor.map g
+    rw [Functor.map_comp, hf, Category.assoc, L.fac_right, T.hom_inv_id_assoc]
+
+private abbrev terminalClamp (n : ℕ) :
+    (Δ[n + 1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[n + 1] := rightHornPrismClamp n (Fin.last (n + 1))
+
+private abbrev terminalClampHorn (n : ℕ) := horn.{u} (n + 1) (Fin.last (n + 1))
+
+private def hornLastPoint (n : ℕ) : (terminalClampHorn.{u} n : SSet.{u}) _⦋0⦌ :=
+  ⟨stdSimplex.obj₀Equiv.symm (Fin.last (n + 1)), by
+    apply (mem_horn_iff_notMem_range _ _).2
+    refine ⟨0, by intro h; have := congrArg Fin.val h; simp at this, ?_⟩
+    rintro ⟨i, hi⟩
+    have k : Fin.last (n + 1) = 0 := hi
+    have := congrArg Fin.val k
+    simp at this⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private def clampOnHorn (n : ℕ) :
+    (terminalClampHorn.{u} n : SSet.{u}) ⊗ Δ[1] ⟶ (terminalClampHorn n : SSet.{u}) :=
+  Subcomplex.lift ((terminalClampHorn n).ι ▷ Δ[1] ≫ terminalClamp n) (by
+    rintro ⟨⟨d⟩⟩ _ ⟨z, rfl⟩
+    obtain ⟨j, hne, hj⟩ := (mem_horn_iff_notMem_range _ _).1 z.1.property
+    apply (mem_horn_iff_notMem_range _ _).2
+    refine ⟨j, hne, ?_⟩
+    rintro ⟨i, hi⟩
+    change ((terminalClamp n).app (op ⦋d⦌) (z.1.val, z.2)) i = j at hi
+    rw [rightHornPrismClamp_app_apply, max_eq_right (Fin.le_last _)] at hi
+    split at hi
+    · exact hj ⟨i, hi⟩
+    · exact hne hi.symm)
+
+private theorem clampOnHorn_ι (n : ℕ) :
+    clampOnHorn.{u} n ≫ (terminalClampHorn n).ι =
+      (terminalClampHorn n).ι ▷ Δ[1] ≫ terminalClamp n := Subcomplex.lift_ι _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem terminalClamp_upper (n : ℕ) :
+    SSet.ι₁ ≫ terminalClamp.{u} n = SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1))) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply stdSimplex.ext
+  intro i
+  change ((terminalClamp n).app (op ⦋d⦌) (z, stdSimplex.const 1 1 _)) i = Fin.last (n + 1)
+  rw [rightHornPrismClamp_app_apply]
+  change (if (1 : Fin 2) = 0 then z i else max (z i) (Fin.last (n + 1))) = _
+  simp only [show (1 : Fin 2) ≠ 0 by decide, ite_false, max_eq_right (Fin.le_last _)]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem terminalClamp_vertical (n : ℕ) :
+    CartesianMonoidalCategory.lift (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1))))
+        (𝟙 Δ[1]) ≫ terminalClamp.{u} n =
+      SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1))) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply stdSimplex.ext
+  intro i
+  change ((terminalClamp n).app (op ⦋d⦌)
+    (stdSimplex.const (n + 1) (Fin.last (n + 1)) _, z)) i = Fin.last (n + 1)
+  rw [rightHornPrismClamp_app_apply]
+  change (if z i = 0 then Fin.last (n + 1) else max (Fin.last (n + 1)) (Fin.last (n + 1))) = _
+  simp only [max_self, ite_self]
+
+private theorem clampOnHorn_lower (n : ℕ) :
+    SSet.ι₀ ≫ clampOnHorn.{u} n = 𝟙 _ := by
+  apply (cancel_mono (terminalClampHorn n).ι).1
+  rw [Category.assoc, clampOnHorn_ι, ← Category.assoc, SSet.ι₀_comp,
+    Category.assoc, rightHornPrismClamp_lower, Category.comp_id, Category.id_comp]
+
+private theorem clampOnHorn_upper (n : ℕ) :
+    SSet.ι₁ ≫ clampOnHorn.{u} n = SSet.const (hornLastPoint n) := by
+  apply (cancel_mono (terminalClampHorn n).ι).1
+  rw [Category.assoc, clampOnHorn_ι, ← Category.assoc, SSet.ι₁_comp,
+    Category.assoc, terminalClamp_upper, SSet.comp_const, SSet.const_comp]
+  rfl
+
+private theorem clampOnHorn_vertical (n : ℕ) :
+    CartesianMonoidalCategory.lift (SSet.const (hornLastPoint n)) (𝟙 Δ[1]) ≫
+      clampOnHorn.{u} n = SSet.const (hornLastPoint n) := by
+  apply (cancel_mono (terminalClampHorn n).ι).1
+  rw [Category.assoc, clampOnHorn_ι, ← Category.assoc, lift_whiskerRight, SSet.const_comp]
+  exact terminalClamp_vertical n
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem assembly
