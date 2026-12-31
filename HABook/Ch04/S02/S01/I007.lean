@@ -2,8 +2,13 @@ module
 
 public import HASpec.Ch04.S02.S01.I007
 import HigherAlgebra.ColoredOperad.Operators
+import HigherAlgebra.Operad.CocartesianFibrationCriterion
+import LeanFormalizations.Quasicategories.CocartesianComposition
 
-open CategoryTheory HigherAlgebra
+open CategoryTheory HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory
+  Limits Opposite SSet
+open HigherToposTheory.PresentableFibrations (strictFiber)
+open scoped Simplicial
 
 universe u
 
@@ -31,5 +36,28 @@ private theorem leftModuleFiberConditions {S T : FinitePointed.{u}} (f : S ⟶ T
     cases hi : X i.1
     · rfl
     · exact Bool.noConfusion (hj.symm.trans (h.1 i.1 hi j i.2))
+
+/-- A nerve isomorphism over finite pointed sets preserves the operad condition. Its fibers
+are terminal, so every comparison between the indicated fibers is an isomorphism. -/
+private theorem infinityOperad_comp_iso {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+    (i : X ⟶ Y) [IsIso i] {q : Y ⟶ FinitePointed.nerve.{u}} (hq : IsInfinityOperad q) :
+    IsInfinityOperad (i ≫ q) := by
+  have hi := (HigherToposTheory.isCocartesianFibration_iff_shared i).2
+    (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isIso i)
+  have ht (y : Y _⦋0⦌) : IsTerminal (strictFiber i y) := by
+    let g : (Δ[0] : SSet.{u}) ⟶ Y := SSet.const y
+    letI := (IsPullback.of_hasPullback i g).isIso_snd_of_isIso
+    exact stdSimplex.isTerminalObj₀.ofIso (asIso (pullback.snd i g)).symm
+  refine hq.comp_of_categoricalEquivalences hi fun N y hy ↦ ?_
+  obtain ⟨z, e, _, he⟩ := hq.1.exists_isDirectSum hy
+  choose F H hH using fun j ↦ exists_isEdgeTransport hi (e j)
+  refine ⟨z, e, F, he, fun j ↦ ⟨H j, hH j⟩, ?_⟩
+  let P := ∏ᶜ fun j ↦ strictFiber i (z j)
+  have hP : IsTerminal P :=
+    IsTerminal.ofUniqueHom (fun A ↦ Limits.Pi.lift (fun j ↦ (ht (z j)).from A))
+      (fun _ _ ↦ Limits.Pi.hom_ext _ _ fun j ↦ (ht (z j)).hom_ext _ _)
+  let : IsIso (Limits.Pi.lift F) :=
+    ⟨(ht y).from P, (ht y).hom_ext _ _, hP.hom_ext _ _⟩
+  exact MorphismProperty.of_isIso categoricalEquivalences _
 
 end HABook
