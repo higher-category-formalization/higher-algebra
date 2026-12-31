@@ -1,9 +1,16 @@
 {
   "ref": "4.4.2.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.twoSidedBarConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5714#issuecomment-8220778959",
     "sha256": "68930fec513ef4490c7d954b64ed41bfc41774429051a29d99c681bb19efb1e6"
+  },
+  "proof": "HABook.twoSidedBarConstruction",
+  "implementation": "HigherToposTheory.MarkedSSet.exists_cocartesian_lift_leftCylinder",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6140#issuecomment-8265609572",
+    "sha256": "0cf3bac105883240bfa3f38409609d5da2acefbfb4013f1f89e7c616aa06547e"
   }
 }
