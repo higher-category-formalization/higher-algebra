@@ -1,9 +1,16 @@
 {
   "ref": "1.4.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.reducedExcisivePointedFiniteLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5437#issuecomment-8175296296",
     "sha256": "741ac16256153d082b3a6e9ccd2a242bf4963cec907b81a3852f144cac4d0eb3"
+  },
+  "proof": "HABook.reducedExcisivePointedFiniteLimits",
+  "implementation": "HigherAlgebra.Excision.reducedExcisivePointedFiniteLimits",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5656#issuecomment-8221421864",
+    "sha256": "9986b109220daf82182d0047d5b164bd5e0d2b8554d78cc057664af581093b8b"
   }
 }

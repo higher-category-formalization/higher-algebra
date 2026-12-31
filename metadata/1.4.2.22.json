@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.22",
+  "state": "reviewed",
+  "spec": "HASpec.excisiveSpectrumObjects",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
+    "sha256": "58e127e049ce4369e1f5438304ccff085689360b7573f1a3d4f587f4f0d28481"
+  }
+}

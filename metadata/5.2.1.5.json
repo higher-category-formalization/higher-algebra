@@ -1,0 +1,16 @@
+{
+  "ref": "5.2.1.5",
+  "state": "verified",
+  "spec": "HASpec.pairingOfCategories",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5694#issuecomment-8191821207",
+    "sha256": "23d478bcdf32db6e460fe3fdd120f3cc3151ba9ee67d47b286d3ae5dcc8c49aa"
+  },
+  "proof": "HABook.pairingOfCategories",
+  "implementation": "HigherAlgebra.Fibrations.pairing_iff_rightFibrations",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5962#issuecomment-8237843988",
+    "sha256": "ad98b24acc8112f3dc8cda8f27e79902dc8b2b123556006a27622a33c87829a8"
+  }
+}

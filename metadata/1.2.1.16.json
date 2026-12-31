@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.16",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.tLocalizations",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5154#issuecomment-8150431802",
     "sha256": "9305e68d064c6e0d6509914790d445bb86901c37388e7de9a967aceb48f7d8a7"
+  },
+  "proof": "HABook.tLocalizations",
+  "implementation": "HigherAlgebra.Stable.tfae_isTStructure_kernelProperty",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5431#issuecomment-8207601639",
+    "sha256": "de5a79bfcd4506dc5afc3bba0c9d56d09b1c19d69f31d50bf2c0a0ad4372123d"
   }
 }

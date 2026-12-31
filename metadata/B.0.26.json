@@ -1,0 +1,9 @@
+{
+  "ref": "B.0.26",
+  "state": "reviewed",
+  "spec": "HASpec.fiberedObjectsByLimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
+    "sha256": "4b5b37588f4663b2a8a7b29af9ee22a7ccaeb048ff8ecec964292eb8efb4bcb6"
+  }
+}

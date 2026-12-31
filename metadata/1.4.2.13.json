@@ -1,0 +1,16 @@
+{
+  "ref": "1.4.2.13",
+  "state": "verified",
+  "spec": "HASpec.excisiveIffSuspensionComparison",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5457#issuecomment-8190620996",
+    "sha256": "919718d46162e7dba975fe468ef8277edc0fa827aa59a1cb11f778a16e2bde82"
+  },
+  "proof": "HABook.excisiveIffSuspensionComparison",
+  "implementation": "HigherAlgebra.Excision.isExcisive_of_isPullbackSquare_suspension",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5950#issuecomment-8236498375",
+    "sha256": "1f85ea5f9a934a74cb09474421cf219e8a95c03e61e58d686a10bda1ed886ca8"
+  }
+}

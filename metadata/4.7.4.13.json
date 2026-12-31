@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.4.13",
+  "state": "reviewed",
+  "spec": "HASpec.adjointableSquares",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5696#issuecomment-8191887262",
+    "sha256": "a63f88e8672497c90cadeb4a374c8b229a8a07a9758ed4c6028469affda6b6e6"
+  }
+}
