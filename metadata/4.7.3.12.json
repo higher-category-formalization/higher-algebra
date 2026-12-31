@@ -1,5 +1,9 @@
 {
   "ref": "4.7.3.12",
-  "state": "draft",
-  "spec": "HASpec.leftModuleSplitColimits"
+  "state": "reviewed",
+  "spec": "HASpec.leftModuleSplitColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6348#issuecomment-8266086104",
+    "sha256": "0b1b05122a5f42bc1bac3bedd8fda1bf8525af984d4512001b84d548b8378bea"
+  }
 }
