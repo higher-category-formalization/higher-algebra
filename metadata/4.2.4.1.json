@@ -1,6 +1,6 @@
 {
   "ref": "4.2.4.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.freeLeftModule",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.freeLeftModule",
   "implementation": "HigherAlgebra.Quasicategory.isCocartesianLift_nerveMap",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6141#issuecomment-8250640604",
+    "sha256": "09a581b7412789911603e9dccaf1b3e66b19acad0f0618502e959c6560c8c598"
+  }
 }
