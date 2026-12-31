@@ -1,0 +1,9 @@
+{
+  "ref": "6.2.1.4",
+  "state": "reviewed",
+  "spec": "HASpec.derivativeOfLeftExactFunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6345#issuecomment-8265849047",
+    "sha256": "ec340703735c039b3673b0a42bf1719f1c3e1f67b0eb3600baef45cb8ca4b404"
+  }
+}
