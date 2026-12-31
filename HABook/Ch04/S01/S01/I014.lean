@@ -3,13 +3,20 @@ module
 public import HASpec.Ch04.S01.S01.I014
 import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.BaseChange
+import HigherAlgebra.Operad.CocartesianFibrationCriterion
+import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.OperadFibration
+import HigherAlgebra.Quasicategory.EdgeTransport
+import LeanFormalizations.Quasicategories.CocartesianComposition
 import Mathlib.CategoryTheory.IsoCat
 
 open CategoryTheory HigherAlgebra Limits Opposite SSet
-open HigherToposTheory (IsCocartesianFibration isCocartesianFibration_iff_exists_isCocartesianEdge
-  isCocartesianEdge_iff_hasLift_firstOuterHorn)
-open LeanFormalizations.Quasicategories (firstOuterHornInitialEdge firstOuterHornInitialEdge_ι)
+open HigherToposTheory (IsCocartesianFibration innerFibration_nerve_iff_quasicategory
+  isCocartesianFibration_iff_exists_isCocartesianEdge isCocartesianFibration_iff_shared
+  isCocartesianEdge_iff_hasLift_firstOuterHorn isCocartesianFibration_of_isPullback)
+open HigherToposTheory.PresentableFibrations (strictFiber)
+open LeanFormalizations.Quasicategories (firstOuterHornInitialEdge firstOuterHornInitialEdge_ι
+  cocartesianFibrations_of_isIso)
 open scoped Simplicial
 
 universe u
@@ -151,5 +158,179 @@ private theorem exists_nerveMap_lift_first (hobj : Function.Bijective F.obj)
     exact Function.update_self ..
 
 end NerveLifts
+
+/-- Changing the source by an isomorphism preserves the infinity-operad conditions:
+the isomorphism is coCartesian and all its strict fibers are terminal. -/
+private theorem infinityOperad_comp_iso {X O : SSet.{u}} [X.Quasicategory] [O.Quasicategory]
+    (i : X ⟶ O) [IsIso i] {r : O ⟶ FinitePointed.nerve.{u}} (hr : Operad.IsInfinityOperad r) :
+    Operad.IsInfinityOperad (i ≫ r) := by
+  have hi := (isCocartesianFibration_iff_shared i).2 (cocartesianFibrations_of_isIso i)
+  have fiberTerminal (v : O _⦋0⦌) : IsTerminal (strictFiber i v) :=
+    stdSimplex.isTerminalObj₀.ofIso (asIso (pullback.snd i (SSet.const v))).symm
+  refine hr.comp_of_categoricalEquivalences hi fun N y hy ↦ ?_
+  obtain ⟨z, g, -, hg⟩ := hr.1.exists_isDirectSum hy
+  choose F H h using fun j ↦ Quasicategory.exists_isEdgeTransport hi (g j)
+  refine ⟨z, g, F, hg, fun j ↦ ⟨H j, h j⟩, ?_⟩
+  have productTerminal : IsTerminal (∏ᶜ fun j ↦ strictFiber i (z j)) :=
+    IsTerminal.ofUniqueHom (fun T ↦ Pi.lift fun j ↦ (fiberTerminal (z j)).from T)
+      fun _ f ↦ Pi.hom_ext _ _ fun j ↦ (fiberTerminal (z j)).hom_ext _ _
+  let _ : IsIso (Pi.lift F) := isIso_of_isTerminal (fiberTerminal y) productTerminal _
+  exact MorphismProperty.of_isIso categoricalEquivalences _
+
+private theorem isIso_nerveMap_of_isIso {A B : Type u} [SmallCategory A] [SmallCategory B]
+    (F : A ⥤ B) [F.IsIso] : IsIso (nerveMap F) := by
+  let i := F.asIsomorphism
+  refine ⟨nerveMap i.inverse, ?_, ?_⟩
+  · change nerveMap (i.functor ⋙ i.inverse) = _
+    rw [← i.unit_eq]
+    rfl
+  · change nerveMap (i.inverse ⋙ i.functor) = _
+    rw [i.counit_eq]
+    rfl
+
+set_option maxHeartbeats 800000 in
+/-- HA 4.1.1.14. The associative pullback detects whether the given infinity-operad
+is symmetric monoidal. -/
+public theorem symmetricMonoidalOfPullbackToAssoc :
+    HASpec.symmetricMonoidalOfPullbackToAssoc.{u} := by
+  classical
+  unfold HASpec.symmetricMonoidalOfPullbackToAssoc
+  intro IsLinOrd LinOrd fiber compRel hasLift compLinOrd AssocObj toFP assocCat assocProj AssocNerve
+    assocMap inert ρ isInfinityOperad isOperadCocartesianFibration C instC p hp P p'
+  let ofFP (S : FinitePointed.{u}) : AssocObj := ⟨S.arity⟩
+  have projObjects : Function.Bijective assocProj.obj :=
+    ⟨fun a b h ↦ ULift.down_injective (congrArg FinitePointed.arity h), fun S ↦ ⟨ofFP S, by cases S; rfl⟩⟩
+  have projArrows (S T : AssocObj) : Function.Surjective (assocProj.map : (S ⟶ T) → _) := by
+    intro f
+    exact ⟨⟨f, fun j ↦ ⟨fun a b ↦ a.1.down ≤ b.1.down, fun _ ↦ le_rfl,
+      fun _ _ _ ↦ le_trans, fun a b h h' ↦ Subtype.ext (ULift.down_injective (le_antisymm h h')),
+      fun a b ↦ le_total a.1.down b.1.down⟩⟩, rfl⟩
+  let extend {S T : AssocObj} (f : S ⟶ T) (a b : ULift.{u} (Fin (toFP S).arity)) : Prop :=
+    ∃ (j : ULift.{u} (Fin (toFP T).arity)) (ha : f.1.toFun (some a) = some j)
+      (hb : f.1.toFun (some b) = some j), (f.2 j).1 ⟨a, ha⟩ ⟨b, hb⟩
+  have extend_iff {S T : AssocObj} (f : S ⟶ T) {j : ULift.{u} (Fin (toFP T).arity)}
+      (a b : fiber f.1 j) : extend f a.1 b.1 ↔ (f.2 j).1 a b := by
+    constructor
+    · rintro ⟨k, ha, hb, h⟩
+      obtain rfl : k = j := Option.some.inj (ha.symm.trans a.2)
+      exact h
+    · exact fun h ↦ ⟨j, a.2, b.2, h⟩
+  have extend_order {S T : AssocObj} (f : S ⟶ T) :
+      FinitePointed.IsFiberwiseOrder f.1 (extend f) := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · rintro a b ⟨j, ha, hb, _⟩
+      exact ⟨j, ha, hb⟩
+    · intro a j ha
+      exact ⟨j, ha, ha, (f.2 j).2.1 _⟩
+    · rintro a b c ⟨j, ha, hb, h⟩ ⟨k, hb', hc, h'⟩
+      have hk : k = j := Option.some.inj (hb'.symm.trans hb)
+      subst k
+      exact ⟨j, ha, hc, (f.2 j).2.2.1 _ _ _ h h'⟩
+    · rintro a b ⟨j, ha, hb, h⟩ ⟨k, hb', ha', h'⟩
+      have hk : k = j := Option.some.inj (hb'.symm.trans hb)
+      subst k
+      exact congrArg Subtype.val ((f.2 j).2.2.2.1 _ _ h h')
+    · intro a b j ha hb
+      exact ((f.2 j).2.2.2.2 ⟨a, ha⟩ ⟨b, hb⟩).imp
+        (fun h ↦ ⟨j, ha, hb, h⟩) (fun h ↦ ⟨j, hb, ha, h⟩)
+  let toLib {S T : AssocObj} (f : S ⟶ T) :
+      AssociativeOperators.of (toFP S) ⟶ AssociativeOperators.of (toFP T) :=
+    ⟨(f.1, extend f), extend_order f⟩
+  have libExt {S T : AssocObj}
+      {f g : AssociativeOperators.of (toFP S) ⟶ AssociativeOperators.of (toFP T)}
+      (h : f.1.1 = g.1.1) (rel : ∀ a b, f.1.2 a b ↔ g.1.2 a b) : f = g :=
+    Subtype.ext (Prod.ext h (funext fun a ↦ funext fun b ↦ propext (rel a b)))
+  let F : AssocObj ⥤ AssociativeOperators.{u} :=
+    { obj S := AssociativeOperators.of (toFP S)
+      map f := toLib f
+      map_id S := by
+        refine libExt (f := toLib (𝟙 S)) (g := 𝟙 _) rfl fun a b ↦ ?_
+        change extend (𝟙 S) a b ↔ a = b
+        constructor
+        · rintro ⟨j, ha, hb, _⟩
+          exact Option.some.inj (ha.trans hb.symm)
+        · intro hab
+          subst b
+          exact ⟨a, rfl, rfl, trivial⟩
+      map_comp {S T U} f g := by
+        refine libExt (f := toLib (f ≫ g)) (g := toLib f ≫ toLib g) rfl fun a b ↦ ?_
+        change extend (f ≫ g) a b ↔ ∃ i j, f.1.toFun (some a) = some i ∧
+          f.1.toFun (some b) = some j ∧ extend g i j ∧ (i = j → extend f a b)
+        constructor
+        · rintro ⟨k, ha, hb, h⟩
+          obtain ⟨i, hi⟩ := hasLift f.1 g.1 ⟨a, ha⟩
+          obtain ⟨j, hj⟩ := hasLift f.1 g.1 ⟨b, hb⟩
+          obtain ⟨ho, hinner⟩ := h i j hi hj
+          refine ⟨i.1, j.1, hi, hj, ⟨k, i.2, j.2, ho⟩, fun hij ↦ ?_⟩
+          have hEq : j = i := Subtype.ext hij.symm
+          subst j
+          exact ⟨i.1, hi, hj, hinner rfl⟩
+        · rintro ⟨i, j, hi, hj, ⟨k, hki, hkj, ho⟩, hinner⟩
+          refine ⟨k, (congrArg g.1.toFun hi).trans hki,
+            (congrArg g.1.toFun hj).trans hkj, fun i' j' hi' hj' ↦ ?_⟩
+          obtain rfl : i' = (⟨i, hki⟩ : fiber g.1 k) :=
+            Subtype.ext (Option.some.inj (hi'.symm.trans hi))
+          obtain rfl : j' = (⟨j, hkj⟩ : fiber g.1 k) :=
+            Subtype.ext (Option.some.inj (hj'.symm.trans hj))
+          refine ⟨ho, fun hij ↦ ?_⟩
+          obtain rfl : i = j := congrArg Subtype.val hij
+          exact (extend_iff f ⟨a, hi⟩ ⟨b, hj⟩).1 (hinner rfl) }
+  have Fobj : Function.Bijective F.obj := by
+    refine ⟨fun _ _ h ↦ projObjects.1 (congrArg Sigma.fst h), ?_⟩
+    rintro ⟨⟨n⟩, color⟩
+    exact ⟨⟨n⟩, Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))⟩
+  have FmapInjective (S T : AssocObj) :
+      Function.Injective (F.map : (S ⟶ T) → _) := by
+    intro x y h
+    change (Σ f : toFP S ⟶ toFP T, ∀ j, LinOrd (fiber f j)) at x y
+    rcases x with ⟨f, r⟩
+    rcases y with ⟨g, s⟩
+    have hfg : f = g := congrArg (fun k ↦ k.1.1) h
+    subst g
+    refine congrArg (Sigma.mk f) (funext fun j ↦ Subtype.ext ?_)
+    funext a b
+    apply propext
+    have hrel : extend (⟨f, r⟩ : S ⟶ T) a.1 b.1 ↔ extend (⟨f, s⟩ : S ⟶ T) a.1 b.1 :=
+      Iff.of_eq (congrArg (fun k ↦ k.1.2 a.1 b.1) h)
+    exact (extend_iff (⟨f, r⟩ : S ⟶ T) a b).symm.trans
+      (hrel.trans (extend_iff (⟨f, s⟩ : S ⟶ T) a b))
+  have FmapSurjective (S T : AssocObj) :
+      Function.Surjective (F.map : (S ⟶ T) → _) := by
+    intro g
+    let f : S ⟶ T := ⟨g.1.1, fun j ↦ ⟨fun a b ↦ g.1.2 a.1 b.1,
+      fun a ↦ g.2.2.1 _ _ a.2, fun a b c ↦ g.2.2.2.1 a.1 b.1 c.1,
+      fun a b h h' ↦ Subtype.ext (g.2.2.2.2.1 _ _ h h'),
+      fun a b ↦ g.2.2.2.2.2 a.1 b.1 j a.2 b.2⟩⟩
+    refine ⟨f, libExt (f := toLib f) (g := g) rfl fun a b ↦ ?_⟩
+    change extend f a b ↔ g.1.2 a b
+    refine ⟨?_, ?_⟩
+    · rintro ⟨_, _, _, h⟩
+      exact h
+    · intro h
+      obtain ⟨j, ha, hb⟩ := g.2.1 a b h
+      exact ⟨j, ha, hb, h⟩
+  have hproj : nerveMap F ≫ nerveMap AssociativeOperators.projection = assocMap := by
+    change nerveMap (F ⋙ AssociativeOperators.projection) = nerveMap assocProj
+    rfl
+  let _ : F.IsIso := ⟨⟨fun h ↦ FmapInjective _ _ h⟩, ⟨FmapSurjective _ _⟩, Fobj⟩
+  let _ : IsIso (nerveMap F) := isIso_nerveMap_of_isIso F
+  have hAssoc : Operad.IsInfinityOperad assocMap :=
+    hproj ▸ infinityOperad_comp_iso (nerveMap F) Operad.isInfinityOperad_associative
+  have : InnerFibration p := (innerFibration_nerve_iff_quasicategory p).2 instC
+  have sq : IsPullback (pullback.snd assocMap p) p' p assocMap :=
+    (IsPullback.of_hasPullback assocMap p).flip
+  have : InnerFibration p' := (innerFibration_iff p').2
+    (innerFibrations.of_isPullback sq (mem_innerFibrations p))
+  let hP : P.Quasicategory := quasicategory_of_innerFibration p'
+  refine ⟨hP, ?_⟩
+  change (IsCocartesianFibration p ∧ Operad.IsInfinityOperad (p ≫ 𝟙 _)) ↔
+    (IsCocartesianFibration p' ∧ Operad.IsInfinityOperad (p' ≫ assocMap))
+  refine ⟨fun h ↦ ⟨isCocartesianFibration_of_isPullback sq h.1, ?_⟩, fun h ↦ ⟨?_, ?_⟩⟩
+  · exact Operad.IsInfinityOperad.of_isPullback sq hAssoc Operad.isInfinityOperad_id
+      (Operad.isOperadMap_structureMap assocMap) h.1 h.2
+  · exact cocartesianFibration_of_orderedLifts
+      (exists_nerveMap_lift_edge assocProj projObjects.2 projArrows)
+      (exists_nerveMap_lift_first assocProj projObjects projArrows) h.1
+  · exact (Category.comp_id p).symm ▸ hp
 
 end HABook
