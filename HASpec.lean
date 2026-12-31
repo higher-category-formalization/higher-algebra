@@ -365,10 +365,12 @@ import HASpec.Ch02.S03.S03.I024
 import HASpec.Ch02.S04.S01.I001
 import HASpec.Ch02.S04.S01.I002
 import HASpec.Ch02.S04.S01.I003
+import HASpec.Ch02.S04.S01.I004
 import HASpec.Ch02.S04.S01.I006
 import HASpec.Ch02.S04.S01.I007
 import HASpec.Ch02.S04.S01.I008
 import HASpec.Ch02.S04.S01.I009
+import HASpec.Ch02.S04.S03.I001
 import HASpec.Ch02.S04.S03.I003
 import HASpec.Ch02.S04.S03.I007
 import HASpec.Ch02.S04.S03.I008
