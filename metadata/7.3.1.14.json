@@ -1,9 +1,16 @@
 {
   "ref": "7.3.1.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.tangentBundlePostcomposition",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6260#issuecomment-8257258204",
     "sha256": "e73fd4c9a64d7cd655edcfc2229a8f89570b552b9b9fedd2904c259cc304a164"
+  },
+  "proof": "HABook.tangentBundlePostcomposition",
+  "implementation": "HigherAlgebra.Excision.IsTransfiniteApproximationTower.isCubeExcisive",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6313#issuecomment-8264231752",
+    "sha256": "ebb6e8cdc7086031b0c8b8cce51d8ab9c5c75d483c85d1a7d8ea2527dd71cf6b"
   }
 }
