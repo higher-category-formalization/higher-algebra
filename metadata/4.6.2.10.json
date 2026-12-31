@@ -1,0 +1,9 @@
+{
+  "ref": "4.6.2.10",
+  "state": "reviewed",
+  "spec": "HASpec.leftDualizableBimoduleCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5712#issuecomment-8257264678",
+    "sha256": "c94fceba387c301c479be79d9986969ba147dde37e15104e29173d322929d526"
+  }
+}

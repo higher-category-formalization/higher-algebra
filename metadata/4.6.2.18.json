@@ -1,0 +1,9 @@
+{
+  "ref": "4.6.2.18",
+  "state": "reviewed",
+  "spec": "HASpec.leftModuleDualityCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5712#issuecomment-8257264678",
+    "sha256": "b1869479f4beec05b12bc58828874361f2fff86389bd01c9c6a50868d7cf3dd8"
+  }
+}
