@@ -1,5 +1,13 @@
 module
 public import HASpec.Ch03.S01.S01.I015
+import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
+import all HigherToposTheory.Chapter2.HomotopySubcategories
+import HigherToposTheory.Chapter2.NerveInnerFibrations
+import HigherToposTheory.Chapter2.CocartesianEdges
+import all HigherAlgebra.FactorizationSystems.Nerve
+import HigherAlgebra.Quasicategory.NerveCommaObject
+import HigherAlgebra.FinitePointed.Active
 
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
@@ -10,8 +18,9 @@ import HigherToposTheory.Chapter2.FibrationClasses
 import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 
-open CategoryTheory CartesianMonoidalCategory HigherAlgebra.Quasicategory HigherToposTheory
+open CategoryTheory CartesianMonoidalCategory HigherAlgebra HigherAlgebra.Quasicategory HigherToposTheory
   Limits MonoidalCategory MorphismProperty Opposite SSet
+open HigherAlgebra.Quasicategory (nerveEdge_comp_nerveMap)
 open scoped Simplicial
 universe u
 
@@ -301,6 +310,292 @@ private theorem restrictedComparison_iff_of_cocartesianCylinder {K X Y V : SSet.
     (trivialKanFibrations_simplicialUndercategoryRestrict _ (isRightAnodyne_incl₁ _) H)
     (trivialKanFibrations_simplicialUndercategoryRestrict _ (isRightAnodyne_incl₁ _) (H ≫ q))
   exact h₀.symm.trans h₁
+
+private def activeArity : MorphismProperty FinitePointed.{u} :=
+  fun _ _ f ↦ f.toFun ⁻¹' {none} = {none}
+
+private instance activeArity_multiplicative : activeArity.{u}.IsMultiplicative where
+  id_mem _ := rfl
+  comp_mem f g hf hg := FinitePointed.active_comp _ _ _ f g hf hg
+
+private abbrev activeNerve : SSet.{u} :=
+  nerve (WideSubcategory activeArity.{u})
+
+private abbrev activeNerveIncl : activeNerve.{u} ⟶ FinitePointed.nerve.{u} :=
+  nerveMap (wideSubcategoryInclusion activeArity.{u})
+
+private abbrev activeNerveRange : FinitePointed.nerve.{u}.Subcomplex :=
+  SSet.Subcomplex.range activeNerveIncl.{u}
+
+private theorem mem_activeNerveRange_iff {n : SimplexCategoryᵒᵖ}
+    (s : FinitePointed.nerve.{u}.obj n) :
+    s ∈ activeNerveRange.obj n ↔
+      ∀ α : ⦋1⦌ ⟶ n.unop, ∃ (M N : FinitePointed.{u}) (f : M ⟶ N),
+        SSet.yonedaEquiv.symm (FinitePointed.nerve.map α.op s) = nerveEdge f ∧ activeArity f := by
+  constructor
+  · rintro ⟨v, rfl⟩ α
+    obtain ⟨M, N, f, hf⟩ := ComposableArrows.mk₁_surjective (activeNerve.{u}.map α.op v)
+    refine ⟨M.obj, N.obj, (wideSubcategoryInclusion activeArity).map f, ?_, f.property⟩
+    rw [← NatTrans.naturality_apply, hf]
+    exact (SSet.yonedaEquiv_symm_comp _ _).symm.trans
+      (nerveEdge_comp_nerveMap (wideSubcategoryInclusion activeArity) f)
+  · intro h
+    have hall {a b : Fin (n.unop.len + 1)} (f : a ⟶ b) : activeArity (s.map f) := by
+      have hα := h (edgeOfOrdinalArrow f)
+      rw [nerve_map_edgeOfOrdinalArrow s f] at hα
+      exact (HigherAlgebra.FactorizationSystems.exists_nerveEdge_iff (W := activeArity)).1 hα
+    let v : activeNerve.{u}.obj n :=
+      { obj a := ⟨s.obj a⟩
+        map f := ⟨s.map f, hall f⟩
+        map_id a := WideSubcategory.hom_ext activeArity (s.map_id a)
+        map_comp f g := WideSubcategory.hom_ext activeArity (s.map_comp f g) }
+    refine ⟨v, ?_⟩
+    change v ⋙ wideSubcategoryInclusion activeArity = s
+    refine CategoryTheory.Functor.ext (fun _ ↦ rfl) fun a b f ↦ ?_
+    simp [v]
+    exact (Category.id_comp _).symm
+
+private abbrev activeSub {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u}) :
+    X.Subcomplex :=
+  activeNerveRange.preimage p
+
+private theorem mem_activeSub_iff {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u})
+    {n : SimplexCategoryᵒᵖ} (s : X.obj n) :
+    s ∈ (activeSub p).obj n ↔
+      ∀ α : ⦋1⦌ ⟶ n.unop, ∃ (M N : FinitePointed.{u}) (f : M ⟶ N),
+        SSet.yonedaEquiv.symm (X.map α.op s) ≫ p = nerveEdge f ∧ activeArity f := by
+  change _ ∈ activeNerveRange.obj n ↔ _
+  rw [mem_activeNerveRange_iff]
+  apply forall_congr'
+  intro α
+  rw [SSet.yonedaEquiv_symm_comp, NatTrans.naturality_apply]
+
+private theorem isPullback_activeSub {X Y : SSet.{u}}
+    (p : Y ⟶ FinitePointed.nerve.{u}) (q : X ⟶ Y)
+    (g : (activeSub (q ≫ p) : SSet.{u}) ⟶ (activeSub p : SSet.{u}))
+    (w : g ≫ (activeSub p).ι = (activeSub (q ≫ p)).ι ≫ q) :
+    IsPullback (activeSub (q ≫ p)).ι g q (activeSub p).ι := by
+  let R := activeSub p
+  change IsPullback (R.preimage q).ι g q R.ι
+  have hg : g = R.fromPreimage q := (cancel_mono R.ι).1
+    (w.trans (R.fromPreimage_ι q).symm)
+  rw [hg]
+  exact (R.isPullback_fromPreimage q).flip
+
+private theorem innerFibration_activeSub {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u}) :
+    InnerFibration (activeSub p).ι := by
+  let F := wideSubcategoryInclusion activeArity.{u}
+  let : Mono activeNerveIncl.{u} :=
+    LeanFormalizations.Quasicategories.nerveMap_mono_of_injective F fun a b h ↦ by
+      cases a
+      cases b
+      cases h
+      rfl
+  let e := asIso (SSet.Subcomplex.toRange activeNerveIncl.{u})
+  have hR : SSet.innerFibrations activeNerveRange.{u}.ι :=
+    (SSet.innerFibrations.arrow_mk_iso_iff
+      (Arrow.isoMk e (Iso.refl _) (by
+        change SSet.Subcomplex.toRange activeNerveIncl.{u} ≫ activeNerveRange.ι =
+          activeNerveIncl ≫ 𝟙 _
+        rw [Category.comp_id, SSet.Subcomplex.toRange_ι]) :
+        Arrow.mk activeNerveIncl.{u} ≅ Arrow.mk activeNerveRange.ι)).1
+      ((SSet.innerFibration_iff _).1 (innerFibration_nerveMap F))
+  exact (SSet.innerFibration_iff _).2
+    (SSet.innerFibrations.of_isPullback (activeNerveRange.isPullback_fromPreimage p) hR)
+
+private theorem isEquivalenceEdge_activeSub {Y : SSet.{u}} [Y.Quasicategory]
+    (p : Y ⟶ FinitePointed.nerve.{u}) (e : (Δ[1] : SSet.{u}) ⟶ (activeSub p : SSet.{u}))
+    (he : IsEquivalenceEdge (e ≫ (activeSub p).ι)) : IsEquivalenceEdge e := by
+  let : InnerFibration (activeSub p).ι := innerFibration_activeSub p
+  let : (activeSub p : SSet.{u}).Quasicategory := quasicategory_of_innerFibration (activeSub p).ι
+  obtain ⟨g, hg⟩ := (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension
+    (e ≫ (activeSub p).ι)).1 ((isIso_homMk_iff_nonempty_invStruct _).1 he)
+  let g' : coherentIso.{u} ⟶ (activeSub p : SSet.{u}) :=
+    SSet.Subcomplex.lift g (by
+      rintro n s ⟨t, rfl⟩
+      apply (mem_activeSub_iff p _).2
+      intro α
+      rw [← NatTrans.naturality_apply, ← SSet.yonedaEquiv_symm_comp, Category.assoc]
+      let z := SSet.yonedaEquiv.symm (coherentIso.{u}.map α.op t)
+      have hz : IsEquivalenceEdge z := by
+        obtain ⟨M, N, f, hf⟩ := HigherToposTheory.NerveSimplices.edge_exists z
+        rw [← hf]
+        have hsv : SSet.yonedaEquiv (HigherToposTheory.NerveSimplices.edge f) =
+            ComposableArrows.mk₁ f := Equiv.apply_symm_apply _ _
+        rw [IsEquivalenceEdge, hsv]
+        refine isIso_homMk_of_edge_eq (nerve.edgeMk f) _ (nerve.edgeMk_edge f) ?_
+        exact (isIso_homMk_nerve_iff (nerve.edgeMk f)).2 (by
+          rw [nerve.homEquiv_edgeMk]
+          exact ⟨(Codiscrete.iso M N).inv, Subsingleton.elim _ _, Subsingleton.elim _ _⟩)
+      obtain ⟨M, N, f, hf⟩ := HigherToposTheory.NerveSimplices.edge_exists (z ≫ g ≫ p)
+      change nerveEdge f = z ≫ g ≫ p at hf
+      have hi : IsIso f := HigherAlgebra.FactorizationSystems.isIso_of_isEquivalenceEdge
+        (hf ▸ UniversalToposSheafMorphisms.IsEquivalenceEdge.comp_functor hz (g ≫ p))
+      exact ⟨M, N, f, hf.symm, FinitePointed.active_iso _ _ (asIso f)⟩)
+  apply (isIso_homMk_iff_nonempty_invStruct _).2
+  apply (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension e).2
+  refine ⟨g', (cancel_mono (activeSub p).ι).1 ?_⟩
+  rw [Category.assoc]
+  exact hg
+
+private abbrev underTargets {A X V : SSet.{u}} (v : V ⟶ X) (d : A ⟶ X) :=
+  pullback v (simplicialUndercategoryProjection d)
+
+private abbrev restrictTargets {A B X V : SSet.{u}} (v : V ⟶ X) (i : A ⟶ B) (d : B ⟶ X) :
+    underTargets v d ⟶ underTargets v (i ≫ d) :=
+  pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ underRestrict i d)
+    (by rw [Category.assoc, simplicialUndercategoryChange_projection, Category.comp_id,
+      pullback.condition])
+
+private abbrev postTargetsAlong {B X Y V W : SSet.{u}}
+    {v : V ⟶ X} {w : W ⟶ Y} {q : X ⟶ Y} (m : V ⟶ W) (hm : m ≫ w = v ≫ q) (d : B ⟶ X)
+    (e : B ⟶ Y) (he : d ≫ q = e) :
+    underTargets v d ⟶ underTargets w e :=
+  pullback.lift (pullback.fst _ _ ≫ m)
+    (pullback.snd _ _ ≫ simplicialUndercategoryChange d (𝟙 B) q (by simpa using he))
+    (by rw [Category.assoc, Category.assoc, hm, simplicialUndercategoryChange_projection,
+      ← Category.assoc, pullback.condition, Category.assoc])
+
+private abbrev postTargets {B X Y V W : SSet.{u}}
+    {v : V ⟶ X} {w : W ⟶ Y} {q : X ⟶ Y} (m : V ⟶ W) (hm : m ≫ w = v ≫ q) (d : B ⟶ X) :=
+  postTargetsAlong m hm d (d ≫ q) rfl
+
+private theorem targets_square {A B X Y V W : SSet.{u}}
+    {v : V ⟶ X} {w : W ⟶ Y} {q : X ⟶ Y} (m : V ⟶ W) (hm : m ≫ w = v ≫ q)
+    (i : A ⟶ B) (d : B ⟶ X) :
+    restrictTargets v i d ≫ postTargetsAlong m hm (i ≫ d) (i ≫ d ≫ q) (Category.assoc _ _ _) =
+      postTargets m hm d ≫ restrictTargets w i (d ≫ q) := by
+  apply pullback.hom_ext
+  · simp [restrictTargets, postTargets, postTargetsAlong, Category.assoc]
+  · simp only [Category.assoc, restrictTargets, postTargets, postTargetsAlong, pullback.lift_snd,
+      pullback.lift_snd_assoc, underRestrict, simplicialUndercategoryChange_comp,
+      Category.id_comp, Category.comp_id]
+
+private theorem trivialKanFibrations_targets_iff {A B X Y V W : SSet.{u}}
+    {v : V ⟶ X} {w : W ⟶ Y} {q : X ⟶ Y} (m : V ⟶ W) (hm : m ≫ w = v ≫ q)
+    (i : A ⟶ B) (d : B ⟶ X) :
+    trivialKanFibrations (pullback.lift (restrictTargets v i d) (postTargets m hm d)
+      (targets_square m hm i d)) ↔ trivialKanFibrations (restrictedComparison i d q v) := by
+  let f := postTargetsAlong m hm (i ≫ d) (i ≫ d ≫ q) (Category.assoc _ _ _)
+  let g := restrictTargets w i (d ≫ q)
+  let R := relativeSimplicialUndercategory i d q
+  let P := pullback f g
+  let π := relativeSimplicialUndercategoryProjection i d q
+  let ψ : underTargets v d ⟶ P :=
+    pullback.lift (restrictTargets v i d) (postTargets m hm d) (targets_square m hm i d)
+  let a : P ⟶ V := pullback.fst f g ≫ pullback.fst _ _
+  have aO : a ≫ m = pullback.snd f g ≫ pullback.fst _ _ := by
+    have eq := congrArg (· ≫ pullback.fst w (simplicialUndercategoryProjection (i ≫ d ≫ q)))
+      (pullback.condition (f := f) (g := g))
+    simpa [a, f, g, postTargets, postTargetsAlong, restrictTargets, Category.assoc] using eq
+  let b : P ⟶ R := pullback.lift (pullback.fst f g ≫ pullback.snd _ _)
+    (pullback.snd f g ≫ pullback.snd _ _) (by
+      have eq := congrArg (· ≫ pullback.snd w (simplicialUndercategoryProjection (i ≫ d ≫ q)))
+        (pullback.condition (f := f) (g := g))
+      simpa only [f, g, postTargets, postTargetsAlong, restrictTargets, Category.assoc, pullback.lift_snd,
+        pullback.lift_snd_assoc] using eq)
+  have hb : b ≫ π = a ≫ v := by
+    dsimp only [b, π, relativeSimplicialUndercategoryProjection, a]
+    simp only [Category.assoc, pullback.lift_fst_assoc]
+    rw [← pullback.condition]
+  have square : IsPullback b a π v := by
+    refine IsPullback.of_isLimit (PullbackCone.isLimitAux' (PullbackCone.mk _ _ hb) fun s ↦ ?_)
+    have hx : s.snd ≫ v = (s.fst ≫ pullback.fst _ _) ≫ simplicialUndercategoryProjection (i ≫ d) :=
+      s.condition.symm
+    let u : s.pt ⟶ underTargets v (i ≫ d) :=
+      pullback.lift s.snd (s.fst ≫ pullback.fst _ _) hx
+    have hy : (s.snd ≫ m) ≫ w = (s.fst ≫ pullback.snd _ _) ≫
+        simplicialUndercategoryProjection (d ≫ q) := by
+      have eq := congrArg (· ≫ simplicialUndercategoryProjection (i ≫ d ≫ q))
+        (pullback.condition (f := simplicialUndercategoryChange (r := i ≫ d ≫ q)
+          (i ≫ d) (𝟙 A) q (by simp))
+          (g := underRestrict i (d ≫ q)))
+      simp only [Category.assoc, underRestrict, simplicialUndercategoryChange_projection,
+        Category.comp_id] at eq
+      rw [Category.assoc, hm, ← Category.assoc, hx, Category.assoc]
+      simpa only [Category.assoc] using congrArg (s.fst ≫ ·) eq
+    let z : s.pt ⟶ underTargets w (d ≫ q) :=
+      pullback.lift (s.snd ≫ m) (s.fst ≫ pullback.snd _ _) hy
+    have huz : u ≫ f = z ≫ g := by
+      apply pullback.hom_ext
+      · simp [u, z, f, g, postTargetsAlong, restrictTargets, Category.assoc]
+      · simp only [u, z, f, g, postTargetsAlong, restrictTargets, Category.assoc,
+          pullback.lift_snd, pullback.lift_snd_assoc]
+        exact congrArg (s.fst ≫ ·) (pullback.condition (f :=
+          simplicialUndercategoryChange (r := i ≫ d ≫ q) (i ≫ d) (𝟙 A) q (by simp))
+          (g := underRestrict i (d ≫ q)))
+    let l := pullback.lift u z huz
+    have hla : l ≫ a = s.snd := by simp [l, a, u]
+    have hlb : l ≫ b = s.fst := by
+      apply pullback.hom_ext <;> simp [l, b, u, z, Category.assoc]
+    refine ⟨l, hlb, hla, fun {l'} hb' ha' ↦ ?_⟩
+    change s.pt ⟶ P at l'
+    dsimp only [PullbackCone.mk_fst, PullbackCone.mk_snd] at hb' ha'
+    have hbX := congrArg (· ≫ pullback.fst _ _) hb'
+    have hbY := congrArg (· ≫ pullback.snd _ _) hb'
+    apply pullback.hom_ext
+    · apply pullback.hom_ext
+      · simpa [l, u, a, Category.assoc] using ha'
+      · simpa [l, u, b, Category.assoc] using hbX
+    · apply pullback.hom_ext
+      · rw [Category.assoc, ← aO, ← Category.assoc, ha', Category.assoc]
+        simp [l, z]
+      · simpa [l, z, b, Category.assoc] using hbY
+  let src := (pullbackSymmetry v (simplicialUndercategoryProjection d))
+  have e : Arrow.mk ψ ≅ Arrow.mk (restrictedComparison i d q v) := by
+    refine Arrow.isoMk src square.isoPullback ?_
+    change src.hom ≫ restrictedComparison i d q v = ψ ≫ square.isoPullback.hom
+    apply pullback.hom_ext
+    · rw [Category.assoc, Category.assoc, square.isoPullback_hom_fst]
+      apply pullback.hom_ext
+      · simp [Category.assoc, b, ψ, restrictTargets, src,
+          restrictedComparison, overPullbackMap, pullback.map,
+          simplicialUndercategoryRelativeComparison_fst]
+      · simp [Category.assoc, b, ψ, postTargets, postTargetsAlong, src,
+          restrictedComparison, overPullbackMap, pullback.map,
+          simplicialUndercategoryRelativeComparison_snd]
+    · rw [Category.assoc, Category.assoc, square.isoPullback_hom_snd]
+      simp [a, ψ, restrictTargets, src, restrictedComparison, overPullbackMap]
+  exact (trivialKanFibrations.arrow_mk_iso_iff e)
+
+-- Weak operadic colimits use the relative comparison with targets in the fiber over ⟨1⟩.
+private theorem activeWeakComparison {C O CV OV K : SSet.{u}} [C.Quasicategory] [O.Quasicategory]
+    (r : O ⟶ FinitePointed.nerve.{u}) (q : C ⟶ O) [InnerFibration q]
+    (A : C.Subcomplex) (B : O.Subcomplex) (hA : A = activeSub (q ≫ r)) (hB : B = activeSub r)
+    (qA : (A : SSet.{u}) ⟶ (B : SSet.{u})) (hqA : qA ≫ B.ι = A.ι ≫ q)
+    (v : CV ⟶ (A : SSet.{u})) (w : OV ⟶ (B : SSet.{u})) (m : CV ⟶ OV)
+    (hm : m ≫ w = v ≫ qA)
+    (H : (Δ[1] : SSet.{u}) ⊗ simplicialRightCone K ⟶ (A : SSet.{u}))
+    (h : ∀ x : (simplicialRightCone K) _⦋0⦌,
+      IsCocartesianEdge q ((lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ H) ≫ A.ι))
+    (he : IsEquivalenceEdge (((coneApexEdge K ≫ H) ≫ A.ι) ≫ q)) :
+    let i := simplicialRightConeDiagram.app K
+    let d₀ := leftEndpoint 1 _ ≫ H
+    let d₁ := leftEndpoint 0 _ ≫ H
+    trivialKanFibrations (pullback.lift (restrictTargets v i d₀) (postTargets m hm d₀)
+      (targets_square m hm i d₀)) ↔
+    trivialKanFibrations (pullback.lift (restrictTargets v i d₁) (postTargets m hm d₁)
+      (targets_square m hm i d₁)) := by
+  subst A B
+  let : InnerFibration (activeSub (q ≫ r)).ι := innerFibration_activeSub _
+  let : InnerFibration (activeSub r).ι := innerFibration_activeSub _
+  let : ((activeSub (q ≫ r) : C.Subcomplex) : SSet.{u}).Quasicategory :=
+    quasicategory_of_innerFibration (activeSub (q ≫ r)).ι
+  let : ((activeSub r : O.Subcomplex) : SSet.{u}).Quasicategory :=
+    quasicategory_of_innerFibration (activeSub r).ι
+  have sq := isPullback_activeSub r q qA hqA
+  let : InnerFibration qA := (innerFibration_iff _).2
+    (innerFibrations.of_isPullback sq (mem_innerFibrations q))
+  have hApex : IsEquivalenceEdge ((coneApexEdge K ≫ H) ≫ qA) := by
+    apply isEquivalenceEdge_activeSub r
+    have hw : ((coneApexEdge K ≫ H) ≫ qA) ≫ (activeSub r).ι =
+        ((coneApexEdge K ≫ H) ≫ (activeSub (q ≫ r)).ι) ≫ q := by
+      simp only [Category.assoc, hqA]
+    exact hw.symm ▸ he
+  exact (trivialKanFibrations_targets_iff m hm _ _).trans
+    ((restrictedComparison_iff_of_cocartesianCylinder qA v H
+      (fun x ↦ isCocartesianEdge_of_isPullback sq _ (h x)) hApex).trans
+      (trivialKanFibrations_targets_iff m hm _ _).symm)
 
 end
 end HABook
