@@ -320,6 +320,92 @@ private theorem comparison_of_joinedLifts {K X Y F G N : SSet.{u}}
       rw [Category.assoc, fiberComparison, pullback.lift_snd, fiberJoin_post,
         fiberJoin_toUnderFiber, Category.assoc, hq, sh.shape.hom_inv_id_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The joined boundary fills when the simplex opposite the first vertex has a lift to
+the chosen fiber. This is the comparison applied at the last cell of the first prism stage. -/
+private theorem joinedLift_of_fiberFace {K X Y F G : SSet.{u}}
+    (pbar : simplicialRightCone K ⟶ X) {m : F ⟶ X} {l : G ⟶ Y} [Mono m] [Mono l]
+    (q : X ⟶ Y) (v : F ⟶ G) (hv : v ≫ l = m ≫ q)
+    (hc : trivialKanFibrations (fiberComparison (simplicialRightConeDiagram.app K) pbar q v hv))
+    (n : ℕ) {b : simplicialJoin K (∂Δ[n + 1] : SSet.{u}) ⟶ X}
+    {g : simplicialJoin K Δ[n + 1] ⟶ Y}
+    (hb : b ≫ q = joinLeft K (∂Δ[n + 1]).ι ≫ g)
+    (ht : joinLeft K (boundaryFirstVertexMap n) ≫ b = pbar)
+    (aF : (Δ[n] : SSet.{u}) ⟶ F)
+    (haF : aF ≫ m = simplicialJoinInr K Δ[n] ≫ joinLeft K (SSet.boundary.ι 0) ≫ b) :
+    ∃ f : simplicialJoin K Δ[n + 1] ⟶ X,
+      joinLeft K (∂Δ[n + 1]).ι ≫ f = b ∧ f ≫ q = g := by
+  let k : K ⟶ simplicialRightCone K := simplicialRightConeDiagram.app K
+  let sh := joinedBoundary K n
+  let j := (∂Δ[n]).ι
+  let bL := sh.left ≫ b
+  let bR := sh.right ≫ b
+  let g' := sh.shape.hom ≫ g
+  have hL : simplicialJoinInl (simplicialRightCone K) (∂Δ[n] : SSet.{u}) ≫ bL = pbar := by
+    rw [← Category.assoc, sh.tip, ht]
+  have hcompat : simplicialJoinBifunctor.map (k ×ₘ 𝟙 (∂Δ[n] : SSet.{u})) ≫ bL =
+      joinLeft K j ≫ bR := by
+    rw [← Category.assoc, ← Category.assoc, sh.pushout.w]
+  have hR : simplicialJoinInl K Δ[n] ≫ bR = k ≫ pbar := by
+    have h := congrArg (simplicialJoinInl K (∂Δ[n] : SSet.{u}) ≫ ·) hcompat
+    simp only [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp] at h
+    rw [Category.assoc, hL] at h
+    exact h.symm
+  have hLg : bL ≫ q = joinLeft (simplicialRightCone K) j ≫ g' := by
+    rw [Category.assoc, hb, ← Category.assoc, sh.left_ι, Category.assoc]
+  have hRg : bR ≫ q = simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[n] : SSet.{u})) ≫ g' := by
+    rw [Category.assoc, hb, ← Category.assoc, sh.right_ι, Category.assoc]
+  have hg' : simplicialJoinInl (simplicialRightCone K) Δ[n] ≫ g' = pbar ≫ q := by
+    have h := congrArg
+      (simplicialJoinInl (simplicialRightCone K) (∂Δ[n] : SSet.{u}) ≫ ·) hLg
+    rw [← Category.assoc, hL, ← Category.assoc, simplicialJoinInl_naturality, Category.id_comp] at h
+    exact h.symm
+  have haR : aF ≫ m = simplicialJoinInr K Δ[n] ≫ bR := by
+    rw [haF, ← sh.right_eq]
+  have haL : (j ≫ aF) ≫ m = simplicialJoinInr (simplicialRightCone K) (∂Δ[n] : SSet.{u}) ≫ bL := by
+    rw [Category.assoc, haR, ← Category.assoc j, ← simplicialJoinInr_naturality (𝟙 K),
+      Category.assoc, ← hcompat, ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+  have haG : (aF ≫ v) ≫ l = simplicialJoinInr (simplicialRightCone K) Δ[n] ≫ g' := by
+    rw [Category.assoc, hv, ← Category.assoc, haR, Category.assoc, hRg,
+      ← Category.assoc (simplicialJoinInr K Δ[n]), simplicialJoinInr_naturality, Category.id_comp]
+  let a := toUnderFiber bL hL (j ≫ aF) haL
+  let cX := toUnderFiber bR hR aF haR
+  let cY := toUnderFiber g' hg' (aF ≫ v) haG
+  have hcart : cX ≫ postFiber (k ≫ pbar) q v hv = cY ≫ restrictFiber k (pbar ≫ q) l := by
+    apply fiberJoin_injective
+    rw [fiberJoin_post, fiberJoin_restrict, fiberJoin_toUnderFiber, fiberJoin_toUnderFiber, hRg]
+  let c := pullback.lift cX cY hcart
+  let ψ := fiberComparison k pbar q v hv
+  have sq : CommSq a j ψ c := ⟨by
+    apply pullback.hom_ext
+    · apply fiberJoin_injective
+      dsimp only [ψ, c]
+      rw [Category.assoc, fiberComparison, pullback.lift_fst, Category.assoc, pullback.lift_fst,
+        fiberJoin_restrict, fiberJoin_comp, fiberJoin_toUnderFiber, fiberJoin_toUnderFiber, hcompat]
+    · apply fiberJoin_injective
+      dsimp only [ψ, c]
+      rw [Category.assoc, fiberComparison, pullback.lift_snd, Category.assoc, pullback.lift_snd,
+        fiberJoin_post, fiberJoin_comp, fiberJoin_toUnderFiber, fiberJoin_toUnderFiber, hLg]⟩
+  obtain ⟨lift⟩ := (((trivialKanFibrations_iff ψ).1 hc n).sq_hasLift sq).exists_lift
+  let e := fiberJoin lift.l
+  have eL : joinLeft (simplicialRightCone K) j ≫ e = bL := by
+    rw [← fiberJoin_comp, lift.fac_left, fiberJoin_toUnderFiber]
+  have liftX : lift.l ≫ restrictFiber k pbar m = cX := by
+    have h := congrArg (· ≫ pullback.fst _ _) lift.fac_right
+    simpa only [Category.assoc, ψ, c, fiberComparison, pullback.lift_fst] using h
+  have liftY : lift.l ≫ postFiber pbar q v hv = cY := by
+    have h := congrArg (· ≫ pullback.snd _ _) lift.fac_right
+    simpa only [Category.assoc, ψ, c, fiberComparison, pullback.lift_snd] using h
+  have eR : simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[n] : SSet.{u})) ≫ e = bR := by
+    rw [← fiberJoin_restrict, liftX, fiberJoin_toUnderFiber]
+  have eG : e ≫ q = g' := by
+    rw [← fiberJoin_post q v hv, liftY, fiberJoin_toUnderFiber]
+  refine ⟨sh.shape.inv ≫ e, ?_, ?_⟩
+  · apply sh.pushout.hom_ext
+    · rw [← Category.assoc, sh.left_ι, Category.assoc, sh.shape.hom_inv_id_assoc, eL]
+    · rw [← Category.assoc, sh.right_ι, Category.assoc, sh.shape.hom_inv_id_assoc, eR]
+  · rw [Category.assoc, eG, sh.shape.inv_hom_id_assoc]
+
 end
 
 end HABook
