@@ -284,4 +284,66 @@ private theorem milnor_faithful : milnor.{u}.Faithful where
     rw [nerveMap_app_mk₁, nerveMap_app_mk₁] at e
     exact e
 
+private theorem segalOfIso {X : SSet.{u}} {M : MonCat.{u}} (e : X ≅ milnor.obj M) (n : ℕ) :
+    Function.Bijective (segalTuple X n) := by
+  have hEval : Function.Bijective (edgeValue (M := M)) :=
+    (Equiv.funUnique (Fin 1) M).bijective.comp (nerveTuple_bijective M 1)
+  have hEvalTuple := Function.Bijective.piMap (ι := Fin n) (fun _ => hEval)
+  have hn : Function.Bijective (segalTuple (milnor.obj M) n) := by
+    apply (hEvalTuple.of_comp_iff' _).mp
+    have he : (fun t => fun i => edgeValue (t i)) ∘ segalTuple (milnor.obj M) n =
+        nerveTuple M n := by
+      funext x i
+      exact nerveTuple_restrict x i
+    exact he ▸ nerveTuple_bijective M n
+  have hAppTuple := Function.Bijective.piMap (ι := Fin n)
+    (fun _ => (e.app (op ⦋1⦌)).toEquiv.bijective)
+  apply (hAppTuple.of_comp_iff' _).mp
+  have he : (fun t => fun i => e.hom.app (op ⦋1⦌) (t i)) ∘ segalTuple X n =
+      segalTuple (milnor.obj M) n ∘ e.hom.app (op ⦋n⦌) := by
+    funext x i
+    exact e.hom.naturality_apply (mkOfSucc i).op x
+  exact he ▸ hn.comp (e.app (op ⦋n⦌)).toEquiv.bijective
+
+private theorem reviewedEdge_eq {n : ℕ} (i : Fin n)
+    (h : Monotone (fun j : Fin 2 => if j = 0 then i.castSucc else i.succ)) :
+    (Hom.mk ⟨_, h⟩ : ⦋1⦌ ⟶ ⦋n⦌) = mkOfSucc i :=
+  Hom.ext_one_left _ _
+
+/-- Higher Algebra, Construction 4.1.2.4. The Milnor nerve is fully faithful, and its
+essential image consists of the simplicial sets with bijective Segal tuple maps. -/
+theorem milnorConstruction : HASpec.milnorConstruction.{u} := by
+  have recover (X : SSet.{u}) (h : ∀ n, Function.Bijective (segalTuple X n)) :
+      ∃ inst : Monoid (X _⦋1⦌),
+        (∀ x₀ : X _⦋0⦌, X.σ (0 : Fin 1) x₀ = inst.one) ∧
+        (∀ t : X _⦋2⦌, X.δ (1 : Fin 3) t = inst.mul (segalTuple X 2 t 1) (segalTuple X 2 t 0)) ∧
+        letI := inst
+        Nonempty (X ≅ milnor.obj (MonCat.of (X _⦋1⦌))) := by
+    let := vertexUnique (h 0)
+    refine ⟨segalMonoid h, fun x₀ => congrArg (X.σ (0 : Fin 1)) (Subsingleton.elim x₀ _),
+      fun t => (segalMul_triangle (h 2) t).symm, ?_⟩
+    let := segalMonoid h
+    let f := segalComparison h
+    have hx : X.IsStrictSegal := segal_strict h
+    have hf : IsIso f :=
+      HigherToposTheory.isIso_of_bijective_vertices_edges_of_uniqueInnerHornFillers f
+        (fun _ _ => HigherToposTheory.strictSegal_existsUnique_innerHornFiller
+          (SSet.StrictSegal.ofIsStrictSegal X))
+        (fun _ _ => HigherToposTheory.strictSegal_existsUnique_innerHornFiller
+          (Nerve.strictSegal (SingleObj (X _⦋1⦌))))
+        (comparison_bijective h 0) (comparison_bijective h 1)
+    exact ⟨@asIso _ _ _ _ f hf⟩
+  unfold HASpec.milnorConstruction
+  dsimp only
+  simp only [reviewedEdge_eq]
+  refine ⟨milnor_full, milnor_faithful, fun M n => nerveTuple_bijective M n, ?_, recover⟩
+  intro X
+  constructor
+  · rintro ⟨M, ⟨e⟩⟩ n
+    exact segalOfIso e n
+  · intro h
+    obtain ⟨inst, _, _, e⟩ := recover X h
+    let := inst
+    exact ⟨MonCat.of (X _⦋1⦌), e⟩
+
 end HABook
