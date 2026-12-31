@@ -1,9 +1,12 @@
 {
   "ref": "3.1.1.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.weakOperadicColimitLifting",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/336#issuecomment-8192485023",
     "sha256": "27432bde09d497a30efe28e6a185547f72258e3d73d742720bb5b4607047d013"
-  }
+  },
+  "proof": "HABook.weakOperadicColimitLifting",
+  "implementation": "HigherToposTheory.innerFibration_simplicialUndercategoryPostcomp",
+  "mode": "derived"
 }

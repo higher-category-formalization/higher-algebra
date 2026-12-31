@@ -4,11 +4,8 @@ public import HASpec.Ch03.S01.S01.I007
 import HigherToposTheory.Chapter4.PointwiseKanExtensionRelativeCells
 import LeanFormalizations.Quasicategories.PrefixPointJoinHornPushout
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
-
 import HigherAlgebra.FinitePointed.Active
 import HigherToposTheory.Chapter2.OuterHornCategoricalEquivalence
-import HigherToposTheory.Chapter4.GeneralLeftExtension
-import HigherToposTheory.Chapter2.PrismEdgeAndAttachment
 import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
@@ -20,6 +17,21 @@ import all HigherToposTheory.Chapter2.CocartesianEdges
 import all HigherToposTheory.Chapter2.EquivalenceCylinderExtension
 import all HigherToposTheory.Chapter2.HomotopySubcategories
 import all LeanFormalizations.Quasicategories.InitialPrismFiberLift
+
+
+/-!
+# The lifting criterion for weak operadic colimits
+
+The restricted comparison tests boundaries in the undercategory whose varying vertices
+lie in the fiber over ⟨1⟩. Prefixing the point turns its boundary square in degree
+`n` into a joined boundary square in degree `n + 1`, including `n = 0`.
+
+For the converse we use the terminal collapse of the prism in HA Proposition 3.1.1.7,
+pp. 319–321. On the prism of the face opposite the last vertex, the inner attachments
+leave a first outer cell whose opposite face is already prescribed. The restricted
+comparison fills the full boundary of that cell. The remaining prism is the opposite
+of the initial prism filtration, with a degenerate edge over the final vertex.
+-/
 
 open CategoryTheory CartesianMonoidalCategory MonoidalCategory SSet
 open LeanFormalizations.Quasicategories
@@ -958,13 +970,334 @@ private theorem clampOnHorn_vertical (n : ℕ) :
   exact terminalClamp_vertical n
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem assembly
-    (forward : ∀ {K X Y F G : SSet.{u}} (pbar : simplicialRightCone K ⟶ X)
-      (t : X ⟶ HigherAlgebra.FinitePointed.nerve.{u}) (q : X ⟶ Y)
-      (iX : F ⟶ X) (iY : G ⟶ Y) (v : F ⟶ G) [Mono iX] [Mono iY]
-      (hv : v ≫ iY = iX ≫ q),
-      trivialKanFibrations (fiberComparison (simplicialRightConeDiagram.app K) pbar q v hv) →
-      JoinedLifting pbar q t fiberPoint) :
+private theorem lift_through_terminalPrism {U W : SSet.{u}} [W.Quasicategory]
+    (p : U ⟶ W) [InnerFibration p] (n : ℕ)
+    (b : (∂Δ[n + 1] : SSet.{u}) ⟶ U) (g : (Δ[n + 1] : SSet.{u}) ⟶ W)
+    (hb : b ≫ p = (∂Δ[n + 1]).ι ≫ g)
+    (critical : ∀ (a : (Λ[n + 1, 0] : SSet.{u}) ⟶ U),
+      a ≫ p = (SSet.horn (n + 1) 0).ι ≫ prismSimplex (0 : Fin (n + 1)) ≫
+        (SSet.stdSimplex.δ (Fin.last (n + 1)) ▷ Δ[1]) ≫ terminalClamp n ≫ g →
+      firstOuterHornBaseBoundary n ≫ a =
+        (∂Δ[n]).ι ≫ SSet.const (b.app (op ⦋0⦌) (LeanFormalizations.Quasicategories.boundaryLastVertex n)) →
+      firstHornVertex n ≫ a = boundaryFirstVertexMap n ≫ b →
+      ∃ d : (Δ[n + 1] : SSet.{u}) ⟶ U,
+        (SSet.horn (n + 1) 0).ι ≫ d = a ∧
+        SSet.stdSimplex.δ 0 ≫ d =
+          SSet.const (b.app (op ⦋0⦌) (LeanFormalizations.Quasicategories.boundaryLastVertex n)) ∧
+        d ≫ p = prismSimplex (0 : Fin (n + 1)) ≫
+          (SSet.stdSimplex.δ (Fin.last (n + 1)) ▷ Δ[1]) ≫ terminalClamp n ≫ g) :
+    ∃ f : (Δ[n + 1] : SSet.{u}) ⟶ U, (∂Δ[n + 1]).ι ≫ f = b ∧ f ≫ p = g := by
+  let e := b.app (op ⦋0⦌) (LeanFormalizations.Quasicategories.boundaryLastVertex n)
+  let z : (Δ[n + 1] : SSet.{u}) ⟶ U := SSet.const e
+  let top : (Δ[n] : SSet.{u}) ⟶ U := SSet.const e
+  let i := (∂Δ[n + 1]).ι
+  let t := lastHornToBoundary.{u} n
+  let k := boundaryToLastHorn.{u} n
+  let δ := SSet.stdSimplex.δ.{u} (Fin.last (n + 1))
+  let face := SSet.boundary.ι.{u} (Fin.last (n + 1))
+  let G := terminalClamp n ≫ g
+  let oldSide := clampOnHorn n ≫ t ≫ b
+  let Gface := (δ ▷ Δ[1]) ≫ G
+  let wall := (k ▷ Δ[1]) ≫ oldSide
+  have ht : t ≫ i = (terminalClampHorn n).ι := by
+    dsimp only [t, i, lastHornToBoundary]
+    rw [SSet.Subcomplex.homOfLE_ι]
+  have hi : face ≫ i = δ := SSet.boundary.ι_ι _
+  have he : t.app (op ⦋0⦌) (hornLastPoint n) =
+      LeanFormalizations.Quasicategories.boundaryLastVertex n := by
+    apply Subtype.ext
+    rfl
+  have hOld : oldSide ≫ p = (t ▷ Δ[1]) ≫ (i ▷ Δ[1]) ≫ G := by
+    calc
+      _ = (clampOnHorn n ≫ (terminalClampHorn n).ι) ≫ g := by
+        simp only [oldSide, Category.assoc, hb, ← ht, i]
+      _ = _ := by
+        rw [clampOnHorn_ι, ← ht, comp_whiskerRight, Category.assoc, Category.assoc]
+  have hOld₀ : SSet.ι₀ ≫ oldSide = t ≫ b := by
+    rw [← Category.assoc, clampOnHorn_lower, Category.id_comp]
+  have hOld₁ : SSet.ι₁ ≫ oldSide = t ≫ i ≫ z := by
+    rw [← Category.assoc, clampOnHorn_upper, SSet.const_comp]
+    change SSet.const (b.app (op ⦋0⦌) (t.app (op ⦋0⦌) (hornLastPoint n))) = _
+    rw [he]
+    simp only [z, e, SSet.comp_const]
+  have hFace₀ : face ≫ b ≫ p = SSet.ι₀ ≫ Gface := by
+    change face ≫ b ≫ p = SSet.ι₀ ≫ (δ ▷ Δ[1]) ≫ terminalClamp n ≫ g
+    rw [hb, ← Category.assoc, hi, ← Category.assoc, SSet.ι₀_comp,
+      Category.assoc, ← Category.assoc SSet.ι₀, rightHornPrismClamp_lower, Category.id_comp]
+  have hWall : wall ≫ p = (∂Δ[n]).ι ▷ Δ[1] ≫ Gface := by
+    change ((k ▷ Δ[1]) ≫ oldSide) ≫ p = _
+    rw [Category.assoc, hOld]
+    calc
+      _ = ((k ≫ t ≫ i) ▷ Δ[1]) ≫ G := by simp only [comp_whiskerRight, Category.assoc]
+      _ = _ := by rw [ht, boundaryToLastHorn_comp_ι, comp_whiskerRight, Category.assoc]
+  have hWall₀ : SSet.ι₀ ≫ wall = (∂Δ[n]).ι ≫ face ≫ b := by
+    rw [← Category.assoc, SSet.ι₀_comp, Category.assoc, hOld₀, ← Category.assoc,
+      (lastHornBoundary_isPushout n).w, Category.assoc]
+  have hWall₁ : SSet.ι₁ ≫ wall = (∂Δ[n]).ι ≫ top := by
+    rw [← Category.assoc, SSet.ι₁_comp, Category.assoc, hOld₁]
+    simp only [z, top, SSet.comp_const]
+  have first_face : firstVertex n ≫ face = boundaryFirstVertexMap n := by
+    apply (cancel_mono i).1
+    rw [Category.assoc, hi, boundaryFirstVertexMap_ι]
+    rfl
+  obtain ⟨newSide, hn₀, hn₁, hnWall, hnG⟩ :=
+    fill_missingFacePrism p n (face ≫ b) top wall Gface hFace₀ hWall hWall₀ hWall₁
+      (by
+        intro a ha hs hpt
+        have hp : firstHornVertex n ≫ a = boundaryFirstVertexMap n ≫ b := by
+          simpa only [← Category.assoc, first_face] using hpt
+        exact critical a ha hs hp)
+  let po := (lastHornBoundary_isPushout.{u} n).map (tensorRight (Δ[1] : SSet.{u}))
+  let side := po.desc oldSide newSide hnWall.symm
+  have sideOld : (t ▷ Δ[1]) ≫ side = oldSide := po.inl_desc _ _ _
+  have sideNew : (face ▷ Δ[1]) ≫ side = newSide := po.inr_desc _ _ _
+  have hSide : side ≫ p = (i ▷ Δ[1]) ≫ G := by
+    apply po.hom_ext
+    · change (t ▷ Δ[1]) ≫ side ≫ p = (t ▷ Δ[1]) ≫ (i ▷ Δ[1]) ≫ G
+      rw [← Category.assoc, sideOld, hOld]
+    · change (face ▷ Δ[1]) ≫ side ≫ p = (face ▷ Δ[1]) ≫ (i ▷ Δ[1]) ≫ G
+      rw [← Category.assoc, sideNew, hnG, ← Category.assoc, ← comp_whiskerRight, hi]
+  have side₀ : SSet.ι₀ ≫ side = b := by
+    apply (lastHornBoundary_isPushout n).hom_ext
+    · change t ≫ SSet.ι₀ ≫ side = t ≫ b
+      rw [← Category.assoc, ← SSet.ι₀_comp, Category.assoc, sideOld, hOld₀]
+    · change face ≫ SSet.ι₀ ≫ side = face ≫ b
+      rw [← Category.assoc, ← SSet.ι₀_comp, Category.assoc, sideNew, hn₀]
+  have side₁ : SSet.ι₁ ≫ side = i ≫ z := by
+    apply (lastHornBoundary_isPushout n).hom_ext
+    · change t ≫ SSet.ι₁ ≫ side = t ≫ i ≫ z
+      rw [← Category.assoc, ← SSet.ι₁_comp, Category.assoc, sideOld, hOld₁]
+    · change face ≫ SSet.ι₁ ≫ side = face ≫ i ≫ z
+      rw [← Category.assoc, ← SSet.ι₁_comp, Category.assoc, sideNew, hn₁]
+      simp only [z, top, SSet.comp_const]
+  have hDeg : CartesianMonoidalCategory.lift
+      (SSet.const (LeanFormalizations.Quasicategories.boundaryLastVertex n)) (𝟙 Δ[1]) ≫ side =
+        SSet.const e := by
+    have hw : CartesianMonoidalCategory.lift (SSet.const (hornLastPoint n)) (𝟙 Δ[1]) ≫
+        (t ▷ Δ[1]) = CartesianMonoidalCategory.lift
+          (SSet.const (LeanFormalizations.Quasicategories.boundaryLastVertex n)) (𝟙 Δ[1]) := by
+      rw [lift_whiskerRight, SSet.const_comp, he]
+    rw [← hw, Category.assoc, sideOld, ← Category.assoc, clampOnHorn_vertical,
+      SSet.const_comp]
+    change SSet.const (b.app (op ⦋0⦌) (t.app (op ⦋0⦌) (hornLastPoint n))) = _
+    rw [he]
+  have hz : z ≫ p = SSet.ι₁ ≫ G := by
+    dsimp only [z, G, e]
+    rw [← Category.assoc, terminalClamp_upper, SSet.const_comp, SSet.const_comp]
+    exact congrArg SSet.const (ConcreteCategory.congr_hom (NatTrans.congr_app hb (op ⦋0⦌))
+      (LeanFormalizations.Quasicategories.boundaryLastVertex n))
+  obtain ⟨f, hf, hfp⟩ := extend_terminalPrism p n z side G hz hSide side₁ e hDeg
+  refine ⟨SSet.ι₀ ≫ f, ?_, ?_⟩
+  · rw [← Category.assoc, ← SSet.ι₀_comp, Category.assoc, hf, side₀]
+  · rw [Category.assoc, hfp, ← Category.assoc, rightHornPrismClamp_lower, Category.id_comp]
+
+open HigherAlgebra
+
+private abbrev activePointed : MorphismProperty FinitePointed.{u} :=
+  fun _ _ f ↦ f.toFun ⁻¹' {none} = {none}
+
+local instance : activePointed.{u}.IsMultiplicative where
+  id_mem X := by ext x; rfl
+  comp_mem f g := FinitePointed.active_comp _ _ _ f g
+
+private abbrev activeNerve := SSet.Subcomplex.range
+  (nerveMap (wideSubcategoryInclusion activePointed.{u}))
+
+private theorem mem_activeNerve {n : SimplexCategoryᵒᵖ} (σ : FinitePointed.nerve.{u}.obj n) :
+    σ ∈ activeNerve.obj n ↔
+      ∀ α : ⦋1⦌ ⟶ n.unop,
+        ∃ (M N : FinitePointed.{u}) (f : M ⟶ N),
+          FinitePointed.nerve.map α.op σ = ComposableArrows.mk₁ f ∧ activePointed f := by
+  have hall : σ ∈ activeNerve.obj n ↔
+      ∀ ⦃a b : Fin (n.unop.len + 1)⦄ (f : a ⟶ b), activePointed (σ.map f) := by
+    constructor
+    · rintro ⟨τ, rfl⟩ a b f
+      exact (τ.map f).property
+    · intro h
+      let τ : (nerve (WideSubcategory activePointed)).obj n :=
+        { obj a := ⟨σ.obj a⟩
+          map f := ⟨σ.map f, h f⟩
+          map_id a := WideSubcategory.hom_ext _ (σ.map_id a)
+          map_comp f g := WideSubcategory.hom_ext _ (σ.map_comp f g) }
+      refine ⟨τ, ?_⟩
+      change τ ⋙ wideSubcategoryInclusion activePointed = σ
+      refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
+      intro a b f
+      simp [τ]
+      exact (Category.id_comp _).symm
+  rw [hall]
+  constructor
+  · intro h α
+    let τ : ComposableArrows FinitePointed.{u} 1 := FinitePointed.nerve.map α.op σ
+    refine ⟨τ.obj 0, τ.obj 1, τ.hom, τ.mk₁_hom.symm, ?_⟩
+    exact h _
+  · intro h a b f
+    obtain ⟨M, N, f', hf', ha⟩ := h (edgeOfOrdinalArrow f)
+    rw [nerve_map_edgeOfOrdinalArrow] at hf'
+    have key := congrArg (fun x : ComposableArrows FinitePointed.{u} 1 ↦ activePointed x.hom) hf'
+    exact key.symm ▸ ha
+
+private theorem innerFibration_activeNerve : SSet.InnerFibration activeNerve.{u}.ι := by
+  let H := wideSubcategoryInclusion activePointed.{u}
+  have : Mono (nerveMap H) :=
+    LeanFormalizations.Quasicategories.nerveMap_mono_of_injective H
+      (fun _ _ e ↦ WideSubcategory.ext e)
+  have : IsIso (SSet.Subcomplex.toRange (nerveMap H)) := inferInstance
+  let e := asIso (SSet.Subcomplex.toRange (nerveMap H))
+  have he : activeNerve.ι = e.inv ≫ nerveMap H := by
+    rw [← cancel_epi e.hom, e.hom_inv_id_assoc]
+    exact SSet.Subcomplex.toRange_ι _
+  rw [he, SSet.innerFibration_iff]
+  exact SSet.innerFibrations.comp_mem _ _ (SSet.innerFibrations.of_isIso _)
+    (innerFibration_nerveMap H).mem
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem active_eq_preimage {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u})
+    (S : X.Subcomplex)
+    (hS : ∀ n s, s ∈ S.obj n ↔ ∀ α : ⦋1⦌ ⟶ n.unop,
+      ∃ (M N : FinitePointed.{u}) (f : M ⟶ N),
+        (SSet.yonedaEquiv.symm (X.map α.op s) ≫ p) = nerveEdge f ∧ activePointed f) :
+    S = activeNerve.preimage p := by
+  ext n s
+  rw [hS]
+  change _ ↔ p.app n s ∈ activeNerve.obj n
+  rw [mem_activeNerve]
+  apply forall_congr'
+  intro α
+  apply exists_congr
+  intro M
+  apply exists_congr
+  intro N
+  apply exists_congr
+  intro f
+  have hnat : p.app (op ⦋1⦌) (X.map α.op s) =
+      FinitePointed.nerve.map α.op (p.app n s) :=
+    ConcreteCategory.congr_hom (p.naturality α.op) s
+  rw [← SSet.yonedaEquiv.injective.eq_iff, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hnat]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem innerFibration_activeRestriction {C O N : SSet.{u}} (q : C ⟶ O)
+    (r : O ⟶ N) (S : N.Subcomplex) [SSet.InnerFibration q]
+    (g : (S.preimage (q ≫ r) : SSet.{u}) ⟶ (S.preimage r : SSet.{u}))
+    (hg : g ≫ (S.preimage r).ι = (S.preimage (q ≫ r)).ι ≫ q) :
+    SSet.InnerFibration g := by
+  let T := S.preimage r
+  have e : S.preimage (q ≫ r) = T.preimage q := by ext n x; rfl
+  have he : (SSet.Subcomplex.eqToIso e).hom ≫ (T.preimage q).ι = (S.preimage (q ≫ r)).ι := by
+    rw [SSet.Subcomplex.eqToIso_hom, SSet.Subcomplex.homOfLE_ι]
+  have hg' : g = (SSet.Subcomplex.eqToIso e).hom ≫ T.fromPreimage q := by
+    apply (cancel_mono T.ι).1
+    rw [hg, Category.assoc, SSet.Subcomplex.fromPreimage_ι, ← Category.assoc, he]
+  rw [hg', SSet.innerFibration_iff]
+  apply SSet.innerFibrations.comp_mem
+  · exact SSet.innerFibrations.of_isIso _
+  · exact SSet.innerFibrations.of_isPullback (T.isPullback_fromPreimage q).flip
+      (SSet.mem_innerFibrations q)
+
+
+private theorem activeQuasicategory {X : SSet.{u}} [X.Quasicategory]
+    (p : X ⟶ FinitePointed.nerve.{u}) (S : X.Subcomplex)
+    (h : S = activeNerve.preimage p) : (S : SSet.{u}).Quasicategory := by
+  subst S
+  have : SSet.InnerFibration (activeNerve.preimage p).ι :=
+    (SSet.innerFibration_iff _).2 (SSet.innerFibrations.of_isPullback
+      (activeNerve.isPullback_fromPreimage p) innerFibration_activeNerve.mem)
+  exact SSet.quasicategory_of_innerFibration (activeNerve.preimage p).ι
+
+private theorem activeRestriction_inner {C O : SSet.{u}} (q : C ⟶ O)
+    (r : O ⟶ FinitePointed.nerve.{u}) [SSet.InnerFibration q] {S : C.Subcomplex} {T : O.Subcomplex}
+    (hS : S = activeNerve.preimage (q ≫ r)) (hT : T = activeNerve.preimage r)
+    (g : (S : SSet.{u}) ⟶ (T : SSet.{u})) (hg : g ≫ T.ι = S.ι ≫ q) :
+    SSet.InnerFibration g := by
+  subst S T
+  exact innerFibration_activeRestriction q r activeNerve g hg
+
+private theorem boundaryLastVertex_const (n : ℕ) :
+    boundaryLastVertex.{u} n =
+      SSet.const (LeanFormalizations.Quasicategories.boundaryLastVertex n) := by
+  apply (cancel_mono (∂Δ[n + 1]).ι).1
+  rw [Category.assoc, SSet.boundary.ι_ι, lastVertex_coface, SSet.const_comp]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem joinedLifting_of_comparison {K X Y F G N : SSet.{u}} [Y.Quasicategory]
+    (pbar : simplicialRightCone K ⟶ X) (q : X ⟶ Y) [SSet.InnerFibration q]
+    {m : F ⟶ X} {l : G ⟶ Y} [Mono m] [Mono l]
+    (v : F ⟶ G) (hv : v ≫ l = m ≫ q) (t : X ⟶ N) (w : (Δ[0] : SSet.{u}) ⟶ N)
+    (fiberLift : ∀ x : (Δ[0] : SSet.{u}) ⟶ X, x ≫ t = w →
+      ∃ xF : (Δ[0] : SSet.{u}) ⟶ F, xF ≫ m = x)
+    (hpost : ∀ p : K ⟶ X, SSet.InnerFibration (postUnder p q))
+    (hc : trivialKanFibrations (fiberComparison (simplicialRightConeDiagram.app K) pbar q v hv)) :
+    JoinedLifting pbar q t w := by
+  intro n b g hb ht hlast
+  let k : K ⟶ simplicialRightCone K := simplicialRightConeDiagram.app K
+  let p := k ≫ pbar
+  let j := (∂Δ[n + 1]).ι
+  have hbL : simplicialJoinInl K (∂Δ[n + 1] : SSet.{u}) ≫ b = p := by
+    have hk : k ≫ joinLeft K (boundaryFirstVertexMap n) =
+        simplicialJoinInl K (∂Δ[n + 1] : SSet.{u}) :=
+      (simplicialJoinInl_naturality (𝟙 K) (boundaryFirstVertexMap n)).trans (Category.id_comp _)
+    rw [← hk, Category.assoc, ht]
+  have hgL : simplicialJoinInl K Δ[n + 1] ≫ g = p ≫ q := by
+    have h := congrArg (simplicialJoinInl K (∂Δ[n + 1] : SSet.{u}) ≫ ·) hb
+    rw [← Category.assoc, hbL, ← Category.assoc (simplicialJoinInl K (∂Δ[n + 1] : SSet.{u})),
+      simplicialJoinInl_naturality, Category.id_comp] at h
+    exact h.symm
+  let b' := (simplicialUndercategoryHomEquiv p _).symm ⟨b, hbL⟩
+  let g' := (simplicialUndercategoryHomEquiv (p ≫ q) _).symm ⟨g, hgL⟩
+  let q' := postUnder p q
+  have hb' : underJoin b' = b := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  have hg' : underJoin g' = g := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  have hsq : b' ≫ q' = j ≫ g' := by
+    apply (simplicialUndercategoryHomEquiv (p ≫ q) _).injective
+    apply Subtype.ext
+    change underJoin (b' ≫ q') = underJoin (j ≫ g')
+    rw [underJoin_post, underJoin_comp, hb', hg', hb]
+  have : (simplicialUndercategory (p ≫ q)).Quasicategory :=
+    quasicategory_simplicialUndercategory _
+  have : SSet.InnerFibration q' := hpost p
+  let z := b'.app (op ⦋0⦌) (LeanFormalizations.Quasicategories.boundaryLastVertex n)
+  let zX := (SSet.const z : (Δ[0] : SSet.{u}) ⟶ _) ≫ simplicialUndercategoryProjection p
+  have hzX : zX = boundaryLastVertex n ≫ simplicialJoinInr K (∂Δ[n + 1] : SSet.{u}) ≫ b := by
+    have hh : (SSet.const z : (Δ[0] : SSet.{u}) ⟶ _) = boundaryLastVertex n ≫ b' := by
+      rw [boundaryLastVertex_const, SSet.const_comp]
+    dsimp only [zX]
+    rw [hh, Category.assoc, simplicialUndercategoryProjection_homEquiv]
+    change boundaryLastVertex n ≫ simplicialJoinInr K (∂Δ[n + 1] : SSet.{u}) ≫ underJoin b' = _
+    rw [hb']
+  obtain ⟨zF, hzF⟩ := fiberLift zX (by rw [hzX, Category.assoc]; exact hlast)
+  let aF : (Δ[n] : SSet.{u}) ⟶ F := SSet.stdSimplex.isTerminalObj₀.from _ ≫ zF
+  have haF : aF ≫ m =
+      (SSet.const z : (Δ[n] : SSet.{u}) ⟶ _) ≫ simplicialUndercategoryProjection p := by
+    rw [Category.assoc, hzF]
+    dsimp only [zX]
+    rw [← Category.assoc, SSet.comp_const]
+  obtain ⟨u, hu, hq⟩ := lift_through_terminalPrism q' n b' g' hsq (by
+    intro a ha htop haFirst
+    let γ := prismSimplex (0 : Fin (n + 1)) ≫
+      (SSet.stdSimplex.δ (Fin.last (n + 1)) ▷ Δ[1]) ≫ terminalClamp n ≫ g'
+    have hγ : (SSet.const z : (Δ[n] : SSet.{u}) ⟶ _) ≫ q' = SSet.stdSimplex.δ 0 ≫ γ := by
+      have hl := congrArg
+        ((SSet.const (LeanFormalizations.Quasicategories.boundaryLastVertex n) :
+          (Δ[n] : SSet.{u}) ⟶ (∂Δ[n + 1] : SSet.{u})) ≫ ·) hsq
+      rw [← Category.assoc, SSet.const_comp, ← Category.assoc, SSet.const_comp] at hl
+      dsimp only [γ]
+      rw [← Category.assoc, prismSimplex_zero_topFace, ← Category.assoc, SSet.ι₁_comp,
+        Category.assoc (SSet.stdSimplex.δ (Fin.last (n + 1))), ← Category.assoc SSet.ι₁, terminalClamp_upper,
+        ← Category.assoc (SSet.stdSimplex.δ (Fin.last (n + 1))), SSet.comp_const]
+      exact (SSet.const_comp _ _).trans (hl.trans (by rfl))
+    have hpa : underJoin (firstHornVertex n ≫ a) = pbar := by
+      rw [haFirst, underJoin_comp, hb', ht]
+    exact fill_firstPrismCell pbar q v hv hc n a (SSet.const z) γ ha hγ htop hpa aF haF)
+  refine ⟨underJoin u, ?_, ?_⟩
+  · rw [← underJoin_comp, hu, hb']
+  · rw [← underJoin_post, hq, hg']
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Higher Algebra, Proposition 3.1.1.7. The joined boundary lifting criterion
+for weak operadic colimit diagrams. -/
+public theorem weakOperadicColimitLifting :
     HASpec.weakOperadicColimitLifting.{u} := by
   unfold HASpec.weakOperadicColimitLifting
   intro inert active ρ isInfinityOperad inertEdge activeEdge isOperadMap isOperadFibration actSub
@@ -1016,8 +1349,25 @@ private theorem assembly
     rw [hfirst] at htip
     rw [hlast] at hlast'
     have hlastEq := (hlastCondition _).2 hlast'
-    -- The actual forward proof uses the fiber expressed over the ambient operad.
-    exact (forward pbar tC qAct m l v hv hc) n f₀ fbar hq' htip hlastEq
+    have hCAct : actSub (q ≫ r) = activeNerve.preimage (q ≫ r) :=
+      active_eq_preimage _ _ (by intro _ _; rfl)
+    have hOAct : actSub r = activeNerve.preimage r :=
+      active_eq_preimage _ _ (by intro _ _; rfl)
+    have : SSet.InnerFibration q := SimplicialMap.IsCategoricalFibration.innerFibration hq.2
+    have : SSet.InnerFibration qAct := activeRestriction_inner q r hCAct hOAct qAct hqAct
+    have : (actSub r : SSet.{u}).Quasicategory := activeQuasicategory r _ hOAct
+    have fiberLift (x : (Δ[0] : SSet.{u}) ⟶ (actSub (q ≫ r) : SSet.{u}))
+        (hx : x ≫ tC = fiberPoint) :
+        ∃ xF : (Δ[0] : SSet.{u}) ⟶ fiberOne (q ≫ r), xF ≫ m = x := by
+      have hX : (x ≫ (actSub (q ≫ r)).ι) ≫ (q ≫ r) = (𝟙 Δ[0]) ≫ fiberPoint := by
+        simpa only [Category.assoc, Category.id_comp] using hx
+      let xF : (Δ[0] : SSet.{u}) ⟶ fiberOne (q ≫ r) :=
+        pullback.lift (x ≫ (actSub (q ≫ r)).ι) (𝟙 Δ[0]) hX
+      refine ⟨xF, (cancel_mono (actSub (q ≫ r)).ι).1 ?_⟩
+      rw [Category.assoc, hm, pullback.lift_fst]
+    exact joinedLifting_of_comparison pbar qAct v hv tC fiberPoint fiberLift
+      (fun p ↦ innerFibration_simplicialUndercategoryPostcomp p qAct) hc
+      n f₀ fbar hq' htip hlastEq
   · intro h
     have hm' : m ≫ tC = SSet.stdSimplex.isTerminalObj₀.from _ ≫ fiberPoint := by
       dsimp only [tC]
