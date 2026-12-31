@@ -121,4 +121,169 @@ private def sequenceProjection {J : Type u} [SmallCategory J] :
   obj A := A.1
   map f := f.1
 
+private abbrev total (A : Sequence FinitePointed.{u}) : FinitePointed.{u} :=
+  FinitePointed.obj (∑ i : Input A.1, (A.2 i).arity)
+
+private abbrev position (A : Sequence FinitePointed.{u}) (i : Input A.1) (x : Input (A.2 i)) :=
+  (∑ j : Input A.1, if j.down < i.down then (A.2 j).arity else 0) + x.down.val
+
+private theorem input_arity_sum (A : Sequence FinitePointed.{u}) :
+    (∑ j : Fin A.1.arity, (A.2 ⟨j⟩).arity) = ∑ i : Input A.1, (A.2 i).arity :=
+  (Equiv.ulift.{u, 0}.symm.sum_comp fun i : Input A.1 ↦ (A.2 i).arity)
+
+private def inputPosition (A : Sequence FinitePointed.{u}) :
+    (Σ i : Input A.1, Input (A.2 i)) ≃ Input (total A) :=
+  (Equiv.sigmaCongr Equiv.ulift (fun _ ↦ Equiv.ulift)).trans
+    (finSigmaFinEquiv.trans ((finCongr (input_arity_sum A)).trans Equiv.ulift.symm))
+
+private theorem arity_prefix_sum (A : Sequence FinitePointed.{u}) (i : Input A.1) :
+    (∑ j : Fin i.down.val, (A.2 ⟨Fin.castLE i.down.isLt.le j⟩).arity) =
+      ∑ j : Input A.1, if j.down < i.down then (A.2 j).arity else 0 := by
+  rw [← Equiv.ulift.{u, 0}.symm.sum_comp
+    (fun j : Input A.1 ↦ if j.down < i.down then (A.2 j).arity else 0), ← Finset.sum_filter]
+  refine Finset.sum_bij (fun j _ ↦ Fin.castLE i.down.isLt.le j) ?_ ?_ ?_ ?_
+  · exact fun j _ ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, j.isLt⟩
+  · exact fun a _ b _ h ↦ Fin.ext (congrArg (fun x : Fin A.1.arity ↦ x.val) h)
+  · intro b hb
+    exact ⟨⟨b.val, (Finset.mem_filter.1 hb).2⟩, Finset.mem_univ _, Fin.ext rfl⟩
+  · exact fun _ _ ↦ rfl
+
+private theorem inputPosition_val (A : Sequence FinitePointed.{u})
+    (i : Input A.1) (x : Input (A.2 i)) :
+    (inputPosition A ⟨i, x⟩).down.val = position A i x := by
+  change ((finSigmaFinEquiv ⟨i.down, x.down⟩ : Fin (∑ j : Fin A.1.arity,
+    (A.2 ⟨j⟩).arity)) : ℕ) = _
+  rw [finSigmaFinEquiv_apply, arity_prefix_sum]
+
+private def flattenAt {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D)
+    (i : Input A.1) (a : Input (A.2 i)) :
+    (v : Option (Input D.1)) → f.1.toFun (some i) = v → Option (Input (total D)) :=
+  fun v ↦ match v with
+  | none => fun _ ↦ none
+  | some j => fun h ↦ ((f.2 i j h).toFun (some a)).map (fun b ↦ inputPosition D ⟨j, b⟩)
+
+private def flattenMap {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D) :
+    total A ⟶ total D :=
+  ⟨fun x ↦ match x with
+    | none => none
+    | some x =>
+      let a := (inputPosition A).symm x
+      flattenAt f a.1 a.2 (f.1.toFun (some a.1)) rfl,
+    rfl⟩
+
+private theorem flatten_on_input {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D)
+    (i : Input A.1) (a : Input (A.2 i)) {v : Option (Input D.1)}
+    (h : f.1.toFun (some i) = v) :
+    (flattenMap f).toFun (some (inputPosition A ⟨i, a⟩)) = flattenAt f i a v h := by
+  change (let p := (inputPosition A).symm (inputPosition A ⟨i, a⟩)
+          flattenAt f p.1 p.2 (f.1.toFun (some p.1)) rfl) = _
+  rw [Equiv.symm_apply_apply]
+  have compare (v' : Option (Input D.1)) (e : v' = v) (h' : f.1.toFun (some i) = v') :
+      flattenAt f i a v' h' = flattenAt f i a v h := by
+    subst v'
+    rfl
+  exact compare _ h rfl
+
+private theorem flatten_some_iff {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D)
+    (x : Input (total A)) (y : Input (total D)) :
+    (flattenMap f).toFun (some x) = some y ↔
+      ∃ (i : Input A.1) (j : Input D.1) (h : f.1.toFun (some i) = some j)
+        (a : Input (A.2 i)) (b : Input (D.2 j)), (f.2 i j h).toFun (some a) = some b ∧
+        inputPosition A ⟨i, a⟩ = x ∧ inputPosition D ⟨j, b⟩ = y := by
+  constructor
+  · obtain ⟨⟨i, a⟩, rfl⟩ := (inputPosition A).surjective x
+    cases h : f.1.toFun (some i) with
+    | none =>
+      rw [flatten_on_input f i a h]
+      change none = some y → _
+      intro e
+      contradiction
+    | some j =>
+      rw [flatten_on_input f i a h]
+      change Option.map (fun b ↦ inputPosition D ⟨j, b⟩) _ = some y → _
+      intro e
+      obtain ⟨b, hb, hy⟩ := Option.map_eq_some_iff.1 e
+      exact ⟨i, j, h, a, b, hb, rfl, hy⟩
+  · rintro ⟨i, j, h, a, b, hb, rfl, rfl⟩
+    rw [flatten_on_input f i a h]
+    change Option.map _ ((f.2 i j h).toFun (some a)) = _
+    rw [hb]
+    rfl
+
+private theorem flatten_surviving_input {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D)
+    (x : Input (total A)) (y : Input (total D)) :
+    (flattenMap f).toFun (some x) = some y ↔
+      ∃ (i : Input A.1) (j : Input D.1) (h : f.1.toFun (some i) = some j)
+        (a : Input (A.2 i)) (b : Input (D.2 j)), (f.2 i j h).toFun (some a) = some b ∧
+        position A i a = x.down.val ∧ position D j b = y.down.val := by
+  rw [flatten_some_iff]
+  simp only [← inputPosition_val, Fin.val_inj, ULift.down_inj]
+
+private theorem flattenMap_id (A : Sequence FinitePointed.{u}) :
+    flattenMap (sequenceId A) = 𝟙 (total A) := by
+  apply Pointed.Hom.ext
+  funext x
+  cases x with
+  | none => rfl
+  | some x =>
+    obtain ⟨⟨i, a⟩, rfl⟩ := (inputPosition A).surjective x
+    rw [flatten_on_input (sequenceId A) i a (v := some i) rfl]
+    rfl
+
+private theorem flattenMap_comp {A D E : Sequence FinitePointed.{u}}
+    (f : SequenceHom A D) (g : SequenceHom D E) :
+    flattenMap (sequenceComp f g) = flattenMap f ≫ flattenMap g := by
+  apply Pointed.Hom.ext
+  funext x
+  cases x with
+  | none => rfl
+  | some x =>
+    obtain ⟨⟨i, a⟩, rfl⟩ := (inputPosition A).surjective x
+    change (flattenMap (sequenceComp f g)).toFun _ =
+      (flattenMap g).toFun ((flattenMap f).toFun _)
+    cases hf : f.1.toFun (some i) with
+    | none =>
+      have hfg : (sequenceComp f g).1.toFun (some i) = none := by
+        change g.1.toFun (f.1.toFun (some i)) = none
+        rw [hf, pointed_none]
+      rw [flatten_on_input (sequenceComp f g) i a hfg, flatten_on_input f i a hf]
+      rfl
+    | some j =>
+      rw [flatten_on_input f i a hf]
+      change (flattenMap (sequenceComp f g)).toFun _ =
+        (flattenMap g).toFun (Option.map _ ((f.2 i j hf).toFun (some a)))
+      cases hg : g.1.toFun (some j) with
+      | none =>
+        have hfg : (sequenceComp f g).1.toFun (some i) = none := by
+          change g.1.toFun (f.1.toFun (some i)) = none
+          rw [hf, hg]
+        rw [flatten_on_input (sequenceComp f g) i a hfg]
+        cases (f.2 i j hf).toFun (some a) with
+        | none => rfl
+        | some b =>
+          change flattenAt (sequenceComp f g) i a none hfg =
+            (flattenMap g).toFun (some (inputPosition D ⟨j, b⟩))
+          rw [flatten_on_input g j b hg]
+          rfl
+      | some k =>
+        rw [flatten_on_input (sequenceComp f g) i a (survives_comp f.1 g.1 hf hg)]
+        change Option.map _ (((sequenceComp f g).2 i k _).toFun (some a)) = _
+        rw [sequenceComp_component f g hf hg]
+        change Option.map _ ((g.2 j k hg).toFun ((f.2 i j hf).toFun (some a))) = _
+        cases (f.2 i j hf).toFun (some a) with
+        | none =>
+          rw [pointed_none]
+          rfl
+        | some b =>
+          change Option.map _ ((g.2 j k hg).toFun (some b)) =
+            (flattenMap g).toFun (some (inputPosition D ⟨j, b⟩))
+          rw [flatten_on_input g j b hg]
+          rfl
+
+private def flattenFunctor : Sequence FinitePointed.{u} ⥤ FinitePointed.{u} where
+  obj := total
+  map := flattenMap
+  map_id := flattenMap_id
+  map_comp := flattenMap_comp
+
 end HABook
