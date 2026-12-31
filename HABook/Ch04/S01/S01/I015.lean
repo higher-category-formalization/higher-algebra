@@ -1,7 +1,7 @@
 module
 
 public import HASpec.Ch04.S01.S01.I015
-import HigherAlgebra.Operad.TensorFunctorStability
+import HigherAlgebra.Operad.TensorFunctor
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 
 public section
@@ -105,5 +105,36 @@ private theorem areHomotopic_binaryTensor {X O : SSet.{u}} [X.Quasicategory] [O.
     (fun i ↦ Edge.CompStruct.idComp (g i)) (Edge.CompStruct.idComp f) hT hT'
   simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using
     h.comp_left (twoInputProductIso (strictFiber p b)).inv
+
+/-- The closedness clauses follow from existence and homotopy uniqueness of the tensor. -/
+private theorem closedMonoidalCategory_of_tensors {C : SSet.{u}} [C.Quasicategory]
+    (isTensorProduct : (C ⊗ C ⟶ C) → Prop)
+    (existsTensor : ∃ T, isTensorProduct T)
+    (uniqueTensor : ∀ T T', isTensorProduct T → isTensorProduct T' → AreHomotopic T T') :
+    let IsLeftClosed (T : C ⊗ C ⟶ C) := ∀ c : C _⦋0⦌,
+      ∃ G : C ⟶ C, IsQuasicategoryLeftAdjoint (lift (SSet.const c) (𝟙 C) ≫ T) G
+    let IsRightClosed (T : C ⊗ C ⟶ C) := ∀ c : C _⦋0⦌,
+      ∃ G : C ⟶ C, IsQuasicategoryLeftAdjoint (lift (𝟙 C) (SSet.const c) ≫ T) G
+    let IsClosed (T : C ⊗ C ⟶ C) := IsLeftClosed T ∧ IsRightClosed T
+    (∃ T, isTensorProduct T) ∧
+      (∀ T T', isTensorProduct T → isTensorProduct T' →
+        AreHomotopic T T' ∧
+        (IsLeftClosed T ↔ IsLeftClosed T') ∧
+        (IsRightClosed T ↔ IsRightClosed T') ∧
+        (IsClosed T ↔ IsClosed T')) ∧
+      ∀ T, isTensorProduct T → AreHomotopic (lift (snd C C) (fst C C) ≫ T) T →
+        (IsLeftClosed T ↔ IsRightClosed T) ∧ (IsClosed T ↔ IsLeftClosed T) := by
+  intro IsLeftClosed IsRightClosed IsClosed
+  refine ⟨existsTensor, ?_, ?_⟩
+  · intro T T' hT hT'
+    have h := uniqueTensor T T' hT hT'
+    have hLeft : IsLeftClosed T ↔ IsLeftClosed T' :=
+      tensorAdjoints_iff h (fun c ↦ lift (SSet.const c) (𝟙 C))
+    have hRight : IsRightClosed T ↔ IsRightClosed T' :=
+      tensorAdjoints_iff h (fun c ↦ lift (𝟙 C) (SSet.const c))
+    exact ⟨h, hLeft, hRight, and_congr hLeft hRight⟩
+  · intro T _ h
+    have hLeftRight : IsLeftClosed T ↔ IsRightClosed T := leftClosed_iff_rightClosed h
+    exact ⟨hLeftRight, ⟨And.left, fun hLeft ↦ ⟨hLeft, hLeftRight.mp hLeft⟩⟩⟩
 
 end HABook
