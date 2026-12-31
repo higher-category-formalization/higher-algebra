@@ -1,9 +1,12 @@
 {
   "ref": "3.2.4.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.algebraOperadConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/330#issuecomment-8192148655",
     "sha256": "083e79c32963628bd267468f637c31cbd9b894ca912286b8890466c59fb9f617"
-  }
+  },
+  "proof": "HABook.algebraOperadConstruction",
+  "implementation": "HigherToposTheory.range_le_fullSubcategory_of_vertices",
+  "mode": "derived"
 }
