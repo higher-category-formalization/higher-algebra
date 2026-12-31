@@ -287,4 +287,90 @@ private theorem exists_actionPair {O : SSet.{u}} [O.Quasicategory] {p : O ⟶ Fi
   obtain ⟨e, he, hσ⟩ := hprod.exists_edge (edgePair pA dM) hLegs
   exact ⟨e, dM, he, hσ ⟨0⟩, hσ ⟨1⟩, ⟨σ⟩⟩
 
+private theorem moduleFiber_edgeOver {O : SSet.{u}} {q : O ⟶ LM.{u}}
+    {x y : (fiberM q) _⦋0⦌} (f : Edge x y) :
+    EdgeOver q (f.map (fiberMProj q)) (𝟙 objM) := by
+  apply edgeOver_of_comp_eq (f.map (fiberMProj q)) (v := SSet.yonedaEquiv.symm f.edge ≫ fiberMProj q)
+    (SSet.yonedaEquiv_symm_comp _ _).symm
+  rw [Category.assoc, pullback.condition, ← Category.assoc]
+  let m : LM.{u} _⦋0⦌ := nerveEquiv.symm objM
+  change (SSet.yonedaEquiv.symm f.edge ≫ pullback.snd q (SSet.const m)) ≫ SSet.const m = _
+  rw [SSet.comp_const]
+  apply (SSet.yonedaEquiv (X := LM.{u}) (n := ⦋1⦌)).injective
+  change SSet.yonedaEquiv (SSet.const m : Δ[1] ⟶ LM) = SSet.yonedaEquiv (nerveEdge (𝟙 objM))
+  have hconst : (SSet.const m : Δ[1] ⟶ LM) = stdSimplex.σ 0 ≫ SSet.const m :=
+    (SSet.comp_const _ _).symm
+  rw [hconst, stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const, nerveEdge]
+  exact (nerve.σ₀_mk₀_eq objM).trans (Equiv.apply_symm_apply _ _).symm
+
+private theorem replace_moduleFiber_face {O : SSet.{u}} [O.Quasicategory]
+    {q : O ⟶ LM.{u}} {x y : (fiberM q) _⦋0⦌} {f f' : Edge x y}
+    (h : homMk f = homMk f') (σ : (Δ[2] : SSet.{u}) ⟶ O)
+    (hσ : σ ≫ q = nerveTwoSimplex ρM (𝟙 objM))
+    (h₀ : stdSimplex.δ (0 : Fin 3) ≫ σ = SSet.yonedaEquiv.symm f.edge ≫ fiberMProj q) :
+    ∃ σ' : (Δ[2] : SSet.{u}) ⟶ O,
+      σ' ≫ q = nerveTwoSimplex ρM (𝟙 objM) ∧
+      stdSimplex.δ (2 : Fin 3) ≫ σ' = stdSimplex.δ (2 : Fin 3) ≫ σ ∧
+      stdSimplex.δ (1 : Fin 3) ≫ σ' = stdSimplex.δ (1 : Fin 3) ≫ σ ∧
+      stdSimplex.δ (0 : Fin 3) ≫ σ' = SSet.yonedaEquiv.symm f'.edge ≫ fiberMProj q := by
+  let j := fiberMProj q
+  let t := SSet.yonedaEquiv σ
+  let k := f.map j
+  let k' := f'.map j
+  have hk : O.δ (0 : Fin 3) t = k.edge := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, h₀]
+    exact (SSet.yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _))
+  let a : Edge (O.δ (1 : Fin 2) (O.δ (2 : Fin 3) t)) (j.app (op ⦋0⦌) x) :=
+    Edge.mk (O.δ (2 : Fin 3) t) rfl
+      ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 1 by decide) t).trans
+        ((congrArg (O.δ (1 : Fin 2)) hk).trans k.src_eq))
+  let b : Edge (O.δ (1 : Fin 2) (O.δ (2 : Fin 3) t)) (j.app (op ⦋0⦌) y) :=
+    Edge.mk (O.δ (1 : Fin 3) t)
+      (O.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) t).symm
+      ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 0 by decide) t).trans
+        ((congrArg (O.δ (0 : Fin 2)) hk).trans k.tgt_eq))
+  have ht : Edge.CompStruct a k b := Edge.CompStruct.mk t rfl hk rfl
+  have hm : homMk k = homMk k' := by
+    change homMk (f.map j) = homMk (f'.map j)
+    rw [← mapHomotopyCategory_map_homMk, ← mapHomotopyCategory_map_homMk, h]
+  obtain ⟨t'⟩ := nonempty_compStruct_iff.2
+    (show homMk a ≫ homMk k' = homMk b by rw [← hm, homMk_comp_homMk ht])
+  have haMap : SSet.yonedaEquiv.symm a.edge = stdSimplex.δ (2 : Fin 3) ≫ σ := by
+    change SSet.yonedaEquiv.symm (O.δ (2 : Fin 3) t) = _
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply]
+  have hbMap : SSet.yonedaEquiv.symm b.edge = stdSimplex.δ (1 : Fin 3) ≫ σ := by
+    change SSet.yonedaEquiv.symm (O.δ (1 : Fin 3) t) = _
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply]
+  have ha : EdgeOver q a ρM := by
+    apply edgeOver_of_comp_eq a haMap
+    rw [Category.assoc, hσ]
+    change stdSimplex.δ (2 : Fin 3) ≫
+      (SSet.yonedaEquiv (X := nerve LMObj)).symm (ComposableArrows.mk₂ ρM (𝟙 objM)) = _
+    erw [stdSimplex.δ_comp_yonedaEquiv_symm, nerve.δ₂_mk₂_eq]
+    rfl
+  refine ⟨SSet.yonedaEquiv.symm t'.simplex, ?_, ?_, ?_, ?_⟩
+  · exact (SSet.yonedaEquiv_symm_comp _ _).trans
+      (congrArg _ (ha.app_simplex (moduleFiber_edgeOver f') t'))
+  · exact (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans
+      ((congrArg SSet.yonedaEquiv.symm t'.d₂).trans haMap)
+  · exact (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans
+      ((congrArg SSet.yonedaEquiv.symm t'.d₁).trans hbMap)
+  · exact (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans
+      ((congrArg SSet.yonedaEquiv.symm t'.d₀).trans (SSet.yonedaEquiv_symm_comp _ _).symm)
+
+private theorem freeLeftModule_homotopy_invariant {O : SSet.{u}} [O.Quasicategory]
+    {q : O ⟶ LM.{u}} {Mbar : (LMod q : SSet.{u}) _⦋0⦌} {M₀ : (fiberM q) _⦋0⦌}
+    {lam lam' : Edge M₀ ((forgetToFiberM q).app (op ⦋0⦌) Mbar)}
+    (h : homMk lam = homMk lam') :
+    IsFreeLeftModule q Mbar M₀ lam ↔ IsFreeLeftModule q Mbar M₀ lam' := by
+  suffices step : ∀ {f g : Edge M₀ ((forgetToFiberM q).app (op ⦋0⦌) Mbar)},
+      homMk f = homMk g → IsFreeLeftModule q Mbar M₀ f → IsFreeLeftModule q Mbar M₀ g from
+    ⟨step h, step h.symm⟩
+  rintro f g heq ⟨v, pM, dM, σA, σM, σF, σact, ht, hc⟩
+  obtain ⟨hA, hA₂, hA₀, hA₁, hM, hM₂, hM₀, hM₁, hF, hF₂, hpM, hF₀, hF₁, hact, hact₂, hact₀⟩ := ht
+  obtain ⟨σF', hF', hF₂', hF₁', hF₀'⟩ := replace_moduleFiber_face heq σF hF hF₀
+  exact ⟨v, pM, dM, σA, σM, σF', σact,
+    ⟨hA, hA₂, hA₀, hA₁, hM, hM₂, hM₀, hM₁, hF', hF₂'.trans hF₂,
+      hpM, hF₀', hF₁'.trans hF₁, hact, hact₂, hact₀⟩, hc⟩
+
 end HABook
