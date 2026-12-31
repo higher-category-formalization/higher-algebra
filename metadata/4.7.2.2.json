@@ -1,6 +1,6 @@
 {
   "ref": "4.7.2.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.splitSimplicialObject",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/332#issuecomment-8192188311",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.splitSimplicialObject",
   "implementation": "LeanFormalizations.Quasicategories.exists_extension_of_functionSpaceIsoClass_eq",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6102#issuecomment-8247346931",
+    "sha256": "1c10647faf9fecefb37b6136b1035efb75ba234b158846ef26a02b10977abd3c"
+  }
 }
