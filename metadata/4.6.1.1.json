@@ -1,0 +1,9 @@
+{
+  "ref": "4.6.1.1",
+  "state": "reviewed",
+  "spec": "HASpec.dualityDatumIffExactPairing",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/377#issuecomment-8200951540",
+    "sha256": "ea43735903d98909caf1b0573f19fbf989a7da76a8e50348fcd3d10482cd0e82"
+  }
+}
