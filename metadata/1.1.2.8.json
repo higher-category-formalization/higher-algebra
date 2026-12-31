@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.suspensionLoopAdjunction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5135#issuecomment-8149362467",
     "sha256": "86518baf8bb56b1c7fb0b6ade32fdc57004d79582d896a5d8243e0a960995116"
+  },
+  "proof": "HABook.suspensionLoopAdjunction",
+  "implementation": "HigherAlgebra.Pointed.isQuasicategoryLeftAdjoint_suspension_loopFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "c802b097018d68bce763e0aa7aa3f4341844218348a9ba25aad0e030ac0e7cad"
   }
 }

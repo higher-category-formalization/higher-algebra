@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.2.15",
+  "state": "reviewed",
+  "spec": "HASpec.truncatedSpacesIdempotentPrL",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
+    "sha256": "a8af4cc804b3860544cb9600a4f7a03fcf315d6b4ac9952bec1be2924be71318"
+  }
+}

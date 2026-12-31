@@ -1,6 +1,6 @@
 module
 
-public import LeanFormalizations.Quasicategories.CoherentMappingSpaceTransport
+public import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 public import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.RightMappingComparison
@@ -78,34 +78,6 @@ private theorem isIso_pre_app {A B : SSet.{u}} (f : A ⟶ B) [IsIso f] (C : SSet
     rw [← NatTrans.comp_app, ← pre_map, IsIso.inv_hom_id, pre_id, NatTrans.id_app], by
     rw [← NatTrans.comp_app, ← pre_map, IsIso.hom_inv_id, pre_id, NatTrans.id_app]⟩
 
-/-- An isomorphism induces homotopy equivalences on mapping spaces. -/
-private theorem equivalence_rightMappingSpaceMap_of_isIso {A B : SSet.{u}} [A.Quasicategory]
-    [B.Quasicategory] (f : A ⟶ B) [IsIso f] (x y : A _⦋0⦌) :
-    HasSimplicialHomotopyInverse (rightMappingSpaceMap f x y) :=
-  ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse f).1
-    (categoricalEquivalences.of_isIso f)).2 x y
-
-private theorem hasSimplicialHomotopyInverse_comp {A B D : SSet.{u}} [A.KanComplex] [B.KanComplex]
-    [D.KanComplex] {f : A ⟶ B} {g : B ⟶ D} (hf : HasSimplicialHomotopyInverse f)
-    (hg : HasSimplicialHomotopyInverse g) : HasSimplicialHomotopyInverse (f ≫ g) := by
-  have := (isIso_toKanHomotopyCategory_map_iff_of_kan f).2 hf
-  have := (isIso_toKanHomotopyCategory_map_iff_of_kan g).2 hg
-  rw [← isIso_toKanHomotopyCategory_map_iff_of_kan, Functor.map_comp]
-  infer_instance
-
-/-- The two libraries' mapping spaces satisfy the same criterion for equivalences. -/
-private theorem equivalence_of_geometric {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
-    {f : A ⟶ B} {x y : A _⦋0⦌} (h : simplicialGeometricWeakEquivalences
-      (HigherToposTheory.rightMappingSpaceMap f x y)) :
-    HasSimplicialHomotopyInverse (rightMappingSpaceMap f x y) := by
-  have := HigherToposTheory.rightMappingSpace_kanComplex x y
-  have := HigherToposTheory.rightMappingSpace_kanComplex (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)
-  have := rightMappingSpace_kanComplex x y
-  have := rightMappingSpace_kanComplex (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)
-  exact hasSimplicialHomotopyInverse_of_iso_square _ _ _ _ (rightMappingSpaceIso_naturality f x y)
-    ((isIso_toKanHomotopyCategory_map_iff_of_kan _).1
-      ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1 h))
-
 /-- Evaluation at a vertex `v` of `Δ[1]` factors through the restriction to a full subcategory with
 one vertex. -/
 private theorem equivalence_evalAtVertex_of_pre (w : TwoOp.{u}) (v : (Δ[1] : SSet.{u}) _⦋0⦌)
@@ -129,12 +101,12 @@ private theorem equivalence_evalAtVertex_of_pre (w : TwoOp.{u}) (v : (Δ[1] : SS
     rw [pre_app_comp_evalAtVertex, pre_app_comp_evalAtVertex]
     exact congrArg (evalAtVertex · C) hv'.symm
   have := isIso_pre_app stdSimplexIsoNerveTwoOp.inv C
-  have (A : SSet.{u}) (a b : ((ihom A).obj C) _⦋0⦌) : (rightMappingSpace a b).KanComplex :=
-    rightMappingSpace_kanComplex a b
-  have (a b : C _⦋0⦌) : (rightMappingSpace a b).KanComplex := rightMappingSpace_kanComplex a b
-  rw [he, rightMappingSpaceMap_comp, rightMappingSpaceMap_comp]
-  exact hasSimplicialHomotopyInverse_comp (equivalence_rightMappingSpaceMap_of_isIso _ _ _)
-    (hasSimplicialHomotopyInverse_comp h (equivalence_rightMappingSpaceMap_of_isIso _ _ _))
+  have hi {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (f : A ⟶ B) [IsIso f]
+      (x y : A _⦋0⦌) :=
+    hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_isIso f x y
+  rw [he]
+  exact hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp (hi _ _ _)
+    (hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp h (hi _ _ _))
 
 /-- Constant diagrams on `Δ[1]` are left Kan extended from the vertex `0`. -/
 private theorem isPointwiseLeftKan_const (x : C _⦋0⦌) :
@@ -174,9 +146,10 @@ theorem hasSimplicialHomotopyInverse_cylinderMappingFiberMap_evalAtVertex_zero (
   · exact ComposableArrows.ext₀ rfl
   · obtain ⟨h, rfl⟩ := (functionSpaceVertexEquiv _ C).surjective h
     rw [functionSpaceVertexEquiv_pre, functionSpaceVertexEquiv_pre, SSet.comp_const]
-    exact equivalence_of_geometric (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-      (CompactGlobalSectionsMate.trivialKanFibrations_rightMappingSpace_pre_of_isPointwiseLeftKan
-        _ _ _ (isPointwiseLeftKan_const x)))
+    exact hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_geometric
+      (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
+        (CompactGlobalSectionsMate.trivialKanFibrations_rightMappingSpace_pre_of_isPointwiseLeftKan
+          _ _ _ (isPointwiseLeftKan_const x)))
 
 /-- The mapping space from an arrow `h` to the constant arrow at `x` is equivalent, by evaluation at
 the vertex `1`, to the mapping space from the target of `h` to `x`. -/
@@ -190,7 +163,7 @@ theorem hasSimplicialHomotopyInverse_cylinderMappingFiberMap_evalAtVertex_one (x
   · exact ComposableArrows.ext₀ rfl
   · obtain ⟨h, rfl⟩ := (functionSpaceVertexEquiv _ C).surjective h
     rw [functionSpaceVertexEquiv_pre, functionSpaceVertexEquiv_pre, SSet.comp_const]
-    exact equivalence_of_geometric
+    exact hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_geometric
       (GroupoidResolution.geometric_rightMappingSpace_pre_of_pointwiseRightKan _ _ _
         (isPointwiseRightKan_const x))
 

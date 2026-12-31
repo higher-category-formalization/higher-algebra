@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.3.4",
+  "state": "reviewed",
+  "spec": "HASpec.accessibleOperadFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
+    "sha256": "e886e0cb6b784b620d15efde4e8b3562440e81234f5984970a7ef65ab1fb5f63"
+  }
+}

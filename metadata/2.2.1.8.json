@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.truncationsCompatible",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5204#issuecomment-8154090262",
     "sha256": "7927d2936dcf5cd643660f9ce45bf9f89d385e61c9a476abc4e5bafc35ad2feb"
+  },
+  "proof": "HABook.truncationsCompatible",
+  "implementation": "HigherAlgebra.Operad.isCompatibleFamily_of_truncation",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5445#issuecomment-8227777203",
+    "sha256": "6be8a65384b733a305b3a661463837e76b084691bf37f1085449e36b063597d2"
   }
 }

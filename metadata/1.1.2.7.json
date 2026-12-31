@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.shiftFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5135#issuecomment-8149362467",
     "sha256": "72cf01a51828bdc36bbb56b4bf73ebf0f60fe500036a9970d9197cb0be1ddc08"
+  },
+  "proof": "HABook.shiftFunctors",
+  "implementation": "HigherAlgebra.Stable.IsStable.areHomotopic_shiftFunctor_add",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "585b445d9feb3b36f5f69217a7dc7de99e024d66fc431c79cba393a6e079c753"
   }
 }

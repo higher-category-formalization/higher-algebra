@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.4.9",
+  "state": "reviewed",
+  "spec": "HASpec.monoidalEnvelopeUniversalProperty",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
+    "sha256": "f5f221064e9fdff30656dc88bbc6d815464e7529a4b273def07d96fb73cc793e"
+  }
+}

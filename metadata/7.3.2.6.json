@@ -1,0 +1,16 @@
+{
+  "ref": "7.3.2.6",
+  "state": "verified",
+  "spec": "HASpec.relativeLeftAdjointCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
+    "sha256": "4e348717c46e3b9b9cf817db1767d1bdb72facd2cd6da2a078bf3512a5ede12f"
+  },
+  "proof": "HABook.relativeLeftAdjointCriterion",
+  "implementation": "HigherAlgebra.Adjunction.exists_relativeLeftAdjoint_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5967#issuecomment-8240462096",
+    "sha256": "1f47e2207b8e4eefd10d3ec00d04fad97eb7af86b410c5eb277926e04a0ad789"
+  }
+}

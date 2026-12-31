@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.4.4",
+  "state": "reviewed",
+  "spec": "HASpec.derivedInvertsQuasiIsomorphisms",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/292#issuecomment-8189693934",
+    "sha256": "165e3f89dd1a6b1304edd01b8332a621b1ca6dc7ece92732cc31f0697d09aa94"
+  }
+}

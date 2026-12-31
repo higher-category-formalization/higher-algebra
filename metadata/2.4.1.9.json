@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.1.9",
+  "state": "reviewed",
+  "spec": "HASpec.cartesianSymmetricMonoidalEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
+    "sha256": "0ac30df1d89bacaac46cb8ad29237675f1f70d169f4905fe238736b002610b03"
+  }
+}

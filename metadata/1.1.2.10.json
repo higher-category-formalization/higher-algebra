@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Pointed.IsSuspensionSquare.hasSquareMap_swap",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5359#issuecomment-8172350965",
-    "sha256": "de9578bb095892cf8bfaa0601ebc9882f38ddb210ffdbd86ad9a8ce9c470f1ca"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "357dfe3e25a7cc26073d0d52b7cb0b2d0b6ad9087f1402d3178b5d2b7e51376b"
   }
 }

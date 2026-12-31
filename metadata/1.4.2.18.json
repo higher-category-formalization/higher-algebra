@@ -1,0 +1,16 @@
+{
+  "ref": "1.4.2.18",
+  "state": "verified",
+  "spec": "HASpec.spectrumObjectsForgetPoint",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5544#issuecomment-8187519472",
+    "sha256": "f9f5e1784e07447e889c7f7abda692c156fb01eb614e5d6c04e3aae4ddec8269"
+  },
+  "proof": "HABook.spectrumObjectsForgetPoint",
+  "implementation": "HigherAlgebra.Excision.exists_trivialKanFibration_reducedExcisiveFunctors",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5892#issuecomment-8226677632",
+    "sha256": "92df98dc2830bcbc6b011f502d0a905046c7cd78b0372538e69d363c2cb19cf7"
+  }
+}

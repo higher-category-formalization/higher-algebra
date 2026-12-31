@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.2.1",
+  "state": "reviewed",
+  "spec": "HASpec.operadicModulesOverTrivialAlgebra",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/354#issuecomment-8194295496",
+    "sha256": "b0d96ed243944c410c63249672f515b0b5cbcd68b73c805e18d145219fb759c3"
+  }
+}

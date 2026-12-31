@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.1.1",
+  "state": "reviewed",
+  "spec": "HASpec.operadicUnitObject",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/333#issuecomment-8192249480",
+    "sha256": "d342e05cfa6f6552f06347ae04c0db19102b95cc94c7fcca7076c4007b2e568d"
+  }
+}

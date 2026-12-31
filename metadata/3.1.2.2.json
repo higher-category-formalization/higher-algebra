@@ -1,0 +1,9 @@
+{
+  "ref": "3.1.2.2",
+  "state": "reviewed",
+  "spec": "HASpec.operadicLeftKanExtension",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
+    "sha256": "2a5c975dc28c4103c2762e4564ff7aefee2410edfe07884673dec29dea62cdf1"
+  }
+}

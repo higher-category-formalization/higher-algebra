@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.sequentialColimitCompatible",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5210#issuecomment-8154557283",
     "sha256": "95fc9402c7f42aa5ded51dd3773e88ad2594dca9371d23152660a8de3d75cce5"
+  },
+  "proof": "HABook.sequentialColimitCompatible",
+  "implementation": "HigherAlgebra.Stable.stableUnderColimitsOfShape_shift",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5420#issuecomment-8225958181",
+    "sha256": "fa5e1538b61389219c666f87649ef228d1565fb968f1baa2e46434ed2be6c920"
   }
 }

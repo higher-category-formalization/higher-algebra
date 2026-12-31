@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.symmetricMonoidalSubcategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5200#issuecomment-8153536528",
     "sha256": "30869b2db3aeb899bc8de88e2c4d46dc85908f40120c5ae585acfbfa9ffa4a07"
+  },
+  "proof": "HABook.symmetricMonoidalSubcategory",
+  "implementation": "HigherAlgebra.Operad.isStableUnderOperations_fiberClass_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5373#issuecomment-8172950058",
+    "sha256": "88b41809834b7936edc2a8c14ac72d39ddd6990d14151b14babfd79a45537e3e"
   }
 }

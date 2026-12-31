@@ -1,0 +1,16 @@
+{
+  "ref": "6.1.1.2",
+  "state": "verified",
+  "spec": "HASpec.cartesianCubes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "8b50765b8c2075f7431ee574b112fb0d90fea9ca6c4f1dd8f0a99a80fd5040d8"
+  },
+  "proof": "HABook.cartesianCubes",
+  "implementation": "HigherAlgebra.Excision.isPointwiseLeftKan_iff_isStronglyCocartesianCube",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "b9911154e33aeee0d66e7e35ffa241093dd24639269ffb44d5dbdc9842c88ee7"
+  }
+}

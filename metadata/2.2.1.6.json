@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.compatibleLocalizations",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5204#issuecomment-8154090262",
     "sha256": "b9bc560faf3cdbda2ac3769a824a273f67af77a9afe744bcf086e0ad9b79e1c0"
+  },
+  "proof": "HABook.compatibleLocalizations",
+  "implementation": "HigherAlgebra.Localization.invertsFamilies_iff_units",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5403#issuecomment-8189628101",
+    "sha256": "a6dd395d1455d8625be5c9050e92803d449fa4f72f4feaea2b430c3ea73645bc"
   }
 }

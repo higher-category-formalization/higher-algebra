@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.2.10",
+  "state": "reviewed",
+  "spec": "HASpec.idempotentAlgebraModulesEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
+    "sha256": "ea61106f475c469f3a7e133a0a2b6c5b7350551771cc0e8926f8f4d0606a00e5"
+  }
+}

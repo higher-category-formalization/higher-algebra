@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.19",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.truncatedKanExtension",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5195#issuecomment-8153129456",
     "sha256": "64edf3c43c9bc9b837b01ffc12c5f7e7ee0c9e5b101383d95c7c6945e3820760"
+  },
+  "proof": "HABook.truncatedKanExtension",
+  "implementation": "HigherAlgebra.Stable.isPointwiseLeftKan_iff_isPointwiseRightKan_truncated",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5387#issuecomment-8207559471",
+    "sha256": "82d453336c7347600071ec3b05a79a296ba83deec2ab9dc75a93df5a9012338a"
   }
 }

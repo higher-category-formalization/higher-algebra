@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.1.1",
+  "state": "verified",
+  "spec": "HASpec.unitalInfinityOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5602#issuecomment-8184615049",
+    "sha256": "00ae2344bee91cc3d2616cc85ca9f5ef254d1e48803aa93f9aea5f25b783b315"
+  },
+  "proof": "HABook.unitalInfinityOperad",
+  "implementation": "HigherAlgebra.Operad.unitalInfinityOperad",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5779#issuecomment-8206464008",
+    "sha256": "dc9efb94be49e83501a3e5c0edf2a26898cba4209e9de8f495e3d4dea8369ff6"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "4.1.2.10",
+  "state": "reviewed",
+  "spec": "HASpec.assocMonoidEquivMonoid",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
+    "sha256": "744af9fd3c959cbcf5b0110721592423cabffa55867c0519eb298ffafd346cfb"
+  }
+}

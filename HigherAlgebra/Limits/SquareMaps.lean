@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter6.SquareShapeCharts
+public import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Limits.SpanExtensions
@@ -30,10 +31,13 @@ extension of its span, and the span of `τ` is a right Kan extension of its vert
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite HigherToposTheory
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite
+open HigherToposTheory hiding rightMappingSpaceMap
 open CartesianMonoidalCategory (lift lift_snd)
 open HigherToposTheory.PointwiseKanExtension
-open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom
+open HigherAlgebra.Quasicategories
+open LeanFormalizations.Quasicategories (IsFinal HasSimplicialHomotopyInverse
+  rightMappingSpaceMap exists_edge_of_homotopyCategory_hom
   quasicategory_simplicialJoin arrowEndpoint arrowEndpoints quasicategoryIsofibrations_pre_of_mono
   innerFibration_arrowEndpoints exists_edge_representative_of_innerFibration)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
@@ -47,26 +51,9 @@ namespace HigherAlgebra.Limits
 
 variable {A B C D : SSet.{u}}
 
-private abbrev BijectiveOnMaps (F : C ⟶ D) (x y : C _⦋0⦌) : Prop :=
-  Function.Bijective ((SSet.mapHomotopyCategory F).map
-    (X := SSet.HomotopyCategory.mk x) (Y := SSet.HomotopyCategory.mk y))
-
-private theorem bijectiveOnMaps_comp [C.Quasicategory] {F : C ⟶ D} {G : D ⟶ A} {x y : C _⦋0⦌}
-    (hF : BijectiveOnMaps F x y) (hG : BijectiveOnMaps G (F.app _ x) (F.app _ y)) :
-    BijectiveOnMaps (F ≫ G) x y := by
-  have h := hG.comp hF
-  have h' : (SSet.mapHomotopyCategory (F ≫ G)).map (X := .mk x) (Y := .mk y) =
-      (SSet.mapHomotopyCategory G).map ∘ (SSet.mapHomotopyCategory F).map := by
-    funext m
-    obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom m
-    rfl
-  unfold BijectiveOnMaps
-  rw [h']
-  exact h
-
-private theorem bijectiveOnMaps_of_isIso (F : C ⟶ D) [IsIso F] (x y : C _⦋0⦌) :
-    BijectiveOnMaps F x y :=
-  (Cat.equivOfIso (SSet.hoFunctor.mapIso (asIso F))).fullyFaithfulFunctor.map_bijective _ _
+/-- `F` is an equivalence on the mapping space from `x` to `y`. -/
+private abbrev EquivalenceOnMaps (F : C ⟶ D) (x y : C _⦋0⦌) : Prop :=
+  HasSimplicialHomotopyInverse (rightMappingSpaceMap F x y)
 
 /-- The initial vertex of the span. -/
 private def spanPoint : (Λ[2, 0] : SSet.{u}) _⦋0⦌ :=
@@ -126,14 +113,15 @@ private theorem spanInclusion_cases (x : (Λ[2, 0] : SSet.{u}) _⦋0⦌) :
 
 variable [C.Quasicategory]
 
-private theorem bijective_span (F G : (Λ[2, 0] : SSet.{u}) ⟶ C)
+private theorem equivalence_span (F G : (Λ[2, 0] : SSet.{u}) ⟶ C)
     (hG : ∀ x, x ≠ spanPoint → IsFinal C (G.app (op ⦋0⦌) x)) :
-    BijectiveOnMaps (evalAtVertex spanPoint C) (SSet.functionSpaceVertexEquiv _ C F)
+    EquivalenceOnMaps (evalAtVertex spanPoint C) (SSet.functionSpaceVertexEquiv _ C F)
       (SSet.functionSpaceVertexEquiv _ C G) := by
   let := Span.quasicategory_span.{u}
-  have := quasicategory_ihom (Λ[2, 0] : SSet.{u}) C
-  have h := bijective_mapHomotopyCategory_pre_of_isPointwiseRightKan pointProperty F G
-    (isPointwiseRightKan_of_isFinal _ G (fun {x y} e hy => ?_) hG)
+  have (K : SSet.{u}) := quasicategory_ihom K C
+  have h := hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_geometric
+    (GroupoidResolution.geometric_rightMappingSpace_pre_of_pointwiseRightKan pointProperty F G
+      (isPointwiseRightKan_of_isFinal _ G (fun {x y} e hy => ?_) hG))
   · let v : (HigherToposTheory.fullSubcategory _ pointProperty.{u} : SSet.{u}) _⦋0⦌ :=
       pointInclusion.app _ (SSet.stdSimplex.obj₀Equiv.symm 0)
     have hv : IsIso (evalAtVertex v C) := by
@@ -146,7 +134,8 @@ private theorem bijective_span (F G : (Λ[2, 0] : SSet.{u}) ⟶ C)
       have : IsIso ((pre pointInclusion.{u}).app C) :=
         inferInstanceAs (IsIso ((internalHom.map pointInclusion.op).app C))
       infer_instance
-    have := bijectiveOnMaps_comp h (bijectiveOnMaps_of_isIso (evalAtVertex v C) _ _)
+    have := hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp h
+      (hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_isIso (evalAtVertex v C) _ _)
     rw [pre_app_comp_evalAtVertex] at this
     exact this
   · have hle : SSet.stdSimplex.obj₀Equiv x.val ≤ SSet.stdSimplex.obj₀Equiv y.val := by
@@ -162,15 +151,14 @@ private theorem bijective_span (F G : (Λ[2, 0] : SSet.{u}) ⟶ C)
     exact Subtype.ext (SSet.stdSimplex.obj₀Equiv.injective (le_antisymm hle (Fin.zero_le _)))
 
 /-- Let `σ` be a pushout square and let `τ` be a square with final vertices at 10 and 01. Evaluation
-at 00 is a bijection from the maps `σ ⟶ τ` in the homotopy category of squares to the maps between
-the vertices 00 in the homotopy category. -/
-theorem bijective_evalAtVertex_zero_zero {σ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
-    (hσ : IsPushoutSquare σ) (h₁₀ : IsFinal C (τ.app (op ⦋0⦌) (squareShapeVertex 1 0)))
+at 00 is an equivalence from the mapping space of `σ` and `τ` in the quasicategory of squares to the
+mapping space of the vertices 00. -/
+theorem hasSimplicialHomotopyInverse_rightMappingSpaceMap_evalAtVertex_zero_zero
+    {σ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsPushoutSquare σ)
+    (h₁₀ : IsFinal C (τ.app (op ⦋0⦌) (squareShapeVertex 1 0)))
     (h₀₁ : IsFinal C (τ.app (op ⦋0⦌) (squareShapeVertex 0 1))) :
-    Function.Bijective
-      ((SSet.mapHomotopyCategory (evalAtVertex (squareShapeVertex 0 0) C)).map
-        (X := SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C σ))
-        (Y := SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C τ))) := by
+    HasSimplicialHomotopyInverse (rightMappingSpaceMap (evalAtVertex (squareShapeVertex 0 0) C)
+      (SSet.functionSpaceVertexEquiv _ C σ) (SSet.functionSpaceVertexEquiv _ C τ)) := by
   let := Span.quasicategory_span.{u}
   have : (simplicialJoin (Λ[2, 0] : SSet.{u}) (Δ[0] : SSet.{u})).Quasicategory :=
     quasicategory_simplicialJoin _ _
@@ -189,21 +177,39 @@ theorem bijective_evalAtVertex_zero_zero {σ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] �
     exact ι₀₁_spanInclusion 0
   have h (K L : SSet.{u}) (f : K ⟶ L) [IsIso f] : IsIso ((pre f).app C) :=
     inferInstanceAs (IsIso ((internalHom.map f.op).app C))
-  have hL := bijective_mapHomotopyCategory_pre_of_isPointwiseLeftKan P (e.hom ≫ σ) (e.hom ≫ τ)
-    ((isPointwiseLeftKan_iff_isColimitDiagram _).2 hσ)
-  change BijectiveOnMaps _ _ _
+  have hL := hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_geometric
+    (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
+      (trivialKanFibrations_rightMappingSpace_pre_of_isPointwiseLeftKan P (e.hom ≫ σ) (e.hom ≫ τ)
+        ((isPointwiseLeftKan_iff_isColimitDiagram _).2 hσ)))
   rw [← hF]
-  refine bijectiveOnMaps_comp (bijectiveOnMaps_of_isIso _ _ _) (bijectiveOnMaps_comp ?_
-    (bijectiveOnMaps_comp (bijectiveOnMaps_of_isIso _ _ _) ?_))
+  have hi {K L : SSet.{u}} (f : K ⟶ L) [IsIso f] (x y : ((ihom L).obj C) _⦋0⦌) :=
+    hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_isIso ((pre f).app C) x y
+  refine hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp (hi _ _ _)
+    (hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp ?_
+      (hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp (hi _ _ _) ?_))
   · rw [SSet.functionSpaceVertexEquiv_pre, SSet.functionSpaceVertexEquiv_pre]
     exact hL
   · iterate 6 rw [SSet.functionSpaceVertexEquiv_pre]
-    refine bijective_span _ _ fun x hx => ?_
+    refine equivalence_span _ _ fun x hx => ?_
     change IsFinal C (((b.hom ≫ (HigherToposTheory.fullSubcategory _ P).ι ≫ e.hom) ≫ τ).app _ x)
     rw [hj]
     change IsFinal C (τ.app _ (spanInclusion.app _ x))
     obtain ⟨h, -⟩ | h | h := spanInclusion_cases x
     exacts [absurd h hx, h ▸ h₁₀, h ▸ h₀₁]
+
+/-- Let `σ` be a pushout square and let `τ` be a square with final vertices at 10 and 01. Evaluation
+at 00 is a bijection from the maps `σ ⟶ τ` in the homotopy category of squares to the maps between
+the vertices 00 in the homotopy category. -/
+theorem bijective_evalAtVertex_zero_zero {σ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
+    (hσ : IsPushoutSquare σ) (h₁₀ : IsFinal C (τ.app (op ⦋0⦌) (squareShapeVertex 1 0)))
+    (h₀₁ : IsFinal C (τ.app (op ⦋0⦌) (squareShapeVertex 0 1))) :
+    Function.Bijective
+      ((SSet.mapHomotopyCategory (evalAtVertex (squareShapeVertex 0 0) C)).map
+        (X := SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C σ))
+        (Y := SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C τ))) := by
+  have := quasicategory_ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1]) C
+  exact bijective_mapHomotopyCategory_of_hasSimplicialHomotopyInverse
+    (hasSimplicialHomotopyInverse_rightMappingSpaceMap_evalAtVertex_zero_zero hσ h₁₀ h₀₁)
 
 /-! ### Values of a map of squares -/
 
@@ -262,9 +268,22 @@ protected theorem id (h₀ : (evalAtVertex (squareShapeVertex 0 0) C).app _ q = 
     congrArg SSet.Edge.edge (SSet.Edge.map_id _ _), SSet.HomotopyCategory.homMk_id _,
     SSet.HomotopyCategory.homMk_id _⟩
 
-variable [C.Quasicategory]
-  {φ : SSet.HomotopyCategory.mk X ⟶ SSet.HomotopyCategory.mk X'}
+variable {φ : SSet.HomotopyCategory.mk X ⟶ SSet.HomotopyCategory.mk X'}
   {ψ : SSet.HomotopyCategory.mk S ⟶ SSet.HomotopyCategory.mk S'}
+
+/-- The image of a map of squares under a functor. -/
+protected theorem map {D : SSet.{u}} (F : C ⟶ D) (h : HasSquareMap q q' φ ψ) :
+    HasSquareMap (((ihom _).map F).app _ q) (((ihom _).map F).app _ q')
+      ((SSet.mapHomotopyCategory F).map φ) ((SSet.mapHomotopyCategory F).map ψ) := by
+  obtain ⟨e, a, b, ha, hb, rfl, rfl⟩ := h
+  have w (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) :
+      ((e.map ((ihom _).map F)).map (evalAtVertex v D)).edge =
+        F.app _ (e.map (evalAtVertex v C)).edge :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (ihom_map_comp_evalAtVertex v F) _) e.edge
+  exact ⟨e.map _, a.map F, b.map F, (w _).trans (congrArg _ ha), (w _).trans (congrArg _ hb),
+    rfl, rfl⟩
+
+variable [C.Quasicategory]
 
 /-- The composition of two maps of squares. -/
 protected theorem comp {φ' : SSet.HomotopyCategory.mk X' ⟶ SSet.HomotopyCategory.mk X''}
