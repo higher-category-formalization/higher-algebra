@@ -579,6 +579,7 @@ import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeRestriction
 import HigherAlgebra.MarkedSimplicialSet.MarkedFibrations
 import HigherAlgebra.MarkedSimplicialSet.NaturalMarking
 import HigherAlgebra.MarkedSimplicialSet.PatternAnodyne
+import HigherAlgebra.MarkedSimplicialSet.PatternBaseChange
 import HigherAlgebra.MarkedSimplicialSet.ProductPattern
 import HigherAlgebra.MarkedSimplicialSet.RestrictedMarking
 import HigherAlgebra.MarkedSimplicialSet.SimplexMarking
@@ -593,6 +594,7 @@ import HigherAlgebra.ModelCategory.DerivedImage
 import HigherAlgebra.ModelCategory.DerivedLocalization
 import HigherAlgebra.ModelCategory.HomotopyPullbackSymmetry
 import HigherAlgebra.ModelCategory.QuillenCofibrantNerve
+import HigherAlgebra.ModelCategory.QuillenFibrantTest
 import HigherAlgebra.ModelCategory.Recognition
 import HigherAlgebra.ModelCategory.RelativeNerveComparison
 import HigherAlgebra.ModelCategory.ReplacementNerves
