@@ -2,6 +2,8 @@ module
 
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
+-- Reuse the private isomorphism `nerveAsSmallIso` of nerves in two universes.
+import all HigherAlgebra.Nerve.AbelianProjectiveObjects
 import HigherAlgebra.SimplicialCategory.NerveToOrdinary
 import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
 
@@ -74,10 +76,6 @@ theorem nerveAdjunction_unit_app_edge {S : SSet.{w}} (s : S _⦋1⦌) :
     ((Edge.mk' ι).map p).toTruncated (Edge.mk' s).toTruncated hp)
 
 variable {A : Type u} [Category.{v} A] {S : SSet.{max u v}}
-
-private def nerveAsSmallIso : (nerve (AsSmall.{max u v} A) : SSet.{max u v}) ≅ nerve A where
-  hom := { app _ := ↾fun x => (x ⋙ AsSmall.down : ComposableArrows _ _) }
-  inv := { app _ := ↾fun x => (x ⋙ AsSmall.up : ComposableArrows _ _) }
 
 private noncomputable def ofFunctor (H : S.HomotopyCategory ⥤ A) : S ⟶ nerve A :=
   nerveAdjunction.unit.app S ≫ nerveMap (H ⋙ AsSmall.up.{v, u, max u v}) ≫ nerveAsSmallIso.hom

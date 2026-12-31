@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.4.6",
+  "state": "reviewed",
+  "spec": "HASpec.activeSymmetricMonoidalSum",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
+    "sha256": "23d4f70752e36f3f85ee3f31cbf76d7fe3bb600bf72bd66daaceedeab1a4d13a"
+  }
+}

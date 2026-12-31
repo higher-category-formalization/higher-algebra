@@ -1,9 +1,16 @@
 {
   "ref": "2.1.4.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.preoperadModelStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5196#issuecomment-8153853075",
     "sha256": "fc321e7557bb4d20895a783cd007652851adc793a9dbf325991250cdbe4780d9"
+  },
+  "proof": "HABook.preoperadModelStructure",
+  "implementation": "HigherAlgebra.Operad.exists_modelCategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5378#issuecomment-8176969401",
+    "sha256": "2abdafffe70c2a4b281a60d151f725ae494dc0ba321ae700111fbe47faf26a62"
   }
 }

@@ -81,7 +81,7 @@ theorem HasFiberSequence.exists_of_isPullbackSquare_left (hC : IsStable C) {k : 
 end Pasting
 
 /-- A morphism into the second object is an isomorphism if both objects represent the same maps. -/
-private theorem isIso_of_bijective_comp {D : Type*} [Category* D] {S : ObjectProperty D}
+theorem isIso_of_bijective_comp {D : Type*} [Category* D] {S : ObjectProperty D}
     {U V Y : D} (hU : S U) (hV : S V) {w : U ⟶ Y} {v : V ⟶ Y}
     (hw : ∀ Z, S Z → Function.Bijective fun φ : Z ⟶ U ↦ φ ≫ w)
     (hv : ∀ Z, S Z → Function.Bijective fun φ : Z ⟶ V ↦ φ ≫ v) {k : U ⟶ V} (h : k ≫ v = w) :
@@ -100,7 +100,8 @@ private theorem exists_iso_of_bijective_comp {D : Type*} [Category* D] {S : Obje
   have := isIso_of_bijective_comp hU hV hw hv hk
   exact ⟨asIso k, hk⟩
 
-private theorem exists_iso_of_comp_bijective {D : Type*} [Category* D] {S : ObjectProperty D}
+/-- Two objects that represent the same maps out of `X` are isomorphic under `X`. -/
+theorem exists_iso_of_comp_bijective {D : Type*} [Category* D] {S : ObjectProperty D}
     {U V X : D} (hU : S U) (hV : S V) {w : X ⟶ U} {v : X ⟶ V}
     (hw : ∀ Z, S Z → Function.Bijective fun φ : U ⟶ Z ↦ w ≫ φ)
     (hv : ∀ Z, S Z → Function.Bijective fun φ : V ⟶ Z ↦ v ≫ φ) : ∃ k : U ≅ V, w ≫ k.hom = v := by

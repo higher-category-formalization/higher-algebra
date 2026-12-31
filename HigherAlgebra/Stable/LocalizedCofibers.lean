@@ -404,7 +404,7 @@ theorem isWeaklyContractible_leftMappingSpace_op_iff [C.op.Quasicategory] (x y :
 
 /-- If a map between squares is constant at the vertices 00 and 10, then the top edges of the two
 squares are homotopic. -/
-private theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C)
+theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C)
     {x y : C _⦋0⦌} (h₀ : lift (𝟙 _) (SSet.const (squareShapeVertex 0 0)) ≫ w = SSet.const x)
     (h₁ : lift (𝟙 _) (SSet.const (squareShapeVertex 1 0)) ≫ w = SSet.const y) :
     AreHomotopic
@@ -439,7 +439,7 @@ private theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] �
 `n ⟶ w ⟶ w'` be a fiber sequence such that `w'` is in `P` and the mapping spaces from `n` to the
 objects of `P` are contractible. Replacing `w` by `w'` in `σ` gives a pushout square in the full
 subcategory. -/
-private theorem exists_cube_isPushoutSquare (hC : IsStable C)
+theorem exists_cube_isPushoutSquare (hC : IsStable C)
     {P : ObjectProperty C.HomotopyCategory}
     (hz : ∀ z, IsZero C z → P (mk z)) {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
     (hσ : IsCofiberSequence σ) {n w' : C _⦋0⦌}

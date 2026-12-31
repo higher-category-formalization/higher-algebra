@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanSkeleta",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5211#issuecomment-8157988142",
     "sha256": "61c240f43db68dc715dcf5f699291148408939f91e08e3e64555ad413b5ccdb6"
+  },
+  "proof": "HABook.doldKanSkeleta",
+  "implementation": "HigherAlgebra.FilteredObjects.IsAssociated.exists_isRealization",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5453#issuecomment-8225917745",
+    "sha256": "5e5524075c5eed6c403fc52bf1142382432ac4a0deadfd96b88027ffcede58b6"
   }
 }

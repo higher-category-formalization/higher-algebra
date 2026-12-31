@@ -1,9 +1,16 @@
 {
   "ref": "1.2.2.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.filteredSpectralSequenceConverges",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5210#issuecomment-8154557283",
     "sha256": "72787dea4312f1de7a9a80a7ae0455228a1de4a6589c5bbb1dd86d035a2aca6e"
+  },
+  "proof": "HABook.filteredSpectralSequenceConverges",
+  "implementation": "CategoryTheory.Abelian.SpectralObject.existsUnique_iso_cokernel_imageSubobject",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5420#issuecomment-8225958181",
+    "sha256": "6f02dfdbf5e3b08569d20300f5f47bd5fe1431db9cf1d4a4657fa4f5facd8621"
   }
 }

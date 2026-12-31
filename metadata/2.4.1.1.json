@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.1.1",
+  "state": "reviewed",
+  "spec": "HASpec.cartesianStructure",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
+    "sha256": "05d016190363873d84a1f9cb9dfd3259e1603d11fb6f469bd9068fb98cf2fc6c"
+  }
+}

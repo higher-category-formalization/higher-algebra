@@ -1,0 +1,16 @@
+{
+  "ref": "1.4.2.12",
+  "state": "verified",
+  "spec": "HASpec.pullbackComparison",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5454#issuecomment-8188621734",
+    "sha256": "ef751492c4ef27effbcc5b350210d2531d8acb8941874d6896c438ac514a14f8"
+  },
+  "proof": "HABook.pullbackComparison",
+  "implementation": "HigherAlgebra.Limits.isIso_limitComparison_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5774#issuecomment-8206327264",
+    "sha256": "32c17b98575517bb3890cfc1182e23d9ed23a731992a4ba598498840c8b3b3f4"
+  }
+}

@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadMonoidalFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5161#issuecomment-8151344130",
     "sha256": "19e706ae24b924a8f95b9d429e4f0c7116a529696d78c7ac6a3806b61b7171a4"
+  },
+  "proof": "HABook.operadMonoidalFunctors",
+  "implementation": "HigherAlgebra.Quasicategory.cocartesianFunctorProperty_isClosedUnderIsomorphisms",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5362#issuecomment-8172919524",
+    "sha256": "69a7a883ea026f6746eaabb695d58c6f8c4f62879f498bcaeaa019c652df2a50"
   }
 }

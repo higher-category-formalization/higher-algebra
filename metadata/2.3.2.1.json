@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.2.1",
+  "state": "reviewed",
+  "spec": "HASpec.generalizedInfinityOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
+    "sha256": "58174d7e36f6756b3b03001ca5f8f9c0761f422ebcf271b873b4c3baa21e2c19"
+  }
+}

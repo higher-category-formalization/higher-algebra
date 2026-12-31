@@ -1,6 +1,6 @@
 {
   "ref": "1.3.2.19",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.derivedTStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5181#issuecomment-8151602569",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.derivedTStructure",
   "implementation": "HigherAlgebra.DGCategory.NerveModel.categoricalEquivalences_heart",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5410#issuecomment-8212887305",
+    "sha256": "e9b3df8290f70ca27030120b3729cd0e742b79cd194a317cc836e723c2391ef8"
+  }
 }

@@ -1,9 +1,16 @@
 {
   "ref": "2.1.4.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.trivialOperadQuillenEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5244#issuecomment-8159148891",
     "sha256": "80668a84c4633ebe1b0b4364a3e55d8c3a586a7de26bba4795fed1e7be215c60"
+  },
+  "proof": "HABook.trivialOperadQuillenEquivalence",
+  "implementation": "HigherAlgebra.Operad.isEquivalence_leftDerived_mapPullbackAdj_trivialOperad",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5461#issuecomment-8191476155",
+    "sha256": "cf97c41494329c858f3bdaf83aab8e4564da0bce7c0f08bbe99ddd57862da141"
   }
 }

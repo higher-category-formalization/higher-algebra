@@ -1,0 +1,16 @@
+{
+  "ref": "6.1.1.13",
+  "state": "verified",
+  "spec": "HASpec.facesOfCubes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "7f1332b190fce2c9da649f812ea58d31876a52400601ef9ab721c011db1b36bc"
+  },
+  "proof": "HABook.facesOfCubes",
+  "implementation": "HigherAlgebra.Excision.IsCartesianCube.of_faces",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "ddb8aed5780d511462ec59cad673e24b5ae03f53458c87e1bf6e80031dfb6287"
+  }
+}

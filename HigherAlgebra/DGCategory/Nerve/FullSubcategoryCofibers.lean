@@ -1,10 +1,10 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.ComplexHomotopyCategory
+public import HigherAlgebra.DGCategory.Nerve.StrictSquares
 public import HigherAlgebra.Homology.MappingCone
 public import HigherAlgebra.Pointed.FiberSequences
 import HigherAlgebra.DGCategory.Nerve.ChainComplexesUnderlying
-import HigherAlgebra.DGCategory.Nerve.StrictSquares
 import HigherAlgebra.DGCategory.Nerve.ZeroObjects
 import HigherAlgebra.Homology.MappingComplexPushout
 import HigherAlgebra.Pointed.FiberUniqueness
@@ -36,15 +36,11 @@ namespace HigherAlgebra.DGCategory.NerveModel
 
 variable {A : Type u} [Category.{v} A] [Preadditive A] {Q : ObjectProperty (ChainComplex A ℤ)}
 
-private noncomputable def underlying (Q : ObjectProperty (ChainComplex A ℤ)) :
-    (fullChainComplexDGCategory Q).UnderlyingCategory where
-  equiv := fullChainMapEquivZeroCycles
-  equiv_id X := chainMapEquivZeroCycles_id X.obj
-  equiv_comp f g := chainMapEquivZeroCycles_comp f.hom g.hom
-
-private theorem isMappingPushout [HasZeroObject A] {X Y Z T : Q.FullSubcategory}
+/-- A pushout square of chain complexes is a mapping pushout. -/
+theorem isMappingPushout [HasZeroObject A] {X Y Z T : Q.FullSubcategory}
     {f : X ⟶ Y} {g : X ⟶ Z} {f' : Y ⟶ T} {g' : Z ⟶ T} (sq : CommSq f g f' g')
-    (h : IsPushout f.hom g.hom f'.hom g'.hom) : (underlying Q).IsMappingPushout sq where
+    (h : IsPushout f.hom g.hom f'.hom g'.hom) :
+    (fullChainComplexUnderlyingCategory Q).IsMappingPushout sq where
   ext {K p x y} h₁ h₂ := by
     refine moduleComplexPrecomp_ext h K.obj p x y (funext fun n => ?_) (funext fun n => ?_)
     · exact (comp_chainMapEquivZeroCycles_right g'.hom x n).symm.trans ((congrFun h₂ n).trans
@@ -68,8 +64,8 @@ theorem isZero_of_homotopy_id_zero_of_property (hz : ∃ Z, Limits.IsZero Z ∧ 
   obtain ⟨Z, hZ, hQ⟩ := hz
   obtain ⟨H⟩ := h
   obtain ⟨z, hz⟩ := M.vertex_bijective.2 ⟨Z, hQ⟩
-  refine M.isZero_of_isHomotopyInverse (U := underlying Q) (X := ⟨Z, hQ⟩) (Y := M.vertex x)
-    (f := ObjectProperty.homMk 0) (g := ObjectProperty.homMk 0) ?_ hz rfl
+  refine M.isZero_of_isHomotopyInverse (U := fullChainComplexUnderlyingCategory Q) (X := ⟨Z, hQ⟩)
+    (Y := M.vertex x) (f := ObjectProperty.homMk 0) (g := ObjectProperty.homMk 0) ?_ hz rfl
     (M.isZero_of_subsingleton (Z := ⟨Z, hQ⟩)
       (fun _ q => ⟨fun _ _ => funext fun n => (isZero_X_of_isZero hZ (n + q)).eq_of_tgt _ _⟩)
       (fun _ _ => ⟨fun _ _ => funext fun n => (isZero_X_of_isZero hZ n).eq_of_src _ _⟩) hz)
@@ -103,24 +99,25 @@ theorem exists_iso_of_isCofiberSequence [HasFiniteBiproducts A]
   let i₀' : M.vertex x ⟶ C' := ObjectProperty.homMk i₀
   let g' : C' ⟶ K' := ObjectProperty.homMk g
   have sq' : CommSq f i₀' i' g' := ⟨ObjectProperty.hom_ext _ sq.w⟩
-  let τ := M.square (underlying Q) sq'
+  let τ := M.square (fullChainComplexUnderlyingCategory Q) sq'
   let t : ((Δ[1] : SSet.{max u v}) ⊗ Δ[1]) _⦋2⦌ :=
     (SSet.stdSimplex.objEquiv.symm (SimplexCategory.σ 1),
       SSet.stdSimplex.objEquiv.symm (SimplexCategory.σ 0))
   have ht : (M.equiv 2 (τ.app (op ⦋2⦌) t)).1 =
     ofComposableArrows fullChainMapEquivZeroCycles (ComposableArrows.mk₂ f i') :=
-      (M.equiv_square_triangles (underlying Q) sq').1
+      (M.equiv_square_triangles (fullChainComplexUnderlyingCategory Q) sq').1
   have hτ : IsCofiberSequence τ := by
     refine ⟨M.isZero_of_homotopy_id_zero_of_property hz ?_,
       M.isPushoutSquare_square_of_left _ _ (isMappingPushout sq' sq) fun L p y => ?_⟩
-    · rw [M.vertex_square_zero_one (underlying Q) sq']
+    · rw [M.vertex_square_zero_one (fullChainComplexUnderlyingCategory Q) sq']
       exact h₀.nonempty_homotopy_id_zero
     · obtain ⟨x, hx⟩ := moduleComplexPrecomp_f_surjective L.obj i₀ h₀.exists_retraction p y
       exact ⟨x, funext fun n =>
         (comp_chainMapEquivZeroCycles_right i₀ x n).trans (congrFun hx n)⟩
   refine ⟨τ.app (op ⦋0⦌) (squareShapeVertex 1 1), ?_, hσ.nonempty_iso hτ
     (SSet.yonedaEquiv.injective (hE.trans (M.edge_injective ?_)))⟩
-  · exact congrArg (fun L : Q.FullSubcategory => L.obj) (M.vertex_ofDiagram (underlying Q) _ _)
+  · exact congrArg (fun L : Q.FullSubcategory => L.obj)
+      (M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _)
   · have e : SSet.yonedaEquiv (squareTopEdge τ) = M.toSSet.δ 2 (τ.app (op ⦋2⦌) t) := by
       refine Eq.trans ?_ (NatTrans.naturality_apply τ (SimplexCategory.δ 2).op t)
       refine congrArg (τ.app (op ⦋1⦌)) (Prod.ext ?_ ?_) <;>

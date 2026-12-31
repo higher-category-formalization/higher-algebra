@@ -1,0 +1,9 @@
+{
+  "ref": "6.1.1.10",
+  "state": "reviewed",
+  "spec": "HASpec.nExcisiveApproximation",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "49256ef4c5c3a5227c2464f57fa9188b829f1cae74d707aab0715e91f3fd313a"
+  }
+}

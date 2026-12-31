@@ -64,7 +64,8 @@ theorem coconnective_mk_iff {x : M.toSSet _⦋0⦌} :
   exists_mk_eq_iff (p := fun x => ∀ n > 0, IsZero ((M.complex x).homology n))
 
 variable (M) in
-private theorem isStable_of_projective : IsStable M.toSSet :=
+/-- The nerve of the bounded below complexes of projective objects is stable. -/
+theorem isStable_of_projective : IsStable M.toSSet :=
   have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
   (quasicategory_and_isStable_of_boundedBelow M).2
 

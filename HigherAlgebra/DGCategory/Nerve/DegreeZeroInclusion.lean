@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
 public import HigherAlgebra.Quasicategories.NerveHomotopyCategory
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import Mathlib.Algebra.Homology.SingleHomology
 
 /-!
@@ -67,14 +68,6 @@ This family has no higher homotopies. -/
     (M.equiv n (j.app (.op ⦋n⦌) s)).1 =
       ofComposableArrows fullChainMapEquivZeroCycles (s ⋙ degreeZeroComplex A)
 
-/-- Two functors on a homotopy category agree if they agree on the arrows given by edges. -/
-private theorem functor_ext {X : SSet} {B : Type*} [Category* B] {G G' : X.HomotopyCategory ⥤ B}
-    (h : ∀ (x y : X _⦋0⦌) (t : Edge x y),
-      Arrow.mk (G.map (homMk t)) = Arrow.mk (G'.map (homMk t))) : G = G' :=
-  SSet.Truncated.HomotopyCategory.functor_ext (V := (SSet.truncation 2).obj X)
-    (fun x ↦ congrArg Comma.left (h x x (.id x)))
-      fun x y t ↦ ((Arrow.mk_eq_mk_iff _ _).1 (h x y (.ofTruncated t))).2.2
-
 /-- There is exactly one inclusion in degree zero. -/
 theorem existsUnique_isDegreeZeroInclusion : ∃! j, M.IsDegreeZeroInclusion j := by
   let u {X Y : (boundedBelow (isProjective A).FullSubcategory).FullSubcategory} :
@@ -121,7 +114,7 @@ theorem IsDegreeZeroInclusion.mapHomotopyCategory_comp_eq (hj : M.IsDegreeZeroIn
     (hH : ∀ (x y : M.toSSet _⦋0⦌) (t : Edge x y),
       Arrow.mk (H.map (homMk t)) = Arrow.mk (E.map (M.edgeEquivFullChainMap x y t))) :
     mapHomotopyCategory j ⋙ H = nerveHomotopyCategoryFunctor _ ⋙ degreeZeroComplex A ⋙ E :=
-  functor_ext fun _ _ t ↦ (hH _ _ (t.map j)).trans
+  homotopyCategory_functor_ext fun _ _ t ↦ (hH _ _ (t.map j)).trans
     ((congrArg (fun F : ComposableArrows _ 1 ↦ E.mapArrow.obj (ComposableArrows.arrowEquiv F))
       (hj.mk₁_edgeEquivFullChainMap t)).trans
         (congrArg (fun f ↦ Arrow.mk (E.map ((degreeZeroComplex A).map f)))

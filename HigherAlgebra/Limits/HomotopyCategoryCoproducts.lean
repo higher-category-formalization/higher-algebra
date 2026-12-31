@@ -3,6 +3,8 @@ module
 public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherToposTheory.Chapter5.ConeMorphisms
 public import HigherToposTheory.Chapter6.CoproductDiagramLegs
+-- For the private lemmas on the inverse of `simplicialJoinStdIso 0 1`.
+import all HigherToposTheory.Chapter6.CoproductSubobjects
 
 /-!
 # Coproducts in the homotopy category
@@ -31,23 +33,6 @@ namespace HigherAlgebra.Limits
 
 variable {K C : SSet.{u}}
 
-private theorem δ_succ_comp_inv (i : Fin 2) :
-    SSet.stdSimplex.δ i.succ ≫ (simplicialJoinStdIso.{u} 0 1).inv =
-      (simplicialJoinStdIso 0 0).inv ≫
-        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.stdSimplex.δ i) := by
-  have h : AugmentedSimplexCategory.tensorHomOf (𝟙 ⦋0⦌) (SimplexCategory.δ i) =
-      SimplexCategory.δ i.succ := by fin_cases i <;> decide
-  have h' := simplicialJoinStdIso_naturality.{u} (𝟙 ⦋0⦌) (SimplexCategory.δ i)
-  rw [h] at h'
-  rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
-  exact h'.symm.trans (by rw [CategoryTheory.Functor.map_id]; rfl)
-
-private theorem δ_zero_comp_inv :
-    SSet.stdSimplex.δ 0 ≫ (simplicialJoinStdIso.{u} 0 1).inv = simplicialJoinInr _ _ := by
-  have h : AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌ = SimplexCategory.δ 0 := by decide
-  rw [Iso.comp_inv_eq, simplicialJoinStdIso_inr, h]
-  rfl
-
 /-- Let `f` be the edge between the cone points of a morphism of cones from `c` to `c'`. Then the
 leg of `c'` at a vertex is the leg of `c` followed by `f`, in the homotopy category. -/
 theorem homMk_comp_homMk_of_isConeMorphism {c c' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C}
@@ -69,13 +54,15 @@ theorem homMk_comp_homMk_of_isConeMorphism {c c' : simplicialJoin K (Δ[0] : SSe
             simplicialJoinBifunctor.map (𝟙 K ×ₘ SSet.stdSimplex.δ i) := by
       rw [← Functor.map_comp, ← Functor.map_comp, prod_comp, prod_comp]
       simp only [Category.id_comp, Category.comp_id]
-    exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (δ_succ_comp_inv i))).trans
+    exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
+      (δ_succ_comp_simplicialJoinStdIso_zero_one_inv i))).trans
       ((Category.assoc _ _ _).trans (congrArg ((simplicialJoinStdIso 0 0).inv ≫ ·)
         ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ T) e).trans (Category.assoc _ _ _)))))
   refine SSet.HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk (SSet.yonedaEquiv t)
     ((ht 1).trans hl.symm) ?_ ((ht 0).trans hl'.symm))
   refine ((SSet.stdSimplex.yonedaEquiv_δ_comp _ _).symm.trans (congrArg _ ?_)).trans hφ.symm
-  exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) δ_zero_comp_inv)).trans
+  exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
+    δ_zero_comp_simplicialJoinStdIso_zero_one_inv)).trans
     ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ T)
       ((simplicialJoinInr_naturality _ _).trans (Category.id_comp _))))
 

@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.inertInjection",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5066#issuecomment-8145295852",
     "sha256": "11f2bb3997ed7ee513ae3e773d6817fcbf34e96fafe276d99792ee12e5b95932"
+  },
+  "proof": "HABook.inertInjection",
+  "implementation": "HigherAlgebra.Operad.exists_comp_ρ_eq",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5419#issuecomment-8173927601",
+    "sha256": "4fd6921a39e83aa9881d6752dd17d5a478c8a344ccc31cac23dd967c2c391ddc"
   }
 }

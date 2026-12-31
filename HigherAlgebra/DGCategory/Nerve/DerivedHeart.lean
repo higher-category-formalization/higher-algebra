@@ -96,7 +96,7 @@ theorem exists_isEquivalence_homotopyCategory_heart [EnoughProjectives A] :
   have : H.Full := ⟨fun f => (bij _ _).2 f⟩
   have : H.EssSurj := ⟨fun a => by
     obtain ⟨p, f, hp, hf⟩ := M.exists_vertex_isIso_homologyMap
-      ((HomologicalComplex.single A (.down ℤ) 0).obj a)
+      ((HomologicalComplex.single A (.down ℤ) 0).obj a) 0
     have hp' : p ∈ M.heart.obj (op ⦋0⦌) := (mem_fullSubcategory_obj_zero _ _).2
       ⟨connective_mk_iff.2 fun n hn => isZero_homology_of_isZero (hp n hn),
         coconnective_mk_iff.2 fun n hn =>

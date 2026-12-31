@@ -1,6 +1,6 @@
 {
   "ref": "1.2.1.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.tStructureLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5132#issuecomment-8149068327",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.tStructureLocalization",
   "implementation": "HigherAlgebra.Stable.IsTruncationPair.isReflectiveSubcategory",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5391#issuecomment-8173782169",
+    "sha256": "e566cab245edb3ee03623603eed3ff3a625ffa0109eec02fb20bfa8dc5c7b236"
+  }
 }

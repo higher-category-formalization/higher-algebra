@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.16",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.monoidalOperations",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5129#issuecomment-8148318149",
     "sha256": "113520d32f0094ac91e06ac6487163f6d7e054c3c5c6075dfbac8d8ba9a6ad5f"
+  },
+  "proof": "HABook.monoidalOperations",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.areHomotopic_of_isTensorFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5370#issuecomment-8172531843",
+    "sha256": "be946f9589786c8d7289b38956ac2ddc2271a6411ccaaab261fc45fb81ee7aad"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ref": "1.1.2.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.distinguishedTriangle",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5134#issuecomment-8149031253",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.distinguishedTriangle",
   "implementation": "HigherAlgebra.Pointed.isDistinguishedTriangle_iff_exists_homotopy",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "253b0c350a5458bd18440ea0a5259b3605e76b6abcf8a19c2f46c050c0564d1e"
+  }
 }

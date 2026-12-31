@@ -4,6 +4,7 @@ public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherAlgebra.Stable.FiberSequences
 public import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Limits.EquivalencesOnMaps
+import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Stable.ColimitConesOfFiberSequences
 import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.HomExactness
@@ -58,11 +59,6 @@ private theorem subsingleton_hom_of_left (hC : IsStable C) (h : HasFiberSequence
     obtain ⟨χ, rfl⟩ := h.exists_eq_comp hC (h₀.elim (homMk f ≫ φ) 0)
     rw [h₁.elim χ 0, comp_zero]
   rw [key φ, key ψ]
-
-private theorem isIso_of_isZero (hx : IsZero C x) (hb : IsZero C b)
-    (φ : mk x ⟶ mk b) : IsIso φ :=
-  ⟨(nonempty_iso_of_isZero hb hx).some.hom, hom_ext_of_isZero_left hx _ _,
-    hom_ext_of_isZero_left hb _ _⟩
 
 /-- The zero objects, as a class of objects of the homotopy category. -/
 private abbrev zeroObjects (C : SSet.{u}) : ObjectProperty C.HomotopyCategory := fun X ↦
@@ -198,7 +194,8 @@ theorem IsTStructure.isColimitDiagram_of_resolutions (hC : IsStable C) (h : IsTS
     obtain ⟨Z, hZ⟩ := hD.1
     obtain ⟨q⟩ := nonempty_edge_of_isZero_left hZ G
     have hq := (isEquivalenceOnMaps_of_isColimitDiagram i hL q fun k ↦
-      isIso_of_isZero (isZero_app_evalAtVertex hC _ hZ) (hG k) _).bijective
+      (isZero_homotopyCategory (isZero_app_evalAtVertex hC _ hZ)).isIso
+        (isZero_homotopyCategory (hG k)) _).bijective
     exact ⟨fun φ ψ ↦ by
       obtain ⟨φ, rfl⟩ := hq.2 φ
       obtain ⟨ψ, rfl⟩ := hq.2 ψ

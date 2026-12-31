@@ -30,6 +30,62 @@ authenticate an unsigned release. If a suitable trusted archive is missing,
 use a local build of the required imports or report the resource gap.
 Keep the existing pin until the replacement passes integration checks.
 
+## Find reusable HTT results
+
+An HTT ledger row can stay `planned` even after several of its clauses have
+Lean proofs. A pause or scope decision concerns specific work. Read the
+existing results without restarting the paused task. Follow the Hub
+[worker preflight](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/work.md#worker-preflight)
+for the exact HA goal and each new prerequisite.
+
+1. Start with [catalog/edges.csv](../catalog/edges.csv) for explicit citations.
+   Search the pinned HTT checkout by type and alternative names even when
+   there is no citation. Read both `lean_declarations` and `notes` in
+   `docs/ledger.csv`, then inspect the declaring module and its examples.
+   Check [scope decisions](https://github.com/higher-category-formalization/higher-topos-theory/blob/main/docs/scope-decisions.csv)
+   and [the scope discussion](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5290)
+   separately. A proposal alone changes no proof status.
+2. Search [HTT pull requests](https://github.com/higher-category-formalization/higher-topos-theory/pulls)
+   and [Hub issues](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues)
+   by reference, module and mathematical term. Include drafts, closed PRs,
+   handoffs and relevant branch revisions. Compare with HTT main and the
+   revision in HA’s manifest. A merged result can still be newer than the pin.
+3. Test the closest result in a small Lean client importing its specific
+   module. Apply it with the HA statement’s universes and hypotheses. Record
+   the revision, declaration, consumer and first remaining premise in the
+   existing work unit. Preserve attribution. If a needed result is only on
+   another revision, link it and coordinate with its owner or request a
+   [baseline refresh](#stable-ha-baseline). Keep the item’s lock unchanged.
+
+For example, from the HA root with dependencies present, trace HA 1.3.2.5
+to a usable part of HTT 5.5.8.21.
+
+```sh
+htt=.lake/packages/HigherToposTheory
+git -C "$htt" rev-parse HEAD
+grep '^1\.3\.2\.5,HTT,' catalog/edges.csv
+grep '^5\.5\.8\.21,' "$htt/docs/ledger.csv"
+git -C "$htt" grep -n 'theorem projective_iff_preservesSimplicialColimits' -- HigherToposTheory
+```
+
+### Examples at the baseline above
+
+- **Projectivity.** [HTT 5.5.8.21](https://github.com/higher-category-formalization/higher-topos-theory/blob/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe/HigherToposTheory/Chapter5/AbelianSimplicialProjectivity.lean#L249-L255)
+  supplies `AbelianSimplicialProjectivity.projective_iff_preservesSimplicialColimits`
+  in the `HigherToposTheory` namespace. [HA #185](https://github.com/higher-category-formalization/higher-algebra/blob/4945e39a6e9e172d87cf0ca1e2a5472293442bbb/HABook/Ch01/S03/S02/I005.lean#L17-L24)
+  uses it for the set-valued Hom clause of [HA 1.3.2.5](../HASpec/Ch01/S03/S02/I005.lean).
+  The space-valued assertion for the ordinary nerve needs a separate argument.
+  [HTT #2652](https://github.com/higher-category-formalization/higher-topos-theory/pull/2652)
+  also contains a test for degreewise Hom to invert normalized quasi-isomorphisms.
+  That later result alone does not identify derived mapping spaces.
+- **Presentable categories.** For HA §4.8, search beyond direct citations.
+  [HTT 5.5.3.9](https://github.com/higher-category-formalization/higher-topos-theory/blob/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe/HigherToposTheory/Chapter5/PresentableColimitPreservingFunctors.lean#L76-L90)
+  already gives `isIndAccessible_and_admitsSmallColimits_funLL` for categories
+  of colimit-preserving functors. The later
+  [exists_universal_tensorProduct](https://github.com/higher-category-formalization/higher-topos-theory/blob/06c75c530c952581ec92eb159b01cd36d044fd9d/HigherToposTheory/Chapter5/PresentableTensorProduct.lean#L1326-L1340)
+  gives the binary universal property. It is absent from this pin and leaves
+  the coherent symmetric monoidal structure in all arities to be supplied.
+
 ## Evidence for this revision
 
 - The [Book root run](https://github.com/higher-category-formalization/higher-topos-theory/actions/runs/51994750911)

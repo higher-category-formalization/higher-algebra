@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Stable.SuspensionExtension
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.TruncationPair
+import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.ConnectiveColimits
@@ -161,7 +162,7 @@ private theorem exists_restriction (hC : IsStable C) (hD : IsStable D) (h : IsTS
   have hw : SSet.Subcomplex.range (i ▷ _ ≫ uncurry E.ι) ≤ fullSubcategory D P' := by
     refine range_le_fullSubcategory_of_vertices _ _ ?_
     rintro ⟨x, t⟩
-    rw [← sliceLeft_app, sliceLeft_whiskerRight]
+    rw [← sliceLeft_app_zero, sliceLeft_whiskerRight]
     exact (mem_fullSubcategory_obj_zero _ _).1 ((hE t).2 _ ⟨x, rfl⟩)
   let w := SSet.Subcomplex.lift _ hw
   have hw' : w ≫ (fullSubcategory D P').ι = i ▷ _ ≫ uncurry E.ι := SSet.Subcomplex.lift_ι _ _

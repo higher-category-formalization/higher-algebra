@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Limits.PullbackCancellation
+import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.ConnectiveColimits
@@ -110,12 +111,6 @@ theorem IsTStructure.shift_app_of_isRightExact (hC : IsStable C) (hD : IsStable 
     rw [Nat.cast_succ, ← shift_shift hD h'.1]
     exact (hsus.shift_one_iff hD (isClosedUnderIsomorphisms_shift hD h'.1 n)).2 (ih _ hs₀)
 
-private theorem isIso_of_isZero {x y : C _⦋0⦌} (hx : IsZero C x) (hy : IsZero C y)
-    (f : mk x ⟶ mk y) : IsIso f := by
-  obtain ⟨t⟩ := ((SimplicialMap.isHFinal_iff_isFinal x).2 hx.2).isTerminal_homotopyCategory
-  obtain ⟨t'⟩ := ((SimplicialMap.isHFinal_iff_isFinal y).2 hy.2).isTerminal_homotopyCategory
-  exact ⟨t.from _, t.hom_ext _ _, t'.hom_ext _ _⟩
-
 /-- Let `G` be a functor on `C≥0` that preserves finite colimits and sends the objects of `C≥k+1` to
 zero objects. If `a ⟶ x ⟶ t` is a fiber sequence in `C≥0` with `a` in `C≥k+1`, then `G` inverts the
 map `x ⟶ t`. -/
@@ -149,7 +144,8 @@ private theorem exists_isIso_map_of_isFiberSequence (hC : IsStable C) (h : IsTSt
   refine (EdgeClass.isEquivalenceEdge_edge_iff _).1 ?_
   rw [hs'.bottom]
   refine (isPushoutSquare_iff_isEquivalenceEdge_leftCylinderEndpoint_one _ ?_).1 hpo
-  have h₂ := (EdgeClass.isEquivalenceEdge_edge_iff (p.map G)).2 (isIso_of_isZero (hz _ h₀) hz₁ _)
+  have h₂ := (EdgeClass.isEquivalenceEdge_edge_iff (p.map G)).2
+    ((isZero_homotopyCategory (hz _ h₀)).isIso (isZero_homotopyCategory hz₁) _)
   rw [hs'.top] at h₂
   exact h₂
 
@@ -169,7 +165,7 @@ private theorem isIso_map_of_isLocalizationMorphism (hC : IsStable C) (h : IsTSt
   rcases lt_or_ge k (-1) with hk | hk
   · have hz' (x) : IsZero E (G.app (op ⦋0⦌) x) := hz x (h.shift_left_antitone hC
       (show k + 1 ≤ 0 by lia) _ (by rw [shift_zero hC h.1]; exact hX x))
-    exact isIso_of_isZero (hz' x) (hz' y) _
+    exact (isZero_homotopyCategory (hz' x)).isIso (isZero_homotopyCategory (hz' y)) _
   have : (fullSubcategory C P : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   have hp := h.isTruncationPair_left hC
   have hp' := h.isTruncationPair_add_one hC k

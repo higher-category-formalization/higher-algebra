@@ -1,8 +1,6 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
-import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
-import HigherAlgebra.Projective.RightExactExtension
 
 /-!
 # Shifts in the derived quasicategory
@@ -45,17 +43,13 @@ theorem nonempty_homology_iso_of_isSuspensionFamily {s : ℤ → M.toSSet _⦋0�
     rw [show n - (-(k : ℤ) - 1) = n + 1 - -k by ring]
     exact ⟨i.symm ≪≫ j⟩
 
-private theorem isStable_of_boundedBelow : IsStable M.toSSet :=
-  have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
-  (quasicategory_and_isStable_of_boundedBelow M).2
-
 /-- An object lies in the shift by `a` of the connective objects if and only if its homology
 vanishes in degrees below `a`. -/
 theorem shift_connective_mk_iff {a : ℤ} {x : M.toSSet _⦋0⦌} :
     shift M.connective a (SSet.HomotopyCategory.mk x) ↔
       ∀ n < a, IsZero ((M.complex x).homology n) := by
   have := M.quasicategory
-  have hC := isStable_of_boundedBelow (M := M)
+  have hC := M.isStable_of_projective
   obtain ⟨s, hs, rfl⟩ := hC.exists_isSuspensionFamily x (0 + a)
   rw [hs.shift_iff hC isClosedUnderIsomorphisms_connective, connective_mk_iff]
   refine ⟨fun h n hn ↦ ?_, fun h n hn ↦ ?_⟩
@@ -70,7 +64,7 @@ theorem shift_coconnective_mk_iff_forall {a : ℤ} {x : M.toSSet _⦋0⦌} :
     shift M.coconnective a (SSet.HomotopyCategory.mk x) ↔
       ∀ n > a, IsZero ((M.complex x).homology n) := by
   have := M.quasicategory
-  have hC := isStable_of_boundedBelow (M := M)
+  have hC := M.isStable_of_projective
   obtain ⟨s, hs, rfl⟩ := hC.exists_isSuspensionFamily x (0 + a)
   rw [hs.shift_iff hC isClosedUnderIsomorphisms_coconnective, coconnective_mk_iff]
   refine ⟨fun h n hn ↦ ?_, fun h n hn ↦ ?_⟩

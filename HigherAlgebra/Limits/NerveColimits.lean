@@ -108,7 +108,7 @@ end Small
 variable {J : Type (max w v)} [SmallCategory J] (A : Type w) [Category.{v} A]
 
 /-- The nerve of a category and the nerve of its copy with morphisms in a larger universe. -/
-private def nerveAsSmallIso : nerve A ≅ nerve (AsSmall.{0} A) where
+@[expose] def nerveAsSmallIso : nerve A ≅ nerve (AsSmall.{0} A) where
   hom := { app _ := ↾fun x ↦ (x ⋙ AsSmall.up : ComposableArrows _ _) }
   inv := { app _ := ↾fun x ↦ (x ⋙ AsSmall.down : ComposableArrows _ _) }
 

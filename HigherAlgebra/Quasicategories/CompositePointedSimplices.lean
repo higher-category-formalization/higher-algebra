@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Quasicategories.MappingSpaceFamilies
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroups
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.NormalizedUnitCylinder
 
 /-!
@@ -118,11 +119,6 @@ private theorem uncurry_const_arrowVertexOfEdge {K : SSet.{u}} (g : SSet.Edge x 
       fst _ _ ≫ SSet.yonedaEquiv.symm g.edge := by
   rw [arrowVertexOfEdge_eq]
   exact uncurry_const_functionSpaceVertexEquiv _
-
-private theorem yonedaEquiv_symm_id_edge (x : C _⦋0⦌) :
-    SSet.yonedaEquiv.symm (SSet.Edge.id x).edge = SSet.const x := by
-  rw [SSet.Edge.id_edge, ← SSet.stdSimplex.σ_comp_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero,
-    SSet.comp_const]
 
 section Family
 

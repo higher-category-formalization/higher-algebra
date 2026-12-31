@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.unitalArrowRestriction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5161#issuecomment-8151344130",
     "sha256": "69d97a29d5bb9b86b040be7b8affe8398c15eb35cb9c94b89b138f38957f9dfb"
+  },
+  "proof": "HABook.unitalArrowRestriction",
+  "implementation": "HigherAlgebra.Operad.exists_trivialKanFibrations_pointedAlgebras",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5390#issuecomment-8177092048",
+    "sha256": "a1e44325fbe37c4f217baf4a9957c59a6015d0ce8e8fe9c4e2770599c88cf1c7"
   }
 }

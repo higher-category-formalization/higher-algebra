@@ -6,8 +6,8 @@ import HigherAlgebra.Pointed.FiberPasting
 import HigherAlgebra.Pointed.FiberUniqueness
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.HomotopyExtension
+import HigherAlgebra.Stable.SuspensionObjects
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
-import HigherToposTheory.Chapter6.PullbackObjects
 
 /-!
 # Loop objects and stable full subcategories
@@ -46,15 +46,9 @@ theorem IsFiberSequence.nonempty_loops_iso (hσ : IsFiberSequence σ) (hτ : IsF
       SSet.HomotopyCategory.mk (τ.app (op ⦋0⦌) (squareShapeVertex 0 0))) := by
   obtain ⟨xa, xb, ac, bc, hs⟩ := exists_isSquareWithSides σ
   obtain ⟨ya, yb, ac', bc', ht⟩ := exists_isSquareWithSides τ
-  generalize σ.app (op ⦋0⦌) (squareShapeVertex 1 1) = c at *
-  subst h
   obtain ⟨i⟩ := nonempty_iso_of_isZero hσ' hτ'
-  obtain ⟨j⟩ := nonempty_iso_of_isZero hσ.1 hτ.1
-  obtain ⟨s⟩ := ((SimplicialMap.isHInitial_iff_isInitial _).2 hσ'.1).isInitial_homotopyCategory
-  obtain ⟨t⟩ := ((SimplicialMap.isHInitial_iff_isInitial _).2 hσ.1.1).isInitial_homotopyCategory
-  have H := (((hτ.2.isPullbackObject ht).isIso_comp i.hom).symm.isIso_comp j.hom).symm
-  rw [s.hom_ext (i.hom ≫ homMk ac') (homMk ac), t.hom_ext (j.hom ≫ homMk bc') (homMk bc)] at H
-  exact (hσ.2.isPullbackObject hs).nonempty_iso H
+  exact Stable.nonempty_iso_of_isFiberSequence hσ hτ hs ht i (eqToIso (congrArg _ h))
+    (Stable.hom_ext_of_isZero_left hσ' _ _)
 
 private noncomputable abbrev rightEdge : (Δ[1] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1] :=
   CartesianMonoidalCategory.lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)) (𝟙 _)

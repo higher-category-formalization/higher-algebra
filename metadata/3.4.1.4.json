@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.1.4",
+  "state": "reviewed",
+  "spec": "HASpec.iteratedOperadicModulesPullback",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/354#issuecomment-8194295496",
+    "sha256": "7b089b0d74bdd681c8b04ba0de6e1677cf03688aa8e854618a2b35e5dc8b59a3"
+  }
+}

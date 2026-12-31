@@ -2,8 +2,6 @@ module
 
 public import HigherAlgebra.DGCategory.Nerve.DegreeZeroInclusion
 public import HigherAlgebra.Limits.ColimitsOfShape
-import HigherAlgebra.DGCategory.ChainComplexesSimplicial
-import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
 -- For the private theorem `isMappingPullback`.
 import all HigherAlgebra.DGCategory.Nerve.ChainComplexesStable
 import HigherAlgebra.DGCategory.Nerve.ConnectiveComplexes
@@ -261,16 +259,12 @@ private theorem connective_joinObject (X : SimplicialObject (isProjective A).Ful
     ((congrArg (fun K ↦ Limits.IsZero (K.obj.X n)) (M.vertex_ofDiagram (underlying _)
       (joinDiagram augmentedRevJoin X) s)).mpr (isZero_X_boundedFaceMapComplex _ hn))
 
-private theorem isStable_of_projective [EnoughProjectives A] : IsStable M.toSSet :=
-  have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
-  (quasicategory_and_isStable_of_boundedBelow M).2
-
 /-- The t-structure is separated: an object in all shifts of the connective part is zero. -/
 private theorem isZero_of_shift_connective [EnoughProjectives A] {x : M.toSSet _⦋0⦌}
     (hx : ∀ n : ℕ, shift M.connective n (SSet.HomotopyCategory.mk x)) :
     LeanFormalizations.Quasicategories.IsZero M.toSSet x := by
   have := M.quasicategory
-  have hM := isStable_of_projective M
+  have hM := M.isStable_of_projective
   have hz (n : ℤ) : IsZero ((M.complex x).homology n) :=
     shift_connective_mk_iff.1 (hx (n.toNat + 1)) n (by lia)
   obtain ⟨z, hz'⟩ := hM.1
@@ -288,7 +282,7 @@ private theorem isColimitDiagram_joinObject [EnoughProjectives A] [M.toSSet.Quas
   have : augmentedSimplicialObjectIndex.{max u v}.Quasicategory :=
     inferInstanceAs
       (CategoryTheory.nerve (AsSmall.{max u v} AugmentedSimplexCategory)ᵒᵖ).Quasicategory
-  have h := IsTStructure.isColimitDiagram_of_resolutions (isStable_of_projective M)
+  have h := IsTStructure.isColimitDiagram_of_resolutions (M.isStable_of_projective)
     M.isTStructure_of_projective (fun x ↦ M.isZero_of_shift_connective)
     coneIso.{max u v}.hom (nerveVertex (op ⟨WithInitial.star⟩)) eq_or_exists_inl_coneIso_app
     isEmpty_edge_inl_coneIso_app hM
@@ -299,7 +293,7 @@ private theorem isColimitDiagram_joinObject [EnoughProjectives A] [M.toSSet.Quas
     rw [evalAtVertex_app_functionSpaceVertexEquiv]
     exact connective_joinObject M X s
   · rintro _ ⟨X, rfl⟩
-    obtain ⟨K, f, g, hfg⟩ := exists_hasFiberSequence_joinObject M (isStable_of_projective M) X
+    obtain ⟨K, f, g, hfg⟩ := exists_hasFiberSequence_joinObject M (M.isStable_of_projective) X
     refine ⟨_, _, f, g, hfg, ⟨K, rfl⟩, ?_⟩
     rw [Equiv.symm_apply_apply]
     exact (isColimitDiagram_coneIso_iff _).2 (isColimitDiagram_joinObject_shiftRight M X)
@@ -371,7 +365,7 @@ theorem exists_realization_of_connective [EnoughProjectives A]
         Nonempty (SSet.HomotopyCategory.mk (SSet.yonedaEquiv (simplicialJoinInr _ _ ≫ c)) ≅
           SSet.HomotopyCategory.mk x) := by
   have := M.quasicategory
-  have hC := isStable_of_projective M
+  have hC := M.isStable_of_projective
   have hM := IsTStructure.hasColimitsOfShape_simplicialObjectShape_left hC
     M.isTStructure_of_projective M.isLeftComplete_coconnective
   have hP := IsTStructure.isTruncationPair_left hC M.isTStructure_of_projective

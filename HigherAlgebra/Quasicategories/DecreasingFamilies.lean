@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter5.CartesianSectionColimits
+-- Reuse the private lemma `isBifibration_id`.
+import all HigherAlgebra.Quasicategories.LocalizationFamilies
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.CombinatorialModelPresentability
 import HigherToposTheory.Chapter5.FactorizationLocalization
@@ -92,13 +94,6 @@ private theorem isCartesianEdge_ι (P : ObjectProperty C.HomotopyCategory)
   have hl := Subcomplex.lift_ι c h
   exact CommSq.HasLift.mk' ⟨Subcomplex.lift c h, (cancel_mono (fullSubcategory C P).ι).1
     (by rw [Category.assoc, hl, ← sq.w]), hl⟩
-
-private theorem isBifibration_id : IsBifibration (𝟙 (C ⊗ S)) := by
-  refine ⟨(isCartesianFibration_of_isIso (𝟙 (C ⊗ S))).innerFibration, ?_, ?_⟩
-  all_goals
-    intro n a f sq _
-    exact CommSq.HasLift.mk' ⟨f, by simpa only [Category.comp_id] using sq.w.symm,
-      Category.comp_id _⟩
 
 private theorem comp_evalAtVertex_app {T : SSet.{u}} (g : T ⟶ (ihom S).obj C) (s : S _⦋0⦌)
     (t : T _⦋0⦌) : (g ≫ evalAtVertex s C).app (op ⦋0⦌) t = (uncurry g).app (op ⦋0⦌) (s, t) := by
@@ -215,7 +210,7 @@ private theorem isCartesianFibration_proj (hD : ∀ {s t : S _⦋0⦌}, Edge s t
     IsCartesianFibration (proj D) := by
   have hs : IsCartesianFibration (snd C S) := by
     simpa only [Category.id_comp] using
-      (isBifibration_id (C := C) (S := S)).isCartesianFibration_snd
+      (isBifibration_id C S).isCartesianFibration_snd
   refine ⟨(SSet.innerFibration_iff _).2 (SSet.innerFibrations.comp_mem _ _
     ((SSet.innerFibration_iff _).1 (innerFibration_fullSubcategory_ι _))
     ((SSet.innerFibration_iff _).1 hs.innerFibration)), fun f y hy ↦ ?_⟩
@@ -241,7 +236,7 @@ private theorem isCartesianFibration_proj (hD : ∀ {s t : S _⦋0⦌}, Edge s t
     exact Prod.ext h hz.symm
   · rw [reassoc_of% he, CartesianMonoidalCategory.lift_snd]
   · rw [he]
-    have h := (isBifibration_id (C := C) (S := S)).isCartesianEdge_snd_iff
+    have h := (isBifibration_id C S).isCartesianEdge_snd_iff
       (lift (SSet.const z.1.1) f)
     rw [Category.id_comp] at h
     refine h.2 ?_

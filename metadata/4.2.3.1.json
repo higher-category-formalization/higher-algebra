@@ -1,0 +1,9 @@
+{
+  "ref": "4.2.3.1",
+  "state": "reviewed",
+  "spec": "HASpec.leftModuleRelativeLimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/342#issuecomment-8193458047",
+    "sha256": "96d343d56ecb94e9bf56482c2411809e088521372a6e00a3bae0406c7daf14f8"
+  }
+}

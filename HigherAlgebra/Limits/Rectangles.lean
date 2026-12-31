@@ -3,11 +3,13 @@ module
 public import HigherAlgebra.Limits.SquareMaps
 public import HigherAlgebra.Quasicategories.RepresentedMorphisms
 public import HigherToposTheory.Chapter4.PushoutPasting
-import HigherAlgebra.SimplicialSet.MapsToSimplex
+-- Reuse the private lemma `exists_edge_curry` on the edge of a curried homotopy.
+import all HigherAlgebra.Pointed.SquareHomotopies
 import HigherToposTheory.Chapter6.PresheafToposCotensors
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.InternalHomPushout
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Rectangles of two squares
@@ -27,8 +29,10 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
 open HigherToposTheory.StronglySaturatedClasses
   (squareTopEdge squareBottomEdge squareLeftEdge squareRightEdge)
+open HigherAlgebra.Pointed (exists_edge_curry)
 open HigherAlgebra.Quasicategories
-open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom
+  stdSimplex_hom_ext_on_vertices)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
 open HigherToposTheory.PresheafToposCotensors (curry_app_vertex)
 open SSet.HomotopyCategory (mk homMk)
@@ -49,20 +53,12 @@ theorem comp_eq_comp_of_homotopy (N : K ⊗ Δ[1] ⟶ C) (a : (Δ[1] : SSet.{u})
     {ψ : mk Y ⟶ mk Y'} (hf : Represents (a ≫ SSet.ι₀ ≫ N) f) (hf' : Represents (a ≫ SSet.ι₁ ≫ N) f')
     (hφ : Represents (lift (SSet.const (a.app _ (SSet.stdSimplex.obj₀Equiv.symm 0))) (𝟙 _) ≫ N) φ)
     (hψ : Represents (lift (SSet.const (a.app _ (SSet.stdSimplex.obj₀Equiv.symm 1))) (𝟙 _) ≫ N)
-      ψ) : f ≫ ψ = φ ≫ f' :=
-  by
+      ψ) : f ≫ ψ = φ ≫ f' := by
   refine Represents.comp_eq_comp (A := a ▷ Δ[1] ≫ N) hf ?_ ?_ hf'
   · rw [squareRightEdge, CartesianMonoidalCategory.lift_whiskerRight_assoc, SSet.const_comp]
     exact hψ
   · rw [squareLeftEdge, CartesianMonoidalCategory.lift_whiskerRight_assoc, SSet.const_comp]
     exact hφ
-
-private theorem exists_edge_curry (N : K ⊗ Δ[1] ⟶ C) :
-    ∃ e : SSet.Edge (SSet.functionSpaceVertexEquiv _ C (SSet.ι₀ ≫ N))
-      (SSet.functionSpaceVertexEquiv _ C (SSet.ι₁ ≫ N)),
-        SSet.yonedaEquiv.symm e.edge = curry N := by
-  have h := exists_edge_eq (curry N)
-  rwa [curry_app_vertex, curry_app_vertex] at h
 
 private theorem represents_map_iff {x y : ((ihom K).obj C) _⦋0⦌} (e : SSet.Edge x y) (k : K _⦋0⦌)
     {X Y : C _⦋0⦌} (f : mk X ⟶ mk Y) :
@@ -141,7 +137,7 @@ private def lastFixed : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[2] :=
 private theorem hom_ext_interval {f g : (Δ[1] : SSet.{u}) ⟶ Δ[2]}
     (h : ∀ i, f.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm i) =
       g.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm i)) : f = g :=
-  SSet.stdSimplex.hom_ext_vertices (SSet.stdSimplex.obj₀Equiv.symm.surjective.forall.2 h)
+  stdSimplex_hom_ext_on_vertices (SSet.stdSimplex.obj₀Equiv.symm.surjective.forall.2 h)
 
 private theorem represents_lift_const {A B : SSet.{u}} (P : A ⊗ B ⟶ C) {v : (A ⊗ B) _⦋0⦌}
     {X : C _⦋0⦌} (hX : P.app (op ⦋0⦌) v = X) :

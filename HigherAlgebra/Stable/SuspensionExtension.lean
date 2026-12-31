@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Pointed.SuspensionFunctor
 public import HigherAlgebra.Stable.SuspensionObjects
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
+import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.ShiftFunctors
 import HigherToposTheory.Chapter6.EssentialImageClosure
@@ -69,6 +70,22 @@ private noncomputable abbrev square {X C : SSet.{u}} (r : X ⟶ (ihom Sq.{u}).ob
 section Squares
 
 variable {C D : SSet.{u}}
+
+/-- An object `y` is a suspension of `x` if and only if there is a suspension square from `x` to
+`y`. -/
+theorem isSuspension_iff_exists_isSuspensionSquare {x y : C _⦋0⦌} :
+    IsSuspension x y ↔ ∃ q, IsSuspensionSquare x y q := by
+  rw [(SSet.functionSpaceVertexEquiv _ C).surjective.exists]
+  simp only [isSuspensionSquare_iff, Equiv.symm_apply_apply,
+    evalAtVertex_app_functionSpaceVertexEquiv]
+  rfl
+
+/-- The suspension functor takes each object to a suspension of it. -/
+theorem _root_.HigherAlgebra.Pointed.IsSuspensionSection.isSuspension
+    {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
+    (hs : IsSuspensionSection s) (x : C _⦋0⦌) :
+    IsSuspension x ((suspension s).app (op ⦋0⦌) x) :=
+  isSuspension_iff_exists_isSuspensionSquare.2 ⟨_, hs.isSuspensionSquare x⟩
 
 private theorem exists_isSuspensionSquare_iff {q : ((ihom Sq.{u}).obj C) _⦋0⦌} :
     (∃ X S, IsSuspensionSquare X S q) ↔ Susp ((SSet.functionSpaceVertexEquiv _ C).symm q) := by
@@ -156,13 +173,6 @@ private theorem whiskerLeft_applyFamily (r : X ⟶ (ihom Sq.{u}).obj Y) (i : A �
 private theorem applyFamily_map {Y' : SSet.{u}} (r : X ⟶ (ihom Sq.{u}).obj Y) (k : Y ⟶ Y')
     (F : Y' ⊗ B ⟶ D) : applyFamily (r ≫ (ihom Sq.{u}).map k) F = applyFamily r (k ▷ B ≫ F) := by
   rw [applyFamily, applyFamily, uncurry_natural_right, comp_whiskerRight, Category.assoc]
-
-/-- The value of a member of a family of functors at an object. -/
-theorem sliceLeft_app (F : X ⊗ B ⟶ D) (b : B _⦋0⦌) (x : X _⦋0⦌) :
-    (sliceLeft F b).app (op ⦋0⦌) x = F.app (op ⦋0⦌) (x, b) := by
-  change F.app _ ((lift (𝟙 X) (SSet.const b)).app _ x) = _
-  congr 1
-  exact Prod.ext rfl (show (SSet.const b : X ⟶ B).app _ x = b by simp)
 
 /-- The members of the restriction of a family of functors along a map `k` are the restrictions of
 its members. -/
@@ -316,7 +326,7 @@ private theorem exists_extension (hC : IsStable C) (hD : IsStable D) (hs : IsSus
   · refine e.preservesSuspensions hC hD hs (sliceLeft T x) (fun y ↦ ?_) _ (hb x) ?_
     · have h := isSuspensionSquare_of_mem (sq.lift.app _ (y, x))
       have h' : (sliceLeft T x).app _ y = (sq.lift.app _ (y, x)).1 :=
-        (sliceLeft_app T x y).trans rfl
+        (sliceLeft_app_zero T y x).trans rfl
       rw [← h'] at h
       exact exists_isSuspensionSquare_iff.1 ⟨_, _, h⟩
     · rw [← sliceLeft_whiskerRight, ← h₃]
@@ -378,15 +388,6 @@ private theorem square_suspensionSection {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) �
   rw [square, ← hρ, Equiv.symm_apply_apply]
   exact ⟨h₀, h₁⟩
 
-omit [C.Quasicategory] in
-/-- The suspension functor takes each object to a suspension of it. -/
-theorem _root_.HigherAlgebra.Pointed.IsSuspensionSection.isSuspension
-    {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
-    (hs : IsSuspensionSection s) (x : C _⦋0⦌) :
-    IsSuspension x ((suspension s).app (op ⦋0⦌) x) :=
-  have h := square_suspensionSection hs x
-  ⟨_, h.1.1, h.1.2, h.2⟩
-
 private theorem shift_antitone (hC : IsStable C) (hP : P.IsClosedUnderIsomorphisms)
     (h₁ : shift P 1 ≤ P) : Antitone (shift P) := by
   refine antitone_int_of_succ_le fun n ↦ ?_
@@ -430,7 +431,7 @@ private theorem exists_restrict {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1]))
     rintro ⟨q, x⟩
     have hx : R (mk x.1) := (mem_fullSubcategory_obj_zero _ _).1 x.2
     have e : (uncurry ((fullSubcategory C R).ι ≫ s)).app _ (q, x) = (square s x.1).app _ q := by
-      rw [← sliceLeft_app, sliceLeft_uncurry]
+      rw [← sliceLeft_app_zero, sliceLeft_uncurry]
       rfl
     obtain ⟨h, h₀₀, h₁₁⟩ := square_suspensionSection hs x.1
     rw [e]

@@ -1,6 +1,6 @@
 {
   "ref": "1.2.1.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stableTStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5132#issuecomment-8149068327",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stableTStructure",
   "implementation": "HigherAlgebra.Stable.isTStructure_iff_exists_tStructure",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5391#issuecomment-8173782169",
+    "sha256": "00eb560fe9b5b935ecc860b89172ca3dc90be6c7da832f9473ed7087ed53eb66"
+  }
 }

@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.22",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadFibrationCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5136#issuecomment-8149975911",
     "sha256": "6222b0a39ec95b773bbb9155a45d8dbd61a60c9c3f3e1827e6189ccad5ac8eaa"
+  },
+  "proof": "HABook.operadFibrationCriterion",
+  "implementation": "HigherAlgebra.Operad.isOperadFibration_iff_inertLifts",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5371#issuecomment-8173848851",
+    "sha256": "b5da6ab42e93d618db756b55153d8268a29e520b0806accb89611c706af0420d"
   }
 }

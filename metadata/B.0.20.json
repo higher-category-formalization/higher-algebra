@@ -1,0 +1,9 @@
+{
+  "ref": "B.0.20",
+  "state": "reviewed",
+  "spec": "HASpec.categoricalPatternModelStructure",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
+    "sha256": "776fb48345c2dc8d953971df2f645d70b6b989734547a0aeb54bb4a5b02a838e"
+  }
+}

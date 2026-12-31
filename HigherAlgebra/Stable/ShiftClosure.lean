@@ -1,0 +1,151 @@
+module
+
+public import HigherAlgebra.Stable.SuspensionObjects
+public import HigherToposTheory.Chapter4.CoproductColimits
+public import HigherToposTheory.Chapter5.ColimitClosure
+public import HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import HigherAlgebra.Stable.FullSubcategory
+import HigherAlgebra.Stable.HeartFunctors
+import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
+import HigherToposTheory.Chapter6.UniversalColimits
+
+/-!
+# Closure of a suspension family under κ-small colimits
+
+The inverse shift preserves colimits and acts on the generators by translating
+the index. It therefore preserves the whole closure. Cofiber closure follows
+from pushouts, so fiber closure follows by shifting.
+-/
+
+open CategoryTheory Limits MonoidalCategory Opposite HigherToposTheory
+open HigherAlgebra.Pointed HigherAlgebra.Quasicategories
+open LeanFormalizations.Quasicategories (IsKappaSmall IsZero)
+open SSet.HomotopyCategory (mk)
+open scoped Simplicial
+
+universe u
+namespace HigherAlgebra.Stable
+variable {C : SSet.{u + 1}} [C.Quasicategory] {κ : Cardinal.{u}} {s : ℤ → C _⦋0⦌}
+variable {σ τ : C ⟶ (ihom ((Δ[1] : SSet.{u + 1}) ⊗ Δ[1])).obj C}
+
+private theorem shiftEquiv (hC : IsStable C) (hσ : IsSuspensionSection σ)
+    (hτ : IsLoopSection τ) (n : ℤ) : SSet.categoricalEquivalences (shiftFunctor σ τ n) := by
+  refine (SSet.categoricalEquivalences_iff_exists_inverse _).2 ⟨shiftFunctor σ τ (-n), ?_, ?_⟩
+  · have h := hC.areHomotopic_shiftFunctor_add hσ hτ n (-n)
+    rw [add_neg_cancel] at h
+    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h
+  · have h := hC.areHomotopic_shiftFunctor_add hσ hτ (-n) n
+    rw [neg_add_cancel] at h
+    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h
+
+/-- The shift functor realizes translation of the given family up to isomorphism.
+Apply the shift comparison for object properties to the isomorphism class of the source. -/
+private theorem shiftTerm (hC : IsStable C) (hσ : IsSuspensionSection σ)
+    (hτ : IsLoopSection τ) (hs : IsSuspensionFamily s) (m n : ℤ) :
+    Nonempty (mk (s (m + n)) ≅ mk ((shiftFunctor σ τ n).app (op ⦋0⦌) (s m))) := by
+  let P : ObjectProperty C.HomotopyCategory := fun x ↦ Nonempty (mk (s m) ≅ x)
+  have hP : P.IsClosedUnderIsomorphisms := ⟨fun e h ↦ ⟨h.some ≪≫ e⟩⟩
+  have hx : shift P 0 (mk (s m)) := by
+    rw [shift_zero hC hP]
+    exact ⟨Iso.refl _⟩
+  have h := hC.shift_shiftFunctor_app hP hσ hτ hx n
+  rw [zero_add] at h
+  obtain ⟨t, ht, he, he'⟩ := h
+  have hi := hs.nonempty_iso hC ht he n
+  rw [zero_add, he'] at hi
+  exact hi
+
+/-- Compactness is unchanged by all integer shifts in a stable quasicategory. -/
+public theorem IsStable.isKappaCompactObject_of_isSuspensionFamily (hC : IsStable C)
+    (hs : IsSuspensionFamily s) (hc : IsKappaCompactObject.{u + 1, u, u} κ (s 0)) (n : ℤ) :
+    IsKappaCompactObject.{u + 1, u, u} κ (s n) := by
+  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
+  obtain ⟨τ, hτ⟩ := exists_isLoopSection hC.1 hC.hasFiber
+  have e := shiftTerm hC hσ hτ hs 0 n
+  rw [zero_add] at e
+  exact IsKappaCompactObject.of_retract (Retract.ofIso e.some)
+    (IndEquivalenceCriterion.isKappaCompactObject_map_categoricalEquivalence hc.1
+      (shiftEquiv hC hσ hτ n) hc)
+
+omit [C.Quasicategory] in
+private theorem closedCofibers (hk : κ.IsRegular) {P : ObjectProperty C.HomotopyCategory}
+    (h : ∀ K, IsKappaSmall K κ → StableUnderColimitsOfShape P K) :
+    IsClosedUnderCofibers P := by
+  have hz (z : C _⦋0⦌) (hZ : IsZero C z) : P (mk z) := by
+    let E := ⊥_ SSet.{u + 1}
+    have empty (d : SimplexCategoryᵒᵖ) (x : E.obj d) : False :=
+      ((initialIsInitial.to ((⊥ : (Δ[0] : SSet.{u + 1}).Subcomplex) : SSet.{u + 1})).app _
+        x).2.elim
+    have : IsEmpty E.N := ⟨fun x ↦ empty _ x.simplex⟩
+    have he : IsKappaSmall E κ := hasCardinalLT_of_finite _ κ hk.aleph0_le
+    have hz' := (stableUnderColimitsOfShape_iff.1 (h E he)) _
+      ((isInitial_iff_isColimitDiagram_empty z).1 hZ.1) (fun k ↦ (empty _ k).elim)
+    simpa only [colimitConeApex, SSet.comp_const, SSet.yonedaEquiv_const] using hz'
+  intro q hq ha hb
+  have hK : IsKappaSmall (Λ[2, 0] : SSet.{u + 1}) κ :=
+    hasCardinalLT_of_finite _ κ hk.aleph0_le
+  have hcol := stableUnderColimitsOfShape_iff.1 (h _ hK) (horn20RightConeIsoSquare.hom ≫ q) hq.2
+  have d : ∀ k, P (mk ((simplicialRightConeDiagram.app _ ≫
+      horn20RightConeIsoSquare.hom ≫ q).app (op ⦋0⦌) k)) := by
+    intro k
+    change P (mk (q.app _ ((simplicialJoinInl _ _ ≫ horn20RightConeIsoSquare.hom).app _ k)))
+    rcases LocalMorphismClasses.horn20_base_vertex_cases k with h | h | h
+    · rwa [h]
+    · rwa [h]
+    · rw [h]
+      exact hz _ hq.1
+  have ht := hcol d
+  change P (mk (q.app _ (horn20RightConeIsoSquare.hom.app _
+    (simplicialRightConeVertex (Λ[2, 0] : SSet.{u + 1}))))) at ht
+  rwa [LocalMorphismClasses.horn20RightConeIsoSquare_vertex] at ht
+
+/-- The full subcategory generated by all integer shifts of an object under
+κ-small colimits is stable. -/
+public theorem IsStable.isStable_colimitClosure (hC : IsStable C) (hk : κ.IsRegular)
+    (hs : IsSuspensionFamily s) :
+    IsStable (fullSubcategory C (colimitClosure (fun K ↦ IsKappaSmall K κ)
+      (discreteDiagram (fun i : ULift.{u + 1} ℤ ↦ s i.down))) : SSet.{u + 1}) := by
+  let j := discreteDiagram (fun i : ULift.{u + 1} ℤ ↦ s i.down)
+  let P := colimitClosure (fun K ↦ IsKappaSmall K κ) j
+  have hmem (n : ℤ) : P (mk (s n)) := by
+    have h : j.app (op ⦋0⦌) ((Functor.const _).obj ⟨ULift.up n⟩) = s n :=
+      discreteDiagram_app_zero _ _
+    exact h ▸ colimitClosure_app (𝒦 := fun K ↦ IsKappaSmall K κ) j _
+  have hcl : ∀ K, IsKappaSmall K κ → StableUnderColimitsOfShape P K :=
+    fun _ hK ↦ stableUnderColimitsOfShape_colimitClosure j hK
+  have hc := closedCofibers hk hcl
+  refine hC.fullSubcategory_of_isClosed (hc.exists_isZero hC ⟨_, hmem 0⟩)
+    (hc.isClosedUnderFibers hC ?_) hc
+  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
+  obtain ⟨τ, hτ⟩ := exists_isLoopSection hC.1 hC.hasFiber
+  let F := shiftFunctor σ τ (-1)
+  have hF : SSet.categoricalEquivalences F := shiftEquiv hC hσ hτ _
+  -- Pull back the closure along the inverse shift. This contains every generator
+  -- and is closed under the same colimits, so it contains the whole closure.
+  let Q := P.inverseImage (SSet.mapHomotopyCategory F)
+  have hgen (a : (nerve (Discrete (ULift.{u + 1} ℤ))) _⦋0⦌) :
+      Q (mk (j.app (op ⦋0⦌) a)) := by
+    let i := (a.obj 0).as
+    have ha : a = (Functor.const _).obj ⟨i⟩ := ComposableArrows.ext₀ rfl
+    rw [ha]
+    dsimp only [j]
+    rw [discreteDiagram_app_zero]
+    exact P.prop_of_iso (shiftTerm hC hσ hτ hs i.down (-1)).some (hmem _)
+  have hclQ (K : SSet.{u + 1}) (hK : IsKappaSmall K κ) : StableUnderColimitsOfShape Q K := by
+    refine stableUnderColimitsOfShape_iff.2 fun q hq hv ↦ ?_
+    exact stableUnderColimitsOfShape_iff.1 (hcl _ hK) (q ≫ F)
+      ((isColimitDiagram_comp_iff_of_categoricalEquivalences hF q).2 hq) hv
+  intro q hq hz hx
+  let y := q.app (op ⦋0⦌) (squareShapeVertex 1 1)
+  let x := q.app (op ⦋0⦌) (squareShapeVertex 0 0)
+  have hxy : IsSuspension x y := ⟨q, (hC.isFiberSequence_iff_isCofiberSequence q).1 hq,
+    hz, rfl, rfl⟩
+  have hFy : P (mk (F.app (op ⦋0⦌) y)) := hx Q hgen hclQ
+  obtain ⟨t, ht, he⟩ := hC.exists_isSuspensionFamily y 0
+  have ht' : IsSuspension (t (-1)) y := by simpa only [neg_add_cancel, he] using ht (-1)
+  have hi := shiftTerm hC hσ hτ ht 0 (-1)
+  rw [zero_add, he] at hi
+  exact P.prop_of_iso (hi.some.symm ≪≫ (ht'.nonempty_iso_left hC hxy (Iso.refl _)).some) hFy
+
+end HigherAlgebra.Stable

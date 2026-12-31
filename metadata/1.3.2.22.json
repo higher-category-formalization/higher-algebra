@@ -1,6 +1,6 @@
 {
   "ref": "1.3.2.22",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.connectiveDerivedSimplicial",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5182#issuecomment-8152185174",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.connectiveDerivedSimplicial",
   "implementation": "HigherAlgebra.DGCategory.SimplicialModel.exists_equivalence_simplicialObject",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5430#issuecomment-8226238053",
+    "sha256": "e05e241a04e226ef3a9b0d0ddbeadef2e54041d3a37319c46b3ae70b8288e9b2"
+  }
 }

@@ -6,6 +6,7 @@ import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
 import HigherAlgebra.DGCategory.Nerve.DerivedHeart
 import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.Projective.RightExactExtension
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Stable.HeartAbelian
 import HigherAlgebra.Stable.HeartFunctorExactness
 
@@ -27,7 +28,7 @@ it sends the heart to the heart, and if and only if `f` is exact.
 public section
 
 open CategoryTheory CategoryTheory.Limits HigherToposTheory HigherAlgebra.Homology
-open HigherAlgebra.Stable
+open HigherAlgebra.Quasicategories HigherAlgebra.Stable
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open HomologicalComplex (homologyMap)
 open SSet (Edge mapHomotopyCategory)
@@ -37,19 +38,6 @@ open scoped Simplicial
 universe v u
 
 namespace HigherAlgebra.DGCategory.NerveModel
-
-/-- Two functors on the homotopy category agree if they agree on the arrows given by edges. -/
-private theorem functor_ext {X : SSet} [X.Quasicategory] {A : Type*} [Category* A]
-    {G H : X.HomotopyCategory ⥤ A} (h : ∀ (x y : X _⦋0⦌) (t : Edge x y),
-      ComposableArrows.mk₁ (G.map (homMk t)) = ComposableArrows.mk₁ (H.map (homMk t))) : G = H := by
-  have key {x y : X.HomotopyCategory} (t : x ⟶ y) :
-      Arrow.mk (G.map t) = Arrow.mk (H.map t) := by
-    induction x using SSet.HomotopyCategory.rec with | mk x => ?_
-    induction y using SSet.HomotopyCategory.rec with | mk y => ?_
-    obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom t
-    exact congrArg ComposableArrows.arrowEquiv (h _ _ e)
-  exact CategoryTheory.Functor.ext (fun x ↦ congrArg Comma.left (key (𝟙 x)))
-    fun x y t ↦ ((Arrow.mk_eq_mk_iff _ _).1 (key t)).2.2
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [EnoughProjectives A]
   {M : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
@@ -64,9 +52,10 @@ theorem isEquivalence_heart_homology (hH : ∀ (x y : M.toSSet _⦋0⦌) (t : Ed
   obtain ⟨G, hG, hG'⟩ := M.exists_isEquivalence_homotopyCategory_heart
   have := M.quasicategory
   have : (M.heart : SSet).Quasicategory := fullSubcategory_quasicategory _
-  have h : mapHomotopyCategory (M.heart).ι ⋙ H = G := functor_ext fun x y t ↦ by
-    obtain ⟨t, rfl, rfl⟩ := t
-    exact (hH _ _ _).trans (hG' _).symm
+  have h : mapHomotopyCategory (M.heart).ι ⋙ H = G :=
+    homotopyCategory_functor_ext fun x y t ↦ by
+      obtain ⟨t, rfl, rfl⟩ := t
+      exact congrArg ComposableArrows.arrowEquiv ((hH _ _ _).trans (hG' _).symm)
   exact h ▸ hG
 
 variable {C : SSet.{max u v}} [C.Quasicategory] {P Q : ObjectProperty C.HomotopyCategory}

@@ -1,0 +1,16 @@
+{
+  "ref": "2.4.1.3",
+  "state": "verified",
+  "spec": "HASpec.pointedSubsetSection",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5525#issuecomment-8180190767",
+    "sha256": "4703095eb682727858eafb397086aea9cf4c8d1d544617af61c2ea36591370e8"
+  },
+  "proof": "HABook.pointedSubsetSection",
+  "implementation": "HigherAlgebra.FinitePointed.ChosenSubset.sectionEquations",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5563#issuecomment-8182166259",
+    "sha256": "d6d3a9fdb01dea68678ca20d8fd2d9b416336d2c80f7d5f450d356e7c1fdccc6"
+  }
+}

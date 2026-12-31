@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.algebrasOverCommutative",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5137#issuecomment-8150459468",
     "sha256": "f5b499bee5b846af9a8dd47cd2e85d4d1636afaf0a7d5f8535305464e09fbf25"
+  },
+  "proof": "HABook.algebrasOverCommutative",
+  "implementation": "HigherAlgebra.Operad.not_exists_categoricalEquivalence_marked",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5374#issuecomment-8173074910",
+    "sha256": "673f379e59d203ca7b4f1b74c2450380c610b52911bd66d24a6278e65b70fe61"
   }
 }

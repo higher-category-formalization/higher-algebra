@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.trivialOperadAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5137#issuecomment-8150459468",
     "sha256": "3d2eb8da55ef55f6a6284342bc18e7c08e3ed8983b62edc5d4b53edf1d04a860"
+  },
+  "proof": "HABook.trivialOperadAlgebras",
+  "implementation": "HigherAlgebra.Operad.exists_trivialKanFibrations_restriction_sections",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5390#issuecomment-8177092048",
+    "sha256": "d46be7be12ded2be3b6a11f432efd2d1572bd8428daf4e966b20339b046199bc"
   }
 }

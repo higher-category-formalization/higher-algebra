@@ -3,6 +3,9 @@ module
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.HeartFunctors
 public import Mathlib.CategoryTheory.Abelian.Projective.Basic
+import HigherAlgebra.Pointed.SuspensionAdditive
+import HigherAlgebra.Preadditive.FullyFaithful
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.HeartExactness
 import HigherAlgebra.Stable.TriangulatedTStructure
@@ -65,21 +68,9 @@ section Zero
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-private theorem isZero_mk [HasZeroMorphisms C.HomotopyCategory] {x : C _⦋0⦌}
-    (h : LeanFormalizations.Quasicategories.IsZero C x) : IsZero (mk x) :=
-  (IsZero.iff_id_eq_zero _).2 (hom_ext_of_isZero_left h _ _)
-
 private theorem isZero_of_isZero_mk (hC : IsStable C) {x : C _⦋0⦌} (h : IsZero (mk x)) :
     LeanFormalizations.Quasicategories.IsZero C x :=
   hC.isZero_of_subsingleton ⟨fun _ _ ↦ h.eq_of_src _ _⟩
-
-/-- A fully faithful functor between additive categories is additive. -/
-private theorem additive_of_fullyFaithful {A B : Type*} [Category* A] [Category* B] [Preadditive A]
-    [Preadditive B] [HasBinaryProducts A] (F : A ⥤ B) [F.Full] [F.Faithful] : F.Additive := by
-  have : F.toEssImage.PreservesZeroMorphisms :=
-    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
-  have h := Functor.additive_of_preserves_binary_products F.toEssImage
-  exact ⟨fun {X Y f g} ↦ congrArg (fun k ↦ F.essImage.ι.map k) (h.map_add (f := f) (g := g))⟩
 
 end Zero
 
@@ -91,24 +82,6 @@ variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
   {Φ : (fullSubcategory D (P' ⊓ Q') : SSet.{u}).HomotopyCategory ⥤ A} {F : D ⟶ C}
   {τ : C ⟶ (fullSubcategory C Q : SSet.{u})}
   {π : C ⟶ (fullSubcategory C (P ⊓ Q) : SSet.{u})}
-
-omit [C.Quasicategory] in
-private theorem mem_ι_obj {V : ObjectProperty C.HomotopyCategory}
-    (X : (fullSubcategory C V : SSet.{u}).HomotopyCategory) :
-    V ((mapHomotopyCategory (fullSubcategory C V).ι).obj X) := by
-  induction X using SSet.HomotopyCategory.rec with
-  | mk x => exact (mem_fullSubcategory_obj_zero _ _).1 x.2
-
-omit [C.Quasicategory] in
-private theorem exists_ι_obj_eq {V : ObjectProperty C.HomotopyCategory} {X : C.HomotopyCategory}
-    (hX : V X) : ∃ Y : (fullSubcategory C V : SSet.{u}).HomotopyCategory,
-      (mapHomotopyCategory (fullSubcategory C V).ι).obj Y = X := by
-  induction X using SSet.HomotopyCategory.rec with
-  | mk x => exact ⟨mk ⟨x, (mem_fullSubcategory_obj_zero _ x).2 hX⟩, rfl⟩
-
-private theorem comp_eq {X Y Z : SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    mapHomotopyCategory (f ≫ g) = mapHomotopyCategory f ⋙ mapHomotopyCategory g :=
-  congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g)
 
 omit [D.Quasicategory] in
 /-- The functors `f` that are compatible with `F` and the truncation `τ` are the functors isomorphic
@@ -134,7 +107,7 @@ private theorem nonempty_iso_iff [Φ.IsEquivalence] (hπ : IsDoubleTruncation P 
   simp only [Category.assoc] at i
   let j : mapHomotopyCategory ((fullSubcategory D (P' ⊓ Q')).ι ≫ F ≫ π ≫
       (fullSubcategory C (P ⊓ Q)).ι) ≅ T ⋙ mapHomotopyCategory (fullSubcategory C (P ⊓ Q)).ι :=
-    eqToIso (by simp only [comp_eq, T, Functor.assoc])
+    eqToIso (by simp only [mapHomotopyCategory_comp_eq_comp, T, Functor.assoc])
   constructor
   · rintro ⟨k⟩
     let l : T ≅ Φ ⋙ f := Functor.fullyFaithfulCancelRight
@@ -210,9 +183,10 @@ theorem IsTStructure.preservesFiniteColimits_and_leftTExact_tfae (hC : IsStable 
     ext X
     constructor
     · rintro ⟨a, ⟨k⟩⟩
-      exact ObjectProperty.prop_of_iso _ k (mem_ι_obj (V := t.le 0 ⊓ t.ge 0) (Φ.inv.obj a))
+      exact ObjectProperty.prop_of_iso _ k (mapHomotopyCategory_fullSubcategory_ι_obj_mem
+        (P := t.le 0 ⊓ t.ge 0) (Φ.inv.obj a))
     · intro hX
-      obtain ⟨Y, rfl⟩ := exists_ι_obj_eq hX
+      obtain ⟨Y, rfl⟩ := exists_mapHomotopyCategory_fullSubcategory_ι_obj_eq hX
       exact ⟨Φ.obj Y, ⟨(mapHomotopyCategory _).mapIso (Φ.asEquivalence.unitIso.app Y).symm⟩⟩
   have hK : K.IsHomological := H.isHomological hC K fun hfg ↦ hπ.exact hC h (𝟭 _) hfg
   have hGK : (G ⋙ K).IsHomological := H'.isHomological hD (G ⋙ K) fun hfg ↦
@@ -230,9 +204,9 @@ theorem IsTStructure.preservesFiniteColimits_and_leftTExact_tfae (hC : IsStable 
     | mk x => exact hzero x (hπ.isZero_of_right hC (h.isTruncationPair_left hC) h.2.2.2.1.2
         ((hs (-1)).2 ▸ hX))
   have h₀ (X) (hX : s.heart X) (hX' : IsZero (K.obj X)) : IsZero X := by
-    obtain ⟨Y, rfl⟩ := exists_ι_obj_eq (V := s.le 0 ⊓ s.ge 0) hX
+    obtain ⟨Y, rfl⟩ := exists_mapHomotopyCategory_fullSubcategory_ι_obj_eq (P := s.le 0 ⊓ s.ge 0) hX
     obtain ⟨k⟩ := hπ.areHomotopic_ι_comp.nonempty_mapHomotopyCategory_iso
-    rw [comp_eq] at k
+    rw [mapHomotopyCategory_comp_eq_comp] at k
     exact Functor.map_isZero _ (hX'.of_iso ((k ≪≫ eqToIso (congrArg Cat.Hom.toFunctor
       (SSet.hoFunctor.map_id _))).app Y).symm)
   have hG (X : D.HomotopyCategory) (n : ℤ) : Nonempty (G.obj (X⟦n⟧) ≅ (G.obj X)⟦n⟧) := by
@@ -262,7 +236,7 @@ theorem IsTStructure.preservesFiniteColimits_and_leftTExact_tfae (hC : IsStable 
     · obtain ⟨n, hn⟩ := hb X
       exact ⟨n, by rwa [← (ht (-n)).1, neg_neg] at hn⟩
     · induction X using SSet.HomotopyCategory.rec with
-      | mk x => exact isZero_mk (hsep x fun n ↦ (hs n).1 ▸ hX _)
+      | mk x => exact Pointed.isZero_homotopyCategory (hsep x fun n ↦ (hs n).1 ▸ hX _)
 
 end Exactness
 

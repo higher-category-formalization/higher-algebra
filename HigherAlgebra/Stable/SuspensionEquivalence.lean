@@ -9,7 +9,6 @@ import HigherAlgebra.Pointed.FiberUniqueness
 import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Quasicategories.HomotopyExtension
 import HigherAlgebra.Quasicategories.RepresentedMorphisms
-import HigherAlgebra.SimplicialSet.MapsToSimplex
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.ShiftFunctors
 import HigherToposTheory.Chapter2.CartesianFiberSequences
@@ -19,6 +18,7 @@ import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.GeometricMorphismDuality
 import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Stability and the suspension functor
@@ -40,7 +40,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
 open HigherToposTheory.StronglySaturatedClasses
   (squareTopEdge squareBottomEdge squareLeftEdge squareRightEdge isPushoutSquare_braiding_iff)
-open LeanFormalizations.Quasicategories (IsPointed IsZero)
+open LeanFormalizations.Quasicategories (IsPointed IsZero stdSimplex_hom_ext_on_vertices)
 open HigherAlgebra.Limits HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial
@@ -71,7 +71,7 @@ private theorem hom_ext_square {f g : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ ((Δ[1] :
     f = g := by
   have h' := forall_vertex (p := fun v => f.app (op ⦋0⦌) v = g.app (op ⦋0⦌) v) h
   refine CartesianMonoidalCategory.hom_ext _ _ (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_) ?_
-  all_goals refine SSet.stdSimplex.hom_ext_vertices fun v => ?_
+  all_goals refine stdSimplex_hom_ext_on_vertices fun v => ?_
   · exact congrArg (fun x => x.1.1) (h' v)
   · exact congrArg (fun x => x.1.2) (h' v)
   · exact congrArg (fun x => x.2) (h' v)

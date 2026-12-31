@@ -1,6 +1,6 @@
 {
   "ref": "1.3.3.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.rightTExactConnectiveRestriction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5220#issuecomment-8154858433",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.rightTExactConnectiveRestriction",
   "implementation": "HigherAlgebra.Stable.IsTStructure.exists_categoricalEquivalences_rightTExactFunctors",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5435#issuecomment-8226612355",
+    "sha256": "7b681c5d63ec0eb435623e53da1bc8b6f15f2e98ea25280301ca9bd9f9c78505"
+  }
 }

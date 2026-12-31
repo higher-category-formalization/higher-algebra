@@ -1,0 +1,9 @@
+{
+  "ref": "7.3.1.7",
+  "state": "reviewed",
+  "spec": "HASpec.stableEnvelopeExistence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
+    "sha256": "edbcd6dcbe2d4a3c6b7399bbabe63c6ddb4e18ac48cc8117cea14818d81dcb7d"
+  }
+}

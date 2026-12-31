@@ -2,6 +2,8 @@ module
 
 public import HigherAlgebra.Quasicategories.DecreasingFamilies
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
+-- Reuse the private lemma `isEquivalenceEdge_comp_iff` on the arrows that a localization inverts.
+import all HigherAlgebra.Localization.CocartesianFibration
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter5.CombinatorialModelPresentability
 import HigherToposTheory.Chapter5.CompactArrowObjects
@@ -31,7 +33,6 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift)
 open HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (arrowEndpoint arrowEndpoint_postcomp)
-open HigherToposTheory.CombinatorialModelPresentability (edgeOfSimplicialMap)
 open SSet (Subcomplex stdSimplex Edge)
 open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial
@@ -83,17 +84,6 @@ private theorem isEquivalenceEdge_comp_iff_of_isFullyFaithful [C.Quasicategory]
 
 variable [C.Quasicategory]
 
-private theorem isEquivalenceEdge_comp_iff_of_isLocalizationEndofunctor {E : C ⟶ C}
-    (hE : IsLocalizationEndofunctor E) (f : (Δ[1] : SSet.{u}) ⟶ C) :
-    IsEquivalenceEdge (f ≫ E) ↔ f ∈ arrowsInvertedBy (essentialImageProperty E) := by
-  have h : localObjectProperty (invertedArrows E) = essentialImageProperty E := by
-    ext z
-    induction z using SSet.HomotopyCategory.rec with
-    | mk z => exact (isSLocalObject_iff_isLocal _ z).trans (hE.isLocal_invertedArrows_iff z)
-  rw [← h, ← sEquivalences_eq_arrowsInvertedBy, Set.mem_ofPred_eq,
-    isSEquivalence_iff_isLocalEquivalence, hE.isLocalEquivalence_invertedArrows_iff]
-  exact isIso_homMk_iff_nonempty_invStruct _
-
 /-- The left adjoint of the inclusion of a full subcategory inverts exactly the arrows that are
 inverted by the objects of this subcategory. -/
 theorem isEquivalenceEdge_comp_iff_mem_arrowsInvertedBy {R : ObjectProperty C.HomotopyCategory}
@@ -101,7 +91,7 @@ theorem isEquivalenceEdge_comp_iff_mem_arrowsInvertedBy {R : ObjectProperty C.Ho
     (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory C R).ι) (f : (Δ[1] : SSet.{u}) ⟶ C) :
     IsEquivalenceEdge (f ≫ L) ↔ f ∈ arrowsInvertedBy R := by
   have : (fullSubcategory C R : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
-  have h := isEquivalenceEdge_comp_iff_of_isLocalizationEndofunctor
+  have h := Localization.isEquivalenceEdge_comp_iff
     (isLocalizationEndofunctor_of_leftAdjoint_fullSubcategory hL) f
   have hR := essentialImageProperty_of_leftAdjoint_fullSubcategory hL
   exact (isEquivalenceEdge_comp_iff_of_isFullyFaithful (isFullyFaithful_fullSubcategory_ι R)
@@ -199,9 +189,9 @@ theorem isLocalizationMorphism_of_isColimitDiagram_pointwiseEval {K S : SSet.{u}
       rfl
     rw [Category.assoc, Category.assoc, h, Category.assoc, pointwiseEval_ι]
   have h := isLocalizationMorphism_of_isColimitDiagram (hD e) (hR t) (α := α) (hc s) (hc t)
-    (hf 0 s ((edgeOfSimplicialMap f).src_eq.symm.trans
+    (hf 0 s ((CombinatorialModelPresentability.edgeOfSimplicialMap f).src_eq.symm.trans
       ((congrArg (S.δ 1) (Equiv.apply_symm_apply _ _)).trans e.src_eq)))
-    (hf 1 t ((edgeOfSimplicialMap f).tgt_eq.symm.trans
+    (hf 1 t ((CombinatorialModelPresentability.edgeOfSimplicialMap f).tgt_eq.symm.trans
       ((congrArg (S.δ 0) (Equiv.apply_symm_apply _ _)).trans e.tgt_eq)))
     (fun k ↦ (iff_of_eq (congrArg _ (hv _))).2 (hK k)) w
   exact (iff_of_eq (congrArg _ (hv _))).1 h

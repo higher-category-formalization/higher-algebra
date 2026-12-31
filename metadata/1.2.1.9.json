@@ -1,6 +1,6 @@
 {
   "ref": "1.2.1.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.truncatedObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5152#issuecomment-8151549503",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.truncatedObjects",
   "implementation": "HigherAlgebra.Stable.IsTStructure.isTruncatedObject_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5423#issuecomment-8205554256",
+    "sha256": "a47a7222720f6c02f7c4079c49e29628b7db0d797b72566ae32d1c64be250747"
+  }
 }

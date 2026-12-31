@@ -3,7 +3,7 @@ module
 public import HigherAlgebra.Nerve.Integers
 public import HigherAlgebra.Stable.Evaluation
 public import HigherAlgebra.Stable.PointwiseTruncationPair
-public import HigherAlgebra.Stable.TStructure
+public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Pointed.FiberUniqueness
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
@@ -35,6 +35,7 @@ public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
+open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
 open LeanFormalizations.Quasicategories (IsZero)
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open SSet (Edge)
@@ -352,6 +353,12 @@ section Reindexing
   (pre (intMap v hv)).app C
 
 omit [C.Quasicategory] in
+/-- The identity function gives the identity functor. -/
+theorem reindexDiagram_id : reindexDiagram C id monotone_id = 𝟙 _ := by
+  rw [reindexDiagram, intMap_id, pre_id]
+  rfl
+
+omit [C.Quasicategory] in
 /-- The diagram `n ↦ x (v n)` is the composition of the map given by `v` with the diagram `x`. -/
 theorem functionSpaceVertexEquiv_symm_reindexDiagram (v : ℤ → ℤ) (hv : Monotone v)
     (x : ((ihom intNerve).obj C) _⦋0⦌) :
@@ -468,6 +475,22 @@ theorem exists_homotopy_reindexDiagram (C : SSet.{u}) (v w : ℤ → ℤ) (hv : 
   · obtain ⟨F, rfl⟩ := (SSet.functionSpaceVertexEquiv intNerve C).surjective x
     refine (lift_restriction_evalAtVertex H.h F _).trans ?_
     rw [yonedaEquiv_symm_towerEdge, Equiv.symm_apply_apply, ← Category.assoc, hH]
+
+/-- For monotone functions `v ≤ w` the maps `x (v n) ⟶ x (w n)` form a natural transformation. The
+value at `n` of its cofiber is the cofiber of `x (v n) ⟶ x (w n)`. -/
+theorem IsStable.exists_homotopy_stepCofiber (hC : IsStable C) (v w : ℤ → ℤ) (hv : Monotone v)
+    (hw : Monotone w) (h : ∀ n, v n ≤ w n) :
+    ∃ η : SSet.Homotopy (reindexDiagram C v hv) (reindexDiagram C w hw),
+      ∀ {x c : ((ihom intNerve).obj C) _⦋0⦌} (g : Edge _ c), HasFiberSequence (homEdge η x) g →
+        ∀ n : ℤ, Nonempty (mk (towerValue c n) ≅
+          mk ((hC.stepCofiber (h n)).app (op ⦋0⦌) x)) := by
+  obtain ⟨η, hη⟩ := exists_homotopy_reindexDiagram C v w hv hw h
+  refine ⟨η, fun {x c} g hg n ↦ ?_⟩
+  obtain ⟨g', hg'⟩ := hC.exists_hasFiberSequence_stepCofiber (h n) x
+  rw [← evalAtVertex_app_eq_towerValue]
+  refine (hg.map (isExact_evalAtVertex hC (intVertex n))).nonempty_iso_last hC hg'
+    (SSet.yonedaEquiv.symm.injective ?_)
+  rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc, hη]
 
 end Reindexing
 

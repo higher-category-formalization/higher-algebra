@@ -1,7 +1,7 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.FullChainComplexes
-public import HigherAlgebra.DGCategory.Nerve.HomotopyCategory
+public import HigherAlgebra.DGCategory.Nerve.UnderlyingCategory
 public import Mathlib.Algebra.Homology.HomotopyCategory
 
 /-!
@@ -104,6 +104,14 @@ variable {Q : ObjectProperty (ChainComplex A ℤ)}
 noncomputable def fullChainMapEquivZeroCycles {X Y : Q.FullSubcategory} :
     (X ⟶ Y) ≃ (fullChainComplexDGCategory Q).zeroCycles X Y :=
   Q.fullyFaithfulι.homEquiv.trans chainMapEquivZeroCycles
+
+/-- The complexes with the property `Q` form the underlying category of their differential graded
+category. -/
+noncomputable def fullChainComplexUnderlyingCategory (Q : ObjectProperty (ChainComplex A ℤ)) :
+    (fullChainComplexDGCategory Q).UnderlyingCategory where
+  equiv := fullChainMapEquivZeroCycles
+  equiv_id X := chainMapEquivZeroCycles_id X.obj
+  equiv_comp f g := chainMapEquivZeroCycles_comp f.hom g.hom
 
 /-- The family of a chain of maps of complexes with the property `Q`, in each degree. -/
 theorem ofComposableArrows_fullChainMapEquivZeroCycles {n : ℕ}

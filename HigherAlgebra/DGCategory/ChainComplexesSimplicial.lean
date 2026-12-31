@@ -34,14 +34,6 @@ namespace HigherAlgebra
 
 variable {A : Type u} [Category.{v} A] [Preadditive A]
 
-/-- The complexes with the property `Q` form the underlying category of their differential graded
-category. -/
-noncomputable def fullChainComplexUnderlyingCategory (Q : ObjectProperty (ChainComplex A ℤ)) :
-    (fullChainComplexDGCategory Q).UnderlyingCategory where
-  equiv := fullChainMapEquivZeroCycles
-  equiv_id X := chainMapEquivZeroCycles_id X.obj
-  equiv_comp f g := chainMapEquivZeroCycles_comp f.hom g.hom
-
 section Truncations
 
 variable {Q : ObjectProperty (ChainComplex A ℤ)}
