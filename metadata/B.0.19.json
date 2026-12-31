@@ -1,6 +1,6 @@
 {
   "ref": "B.0.19",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.categoricalPatterns",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.categoricalPatterns",
   "implementation": "HigherAlgebra.isPatternFibered_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6037#issuecomment-8243310113",
+    "sha256": "978936543d98bccec0f043c658ac90d5c32386dd85057a255f2a1a5c16a1e343"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "ref": "B.0.24",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.constantWeaklyContractibleDiagrams",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.constantWeaklyContractibleDiagrams",
   "implementation": "HigherAlgebra.cocartesianSectionsAreLimits_const",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6037#issuecomment-8243310113",
+    "sha256": "183ee96614cf0ddb2247c31a73912974c09fa8e36ed1b149bb34bb40b0736979"
+  }
 }
