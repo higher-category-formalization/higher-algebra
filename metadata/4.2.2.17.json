@@ -1,6 +1,6 @@
 {
   "ref": "4.2.2.17",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.enrichedModuleFamily",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6249#issuecomment-8256371269",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.enrichedModuleFamily",
   "implementation": "HigherToposTheory.range_le_fullSubcategory_of_vertices",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6279#issuecomment-8260524636",
+    "sha256": "b67f006b1b2411899a1d78a83b4d2fb5e7115ae92ab9b2ee805a5bbe9b4d99da"
+  }
 }
