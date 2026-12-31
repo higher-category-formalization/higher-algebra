@@ -1,6 +1,6 @@
 {
   "ref": "3.2.3.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.weaklyContractibleColimitsOfE0Algebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.weaklyContractibleColimitsOfE0Algebras",
   "implementation": "HigherToposTheory.IsColimitDiagram.exists_lift_fullSubcategory",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6084#issuecomment-8265609043",
+    "sha256": "9552d398c72b775536c9ec2cbae523166836f000612a533906f1e9e723f8ade3"
+  }
 }
