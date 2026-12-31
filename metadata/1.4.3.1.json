@@ -1,6 +1,6 @@
 {
   "ref": "1.4.3.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.spectraCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/298#issuecomment-8241866835",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.spectraCategory",
   "implementation": "HigherToposTheory.admitsFiniteColimits_op_spaces",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6057#issuecomment-8244959198",
+    "sha256": "43d49e4d34e175357ddc27a4f52519834e84c0785b388d0e988970a45a0f65aa"
+  }
 }
