@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.3.3",
+  "state": "reviewed",
+  "spec": "HASpec.operadicModuleFiberCartesianFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
+    "sha256": "6758458274618600ffd0e3decfc5fb391e37c1a48ad0d5bfdcb8ec9f75d5fe1e"
+  }
+}
