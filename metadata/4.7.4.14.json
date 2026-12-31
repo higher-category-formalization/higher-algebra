@@ -1,6 +1,6 @@
 {
   "ref": "4.7.4.14",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftRightAdjointable",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5696#issuecomment-8191887262",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftRightAdjointable",
   "implementation": "HigherAlgebra.Quasicategories.leftAdjointable_iff_rightAdjointable_symm",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6035#issuecomment-8243304337",
+    "sha256": "db8aabcc6592a9fbe30fda265eddee613ca24687f41839e006eda451c4eb636e"
+  }
 }
