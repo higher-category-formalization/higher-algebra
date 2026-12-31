@@ -1,9 +1,16 @@
 {
   "ref": "3.2.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.relativeAlgebraDiagramLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/307#issuecomment-8190679365",
     "sha256": "f2a9481372328328b9fac8ea3efe052e8a2275ecfaccc57aa0bcca7b74a24755"
+  },
+  "proof": "HABook.relativeAlgebraDiagramLimits",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isOperadFibration_of_isCocartesianFibration",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6085#issuecomment-8247218895",
+    "sha256": "ff4d58334327da5302f478567c9a65b82b035610c864e6064f4da49944dc560d"
   }
 }
