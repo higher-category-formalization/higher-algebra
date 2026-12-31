@@ -1,6 +1,6 @@
 {
   "ref": "2.2.4.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.activeSymmetricMonoidal",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.activeSymmetricMonoidal",
   "implementation": "HigherAlgebra.Operad.monoidalEnvelope_isSymmetricMonoidal",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6030#issuecomment-8243935943",
+    "sha256": "0cd951f4852fcd14e6bb764cc5c07111a71c7532eff444551d1c7577e0b8ab20"
+  }
 }
