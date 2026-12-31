@@ -296,12 +296,14 @@ private theorem lift_rho_proj_eq_nerveEdge {k k' : ℕ}
         (nerve FinitePointed.{u} ⊗ nerve FinitePointed.{u}) _⦋1⦌) =
       (SSet.yonedaEquiv (nerveEdge f)).prod' (SSet.yonedaEquiv (nerveEdge g)) :=
     nerveProdComparison_app FinitePointed.{u} FinitePointed.{u} (op ⦋1⦌) _
-  rw [hpc]
-  change (nerveMap smashFin.{u}).app (op ⦋1⦌)
-      ((SSet.yonedaEquiv (SSet.yonedaEquiv.symm (ComposableArrows.mk₁ f))).prod'
-        (SSet.yonedaEquiv (SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g)))) =
-    SSet.yonedaEquiv (SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (smashMap f g)))
-  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have hf_y : SSet.yonedaEquiv (nerveEdge f) = ComposableArrows.mk₁ f :=
+    Equiv.apply_symm_apply (SSet.yonedaEquiv (X := nerve FinitePointed.{u})) (ComposableArrows.mk₁ f)
+  have hg_y : SSet.yonedaEquiv (nerveEdge g) = ComposableArrows.mk₁ g :=
+    Equiv.apply_symm_apply (SSet.yonedaEquiv (X := nerve FinitePointed.{u})) (ComposableArrows.mk₁ g)
+  have hfg_y : SSet.yonedaEquiv (nerveEdge (smashMap f g)) = ComposableArrows.mk₁ (smashMap f g) :=
+    Equiv.apply_symm_apply (SSet.yonedaEquiv (X := nerve FinitePointed.{u}))
+      (ComposableArrows.mk₁ (smashMap f g))
+  rw [hpc, hf_y, hg_y, hfg_y]
   exact smashFin_nerveMap_prod' f g
 
 open Classical in
