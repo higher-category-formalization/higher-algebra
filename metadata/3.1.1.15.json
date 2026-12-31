@@ -1,9 +1,12 @@
 {
   "ref": "3.1.1.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadicColimitCocartesianInvariance",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/336#issuecomment-8192485023",
     "sha256": "189e99ed5b2178c4819732d22d4239ababcb23dc2512d5803f047df9fb5f09b8"
-  }
+  },
+  "proof": "HABook.operadicColimitCocartesianInvariance",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isInertEdge_comp_iff",
+  "mode": "derived"
 }

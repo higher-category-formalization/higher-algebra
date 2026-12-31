@@ -674,5 +674,185 @@ private theorem cocartesian_of_projected_composites
 
 end
 
+private theorem projected_composite {C O D : SSet.{u}} [C.Quasicategory] [O.Quasicategory]
+    {q : C ⟶ O} [InnerFibration q]
+    {F G : D ⟶ C} (T : SSet.Homotopy F G) {x y : D _⦋0⦌} (e : Edge x y)
+    (ht : IsCocartesianEdge q (SSet.yonedaEquiv.symm (homEdge T x).edge))
+    (he : IsCocartesianEdge q (SSet.yonedaEquiv.symm (e.map G).edge)) :
+    ∃ d : Edge (F.app _ x) (G.app _ y), Nonempty (Edge.CompStruct (e.map F) (homEdge T y) d) ∧
+      IsCocartesianEdge q (SSet.yonedaEquiv.symm d.edge) := by
+  obtain ⟨d, ⟨s⟩⟩ := exists_compStruct (homEdge T x) (e.map G)
+  exact ⟨d, nonempty_compStruct_iff.2 ((homEdge_naturality T e).trans (homMk_comp_homMk s)),
+    (isCocartesianEdge_iff_of_compStruct s ht).1 he⟩
+
+/- HA 3.1.1.15. Transport weak colimits along the cylinder, then repeat after
+concatenation with each fixed object, using the two inert projection squares. -/
+set_option maxHeartbeats 4000000 in
+public theorem operadicColimitCocartesianInvariance : HASpec.operadicColimitCocartesianInvariance.{u} := by
+  unfold HASpec.operadicColimitCocartesianInvariance
+  intro inert active ρ isInfinityOperad inertEdge activeEdge isOperadMap isOperadFibration
+    actSub fiberOne fiberOneToAct underOneAct binConcatObj binConcatMap binProj1 binProj2
+    binConcatHomotopy binProjNerve binConcatNerve IsBinConcat IsWeakOperadicColimit IsOperadicColimit
+    O C hO hC r q hOr hCr hq K H H₀ H₁ edgeAt hEdge hApex
+  let A := actSub (q ≫ r)
+  let B := actSub r
+  have act_eq {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u}) :
+      actSub p = activeSub p := by
+    ext n s
+    exact (mem_activeSub_iff p s).symm
+  let qA : (A : SSet.{u}) ⟶ (B : SSet.{u}) :=
+    SSet.Subcomplex.lift (A.ι ≫ q) (by
+      intro n s hs α
+      obtain ⟨⟨t, ht⟩, rfl⟩ := hs
+      obtain ⟨M, N, f, hf, hact⟩ := ht α
+      refine ⟨M, N, f, ?_, hact⟩
+      rw [← hf]
+      apply SSet.yonedaEquiv.injective
+      simp [SSet.yonedaEquiv_comp])
+  have hqA : qA ≫ B.ι = A.ι ≫ q := SSet.Subcomplex.lift_ι _ _
+  let qOne : fiberOne (q ≫ r) ⟶ fiberOne r :=
+    pullback.lift (pullback.fst _ _ ≫ q) (pullback.snd _ _)
+      (by rw [Category.assoc, pullback.condition])
+  let v := fiberOneToAct (q ≫ r)
+  let w := fiberOneToAct r
+  have hqOne : qOne ≫ w = v ≫ qA := by
+    apply (cancel_mono B.ι).1
+    rw [Category.assoc, Category.assoc, hqA, ← Category.assoc v]
+    change qOne ≫ pullback.fst _ _ = pullback.fst _ _ ≫ q
+    exact pullback.lift_fst _ _ _
+  let : InnerFibration q := SimplicialMap.IsCategoricalFibration.innerFibration hq.2
+  have endpoint₀ (L : SSet.{u}) :
+      lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 L) = leftEndpoint 1 L := by
+    simp [leftEndpoint, stdSimplex.δ_one_eq_const, SSet.comp_const]
+  have endpoint₁ (L : SSet.{u}) :
+      lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 L) = leftEndpoint 0 L := by
+    simp [leftEndpoint, stdSimplex.δ_zero_eq_const, SSet.comp_const]
+  have weak (T : (Δ[1] : SSet.{u}) ⊗ simplicialRightCone K ⟶ (A : SSet.{u}))
+      (ht : ∀ x : (simplicialRightCone K) _⦋0⦌,
+        IsCocartesianEdge q (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ T ≫ A.ι))
+      (he : IsEquivalenceEdge
+        (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (simplicialRightConeVertex K)) ≫ T ≫ A.ι ≫ q)) :
+      IsWeakOperadicColimit r q (lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ T) ↔
+      IsWeakOperadicColimit r q (lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ T) := by
+    rw [endpoint₀, endpoint₁]
+    exact activeWeakComparison r q A B (act_eq _) (act_eq _) qA hqA v w qOne hqOne T
+      (fun x ↦ by simpa only [Category.assoc] using ht x)
+      (by rw [coneApexEdge_eq]; simpa only [Category.assoc] using he)
+  refine ⟨weak H hEdge (by simpa only [edgeAt, Category.assoc] using hApex), ?_⟩
+  intro hQ
+  have hr : HasInertLifts r := hOr.1
+  have hc : IsInfinityOperad (q ≫ r) := hCr
+  have il (M N : FinitePointed.{u}) : FinitePointed.IsInert (binProj1 M N) := by
+    rintro ⟨i⟩
+    refine ⟨some ⟨finSumFinEquiv (Sum.inl i)⟩, by simp [binProj1], ?_⟩
+    rintro (_ | ⟨⟨k⟩⟩) h
+    · cases h
+    change Fin (M.arity + N.arity) at k
+    induction k using Fin.addCases with
+    | left j => simp [binProj1, finSumFinEquiv] at h; subst j; rfl
+    | right j => simp [binProj1, finSumFinEquiv] at h
+  have ir (M N : FinitePointed.{u}) : FinitePointed.IsInert (binProj2 M N) := by
+    rintro ⟨i⟩
+    refine ⟨some ⟨finSumFinEquiv (Sum.inr i)⟩, by simp [binProj2], ?_⟩
+    rintro (_ | ⟨⟨k⟩⟩) h
+    · cases h
+    change Fin (M.arity + N.arity) at k
+    induction k using Fin.addCases with
+    | left j => simp [binProj2, finSumFinEquiv] at h
+    | right j => simp [binProj2, finSumFinEquiv] at h; subst j; rfl
+  -- The comparison of HA 2.2.4.8, with the second edge the identity.
+  have compat : ∀ F, IsBinConcat (q ≫ r) F → ∀ (c : (A : SSet.{u}) _⦋0⦌)
+      (e : (Δ[1] : SSet.{u}) ⟶ (A : SSet.{u})),
+      IsCocartesianEdge q (e ≫ A.ι) →
+        IsCocartesianEdge q (e ≫ lift (𝟙 _) (SSet.const c) ≫ F ≫ A.ι) := by
+    rintro F ⟨_, ⟨L, l₀, l₁, lp, lc⟩, ⟨R, r₀, r₁, rp, rc⟩⟩ c e he
+    let D := (A : SSet.{u}) ⊗ (A : SSet.{u})
+    let P := A.ι ≫ q ≫ r
+    let M (x : D _⦋0⦌) := nerveEquiv (P.app (op ⦋0⦌) x.1)
+    let N (x : D _⦋0⦌) := nerveEquiv (P.app (op ⦋0⦌) x.2)
+    let TL : SSet.Homotopy (F ≫ A.ι) (fst _ _ ≫ A.ι) :=
+      { h := L, h₀ := l₀, h₁ := l₁, rel := by ext _ ⟨a, _⟩; exact a.property.elim }
+    let TR : SSet.Homotopy (F ≫ A.ι) (snd _ _ ≫ A.ι) :=
+      { h := R, h₀ := r₀, h₁ := r₁, rel := by ext _ ⟨a, _⟩; exact a.property.elim }
+    have base (x : D _⦋0⦌) :
+        lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ ((P ⊗ₘ P) ⊗ₘ 𝟙 _) =
+          lift (SSet.const (ComposableArrows.mk₀ (M x), ComposableArrows.mk₀ (N x)) :
+            (Δ[1] : SSet.{u}) ⟶ (FinitePointed.nerve ⊗ FinitePointed.nerve)) (𝟙 _) := by
+      rw [tensorHom_id, lift_whiskerRight, SSet.const_comp]
+      have h (v : FinitePointed.nerve.{u} _⦋0⦌) : v = ComposableArrows.mk₀ (nerveEquiv v) :=
+        (nerveEquiv.symm_apply_apply v).symm
+      exact congrArg (fun v ↦ lift (SSet.const v : (Δ[1] : SSet.{u}) ⟶
+        (FinitePointed.nerve ⊗ FinitePointed.nerve)) (𝟙 _))
+        (Prod.ext (h (P.app _ x.1)) (h (P.app _ x.2)))
+    have hL (x : D _⦋0⦌) : IsCocartesianLift (q ≫ r) (homEdge TL x) (binProj1 (M x) (N x)) := by
+      refine ⟨(symm_edge_comp_eq_nerveEdge_iff _ _).1 ?_, by rw [homEdge_yoneda]; exact lc x⟩
+      rw [homEdge_yoneda, Category.assoc, show TL.h = L from rfl, lp, ← Category.assoc, base]
+      apply SSet.yonedaEquiv.eq_symm_apply.mpr
+      rw [SSet.yonedaEquiv_comp]
+      apply ComposableArrows.ext
+      case h => intro i; fin_cases i <;> rfl
+      case w =>
+        intro i hi
+        have hi0 : i = 0 := by dsimp at hi; omega
+        subst i
+        exact Category.comp_id _
+    have hR (x : D _⦋0⦌) : IsCocartesianLift (q ≫ r) (homEdge TR x) (binProj2 (M x) (N x)) := by
+      refine ⟨(symm_edge_comp_eq_nerveEdge_iff _ _).1 ?_, by rw [homEdge_yoneda]; exact rc x⟩
+      rw [homEdge_yoneda, Category.assoc, show TR.h = R from rfl, rp, ← Category.assoc, base]
+      apply SSet.yonedaEquiv.eq_symm_apply.mpr
+      rw [SSet.yonedaEquiv_comp]
+      apply ComposableArrows.ext
+      case h => intro i; fin_cases i <;> rfl
+      case w =>
+        intro i hi
+        have hi0 : i = 0 := by dsimp at hi; omega
+        subst i
+        exact Category.comp_id _
+    let a : (Δ[1] : SSet.{u}) ⟶ D := e ≫ lift (𝟙 (A : SSet.{u})) (SSet.const c)
+    let b := Edge.mk' (SSet.yonedaEquiv a)
+    have eb : SSet.yonedaEquiv.symm b.edge = a := Equiv.symm_apply_apply _ _
+    have em (G : D ⟶ C) : SSet.yonedaEquiv.symm (b.map G).edge = a ≫ G := by
+      exact (SSet.yonedaEquiv_symm_comp b.edge G).symm.trans (congrArg (· ≫ G) eb)
+    have h₁ : IsCocartesianEdge q (SSet.yonedaEquiv.symm (b.map (fst _ _ ≫ A.ι)).edge) := by
+      rw [em]
+      simpa only [a, Category.assoc, lift_fst_assoc, Category.id_comp] using he
+    have h₂ : IsCocartesianEdge q (SSet.yonedaEquiv.symm (b.map (snd _ _ ≫ A.ι)).edge) := by
+      rw [em]
+      simp only [a, Category.assoc, lift_snd_assoc, SSet.comp_const, SSet.const_comp]
+      exact HigherToposTheory.isCocartesianEdge_const q _
+    obtain ⟨d, td, hd⟩ := projected_composite (q := q) TL b
+      ((hr.isInertEdge_comp_iff hQ).1 (isInertEdge_iff.2 ⟨_, _, _, il _ _, hL _⟩)).2 h₁
+    obtain ⟨d', td', hd'⟩ := projected_composite (q := q) TR b
+      ((hr.isInertEdge_comp_iff hQ).1 (isInertEdge_iff.2 ⟨_, _, _, ir _ _, hR _⟩)).2 h₂
+    rw [← Category.assoc e, ← em (F ≫ A.ι)]
+    refine cocartesian_of_projected_composites hr hc hQ (b.map (F ≫ A.ι)) (hL _).1.source ?_
+    rintro ⟨k⟩
+    cases h : finSumFinEquiv.symm k with
+    | inl i => exact ⟨_, _, ⟨i⟩, _, _, d, il _ _, by simp [binProj1, h], hL _, td, hd⟩
+    | inr j => exact ⟨_, _, ⟨j⟩, _, _, d', ir _ _, by simp [binProj2, h], hR _, td', hd'⟩
+  have hAf {D : C.Subcomplex} (hD : D = activeSub (q ≫ r))
+      {e : (Δ[1] : SSet.{u}) ⟶ (D : SSet.{u})}
+      (he : IsEquivalenceEdge (e ≫ D.ι)) : IsEquivalenceEdge e := by
+    subst D
+    exact isEquivalenceEdge_activeSub (q ≫ r) e he
+  let apex := lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (simplicialRightConeVertex K)) ≫ H
+  have hApex' : IsEquivalenceEdge apex :=
+    hAf (act_eq (q ≫ r)) (isEquivalenceEdge_of_cocartesian q _ (hEdge _) hApex)
+  have transfer (F : (A : SSet.{u}) ⊗ (A : SSet.{u}) ⟶ (A : SSet.{u}))
+      (hF : IsBinConcat (q ≫ r) F) (c : (A : SSet.{u}) _⦋0⦌) :
+      IsWeakOperadicColimit r q (H₀ ≫ lift (𝟙 _) (SSet.const c) ≫ F) ↔
+      IsWeakOperadicColimit r q (H₁ ≫ lift (𝟙 _) (SSet.const c) ≫ F) := by
+    let U := lift (𝟙 (A : SSet.{u})) (SSet.const c) ≫ F
+    have ht (x : (simplicialRightCone K) _⦋0⦌) :
+        IsCocartesianEdge q (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ (H ≫ U) ≫ A.ι) := by
+      simpa only [U, Category.assoc] using
+        compat F hF c (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ H) (hEdge x)
+    have he : IsEquivalenceEdge (apex ≫ U ≫ A.ι ≫ q) :=
+      UniversalToposSheafMorphisms.IsEquivalenceEdge.comp_functor hApex' (U ≫ A.ι ≫ q)
+    simpa only [U, H₀, H₁, Category.assoc] using
+      weak (H ≫ U) ht (by simpa only [apex, Category.assoc] using he)
+  exact ⟨fun ⟨F, hF, h⟩ ↦ ⟨F, hF, fun c ↦ (transfer F hF c).1 (h c)⟩,
+    fun ⟨F, hF, h⟩ ↦ ⟨F, hF, fun c ↦ (transfer F hF c).2 (h c)⟩⟩
+
 end
 end HABook
