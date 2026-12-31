@@ -1,5 +1,9 @@
 {
   "ref": "2.3.3.12",
-  "state": "draft",
-  "spec": "HASpec.generalizedOperadFibrationHasInertLifts"
+  "state": "reviewed",
+  "spec": "HASpec.generalizedOperadFibrationHasInertLifts",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/894#issuecomment-8267603539",
+    "sha256": "3907fd1b11542c1b045cb9bb8b74cbaab722bd2e582faae45444f80efb7eae18"
+  }
 }
