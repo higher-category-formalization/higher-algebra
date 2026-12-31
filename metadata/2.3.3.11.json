@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.11",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.weakApproximationCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/311#issuecomment-8190973225",
     "sha256": "3f9732392944954afd70c86be7cc6995ece61f7ad41bafa07ba1295e0261ba9b"
+  },
+  "proof": "HABook.weakApproximationCriterion",
+  "implementation": "HigherAlgebra.Operad.isCocartesianFibration_overInertFactorizations",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/867#issuecomment-8265740392",
+    "sha256": "14a56e20afc86b231dea85b7fdd0c25bd04c64f65f694a7233d8925ac0e9e8ec"
   }
 }
