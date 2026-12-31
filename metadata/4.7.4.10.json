@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.4.10",
+  "state": "reviewed",
+  "spec": "HASpec.biCartesianModelStructure",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8194156661",
+    "sha256": "9010fe2d75f05694d05c2b4245dcaec92b960d07cc325fc7e1121a5994c8b89d"
+  }
+}
