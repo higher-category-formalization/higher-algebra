@@ -168,6 +168,7 @@ import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Excision.ExcisiveSuspensionComparison
 import HigherAlgebra.Excision.FilteredColimits
+import HigherAlgebra.Excision.FreePointingEquivalence
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.Interchange
 import HigherAlgebra.Excision.IntrinsicLoops
@@ -566,6 +567,7 @@ import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.FiberSequences
 import HigherAlgebra.Pointed.FiberUniqueness
 import HigherAlgebra.Pointed.FinalCylinder
+import HigherAlgebra.Pointed.FiniteColimitInduction
 import HigherAlgebra.Pointed.FullyFaithfulSuspension
 import HigherAlgebra.Pointed.FunctorCofibers
 import HigherAlgebra.Pointed.FunctorialSquares
