@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.4.4",
+  "state": "reviewed",
+  "spec": "HASpec.assemblyReducedEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/341#issuecomment-8193349000",
+    "sha256": "043cb2b2371d92917be5969416a990adbb234fd652c27b2bfc4262c364da89e9"
+  }
+}

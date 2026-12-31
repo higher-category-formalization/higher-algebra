@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.4.8",
+  "state": "reviewed",
+  "spec": "HASpec.freeAlgebraApproximationCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5682#issuecomment-8268189744",
+    "sha256": "13fbd2000e802a387904ca24705118da49825db5383a3f98c0d89716e50b9f06"
+  }
+}
