@@ -1,6 +1,6 @@
 {
   "ref": "4.2.2.20",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.moduleFamilyLocallyCocartesian",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6249#issuecomment-8256371269",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.moduleFamilyLocallyCocartesian",
   "implementation": "HigherAlgebra.Quasicategory.cocartesianArrows.isLocallyCocartesianFibration_target_of_transport",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6285#issuecomment-8261213749",
+    "sha256": "5c63bac5221a6cc111f5cabf299bb81979eed2594bc997b21643017a7a083f22"
+  }
 }
