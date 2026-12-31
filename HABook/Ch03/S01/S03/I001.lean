@@ -35,23 +35,17 @@ universe u
 
 namespace HABook
 
-/-- Precomposition by the operad map `i` on the relative algebra full subcomplexes. -/
-private theorem exists_freeAlgebraRestriction {A B C O : SSet.{u}}
+/-- Regard the operad map as a map between the structure maps induced from the
+common base operad. -/
+private theorem isOperadMap_relative_restriction {A B O : SSet.{u}}
     {r : O ⟶ FinitePointed.nerve.{u}} {sA : A ⟶ FinitePointed.nerve.{u}}
-    {sB : B ⟶ FinitePointed.nerve.{u}} {i : A ⟶ B} {j : B ⟶ O} {q : C ⟶ O}
+    {sB : B ⟶ FinitePointed.nerve.{u}} {i : A ⟶ B} {j : B ⟶ O}
     (hi : IsOperadMap sA sB i) (hj : IsOperadMap sB r j) :
-    ∃ θ : (relativeAlgebraSubcomplex r j q : SSet.{u}) ⟶
-        (relativeAlgebraSubcomplex r (i ≫ j) q : SSet.{u}),
-      θ ≫ mapsOverInclusion (i ≫ j) q (IsOperadMap ((i ≫ j) ≫ r) (q ≫ r)) =
-        mapsOverInclusion j q (IsOperadMap (j ≫ r) (q ≫ r)) ≫ (pre i).app C := by
-  apply exists_mapsOverSubcomplex_precomp i rfl
-  intro F _ hF
-  have hIJ : IsOperadMap ((i ≫ j) ≫ r) (j ≫ r) i :=
-    ⟨(Category.assoc _ _ _).symm, fun e he ↦ by
-      rw [hj.1]
-      apply hi.2 e
-      rwa [(hi.comp hj).1] at he⟩
-  exact hIJ.comp hF
+    IsOperadMap ((i ≫ j) ≫ r) (j ≫ r) i :=
+  ⟨(Category.assoc _ _ _).symm, fun e he ↦ by
+    rw [hj.1]
+    apply hi.2 e
+    rwa [(hi.comp hj).1] at he⟩
 
 private def activeSubcomplex {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u}) : X.Subcomplex where
   obj n := {s | ∀ e : ⦋1⦌ ⟶ n.unop,
@@ -623,5 +617,111 @@ private theorem restrictedColimit_iff_of_coneLifts {K X O : SSet.{u}}
       (coherentEndpoint K coherentIso.x₁) ≫ J ≫ t) at hTransfer
   rw [← Category.assoc, ← Category.assoc, hJ₀, hJ₁] at hTransfer
   simpa only [Category.assoc] using hTransfer
+
+/-- The restriction functor and terminal-endpoint lift used in HA Definition 3.1.3.1
+exist, and the operadic colimit condition is independent of the lift. -/
+public theorem freeAlgebra : HASpec.freeAlgebra.{u} := by
+  unfold HASpec.freeAlgebra
+  intro inert active ρ β isInfinityOperad inertEdge activeEdge isOperadMap isOperadFibration
+    vertex one actSub actMap ActFin isOplus isWeakOperadicColimit isOperadicColimit Fun map AlgOver
+    O C A B _ _ _ _ r sC sA sB q i j _ _ _ _ hq hi hj AlgB AlgA qAct iAct jAct
+  obtain ⟨θ, hθ⟩ := exists_mapsOverSubcomplex_precomp i (p := q) (b := j) rfl
+    (Q := IsOperadMap (j ≫ r) (q ≫ r))
+    (Q' := IsOperadMap ((i ≫ j) ≫ r) (q ≫ r))
+    (fun _ _ hF ↦ (isOperadMap_relative_restriction hi hj).comp hF)
+  refine ⟨θ, hθ, ?_⟩
+  intro F F' f mapF'Act η b _ BOver Kb canB coneB coneO αbar' isLift
+  have : InnerFibration q := SimplicialMap.IsCategoricalFibration.innerFibration hq.2
+  have hqAct : qAct ≫ (actSub r).ι = (actSub sC).ι ≫ q :=
+    Subcomplex.lift_ι _ _
+  have hiAct : iAct ≫ (actSub sB).ι = (actSub sA).ι ≫ i :=
+    Subcomplex.lift_ι _ _
+  have hjAct : jAct ≫ (actSub r).ι = (actSub sB).ι ≫ j :=
+    Subcomplex.lift_ι _ _
+  have hF'Act : mapF'Act ≫ (actSub sC).ι = (actSub sB).ι ≫ map F'.1 :=
+    Subcomplex.lift_ι _ _
+  have hF'q : map F'.1 ≫ q = j := Over.w (overMappingSpaceVertexEquiv (Over.mk j) (Over.mk q) F'.1)
+  have hApex : simplicialRightConePoint.app Kb ≫ αbar' =
+      SSet.const (mapF'Act.app (op ⦋0⦌) b) := by
+    have hB : simplicialRightConePoint.app BOver ≫ canB = SSet.const b :=
+      (simplicialOvercategoryHomEquiv _ _ (𝟙 BOver)).property
+    have h := (simplicialRightConePoint.naturality
+      (pullback.snd iAct (simplicialOvercategoryProjection (SSet.const b : (Δ[0] : SSet.{u}) ⟶ _)))).symm
+    change _ = 𝟙 (Δ[0] : SSet.{u}) ≫ simplicialRightConePoint.app BOver at h
+    simp only [Category.id_comp] at h
+    change simplicialRightConePoint.app Kb ≫
+      (simplicialRightConeFunctor.map (pullback.snd _ _) ≫ canB) ≫ mapF'Act = _
+    rw [← Category.assoc, reassoc_of% h, hB, SSet.const_comp]
+  have hCone : αbar' ≫ qAct = coneO := by
+    have hh : mapF'Act ≫ qAct = jAct := by
+      apply (cancel_mono (actSub r).ι).1
+      rw [Category.assoc, hqAct, ← Category.assoc, hF'Act, Category.assoc, hF'q, hjAct]
+    change (coneB ≫ mapF'Act) ≫ qAct = coneB ≫ jAct
+    rw [Category.assoc, hh]
+  let d : Kb ⟶ A := pullback.fst _ _ ≫ (actSub sA).ι
+  have hDiag : simplicialRightConeDiagram.app Kb ≫ coneB = pullback.fst _ _ ≫ iAct := by
+    have hn := (simplicialRightConeDiagram.naturality
+      (pullback.snd iAct (simplicialOvercategoryProjection (SSet.const b : (Δ[0] : SSet.{u}) ⟶ _)))).symm
+    change _ = pullback.snd _ _ ≫ simplicialRightConeDiagram.app BOver at hn
+    change simplicialRightConeDiagram.app Kb ≫ simplicialRightConeFunctor.map (pullback.snd _ _) ≫
+      canB = _
+    rw [reassoc_of% hn]
+    have hpB : simplicialRightConeDiagram.app BOver ≫ canB =
+        simplicialOvercategoryProjection (SSet.const b : (Δ[0] : SSet.{u}) ⟶ _) := rfl
+    simp only [hpB]
+    exact pullback.condition.symm
+  have hD : simplicialRightConeDiagram.app Kb ≫ coneB ≫ (actSub sB).ι = d ≫ i := by
+    rw [← Category.assoc, hDiag, Category.assoc, hiAct]
+    exact (Category.assoc _ _ _).symm
+  have hη : η ≫ q = fst A Δ[1] ≫ i ≫ j :=
+    (LeanFormalizations.Quasicategories.sectionSpaceHomEquiv q (i ≫ j) _
+      (SSet.yonedaEquiv.symm f.edge ≫ AlgA.ι)).property
+  have hη₁ : ι₁ ≫ η = i ≫ map F'.1 := freeAlgebraRestriction_terminal hθ F' f
+  have h₁ : ι₁ ≫ (d ▷ (Δ[1] : SSet.{u})) ≫ η =
+      simplicialRightConeDiagram.app Kb ≫ αbar' ≫ (actSub sC).ι := by
+    have h : ι₁ ≫ (d ▷ (Δ[1] : SSet.{u})) = d ≫ ι₁ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
+    rw [reassoc_of% h, hη₁]
+    change d ≫ i ≫ map F'.1 =
+      simplicialRightConeDiagram.app Kb ≫ (coneB ≫ mapF'Act) ≫ (actSub sC).ι
+    rw [Category.assoc coneB, hF'Act, ← reassoc_of% hD]
+  have hO : ((d ▷ (Δ[1] : SSet.{u})) ≫ η) ≫ q =
+      fst Kb Δ[1] ≫ simplicialRightConeDiagram.app Kb ≫ αbar' ≫ qAct ≫ (actSub r).ι := by
+    rw [Category.assoc, hη, CartesianMonoidalCategory.whiskerRight_fst_assoc]
+    rw [← Category.assoc αbar', hCone]
+    change _ = fst Kb Δ[1] ≫ simplicialRightConeDiagram.app Kb ≫
+      (coneB ≫ jAct) ≫ (actSub r).ι
+    rw [Category.assoc coneB, hjAct, ← reassoc_of% hD]
+  obtain ⟨G, hG, hp, hterm, hbG⟩ := exists_activeConeLift q sC r hq.1.1 qAct hqAct
+    ((d ▷ (Δ[1] : SSet.{u})) ≫ η) αbar' h₁ hO
+  have hG' : isLift G :=
+    ⟨hG, hp.trans hApex, hterm, by rw [← hCone]; exact hbG⟩
+  refine ⟨⟨G, hG'⟩, ⟨?_, fun h ↦ ⟨G, hG', h G hG'⟩⟩⟩
+  rintro ⟨G₀, hG₀, m, hm, hcolim⟩ G₁ hG₁
+  have : InnerFibration qAct := (innerFibration_iff _).2
+    (innerFibrations.of_isPullback (isPullback_activeSubcomplex sC r q hq.1.1 qAct hqAct)
+      (mem_innerFibrations q))
+  have : (actSub sC : SSet.{u}).Quasicategory := quasicategory_activeSubcomplex sC
+  have : (actSub r : SSet.{u}).Quasicategory := quasicategory_activeSubcomplex r
+  have hSameDiag : simplicialRightConeDiagram.app _ ≫ G₁ =
+      simplicialRightConeDiagram.app _ ≫ G₀ :=
+    (cancel_mono (actSub sC).ι).1 (by
+      simpa only [Category.assoc] using hG₁.1.trans hG₀.1.symm)
+  let P : (actSub sC : SSet.{u}) _⦋0⦌ → Prop := fun x ↦
+    sC.app (op ⦋0⦌) ((actSub sC).ι.app (op ⦋0⦌) x) = one
+  have hWeak (L : simplicialRightCone Kb ⟶ (actSub sC : SSet.{u})) :
+      isWeakOperadicColimit hq.1.1 L ↔ restrictedColimit P qAct L := by
+    let k := simplicialRightConeDiagram.app Kb
+    let v := targetProjection k L qAct
+    change trivialKanFibrations (pullback.snd (simplicialUndercategoryRelativeComparison k L qAct)
+      (fullSubcategory _ (fun b ↦ P (v.app (op ⦋0⦌) (HomotopyCategory.objEquiv b)))).ι) ↔ _
+    rw [fullSubcategory_preimage_of_vertices]
+    rfl
+  refine ⟨m, hm, fun c ↦ ?_⟩
+  let t := lift (𝟙 (actSub sC : SSet.{u})) (SSet.const c) ≫ m
+  have hTransfer := restrictedColimit_iff_of_coneLifts P qAct G₀ G₁
+    (hG₁.2.1.trans hG₀.2.1.symm) hSameDiag
+    (hG₁.2.2.2.trans hG₀.2.2.2.symm) (hG₁.2.2.1.trans hG₀.2.2.1.symm) t
+  exact (hWeak _).2 (hTransfer.mp ((hWeak _).1 (hcolim c)))
 
 end HABook
