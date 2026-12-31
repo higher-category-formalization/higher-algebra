@@ -1,0 +1,9 @@
+{
+  "ref": "A.3.9",
+  "state": "reviewed",
+  "spec": "HASpec.infinityConnectiveIffStalkwiseEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/359#issuecomment-8195247550",
+    "sha256": "7b7eee35fc6abb682cdc6c230f2b21d699caea6ab19386c92947ca7f14b14f62"
+  }
+}
