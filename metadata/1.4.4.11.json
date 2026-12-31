@@ -1,6 +1,6 @@
 {
   "ref": "1.4.4.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.generatedTStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/301#issuecomment-8190278529",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.generatedTStructure",
   "implementation": "HigherAlgebra.Stable.Generation.presentable",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6062#issuecomment-8245258855",
+    "sha256": "5a4dfc7b160dee8746ba1e483202732c8dba5ce71926ecc72648eb1840aa5e81"
+  }
 }
