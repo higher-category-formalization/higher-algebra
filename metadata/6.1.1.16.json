@@ -1,0 +1,16 @@
+{
+  "ref": "6.1.1.16",
+  "state": "verified",
+  "spec": "HASpec.cubesInStableCategories",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "d0b41fe29e7db6255aeeaf97e7564baf83b75229b14fc4856f1db004395ef0cf"
+  },
+  "proof": "HABook.cubesInStableCategories",
+  "implementation": "HigherAlgebra.Excision.isStronglyCocartesianCube_complementaryCube_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "1e5a344177082e118b601ead864efbe82ac5a8b66ac6ebd29f436555722d6c6d"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "6.1.1.6",
+  "state": "verified",
+  "spec": "HASpec.differentiableCategory",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "16f3be7ca60869fded446443550a6fc7f014dcb302775b55f87fa8bcd66ab961"
+  },
+  "proof": "HABook.differentiableCategory",
+  "implementation": "HigherAlgebra.Excision.isDifferentiable_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "cef91b4a18a71aa69bb6c841c4f7fbbf2d60bbbc7f0e6ace2a06d852076a3369"
+  }
+}

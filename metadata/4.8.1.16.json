@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.1.16",
+  "state": "reviewed",
+  "spec": "HASpec.presentableRightAdjointsFromOpposite",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5768#issuecomment-8218965640",
+    "sha256": "158e4b7acc712b0893f95e4f97f8845a5fe798ee9c90a37ba40e9f0efad7b8ef"
+  }
+}

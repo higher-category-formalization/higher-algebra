@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.3.4",
+  "state": "reviewed",
+  "spec": "HASpec.monadicFunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
+    "sha256": "6ae5c580aabd837f81cfbdb00f4b29ca9d4d4d8914ac5decb5096642a853e3a2"
+  }
+}

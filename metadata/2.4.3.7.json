@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.3.7",
+  "state": "reviewed",
+  "spec": "HASpec.cocartesianOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
+    "sha256": "7428d5a291ada6089ab1be752bf0fc15deff36d1ea464ac6f2670c9287432ed9"
+  }
+}

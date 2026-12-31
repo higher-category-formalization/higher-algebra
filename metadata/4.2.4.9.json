@@ -1,0 +1,9 @@
+{
+  "ref": "4.2.4.9",
+  "state": "reviewed",
+  "spec": "HASpec.modulesOverTrivialAlgebra",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
+    "sha256": "1b675aba6dfdfcde4d55727092ae0574f51a92dba07a1373184cfdb03da7c32e"
+  }
+}

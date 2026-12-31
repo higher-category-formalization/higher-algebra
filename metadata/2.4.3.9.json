@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.3.9",
+  "state": "reviewed",
+  "spec": "HASpec.unitalToCocartesianAlgebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
+    "sha256": "81b6777ae901976513b86058378b4ded758f19cd7cf6a7789ec77bcfa0b596cc"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "4.7.4.13",
+  "state": "verified",
+  "spec": "HASpec.adjointableSquares",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5696#issuecomment-8191887262",
+    "sha256": "a63f88e8672497c90cadeb4a374c8b229a8a07a9758ed4c6028469affda6b6e6"
+  },
+  "proof": "HABook.adjointableSquares",
+  "implementation": "HigherAlgebra.Quasicategories.leftAdjointable_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6035#issuecomment-8243304337",
+    "sha256": "bd6b049f68fdc0ba79b73f3f09e94e2331cf27d80173baf61a1afa3b8269a9b5"
+  }
+}

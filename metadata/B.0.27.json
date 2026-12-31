@@ -1,0 +1,16 @@
+{
+  "ref": "B.0.27",
+  "state": "verified",
+  "spec": "HASpec.inducedCategoricalPattern",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
+    "sha256": "a2bc029763bb7d4cf7a7f0c59da2e211c515a9be0ca24a71272e7fc0065de24e"
+  },
+  "proof": "HABook.inducedCategoricalPattern",
+  "implementation": "HigherAlgebra.IsCategoricalPattern.induced",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6037#issuecomment-8243310113",
+    "sha256": "5aa45bd85acf237e9232804be685af4254f3f3ee870ecc4987396cf54f3b6e99"
+  }
+}
