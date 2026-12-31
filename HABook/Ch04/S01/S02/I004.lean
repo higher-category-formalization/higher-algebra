@@ -184,4 +184,104 @@ private theorem comparison_bijective {X : SSet.{u}} [Unique (X _⦋0⦌)]
     exact congrArg (fun k : ⦋1⦌ ⟶ ⦋n⦌ => X.map k.op x) e
   exact ((nerveTuple_bijective (X _⦋1⦌) n).of_comp_iff' f).mp (he ▸ h n)
 
+private abbrev edgeSimplex {M : Type u} [Monoid M] (a : M) :
+    (nerve (SingleObj M)) _⦋1⦌ :=
+  ComposableArrows.mk₁ (X₀ := SingleObj.star M) (X₁ := SingleObj.star M) a
+
+private abbrev triangleSimplex {M : Type u} [Monoid M] (a b : M) :
+    (nerve (SingleObj M)) _⦋2⦌ :=
+  ComposableArrows.mk₂ (X₀ := SingleObj.star M) (X₁ := SingleObj.star M)
+    (X₂ := SingleObj.star M) a b
+
+private abbrev edgeValue {M : Type u} [Monoid M]
+    (x : (nerve (SingleObj M)) _⦋1⦌) : M :=
+  nerveTuple M 1 x 0
+
+private theorem nerveTuple_restrict {M : Type u} [Monoid M] {n : ℕ}
+    (x : (nerve (SingleObj M)) _⦋n⦌) (i : Fin n) :
+    edgeValue ((nerve (SingleObj M)).map (mkOfSucc i).op x) = nerveTuple M n x i :=
+  rfl
+
+private theorem nerveMap_ext {X : SSet.{u}} {M : Type u} [Monoid M]
+    {f g : X ⟶ nerve (SingleObj M)}
+    (h : ∀ x : X _⦋1⦌, f.app (op ⦋1⦌) x = g.app (op ⦋1⦌) x) : f = g := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply (nerveTuple_bijective M n).injective
+  funext i
+  rw [← nerveTuple_restrict, ← nerveTuple_restrict]
+  exact congrArg edgeValue
+    ((f.naturality_apply (mkOfSucc i).op x).symm.trans
+      ((h _).trans (g.naturality_apply (mkOfSucc i).op x)))
+
+private noncomputable abbrev imageEdge {M N : MonCat.{u}} (f : nerve (SingleObj M) ⟶ nerve (SingleObj N)) (a : M) : N :=
+  edgeValue (f.app (op ⦋1⦌) (edgeSimplex a))
+
+private theorem imageTriangle {M N : MonCat.{u}} (f : nerve (SingleObj M) ⟶ nerve (SingleObj N)) (a b : M) :
+    f.app (op ⦋2⦌) (triangleSimplex a b) = triangleSimplex (imageEdge f a) (imageEdge f b) := by
+  apply (nerveTuple_bijective N 2).injective
+  funext i
+  fin_cases i
+  · change nerveTuple N 2 (f.app (op ⦋2⦌) (triangleSimplex a b)) 0 = imageEdge f a
+    rw [← nerveTuple_restrict, mkOfSucc_zero_eq_δ]
+    have he := f.naturality_apply (δ (2 : Fin 3)).op (triangleSimplex a b)
+    change f.app (op ⦋1⦌) ((nerve (SingleObj M)).δ (2 : Fin 3) (triangleSimplex a b)) =
+      (nerve (SingleObj N)).δ (2 : Fin 3) (f.app (op ⦋2⦌) (triangleSimplex a b)) at he
+    rw [nerve.δ₂_mk₂_eq] at he
+    exact congrArg edgeValue he.symm
+  · change nerveTuple N 2 (f.app (op ⦋2⦌) (triangleSimplex a b)) 1 = imageEdge f b
+    rw [← nerveTuple_restrict, mkOfSucc_one_eq_δ]
+    have he := f.naturality_apply (δ (0 : Fin 3)).op (triangleSimplex a b)
+    change f.app (op ⦋1⦌) ((nerve (SingleObj M)).δ (0 : Fin 3) (triangleSimplex a b)) =
+      (nerve (SingleObj N)).δ (0 : Fin 3) (f.app (op ⦋2⦌) (triangleSimplex a b)) at he
+    rw [nerve.δ₀_mk₂_eq] at he
+    exact congrArg edgeValue he.symm
+
+private noncomputable def monoidHomOfNerveMap {M N : MonCat.{u}} (f : nerve (SingleObj M) ⟶ nerve (SingleObj N)) : M →* N where
+  toFun := imageEdge f
+  map_one' := by
+    let v := ComposableArrows.mk₀ (SingleObj.star M)
+    have hv : f.app (op ⦋0⦌) v = ComposableArrows.mk₀ (SingleObj.star N) :=
+      (nerveTuple_bijective N 0).injective (funext (fun i => i.elim0))
+    have h := f.naturality_apply (σ (0 : Fin 1)).op v
+    change f.app (op ⦋1⦌) ((nerve (SingleObj M)).σ (0 : Fin 1) v) =
+      (nerve (SingleObj N)).σ (0 : Fin 1) (f.app (op ⦋0⦌) v) at h
+    rw [hv, nerve.σ₀_mk₀_eq, nerve.σ₀_mk₀_eq] at h
+    exact congrArg edgeValue h
+  map_mul' b a := by
+    have h := f.naturality_apply (δ (1 : Fin 3)).op (triangleSimplex a b)
+    change f.app (op ⦋1⦌) ((nerve (SingleObj M)).δ (1 : Fin 3) (triangleSimplex a b)) =
+      (nerve (SingleObj N)).δ (1 : Fin 3) (f.app (op ⦋2⦌) (triangleSimplex a b)) at h
+    rw [imageTriangle, nerve.δ₁_mk₂_eq, nerve.δ₁_mk₂_eq] at h
+    exact congrArg edgeValue h
+
+private theorem milnor_full : milnor.{u}.Full where
+  map_surjective {M N} f := by
+    refine ⟨MonCat.ofHom (monoidHomOfNerveMap f), ?_⟩
+    apply nerveMap_ext
+    intro x
+    obtain ⟨a, rfl⟩ : ∃ a : M, edgeSimplex a = x :=
+      ⟨edgeValue x, (nerveTuple_bijective M 1).injective (funext (fun i => by
+        fin_cases i
+        rfl))⟩
+    change (nerveMap (SingleObj.mapHom M N (monoidHomOfNerveMap f))).app (op ⦋1⦌)
+      (edgeSimplex a) = f.app (op ⦋1⦌) (edgeSimplex a)
+    rw [nerveMap_app_mk₁]
+    apply (nerveTuple_bijective N 1).injective
+    funext i
+    fin_cases i
+    rfl
+
+private theorem milnor_faithful : milnor.{u}.Faithful where
+  map_injective {M N f g} h := by
+    apply MonCat.hom_ext
+    ext a
+    have e := congrArg (fun k : milnor.obj M ⟶ milnor.obj N => imageEdge k a) h
+    change edgeValue ((nerveMap (SingleObj.mapHom M N f.hom)).app (op ⦋1⦌) (edgeSimplex a)) =
+      edgeValue ((nerveMap (SingleObj.mapHom M N g.hom)).app (op ⦋1⦌) (edgeSimplex a)) at e
+    rw [nerveMap_app_mk₁, nerveMap_app_mk₁] at e
+    exact e
+
 end HABook
