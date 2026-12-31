@@ -36,7 +36,7 @@ private theorem operadOfIdentityPullback {X Y : SSet.{u}} [X.Quasicategory]
     (sq : IsPullback k t q (𝟙 _)) (h : IsInfinityOperad q) :
     ∃ (_ : Y.Quasicategory), IsInfinityOperad t := by
   obtain ⟨hY, ht, -, -⟩ := h.of_isPullback_nerve sq isInfinityOperad_id
-  exact ⟨hY, by simpa only [Category.comp_id] using ht⟩
+  exact ⟨hY, (congrArg (fun f ↦ IsInfinityOperad f) (Category.comp_id t)).mp ht⟩
 
 private theorem endpointOperad {M B : SSet.{u}} {p : M ⟶ FinitePointed.nerve.{u} ⊗ B}
     (b : B _⦋0⦌)
@@ -189,7 +189,8 @@ public theorem operadCorrespondence : HASpec.operadCorrespondence.{u} := by
       have sq := (IsPullback.of_hasPullback p j).paste_horiz (productPullback r)
       rw [CartesianMonoidalCategory.lift_fst] at sq
       obtain ⟨hP, hOperad, -, -⟩ := hr.of_isPullback_nerve sq isInfinityOperad_id
-      rw [Category.comp_id] at hOperad
-      exact ⟨hP, hOperad⟩
+      have hFiber := (congrArg (fun f ↦ IsInfinityOperad f)
+        (Category.comp_id (pullback.snd p j))).mp hOperad
+      exact ⟨hP, hFiber⟩
 
 end HABook
