@@ -240,6 +240,7 @@ import HigherAlgebra.GappedObjects.SpectralObject
 import HigherAlgebra.GappedObjects.Transformations
 import HigherAlgebra.GrothendieckAbelian.BoundedInjectiveNerve
 import HigherAlgebra.GrothendieckAbelian.DerivedCategoryStable
+import HigherAlgebra.GrothendieckAbelian.DerivedLocalization
 import HigherAlgebra.GrothendieckAbelian.FibrantComplex
 import HigherAlgebra.GrothendieckAbelian.FilteredColimitQuasiIso
 import HigherAlgebra.GrothendieckAbelian.InjectiveModelStructure
