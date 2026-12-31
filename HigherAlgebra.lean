@@ -265,6 +265,7 @@ import HigherAlgebra.FactorizationSystems.Basic
 import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.CorepresentableLifting
 import HigherAlgebra.FactorizationSystems.Nerve
+import HigherAlgebra.Fibrations.ArrowTargetTransport
 import HigherAlgebra.Fibrations.AssociatedFunctor
 import HigherAlgebra.Fibrations.BicartesianColimits
 import HigherAlgebra.Fibrations.CartesianPostcomposition
@@ -1051,6 +1052,7 @@ import HigherAlgebra.Quasicategory.NervePullback
 import HigherAlgebra.Quasicategory.NervePullbackEdges
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
+import HigherAlgebra.Quasicategory.OverMappingRestriction
 import HigherAlgebra.Quasicategory.OvercategoryEvaluation
 import HigherAlgebra.Quasicategory.PointConeLimits
 import HigherAlgebra.Quasicategory.PointwiseRelativeLimits
