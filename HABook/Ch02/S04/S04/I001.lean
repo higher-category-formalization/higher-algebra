@@ -623,4 +623,237 @@ private noncomputable def sequenceNerveIso (J : Type u) [SmallCategory J] :
   letI := sequenceComparison_isIso (J := J)
   asIso (sequenceComparison (J := J)).left
 
+private noncomputable abbrev family (C : SSet.{u}) := exponential inputNerveMap.{u} C
+
+private abbrev vertexOf {J : Type u} [SmallCategory J] (x : J) :
+    (Δ[0] : SSet.{u}) ⟶ nerve J :=
+  SSet.const (ComposableArrows.mk₀ x)
+
+private theorem vertexOf_map {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ J) (x : K) : vertexOf x ≫ nerveMap F = vertexOf (F.obj x) := by
+  exact (SSet.const_comp (X := (Δ[0] : SSet.{u}))
+    (Y := nerve K) (Z := nerve J) (ComposableArrows.mk₀ x) (nerveMap F)).trans
+    (congrArg (SSet.const (X := (Δ[0] : SSet.{u})) (Y := nerve J))
+      (ComposableArrows.ext₀ rfl))
+
+private theorem nerveEdge_map {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ J) {x y : K} (f : x ⟶ y) :
+    nerveEdge f ≫ nerveMap F = nerveEdge (F.map f) := by
+  exact (SSet.yonedaEquiv_symm_comp (X := nerve K) (Y := nerve J)
+    (n := ⦋1⦌) (ComposableArrows.mk₁ f) (nerveMap F)).trans
+    (congrArg (SSet.yonedaEquiv (X := nerve J) (n := ⦋1⦌)).symm (nerveMap_app_mk₁ F f))
+
+private theorem vertexOf_injective {J : Type u} [SmallCategory J] :
+    Function.Injective (vertexOf (J := J)) := by
+  intro x y h
+  have hw : ComposableArrows.mk₀ x = ComposableArrows.mk₀ y :=
+    (SSet.yonedaEquiv_const (X := nerve J) (ComposableArrows.mk₀ x)).symm.trans
+      ((congrArg (SSet.yonedaEquiv (X := nerve J) (n := ⦋0⦌)) h).trans
+        (SSet.yonedaEquiv_const (X := nerve J) (ComposableArrows.mk₀ y)))
+  exact congrArg (fun v : ComposableArrows J 0 ↦ v.obj 0) hw
+
+private theorem nerveEdge_eq_arrow {J : Type u} [SmallCategory J] {A D A' D' : J}
+    {f : A ⟶ D} {g : A' ⟶ D'} (h : nerveEdge f = nerveEdge g) : Arrow.mk f = Arrow.mk g := by
+  have he : ComposableArrows.mk₁ f = ComposableArrows.mk₁ g :=
+    (SSet.yonedaEquiv (X := nerve J) (n := ⦋1⦌)).symm.injective h
+  exact ComposableArrows.arrowEquiv.symm.injective he
+
+private theorem nerveEdge_injective {J : Type u} [SmallCategory J] {A D : J} :
+    Function.Injective (fun f : A ⟶ D ↦ nerveEdge f) := by
+  intro f g h
+  exact (Arrow.mk_inj _ _).mp (nerveEdge_eq_arrow h)
+
+private theorem nerveEdge_src {J : Type u} [SmallCategory J] {A D : J} (f : A ⟶ D) :
+    stdSimplex.δ 1 ≫ nerveEdge f = vertexOf A := by
+  exact (Edge.δ_one_yonedaEquiv_symm (CategoryTheory.nerve.edgeMk f)).trans
+    (SSet.yonedaEquiv_symm_zero (X := nerve J) (ComposableArrows.mk₀ A))
+
+private theorem nerveEdge_tgt {J : Type u} [SmallCategory J] {A D : J} (f : A ⟶ D) :
+    stdSimplex.δ 0 ≫ nerveEdge f = vertexOf D := by
+  exact (Edge.δ_zero_yonedaEquiv_symm (CategoryTheory.nerve.edgeMk f)).trans
+    (SSet.yonedaEquiv_symm_zero (X := nerve J) (ComposableArrows.mk₀ D))
+
+private theorem comparison_evaluates {J : Type u} [SmallCategory J] {K : SSet.{u}}
+    (a : K ⟶ nerve (Sequence J))
+    (d : K ⟶ nerve (InputOver (sequenceProjection (J := J))))
+    (hd : d ≫ nerveMap (inputParam _) = a)
+    (z : K ⟶ pullback inputNerveMap.{u} ((a ≫ (sequenceNerveIso J).hom) ≫ (family (nerve J)).hom))
+    (hz₁ : z ≫ pullback.fst _ _ = d ≫ nerveMap (inputPick _))
+    (hz₂ : z ≫ pullback.snd _ _ = 𝟙 _) :
+    z ≫ simplexTranspose inputNerveMap.{u} (a ≫ (sequenceNerveIso J).hom) =
+      d ≫ nerveMap sequenceEvaluation := by
+  let F := sequenceProjection (J := J)
+  let l := a ≫ nerveMap F
+  let b : Over.mk l ⟶ Over.mk (nerveMap F) := Over.homMk a rfl
+  let c := b ≫ (sequenceComparison (J := J))
+  have comm : (d ≫ nerveMap (inputPick F)) ≫ inputNerveMap.{u} = 𝟙 K ≫ l := by
+    rw [Category.assoc, (inputNervePullback F).w, ← Category.assoc, hd, Category.id_comp]
+  let s := pullback.lift _ _ comm
+  have hs : z ≫ simplexTranspose inputNerveMap.{u} c.left = s ≫ transposeEquiv _ _ _ c := by
+    apply simplexTranspose_comp_eq c z s
+    · exact hz₁.trans (pullback.lift_fst _ _ comm).symm
+    · exact hz₂.trans (pullback.lift_snd _ _ comm).symm
+  change z ≫ simplexTranspose inputNerveMap.{u} c.left = _
+  rw [hs]
+  change s ≫ transposeEquiv _ _ _ (b ≫ sequenceComparison) = _
+  rw [transposeEquiv_precompose, sequenceComparison, Equiv.apply_symm_apply]
+  have hr : s ≫ ((Over.mk inputNerveMap.{u}) ◁ b).left = d ≫ (inputNerveIso F).hom := by
+    change s ≫ pullbackRestriction inputNerveMap.{u} a (nerveMap F) = _
+    apply pullback.hom_ext
+    · rw [Category.assoc, pullbackRestriction_fst, Category.assoc,
+        (inputNervePullback F).isoPullback_hom_fst]
+      exact pullback.lift_fst _ _ comm
+    · rw [Category.assoc, pullbackRestriction_snd, Category.assoc,
+        (inputNervePullback F).isoPullback_hom_snd]
+      exact (Category.assoc _ _ _).symm.trans
+        ((congrArg (· ≫ a) (pullback.lift_snd _ _ comm)).trans ((Category.id_comp _).trans hd.symm))
+  rw [← Category.assoc, ← Category.assoc, hr]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+
+private def SequenceVertex {J : Type u} [SmallCategory J] (A : Sequence J)
+    (x : (Δ[0] : SSet.{u}) ⟶ (family (nerve J)).left) : Prop :=
+  x ≫ (family (nerve J)).hom = vertexOf A.1 ∧
+    ∀ (i : Input A.1) (z : (Δ[0] : SSet.{u}) ⟶ pullback inputNerveMap.{u} (x ≫ (family (nerve J)).hom)),
+      z ≫ pullback.fst _ _ = vertexOf (J := ChosenInput.{u}) ⟨A.1, i⟩ →
+      z ≫ simplexTranspose inputNerveMap.{u} x = vertexOf (A.2 i)
+
+private def SequenceArrow {J : Type u} [SmallCategory J] {A D : Sequence J} (f : SequenceHom A D)
+    (e : (Δ[1] : SSet.{u}) ⟶ (family (nerve J)).left) : Prop :=
+  e ≫ (family (nerve J)).hom = nerveEdge f.1 ∧
+    SequenceVertex A (stdSimplex.δ 1 ≫ e) ∧ SequenceVertex D (stdSimplex.δ 0 ≫ e) ∧
+    ∀ (i : Input A.1) (j : Input D.1) (h : f.1.toFun (some i) = some j)
+      (z : (Δ[1] : SSet.{u}) ⟶ pullback inputNerveMap.{u} (e ≫ (family (nerve J)).hom)),
+      z ≫ pullback.snd _ _ = 𝟙 _ →
+      z ≫ pullback.fst _ _ =
+        nerveEdge (⟨f.1, h⟩ : @Quiver.Hom ChosenInput.{u} inferInstance ⟨A.1, i⟩ ⟨D.1, j⟩) →
+      z ≫ simplexTranspose inputNerveMap.{u} e = nerveEdge (f.2 i j h)
+
+private theorem comparison_vertex {J : Type u} [SmallCategory J] (A : Sequence J) :
+    SequenceVertex A (vertexOf A ≫ (sequenceNerveIso J).hom) := by
+  change SequenceVertex A (vertexOf A ≫ (sequenceComparison (J := J)).left)
+  constructor
+  · rw [Category.assoc, Over.w]
+    exact vertexOf_map (sequenceProjection (J := J)) A
+  · intro i z hz
+    let F := sequenceProjection (J := J)
+    let d := vertexOf (J := InputOver F) ⟨A, i⟩
+    have hd : d ≫ nerveMap (inputParam F) = vertexOf A := vertexOf_map (inputParam F) ⟨A, i⟩
+    have hz' : z ≫ pullback.fst _ _ = d ≫ nerveMap (inputPick F) :=
+      hz.trans (vertexOf_map (inputPick F) ⟨A, i⟩).symm
+    have ht : z ≫ pullback.snd _ _ = 𝟙 _ := stdSimplex.isTerminalObj₀.hom_ext _ _
+    exact (comparison_evaluates (vertexOf A) d hd z hz' ht).trans
+      (vertexOf_map (sequenceEvaluation (J := J)) ⟨A, i⟩)
+
+private theorem comparison_arrow {J : Type u} [SmallCategory J] {A D : Sequence J} (f : A ⟶ D) :
+    SequenceArrow f (nerveEdge f ≫ (sequenceNerveIso J).hom) := by
+  constructor
+  · change (nerveEdge f ≫ (sequenceComparison (J := J)).left) ≫ _ = _
+    rw [Category.assoc, Over.w]
+    exact nerveEdge_map (sequenceProjection (J := J)) f
+  · refine ⟨?_, ?_, ?_⟩
+    · rw [← Category.assoc, nerveEdge_src]
+      exact comparison_vertex A
+    · rw [← Category.assoc, nerveEdge_tgt]
+      exact comparison_vertex D
+    · intro i j h z ht hz
+      let w : @Quiver.Hom (InputOver (sequenceProjection (J := J))) inferInstance
+          ⟨A, i⟩ ⟨D, j⟩ := ⟨f, h⟩
+      let d := nerveEdge w
+      let F := sequenceProjection (J := J)
+      have hd : d ≫ nerveMap (inputParam F) = nerveEdge f := nerveEdge_map (inputParam F) w
+      have hz' : z ≫ pullback.fst _ _ = d ≫ nerveMap (inputPick F) :=
+        hz.trans (nerveEdge_map (inputPick F) w).symm
+      rw [comparison_evaluates (nerveEdge f) d hd z hz' ht]
+      exact nerveEdge_map (sequenceEvaluation (J := J)) w
+
+private theorem vertexOf_surjective {J : Type u} [SmallCategory J] :
+    Function.Surjective (vertexOf (J := J)) := by
+  intro x
+  refine ⟨(SSet.yonedaEquiv x).obj 0, SSet.yonedaEquiv.injective ?_⟩
+  exact (SSet.yonedaEquiv_const (X := nerve J) _).trans (ComposableArrows.ext₀ rfl)
+
+private theorem exists_nerveEdge_eq {J : Type u} [SmallCategory J]
+    (e : (Δ[1] : SSet.{u}) ⟶ nerve J) : ∃ (A D : J) (f : A ⟶ D), nerveEdge f = e := by
+  let a := ComposableArrows.arrowEquiv (SSet.yonedaEquiv e)
+  refine ⟨a.left, a.right, a.hom, SSet.yonedaEquiv.injective ?_⟩
+  change ComposableArrows.arrowEquiv.symm a = SSet.yonedaEquiv e
+  exact ComposableArrows.arrowEquiv.symm_apply_apply _
+
+private theorem sequenceVertex_unique {J : Type u} [SmallCategory J]
+    {A D : Sequence J} {x : (Δ[0] : SSet.{u}) ⟶ (family (nerve J)).left}
+    (hA : SequenceVertex A x) (hD : SequenceVertex D x) : A = D := by
+  obtain ⟨M, a⟩ := A
+  obtain ⟨N, b⟩ := D
+  have h : M = N := vertexOf_injective (hA.1.symm.trans hD.1)
+  subst N
+  congr
+  funext i
+  have comm : vertexOf (J := ChosenInput.{u}) ⟨M, i⟩ ≫ inputNerveMap =
+      𝟙 _ ≫ (x ≫ (family (nerve J)).hom) := by
+    rw [Category.id_comp, hA.1]
+    exact vertexOf_map ChosenInput.projection ⟨M, i⟩
+  let z := pullback.lift _ _ comm
+  exact vertexOf_injective ((hA.2 i z (pullback.lift_fst _ _ comm)).symm.trans
+    (hD.2 i z (pullback.lift_fst _ _ comm)))
+
+private theorem sequenceArrow_unique {J : Type u} [SmallCategory J]
+    {A D : Sequence J} {f g : SequenceHom A D}
+    {e : (Δ[1] : SSet.{u}) ⟶ (family (nerve J)).left}
+    (hf : SequenceArrow f e) (hg : SequenceArrow g e) : f = g := by
+  apply sequenceHom_ext (nerveEdge_injective (hf.1.symm.trans hg.1))
+  intro i j hi hj
+  let w : @Quiver.Hom ChosenInput.{u} inferInstance ⟨A.1, i⟩ ⟨D.1, j⟩ := ⟨f.1, hi⟩
+  have hw : nerveEdge w =
+      nerveEdge (⟨g.1, hj⟩ : @Quiver.Hom ChosenInput.{u} inferInstance ⟨A.1, i⟩ ⟨D.1, j⟩) := by
+    congr 1
+    exact Subtype.ext (nerveEdge_injective (hf.1.symm.trans hg.1))
+  have comm : nerveEdge w ≫ inputNerveMap = 𝟙 _ ≫ (e ≫ (family (nerve J)).hom) := by
+    rw [Category.id_comp, hf.1]
+    exact nerveEdge_map ChosenInput.projection w
+  let z := pullback.lift _ _ comm
+  have hz := pullback.lift_fst _ _ comm
+  have ht := pullback.lift_snd _ _ comm
+  exact nerveEdge_injective ((hf.2.2.2 i j hi z ht hz).symm.trans
+    (hg.2.2.2 i j hj z ht (hz.trans hw)))
+
+private theorem sequenceComparison_vertex_eq {J : Type u} [SmallCategory J]
+    {A : Sequence J} {x : (Δ[0] : SSet.{u}) ⟶ (family (nerve J)).left}
+    (h : SequenceVertex A x) : x = vertexOf A ≫ (sequenceNerveIso J).hom := by
+  obtain ⟨B, hB⟩ := vertexOf_surjective (x ≫ (sequenceNerveIso J).inv)
+  have hx : vertexOf B ≫ (sequenceNerveIso J).hom = x := by
+    rw [hB, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hab : A = B := sequenceVertex_unique h (hx ▸ comparison_vertex B)
+  rw [hab, hx]
+
+private theorem sequenceComparison_arrow_eq {J : Type u} [SmallCategory J]
+    {A D : Sequence J} {f : SequenceHom A D} {e : (Δ[1] : SSet.{u}) ⟶ (family (nerve J)).left}
+    (h : SequenceArrow f e) : e = nerveEdge (show A ⟶ D from f) ≫ (sequenceNerveIso J).hom := by
+  obtain ⟨B, E, g, hg⟩ := exists_nerveEdge_eq (e ≫ (sequenceNerveIso J).inv)
+  have he : nerveEdge g ≫ (sequenceNerveIso J).hom = e := by
+    rw [hg, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have h' : SequenceArrow g e := he ▸ comparison_arrow g
+  have hA := sequenceVertex_unique h.2.1 h'.2.1
+  have hD := sequenceVertex_unique h.2.2.1 h'.2.2.1
+  subst B
+  subst E
+  have hfg := sequenceArrow_unique h h'
+  subst f
+  exact he.symm
+
+private noncomputable def flatten : (family FinitePointed.nerve.{u}).left ⟶
+    FinitePointed.nerve.{u} :=
+  (sequenceNerveIso FinitePointed.{u}).inv ≫ nerveMap flattenFunctor
+
+private theorem flatten_vertex (A : Sequence FinitePointed.{u})
+    (x : (Δ[0] : SSet.{u}) ⟶ (family FinitePointed.nerve.{u}).left)
+    (h : SequenceVertex A x) : x ≫ flatten = vertexOf (total A) := by
+  rw [sequenceComparison_vertex_eq h, flatten, Category.assoc, Iso.hom_inv_id_assoc, vertexOf_map]
+  rfl
+
+private theorem flatten_arrow {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D)
+    (e : (Δ[1] : SSet.{u}) ⟶ (family FinitePointed.nerve.{u}).left)
+    (h : SequenceArrow f e) : e ≫ flatten = nerveEdge (flattenMap f) := by
+  rw [sequenceComparison_arrow_eq h, flatten, Category.assoc, Iso.hom_inv_id_assoc, nerveEdge_map]
+  rfl
+
 end HABook
