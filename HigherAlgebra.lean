@@ -823,6 +823,8 @@ import HigherAlgebra.SimplicialCategory.ThickeningPaths
 import HigherAlgebra.SimplicialSet.ConePoint
 import HigherAlgebra.SimplicialSet.CotransitiveRelations
 import HigherAlgebra.SimplicialSet.Cube
+import HigherAlgebra.SimplicialSet.CubeSubsets
+import HigherAlgebra.SimplicialSet.CubeUnion
 import HigherAlgebra.SimplicialSet.DisjointUnion
 import HigherAlgebra.SimplicialSet.FullSubcomplexEquivalence
 import HigherAlgebra.SimplicialSet.FullSubcomplexHomotopy
