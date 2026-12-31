@@ -5,6 +5,7 @@ import HigherToposTheory.Chapter1.TypesPushouts
 import HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateSuccessor
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionFiltration
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
+import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexUnions
 
 open CategoryTheory Limits Opposite
 open HigherToposTheory (simplicialOvercategoryHomEquiv simplicialOvercategoryProjection
@@ -400,6 +401,181 @@ private theorem sliceJoin_degenerateBoundary {C : SSet.{u}} [C.Quasicategory]
     SSet.categoricalAnodyneExtensions (outsideDegenerateBoundary P s).ι := by
   refine ⟨inferInstance, categoricalEquivalences_degenerateLinkJoinedBoundary_ι _ ?_⟩
   rwa [Equiv.apply_symm_apply]
+
+/-- The surjective reindexings of the fixed simplex form the indices of the
+printed filtration. -/
+private def SliceDegeneracy {C : SSet.{u}} {P : ObjectProperty C.HomotopyCategory}
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C) (s : OutsideSimplex P) : Prop :=
+  ∃ f : ⦋s.1⦌ ⟶ ⦋n⦌, Epi f ∧ SSet.stdSimplex.map f ≫ σ = SSet.yonedaEquiv.symm s.2.val
+
+private abbrev sliceStage {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C) (U : Set (OutsideSimplex P)) : C.Subcomplex :=
+  cutSubcomplex (fullSubcategory C P).ι ((SSet.boundary n).ι ≫ σ) ⊔ suffixStage P U
+
+private theorem range_comp_le_range {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
+    SSet.Subcomplex.range (f ≫ g) ≤ SSet.Subcomplex.range g := by
+  rw [SSet.Subcomplex.range_comp]
+  exact SSet.Subcomplex.image_le_range _ _
+
+private theorem range_linkEvaluation_restrict {A B C D : SSet.{u}}
+    (j : A ⟶ C) (σ : B ⟶ C) (k : D ⟶ B) :
+    SSet.Subcomplex.range
+        (simplicialJoinBifunctor.map (𝟙 (relativeLink j σ) ×ₘ k) ≫ linkEvaluation j σ) ≤
+      SSet.Subcomplex.range (linkEvaluation j (k ≫ σ)) := by
+  rw [linkEvaluation_restrict]
+  exact range_comp_le_range _ _
+
+/-- A shape strictly smaller than the new index either factors through the
+base boundary or gives an earlier degeneracy index. -/
+private theorem range_linkOf_lower_face {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {U : Set (OutsideSimplex P)} {d : ℕ}
+    (hU : ∀ t : OutsideSimplex P, SliceDegeneracy σ t → t.1 < d → t ∈ U)
+    {m : ℕ} (hm : m < d) (f : ⦋m⦌ ⟶ ⦋n⦌) :
+    SSet.Subcomplex.range (linkEvaluation (fullSubcategory C P).ι
+      (SSet.stdSimplex.map f ≫ σ)) ≤ sliceStage P σ U := by
+  by_cases h : Epi f
+  · let ρ := SSet.stdSimplex.map f ≫ σ
+    let y := SSet.yonedaEquiv ρ
+    have hy : ¬ P (vertexAt y 0) := by
+      let q : ⦋0⦌ ⟶ ⦋m⦌ := SimplexCategory.const ⦋0⦌ ⦋m⦌ 0
+      let v : (Δ[m] : SSet.{u}) _⦋0⦌ := SSet.stdSimplex.objEquiv.symm q
+      have hv := hout ((SSet.stdSimplex.map f).app _ v)
+      rw [mem_fullSubcategory_obj_zero] at hv
+      change ¬ P (SSet.HomotopyCategory.mk (ρ.app (op ⦋0⦌) v)) at hv
+      change ¬ P (SSet.HomotopyCategory.mk (C.map q.op y))
+      have he : ρ.app (op ⦋0⦌) v = C.map q.op y := by
+        calc
+          _ = (SSet.yonedaEquiv.symm y).app (op ⦋0⦌) v := by
+            rw [Equiv.symm_apply_apply]
+          _ = _ := SSet.yonedaEquiv_symm_app_objEquiv_symm y q
+      rwa [← he]
+    let t : OutsideSimplex P := ⟨m, ⟨y, hy⟩⟩
+    have ht : SSet.yonedaEquiv.symm t.2.val = ρ := Equiv.symm_apply_apply _ _
+    have htU : t ∈ U := hU t ⟨f, h, ht.symm⟩ hm
+    exact (show SSet.Subcomplex.range (linkEvaluation (fullSubcategory C P).ι ρ) ≤
+        SSet.Subcomplex.range (outsideCellEvaluation P t) by rw [outsideCellEvaluation, ht]).trans
+      ((range_outsideCellEvaluation_le P ⟨t, htU⟩).trans le_sup_right)
+  · obtain ⟨q, hq⟩ := exists_stdSimplex_boundary_lift_of_not_surjective f
+      (fun hs ↦ h (SimplexCategory.epi_iff_surjective.2 hs))
+    rw [← hq, Category.assoc]
+    exact (range_linkEvaluation_le_cutSubcomplex _ _).trans
+      ((cutSubcomplex_le_of_factor _ _ _).trans le_sup_left)
+
+private theorem range_join_right_mono {L R S : SSet.{u}} (f : R ⟶ S) [Mono f] :
+    SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 L ×ₘ (SSet.Subcomplex.range f).ι)) =
+    SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 L ×ₘ f)) := by
+  let e := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso (Iso.prod (Iso.refl L) (asIso (SSet.Subcomplex.toRange f)))
+  have he : e.hom ≫ LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 L ×ₘ (SSet.Subcomplex.range f).ι) =
+      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 L ×ₘ f) := by
+    change LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 L ×ₘ SSet.Subcomplex.toRange f) ≫ _ = _
+    rw [← Functor.map_comp, prod_comp, Category.id_comp, SSet.Subcomplex.toRange_ι]
+  rw [← he, SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top e.hom,
+    SSet.Subcomplex.image_top]
+
+private theorem range_join_left_mono {L R S : SSet.{u}} (f : R ⟶ S) [Mono f] :
+    SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map ((SSet.Subcomplex.range f).ι ×ₘ 𝟙 L)) =
+    SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (f ×ₘ 𝟙 L)) := by
+  let e := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso (Iso.prod (asIso (SSet.Subcomplex.toRange f)) (Iso.refl L))
+  have he : e.hom ≫ LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map ((SSet.Subcomplex.range f).ι ×ₘ 𝟙 L) =
+      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (f ×ₘ 𝟙 L) := by
+    change LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (SSet.Subcomplex.toRange f ×ₘ 𝟙 L) ≫ _ = _
+    rw [← Functor.map_comp, prod_comp, Category.id_comp, SSet.Subcomplex.toRange_ι]
+  rw [← he, SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top e.hom,
+    SSet.Subcomplex.image_top]
+
+/-- At a positive-dimensional index, the ordinary right boundary has exactly
+the proper cofaces. Each of these is covered by the preceding HA stage. -/
+private theorem range_ordinarySliceBoundary_le {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n d : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {U : Set (OutsideSimplex P)}
+    (hU : ∀ t : OutsideSimplex P, SliceDegeneracy σ t → t.1 < d + 1 → t ∈ U)
+    (f : ⦋d + 1⦌ ⟶ ⦋n⦌) :
+    let ρ := SSet.stdSimplex.map f ≫ σ
+    let i := (fullSubcategory C P).ι
+    SSet.Subcomplex.range (simplicialJoinBifunctor.map
+      (𝟙 (relativeLink i ρ) ×ₘ (SSet.boundary (d + 1)).ι) ≫ linkEvaluation i ρ) ≤
+      sliceStage P σ U := by
+  let ρ := SSet.stdSimplex.map f ≫ σ
+  let i := (fullSubcategory C P).ι
+  let L := relativeLink i ρ
+  let E : LeanFormalizations.Quasicategories.simplicialJoin (relativeLink i ρ) _ ⟶ C :=
+    linkEvaluation i ρ
+  change SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+    (𝟙 L ×ₘ (SSet.boundary (d + 1)).ι) ≫ E) ≤ _
+  have hB := SSet.boundary_eq_iSup.{u} (d + 1)
+  simp_rw [← SSet.stdSimplex.range_δ] at hB
+  rw [SSet.Subcomplex.range_comp, hB]
+  have hu := LeanFormalizations.Quasicategories.simplicialJoin_range_iSup_right L
+    (fun k : Fin (d + 2) ↦ SSet.Subcomplex.range (SSet.stdSimplex.δ.{u} k))
+  rw [hu, SSet.Subcomplex.image_iSup]
+  apply iSup_le
+  intro k
+  rw [range_join_right_mono, ← SSet.Subcomplex.range_comp]
+  trans SSet.Subcomplex.range (linkEvaluation i (SSet.stdSimplex.δ k ≫ ρ))
+  · exact range_linkEvaluation_restrict i ρ _
+  · change SSet.Subcomplex.range (linkEvaluation i
+      (SSet.stdSimplex.map (SimplexCategory.δ k) ≫ SSet.stdSimplex.map f ≫ σ)) ≤ _
+    rw [← Category.assoc, ← Functor.map_comp]
+    exact range_linkOf_lower_face P σ hout hU (Nat.lt_succ_self d) _
+
+/-- The proper quotient of a surjective reindexing again belongs to the
+printed family, with strictly smaller dimension. -/
+private theorem range_quotientSliceBoundary_le {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n d : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {U : Set (OutsideSimplex P)}
+    (hU : ∀ t : OutsideSimplex P, SliceDegeneracy σ t → t.1 < d → t ∈ U)
+    (f : ⦋d⦌ ⟶ ⦋n⦌)
+    (hdeg : SSet.yonedaEquiv (SSet.stdSimplex.map f ≫ σ) ∈ C.degenerate d) :
+    let ρ := SSet.stdSimplex.map f ≫ σ
+    let i := (fullSubcategory C P).ι
+    SSet.Subcomplex.range (simplicialJoinBifunctor.map
+      ((degenerateLink i ρ).ι ×ₘ 𝟙 (Δ[d] : SSet.{u})) ≫ linkEvaluation i ρ) ≤
+      sliceStage P σ U := by
+  let ρ := SSet.stdSimplex.map f ≫ σ
+  let i := (fullSubcategory C P).ι
+  let E : LeanFormalizations.Quasicategories.simplicialJoin (relativeLink i ρ) _ ⟶ C :=
+    linkEvaluation i ρ
+  let : Nonempty (DegeneracyFactorization ρ) := DegeneracyFactorization.nonempty_iff.2 hdeg
+  change SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
+    ((degenerateLink i ρ).ι ×ₘ 𝟙 (Δ[d] : SSet.{u})) ≫ E) ≤ _
+  rw [SSet.Subcomplex.range_comp, degenerateLink]
+  have hu := LeanFormalizations.Quasicategories.simplicialJoin_range_iSup_left
+    (Δ[d] : SSet.{u}) (fun a : DegeneracyFactorization ρ ↦
+      SSet.Subcomplex.range (degenerationLinkMap i a))
+  rw [hu, SSet.Subcomplex.image_iSup]
+  apply iSup_le
+  intro a
+  rw [range_join_left_mono, ← SSet.Subcomplex.range_comp]
+  have he := degenerationLinkMap_eval i a (𝟙 _)
+  rw [Category.id_comp] at he
+  change SSet.Subcomplex.range (simplicialJoinBifunctor.map
+    (degenerationLinkMap i a ×ₘ 𝟙 (Δ[d] : SSet.{u})) ≫ linkEvaluation i ρ) ≤ _
+  rw [he, ← Category.assoc]
+  trans SSet.Subcomplex.range (linkEvaluation i a.simplex)
+  · exact range_comp_le_range _ _
+  · let := isSplitEpi_of_epi a.quotient
+    let g := CategoryTheory.section_ a.quotient ≫ f
+    have hg : SSet.stdSimplex.map g ≫ σ = a.simplex := by
+      change SSet.stdSimplex.map (CategoryTheory.section_ a.quotient ≫ f) ≫ σ = _
+      rw [Functor.map_comp, Category.assoc]
+      change SSet.stdSimplex.map (CategoryTheory.section_ a.quotient) ≫ ρ = _
+      calc
+        _ = SSet.stdSimplex.map (CategoryTheory.section_ a.quotient) ≫
+            SSet.stdSimplex.map a.quotient ≫ a.simplex :=
+          congrArg (SSet.stdSimplex.map (CategoryTheory.section_ a.quotient) ≫ ·) a.factor.symm
+        _ = _ := by
+          rw [← Category.assoc, ← Functor.map_comp, IsSplitEpi.id,
+            CategoryTheory.Functor.map_id SSet.stdSimplex, Category.id_comp]
+    rw [← hg]
+    exact range_linkOf_lower_face P σ hout hU a.proper g
+
 
 end
 
