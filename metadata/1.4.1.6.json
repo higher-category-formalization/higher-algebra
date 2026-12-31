@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.1.6",
+  "state": "reviewed",
+  "spec": "HASpec.cohomologyTheory",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/306#issuecomment-8190637353",
+    "sha256": "6e3a447cc97c9866ce43ffe60c7a2b83be796d19ea25aa360045916fe5a22924"
+  }
+}
