@@ -3,6 +3,8 @@ module
 public import HASpec.Ch02.S02.S04.I006
 import HABook.Ch02.S02.S04.I005
 import HigherAlgebra.Operad.TensorFunctor
+import HigherAlgebra.Operad.SmashPattern
+import HigherAlgebra.ColoredOperad.SingleColor
 import all HigherAlgebra.Operad.SymmetricMonoidal
 
 /-!
@@ -13,9 +15,10 @@ The tensor is induced by the two inert projections and the active fold in the
 symmetric monoidal envelope.
 -/
 
-open CategoryTheory HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory Limits MonoidalCategory SSet
+open CategoryTheory HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
 open HigherAlgebra.FinitePointed (ρ)
+open HigherAlgebra.Operad.SmashPattern (Decomposition)
 open HigherToposTheory (AreHomotopic IsCocartesianFibration)
 open scoped Simplicial
 
@@ -104,6 +107,61 @@ private theorem exists_unique_binaryTensor {Y A : SSet.{u}} [Y.Quasicategory]
         (((binaryFiberIso e).inv ≫ (binaryFiberIso e).hom ≫ G' ≫ e.inv) ≫ e.hom) :=
       (h.comp_left (binaryFiberIso e).inv).comp_right e.hom
     rwa [cancel, cancel] at h'
+
+
+/-- The ordered block projections used in the operadic colimit statements.
+The indexing equivalence is the same one used in their base functor. -/
+private abbrev orderedBlockProjection {n : ℕ} (M : Fin n → FinitePointed.{u}) (i : Fin n) :
+    FinitePointed.obj (∑ j : Fin n, (M j).arity) ⟶ M i :=
+  ⟨fun x ↦ match x with
+    | none => none
+    | some ⟨k⟩ =>
+      let b := finSigmaFinEquiv.symm k
+      if h : b.1 = i then some ⟨h ▸ b.2⟩ else none, rfl⟩
+
+private theorem orderedBlockDecomposition {n : ℕ} (M : Fin n → FinitePointed.{u}) :
+    Decomposition (fun i : ULift.{u} (Fin n) ↦ orderedBlockProjection M i.down) := by
+  let α := ColoredOperad.finBlocks (fun i ↦ (M i).arity)
+  let β : (Σ i : Fin n, Fin (M i).arity) ≃ Fin (∑ i, (M i).arity) := finSigmaFinEquiv
+  have hα (i : ULift.{u} (Fin n)) (j : ULift.{u} (Fin (M i.down).arity)) :
+      (orderedBlockProjection M i.down).toFun (some (α ⟨i, j⟩)) = some j := by
+    obtain ⟨i⟩ := i
+    obtain ⟨j⟩ := j
+    change (if h : (β.symm (β ⟨i, j⟩)).1 = i then
+      some (ULift.up (h ▸ (β.symm (β ⟨i, j⟩)).2)) else none) =
+        (some (ULift.up j) : Option (ULift.{u} (Fin (M i).arity)))
+    rw [Equiv.symm_apply_apply]
+    simp
+  refine ⟨fun i j ↦ ⟨some (α ⟨i, j⟩), hα i j, ?_⟩, α, fun k ↦ hα k.1 k.2⟩
+  rintro (_ | k) hk
+  · exact (Option.some_ne_none j hk.symm).elim
+  · rcases hσ : α.symm k with ⟨i', j'⟩
+    have hk' : k = α ⟨i', j'⟩ := (α.apply_symm_apply k).symm.trans (congrArg α hσ)
+    subst k
+    obtain ⟨i⟩ := i
+    obtain ⟨i'⟩ := i'
+    obtain ⟨j'⟩ := j'
+    change (if h : (β.symm (β ⟨i', j'⟩)).1 = i then
+      some (ULift.up (h ▸ (β.symm (β ⟨i', j'⟩)).2)) else none) = some j at hk
+    rw [Equiv.symm_apply_apply] at hk
+    split_ifs at hk with h
+    change i' = i at h
+    subst i'
+    obtain rfl := Option.some.inj hk
+    rfl
+
+/-- At each tuple of vertices, the specified ordered block projections lift to inert legs
+with those exact target vertices. -/
+private theorem exists_orderedBlockLifts {X : SSet.{u}} [X.Quasicategory]
+    {p : X ⟶ FinitePointed.nerve.{u}} (hp : IsInfinityOperad p)
+    {n : ℕ} (M : Fin n → FinitePointed.{u}) (z : Fin n → X _⦋0⦌)
+    (hz : ∀ i, p.app (op ⦋0⦌) (z i) = ComposableArrows.mk₀ (M i)) :
+    ∃ (x : X _⦋0⦌) (e : ∀ i, Edge x (z i)),
+      p.app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj (∑ i, (M i).arity)) ∧
+        ∀ i, IsCocartesianLift p (e i) (orderedBlockProjection M i) := by
+  obtain ⟨x, e, hx, he⟩ :=
+    (orderedBlockDecomposition M).lift hp (fun i ↦ z i.down) (fun i ↦ hz i.down)
+  exact ⟨x, fun i ↦ e ⟨i⟩, hx, fun i ↦ he ⟨i⟩⟩
 
 end
 
