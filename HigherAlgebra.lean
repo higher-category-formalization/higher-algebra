@@ -37,6 +37,7 @@ import HigherAlgebra.AdjointableDiagrams.MarkedUnstraightening
 import HigherAlgebra.AdjointableDiagrams.PresentableDiagrams
 import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherAlgebra.Adjunction.FiberUniversalArrow
+import HigherAlgebra.Adjunction.FreeDiagramLifts
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
 import HigherAlgebra.Adjunction.RelativeUnit
 import HigherAlgebra.Adjunction.UniversalArrowCancellation
@@ -187,6 +188,7 @@ import HigherAlgebra.DGCategory.TensorProduct
 import HigherAlgebra.DGCategory.UnderlyingSimplicialCategory
 import HigherAlgebra.DGCategory.UniverseLift
 import HigherAlgebra.Differentiation.Defs
+import HigherAlgebra.Differentiation.UnaryComparison
 import HigherAlgebra.DoldKan.AlexanderWhitney.Basic
 import HigherAlgebra.DoldKan.AlexanderWhitney.Bifunctor
 import HigherAlgebra.DoldKan.AlexanderWhitney.BifunctorAssociativity
@@ -605,6 +607,7 @@ import HigherAlgebra.ModelCategory.ReplacementNerves
 import HigherAlgebra.ModelCategory.SliceBaseChange
 import HigherAlgebra.Module.FixedAlgebraFibration
 import HigherAlgebra.Module.ForgetfulFibration
+import HigherAlgebra.Module.LeftCoherent
 import HigherAlgebra.Module.LeftModuleDecomposition
 import HigherAlgebra.Module.LeftModuleFactorization
 import HigherAlgebra.Module.LeftModuleObjects
@@ -738,6 +741,7 @@ import HigherAlgebra.Operad.InertLimit
 import HigherAlgebra.Operad.InertLimitInterchange
 import HigherAlgebra.Operad.InfinityOperad
 import HigherAlgebra.Operad.InitialObjects
+import HigherAlgebra.Operad.KanFibers
 import HigherAlgebra.Operad.MarkedElements
 import HigherAlgebra.Operad.MonoidObjects
 import HigherAlgebra.Operad.MonoidalColocalization
@@ -1030,6 +1034,8 @@ import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.HomotopyPullbackFibers
 import HigherAlgebra.Quasicategory.InitialObjectUndercategory
+import HigherAlgebra.Quasicategory.KanBasePullback
+import HigherAlgebra.Quasicategory.KanFiberRestriction
 import HigherAlgebra.Quasicategory.LocalizationHorns
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.MappingSpaceOver
@@ -1046,6 +1052,7 @@ import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverFiberwiseDiagrams
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
 import HigherAlgebra.Quasicategory.MapsOverPostcomposition
+import HigherAlgebra.Quasicategory.MapsOverPrecompositionFibers
 import HigherAlgebra.Quasicategory.MapsOverRestrictionFibers
 import HigherAlgebra.Quasicategory.MapsOverRestrictionTests
 import HigherAlgebra.Quasicategory.MapsOverSubcategory
@@ -1063,6 +1070,7 @@ import HigherAlgebra.Quasicategory.NervePullbackEdges
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
 import HigherAlgebra.Quasicategory.OverMappingRestriction
+import HigherAlgebra.Quasicategory.OvercategoryBaseChange
 import HigherAlgebra.Quasicategory.OvercategoryEvaluation
 import HigherAlgebra.Quasicategory.PointConeLimits
 import HigherAlgebra.Quasicategory.PointwiseRelativeLimits
@@ -1198,6 +1206,7 @@ import HigherAlgebra.SimplicialSet.StandardSimplexVertices
 import HigherAlgebra.SimplicialSet.SubsetCube
 import HigherAlgebra.SimplicialSet.Translation
 import HigherAlgebra.SimplicialSet.TranslationColimit
+import HigherAlgebra.SimplicialSet.VertexFiberComparison
 import HigherAlgebra.Spectra.ArrowTargetSpectra
 import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Spectra.DoubleLoopSymmetry
