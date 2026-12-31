@@ -1,9 +1,12 @@
 {
   "ref": "1.4.4.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.presentableStableCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
     "sha256": "c2953d3b0adf4755b3c85936eacb680bca0cd23d0f96b081859ec7eaae20e61d"
-  }
+  },
+  "proof": "HABook.presentableStableCriterion",
+  "implementation": "HigherAlgebra.Stable.IsStable.isKappaCompactlyGenerated_iff_exists_detecting_model",
+  "mode": "derived"
 }
