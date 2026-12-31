@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.4.6",
+  "state": "reviewed",
+  "spec": "HASpec.innerHornPreimageEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
+    "sha256": "582976771aca12560bf5c2d8c3c572c9b17b4845e1ca1f93e33cff75ecdd3577"
+  }
+}

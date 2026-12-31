@@ -1,9 +1,16 @@
 {
   "ref": "6.1.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.nExcisiveFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
     "sha256": "599692347307bb352cc3ba4a1a13337ec7938ad67314e4d7e29bd866aca6517e"
+  },
+  "proof": "HABook.nExcisiveFunctors",
+  "implementation": "HigherAlgebra.Excision.isNExcisive_one_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "70f5419015d6639f01807fd1683d6501394e6fef4ac10aab9f4e559db846b67e"
   }
 }

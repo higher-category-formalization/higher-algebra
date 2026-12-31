@@ -1,0 +1,9 @@
+{
+  "ref": "4.5.1.5",
+  "state": "reviewed",
+  "spec": "HASpec.commModulesFiberEquivAInfLeftModules",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
+    "sha256": "cf8694e9982e112eb413c4afdd465ce24b68ffcb352681440d1296d46d91df76"
+  }
+}

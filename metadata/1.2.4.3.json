@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanChainComplexes",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5211#issuecomment-8157988142",
     "sha256": "e43592e944ca95d38b1647e031f13c6920c99b147718d6d35ade88bb8236a719"
+  },
+  "proof": "HABook.doldKanChainComplexes",
+  "implementation": "HigherAlgebra.FilteredObjects.exists_iso_of_isLayerComparison",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5448#issuecomment-8227870805",
+    "sha256": "75e77b7228d8f5667920b1831c7520e83683cf654f71d85906c6a30117ef7118"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.4.13",
+  "state": "reviewed",
+  "spec": "HASpec.accessibleTStructureEquivalences",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/301#issuecomment-8190278529",
+    "sha256": "2d832a9584574fb580a62ddfe012c0d79881a79a5ae25c4d21e8f24ccdbcd1d3"
+  }
+}

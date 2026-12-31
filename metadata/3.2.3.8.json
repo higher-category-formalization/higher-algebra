@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.3.8",
+  "state": "reviewed",
+  "spec": "HASpec.weaklyContractibleColimitsOfE0Algebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
+    "sha256": "b9e93d277f0ad08b80be77275a6040b657091f3ca0cf2f314d8a225025be6d55"
+  }
+}

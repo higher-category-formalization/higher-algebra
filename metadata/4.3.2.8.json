@@ -1,0 +1,9 @@
+{
+  "ref": "4.3.2.8",
+  "state": "reviewed",
+  "spec": "HASpec.bimodulesOverTrivialRightAlgebra",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
+    "sha256": "6d7989896a67802eccf04a88da03dbb7797cf3f50712bfa7c56410bf0df28a64"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.4.3",
+  "state": "reviewed",
+  "spec": "HASpec.wreathProductWeakEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
+    "sha256": "b8805d5badeaa6e32bbc55c29a13dec5e6eb047b59636da5d0f235756fbcc4dc"
+  }
+}

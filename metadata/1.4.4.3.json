@@ -1,9 +1,16 @@
 {
   "ref": "1.4.4.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.triangulatedCompactGeneration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5872#issuecomment-8224352307",
     "sha256": "8b0cd21e221cf2479eb854b41629869543456672c9425d28c2b7841a74fe1633"
+  },
+  "proof": "HABook.triangulatedCompactGeneration",
+  "implementation": "HigherAlgebra.Stable.IsStable.isCompactlyGeneratedQuasicategory_iff_homotopyCategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5948#issuecomment-8242039251",
+    "sha256": "651f522876322adc3d59fe9502ab61f0c942efe14f841b6615005c414a03f0ce"
   }
 }

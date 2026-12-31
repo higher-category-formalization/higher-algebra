@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.2.5",
+  "state": "reviewed",
+  "spec": "HASpec.operadIffGeneralizedContractibleZero",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
+    "sha256": "b0bde95a7b9bbdbad0f0572f7337f4fafd4f686538eb6e331e300f9d86833b7d"
+  }
+}

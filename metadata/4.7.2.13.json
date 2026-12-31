@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.2.13",
+  "state": "reviewed",
+  "spec": "HASpec.splitAugmentedStableUnderRetracts",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/332#issuecomment-8192188311",
+    "sha256": "827771dd933c3357d695ac9d4fd7629314eeecfd87a83bbc7432001021b48165"
+  }
+}
