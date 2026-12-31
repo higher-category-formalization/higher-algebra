@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.2.9",
+  "state": "reviewed",
+  "spec": "HASpec.relativeLimitsInFunctorCategories",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6007#issuecomment-8241101319",
+    "sha256": "bdf5849aa0e0df36356cb2372791398becc622435381a97e538e15989504e9ef"
+  }
+}

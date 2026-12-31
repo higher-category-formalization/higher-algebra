@@ -1,0 +1,16 @@
+{
+  "ref": "5.2.1.10",
+  "state": "verified",
+  "spec": "HASpec.twistedArrowsRepresentable",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5694#issuecomment-8191821207",
+    "sha256": "f1e320d26152331b65758b1def467ee55d8996139d7186dcffa40aeeafc56396"
+  },
+  "proof": "HABook.twistedArrowsRepresentable",
+  "implementation": "HigherAlgebra.Quasicategories.twistedArrowRepresentability",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5966#issuecomment-8239950654",
+    "sha256": "3bd7aa6c2d4a207238dd35916dcdce7346773c57e70112a4365b0e624897ae23"
+  }
+}

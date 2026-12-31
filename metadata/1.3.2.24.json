@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.24",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanFullyFaithful",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5182#issuecomment-8152185174",
     "sha256": "ea730a1a3d9a3012124ae3edb9112e60f9288263033a684576b9a569917a9c72"
+  },
+  "proof": "HABook.doldKanFullyFaithful",
+  "implementation": "HigherAlgebra.DoldKan.isFullyFaithful_simplicialNerve_enrichedFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5430#issuecomment-8226238053",
+    "sha256": "9775b880262bd4b1e075705d34d17f48dcc872d3935f09df5b5fa8891a6fda66"
   }
 }
