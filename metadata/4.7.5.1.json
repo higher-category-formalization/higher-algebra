@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.5.1",
+  "state": "reviewed",
+  "spec": "HASpec.limitDiagramMonadic",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8242318382",
+    "sha256": "c68ea23b5092efcc3f5c93ea0993a87e19b89ae87ad180d442663825d419c7da"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.5.3",
+  "state": "reviewed",
+  "spec": "HASpec.augmentedCosimplicialDescent",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8194156661",
+    "sha256": "55f611f2204e0bf74010c5790621e36b00b96b9fde51481c73d0885a70129bb6"
+  }
+}
