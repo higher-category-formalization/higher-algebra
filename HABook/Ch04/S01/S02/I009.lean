@@ -13,6 +13,9 @@ namespace HABook
 
 open Ch04S08S04I010Helpers (cutMapFun cutMapFun_eq_some)
 
+private abbrev cutTargetCategory {C D : Type u} (c : SmallCategory C) (d : SmallCategory D)
+    (_ : @CategoryTheory.Functor C c D d → Prop) : SmallCategory D := d
+
 private abbrev IsConvexCut {n : ℕ} (r : Fin (n + 1) → Fin (n + 1) → Prop) : Prop :=
   Equivalence r ∧
     (∀ a b c, a ≤ b → b ≤ c → r a c → r a b) ∧
@@ -109,5 +112,92 @@ private theorem boundaryCut_pullback {n m : ℕ} (α : ⦋n⦌ ⟶ ⦋m⦌)
     change (¬ ((α.toOrderHom j.down.castSucc).val ≤ i.down.val ↔
       (α.toOrderHom j.down.succ).val ≤ i.down.val)) ↔ _
     omega
+
+open Ch04S08S04I001Helpers (AssocOperators)
+open Ch04S08S04I010Helpers (DeltaOp)
+
+/-- Higher Algebra, Construction 4.1.2.9, pp. 462–463. -/
+public theorem cutFunctor : HASpec.cutFunctor.{u} := by
+  unfold HASpec.cutFunctor
+  intro AssocObj mkObj AssocHom compRel idCompRel compIdRel assocRel deltaOp obj IsCut cutRel
+    isCutFunctor
+  have hboundary (n : ℕ) (x : Option (ULift.{u} (Fin n))) :
+      cutRel n x = boundaryCut n x := by
+    cases x <;> rfl
+  refine ⟨?_, ?_⟩
+  · intro n
+    constructor
+    · intro x y h
+      exact boundaryCut_injective n
+        ((hboundary n x).symm.trans ((congrArg Subtype.val h).trans (hboundary n y)))
+    · intro r
+      obtain ⟨x, hx⟩ := boundaryCut_surjective n r.1 r.2
+      exact ⟨x, Subtype.ext ((hboundary n x).trans hx)⟩
+  let : SmallCategory AssocObj := cutTargetCategory _ _ isCutFunctor
+  -- Identify the tagged objects and the two universe lifts of the simplex category.
+  let toTagged : AssocOperators.{u} ⥤ AssocObj :=
+    { obj := fun a ↦ ⟨PUnit.unit, a.base⟩
+      map := fun f ↦ f
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  let deltaEquiv : (AsSmall.{u} SimplexCategory)ᵒᵖ ≌ DeltaOp.{u} :=
+    (AsSmall.equiv (C := SimplexCategory)).symm.op.trans (AsSmall.equiv (C := SimplexCategoryᵒᵖ))
+  let Cut := deltaEquiv.functor ⋙ Ch04S08S04I010Helpers.cutFunctor ⋙ toTagged
+  have hobj : ∀ n, Cut.obj (obj n) = mkObj (FinitePointed.obj n) := fun _ ↦ rfl
+  have map_eq {n m : ℕ} (α : ⦋n⦌ ⟶ ⦋m⦌)
+      (h : ∀ k, Cut.obj (obj k) = mkObj (FinitePointed.obj k)) :
+      eqToHom (h m).symm ≫ Cut.map (AsSmall.up.map α).op ≫ eqToHom (h n) =
+        Cut.map (AsSmall.up.map α).op := by
+    change 𝟙 _ ≫ Cut.map (AsSmall.up.map α).op ≫ 𝟙 _ = _
+    exact (Category.id_comp _).trans (Category.comp_id _)
+  have hCut : isCutFunctor Cut := by
+    refine ⟨hobj, ?_⟩
+    intro n m α
+    dsimp only
+    rw [map_eq α hobj]
+    exact ⟨fun i j ↦ cutMapFun_eq_some α i j, fun _ _ ↦ Iff.rfl⟩
+  refine ⟨Cut, hCut, ?_, ?_⟩
+  · intro Cut' hCut'
+    obtain ⟨hobj', hmap'⟩ := hCut'
+    have standard (x : deltaOp) : obj (AsSmall.down.obj x.unop).len = x := by
+      change op (AsSmall.up.obj ⦋(AsSmall.down.obj x.unop).len⦌) = x
+      rw [SimplexCategory.mk_len]
+      rfl
+    have h (x : deltaOp) : Cut'.obj x = Cut.obj x := by
+      rw [← standard x]
+      exact (hobj' _).trans (hobj _).symm
+    refine CategoryTheory.Functor.ext h ?_
+    intro x y f
+    obtain ⟨m, rfl⟩ : ∃ m, obj m = x := ⟨_, standard x⟩
+    obtain ⟨n, rfl⟩ : ∃ n, obj n = y := ⟨_, standard y⟩
+    obtain ⟨α, rfl⟩ : ∃ α : ⦋n⦌ ⟶ ⦋m⦌, (AsSmall.up.map α).op = f :=
+      ⟨AsSmall.down.map f.unop, rfl⟩
+    let f' : AssocHom (mkObj (FinitePointed.obj m)) (mkObj (FinitePointed.obj n)) :=
+      eqToHom (hobj' m).symm ≫ Cut'.map (AsSmall.up.map α).op ≫ eqToHom (hobj' n)
+    let g : AssocHom (mkObj (FinitePointed.obj m)) (mkObj (FinitePointed.obj n)) :=
+      Cut.map (AsSmall.up.map α).op
+    have hpoint : f'.1.1 = g.1.1 := by
+      refine Pointed.Hom.ext (funext fun i ↦ ?_)
+      cases i with
+      | none => exact f'.1.1.map_point.trans g.1.1.map_point.symm
+      | some i =>
+        exact Option.ext fun j ↦ ((hmap' α).1 i j).trans (cutMapFun_eq_some α i j).symm
+    have horder : f'.1.2 = g.1.2 := by
+      funext a b
+      apply propext
+      exact ((hmap' α).2 a b).trans (hpoint ▸ Iff.rfl)
+    have hmaps : f' = g := Subtype.ext (Prod.ext hpoint horder)
+    change Cut'.map (AsSmall.up.map α).op =
+      eqToHom (hobj' m) ≫ g ≫ eqToHom (hobj' n).symm
+    rw [← hmaps]
+    simp [f']
+  · intro h n m α
+    dsimp only
+    rw [map_eq α h]
+    intro x
+    change (fun a b ↦ cutRel m x (α.toOrderHom a) (α.toOrderHom b)) =
+      cutRel n ((cutMapFun α).toFun x)
+    rw [hboundary, hboundary]
+    exact boundaryCut_pullback α x
 
 end HABook
