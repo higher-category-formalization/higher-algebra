@@ -2,7 +2,7 @@ module
 
 public import HASpec.AppB.S00.I021
 
-import HigherAlgebra.MarkedSimplicialSet.CategoricalPattern
+import HigherAlgebra.MarkedSimplicialSet.ConstantCategoricalPattern
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.SimplicialCategory.Recognition
@@ -29,10 +29,7 @@ private theorem canonicalMarking_iff {S : SSet.{u}} (X : MarkedSSetOver S) :
         ∀ e, e ∈ X.left.marked ↔ IsCocartesianEdge X.hom.hom e := by
   constructor
   · intro h
-    have := h.1
-    have hf := isCocartesianFibration_of_triangles X.hom.hom (fun e ↦ h.2.1 e trivial)
-      (fun e σ he w ↦ h.2.2.2 e ((h.2.2.1 e).2
-        ⟨trivial, (isCocartesianEdgeOver_id_iff _ _).2 he⟩) σ trivial w)
+    have hf := h.isCocartesianFibration
     refine ⟨hf, fun e ↦ (h.2.2.1 e).trans ?_⟩
     rw [and_iff_right (Set.mem_univ _), isCocartesianEdgeOver_id_iff]
     exact ⟨isCocartesianEdge_of_isLocallyCocartesianEdge hf,
@@ -41,7 +38,8 @@ private theorem canonicalMarking_iff {S : SSet.{u}} (X : MarkedSSetOver S) :
     have baseChange {B : SSet.{u}} (b : B ⟶ S) :
         IsCocartesianFibration (pullback.snd X.hom.hom b) :=
       isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback X.hom.hom b) hf
-    refine ⟨((isCocartesianFibration_iff_exists_isCocartesianEdge _).1 hf).1, fun b _ ↦ baseChange b, fun e ↦ ?_,
+    have hi := ((isCocartesianFibration_iff_exists_isCocartesianEdge _).1 hf).1
+    refine ⟨hi, fun b _ ↦ baseChange b, fun e ↦ ?_,
       fun e he σ _ w ↦ IsCocartesianEdgeOver.of_isLocallyCocartesianEdge (baseChange σ) w
         ((hm e).1 he).isLocallyCocartesianEdge⟩
     rw [and_iff_right (Set.mem_univ _), isCocartesianEdgeOver_id_iff, hm]
