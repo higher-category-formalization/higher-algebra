@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.2.2",
+  "state": "reviewed",
+  "spec": "HASpec.splitSimplicialObject",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/332#issuecomment-8192188311",
+    "sha256": "31d3f7a89ae8db09720d61c4ee6a43f371df416cae1db4f393b9a20b193e948c"
+  }
+}
