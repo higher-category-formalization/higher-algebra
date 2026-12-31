@@ -1,9 +1,16 @@
 {
   "ref": "4.7.4.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doublyMarkedSimplicialSets",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8194156661",
     "sha256": "3ed8a1122947526f52e597a1958eba5ec9a8305ed8087d700c7289c6a744ff8a"
+  },
+  "proof": "HABook.doublyMarkedSimplicialSets",
+  "implementation": "HigherToposTheory.IsCartesianFibration.isCartesianEdge_const",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6096#issuecomment-8247218904",
+    "sha256": "addbf891783c90f387c28d89c3ef2b6f7bc66ecbfc4a024221b8318410460ed0"
   }
 }

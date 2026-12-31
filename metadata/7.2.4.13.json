@@ -1,9 +1,16 @@
 {
   "ref": "7.2.4.13",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftCoherentRingDefinition",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/346#issuecomment-8193831701",
     "sha256": "c066b79397f15f08401273e50eaaf82e925a68cf13ab467da89340e0a5b11c77"
+  },
+  "proof": "HABook.leftCoherentRingDefinition",
+  "implementation": "HigherAlgebra.LeftCoherent.regularModule_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/835#issuecomment-8262708427",
+    "sha256": "c4f1bb5bfcdedcbb199fcce9dc2435bd36a28dbe45dc4095b566eaea57cdf084"
   }
 }

@@ -1,9 +1,16 @@
 {
   "ref": "4.1.1.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.monoidalCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/310#issuecomment-8190924771",
     "sha256": "4862607d31ae99ab6357a7a80a5de8a86844764a9987c83b428bda3640db1e05"
+  },
+  "proof": "HABook.monoidalCategory",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_comp_tfae",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6100#issuecomment-8247346944",
+    "sha256": "dd5cde478bea9e536d3a43657ff7bc5e2525c980cacd1b99fb1fc6a2dd686755"
   }
 }
