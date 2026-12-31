@@ -1,6 +1,6 @@
 {
   "ref": "2.2.4.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.activeSymmetricMonoidalSum",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.activeSymmetricMonoidalSum",
   "implementation": "HigherAlgebra.Operad.monoidalEnvelope_isSymmetricMonoidal",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/722#pullrequestreview-6575128099",
+    "sha256": "5306f24cac0db1d83cf1a8769fcf964918e1c47719cea11f5137bec491156ae0"
+  }
 }
