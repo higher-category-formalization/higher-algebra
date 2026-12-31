@@ -1,0 +1,9 @@
+{
+  "ref": "6.1.1.15",
+  "state": "reviewed",
+  "spec": "HASpec.stronglyCocartesianCubes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "a6e55ffaa7e95578261d9b11e24e458594851f382c67570989b52a12240d91bb"
+  }
+}

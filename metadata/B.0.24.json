@@ -1,0 +1,9 @@
+{
+  "ref": "B.0.24",
+  "state": "reviewed",
+  "spec": "HASpec.constantWeaklyContractibleDiagrams",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
+    "sha256": "a48de688fb9ed505e63cf53fe941cc23003d6550f31154425e7b93a6124090ba"
+  }
+}
