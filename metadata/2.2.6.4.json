@@ -1,9 +1,16 @@
 {
   "ref": "2.2.6.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadNormFiber",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/313#issuecomment-8191102671",
     "sha256": "341982e20a30dfcf8667fa84ade0c71b7e387ad84e4b378046822724626d2dc3"
+  },
+  "proof": "HABook.operadNormFiber",
+  "implementation": "HigherAlgebra.Quasicategory.exists_overMappingSpace_iso_of_isPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6079#issuecomment-8247069661",
+    "sha256": "8a2e9b4e45041b7b3f135db18cc18689d4aff8fe1b50cab4c15f547e57c818da"
   }
 }

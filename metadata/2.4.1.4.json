@@ -1,0 +1,9 @@
+{
+  "ref": "2.4.1.4",
+  "state": "reviewed",
+  "spec": "HASpec.cartesianSubsetDiagramConstruction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6205#issuecomment-8253246786",
+    "sha256": "17361f6e724da7197a1e02c0817f6128544b64da4d0b5cfb8cf6f7346e1cc11f"
+  }
+}
