@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.13",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.categoricalFibrationVertexPullback",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6280#issuecomment-8260423542",
     "sha256": "dfabfb8d52194e1903dbf9cee35bf1e921b93cb52b8ae503b8ea5bf3637b88ad"
+  },
+  "proof": "HABook.categoricalFibrationVertexPullback",
+  "implementation": "HigherAlgebra.Quasicategory.isHomotopyPullback_of_categoricalFibration_of_kan",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/829#issuecomment-8262268468",
+    "sha256": "23d7bc2dead50ddad0ef53f6a018319244dcc62d55bb836e93576d43590bc124"
   }
 }
