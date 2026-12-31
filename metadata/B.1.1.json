@@ -1,0 +1,16 @@
+{
+  "ref": "B.1.1",
+  "state": "verified",
+  "spec": "HASpec.categoricalPatternAnodyne",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6185#issuecomment-8250973000",
+    "sha256": "8ec7ed83d395a4a8aa6924048fe227ef192274b230385035876920a835517a06"
+  },
+  "proof": "HABook.categoricalPatternAnodyne",
+  "implementation": "HigherAlgebra.isLeast_patternAnodyne",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6218#issuecomment-8254190320",
+    "sha256": "f343fa6c0b8043662efe1dfe2dd9ca37a73bd5be93e0bb7d844514b77dd1d5a3"
+  }
+}

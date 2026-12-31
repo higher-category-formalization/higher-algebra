@@ -1,0 +1,16 @@
+{
+  "ref": "2.2.4.2",
+  "state": "verified",
+  "spec": "HASpec.monoidalEnvelopeObjects",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
+    "sha256": "659c079496371bfb39d6406e37f965491c7be5424f3924831df92c54afc790fa"
+  },
+  "proof": "HABook.monoidalEnvelopeObjects",
+  "implementation": "HigherToposTheory.curry_vertex",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5992#issuecomment-8240194067",
+    "sha256": "7d4c7427ed3bcc413e88043e3b9ba8cab1c6b3c3e3a156fe00028d5978f0a385"
+  }
+}

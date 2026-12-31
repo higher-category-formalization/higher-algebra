@@ -1,0 +1,16 @@
+{
+  "ref": "4.2.3.2",
+  "state": "verified",
+  "spec": "HASpec.leftModuleForgetfulCartesian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/342#issuecomment-8193458047",
+    "sha256": "9603c07fb27c411a24e3d568be1cc1f9c099d360973d0457ec62256af48a15b1"
+  },
+  "proof": "HABook.leftModuleForgetfulCartesian",
+  "implementation": "HigherAlgebra.isCartesianFibration_forgetModule",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6099#issuecomment-8249222426",
+    "sha256": "34b0a0eaef36527c01220a8052d6faeb2227ac843355eafa223f554147c75aec"
+  }
+}

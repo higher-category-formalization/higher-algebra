@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.4.3",
+  "state": "reviewed",
+  "spec": "HASpec.moduleOperadicColimit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/353#issuecomment-8194254660",
+    "sha256": "3fdfc87d561ae1d2e147d8d40cb5b12d3c8e9b0e5d09ec3409b8a30538592134"
+  }
+}

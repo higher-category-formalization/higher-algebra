@@ -1,0 +1,16 @@
+{
+  "ref": "1.3.4.4",
+  "state": "verified",
+  "spec": "HASpec.derivedInvertsQuasiIsomorphisms",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/292#issuecomment-8189693934",
+    "sha256": "165e3f89dd1a6b1304edd01b8332a621b1ca6dc7ece92732cc31f0697d09aa94"
+  },
+  "proof": "HABook.derivedInvertsQuasiIsomorphisms",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.exists_isLocalizationAt_quasiIso",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6064#issuecomment-8247769332",
+    "sha256": "b95865da0c7d80e46bbd58ad4b57323fd4504f462f20ce81d0692a2d69c3c1da"
+  }
+}

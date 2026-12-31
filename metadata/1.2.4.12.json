@@ -1,0 +1,16 @@
+{
+  "ref": "1.2.4.12",
+  "state": "verified",
+  "spec": "HASpec.completeExactColimit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5697#issuecomment-8191959313",
+    "sha256": "400eb8ab678c148cec9aa989c1160b3fd8e2eea8dce9ede14d9a219f2cd59f01"
+  },
+  "proof": "HABook.completeExactColimit",
+  "implementation": "HigherAlgebra.Stable.exists_isColimitOf_and_isCokernelAugmentation",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6061#issuecomment-8245507727",
+    "sha256": "66ca97928bffdc3cc405256489be6c4bdd71b2656d580ace36bb837eec1ce487"
+  }
+}

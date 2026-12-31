@@ -1,0 +1,16 @@
+{
+  "ref": "3.4.4.1",
+  "state": "verified",
+  "spec": "HASpec.presentableOMonoidal",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/353#issuecomment-8194254660",
+    "sha256": "0487cfbf20b8d58d513b922905c2a76c64ef294cc0a593ae95bb525e08048560"
+  },
+  "proof": "HABook.presentableOMonoidal",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.areHomotopic_of_isTensorFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6145#issuecomment-8248141141",
+    "sha256": "ec0fed87ffa78b51129e29fcccfaea8e78e98f9c82ea0c7dfcb4aa78a792657d"
+  }
+}

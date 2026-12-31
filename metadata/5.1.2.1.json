@@ -1,0 +1,16 @@
+{
+  "ref": "5.1.2.1",
+  "state": "verified",
+  "spec": "HASpec.littleCubesBifunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5709#issuecomment-8232687414",
+    "sha256": "7a352b23bf99f8bf277397144338006b791b061c2e3211986d5b686dd8902bfc"
+  },
+  "proof": "HABook.littleCubesBifunctor",
+  "implementation": "HigherAlgebra.SimplicialCategory.isCocartesianEdge_topologicalNerve_of_path",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6025#issuecomment-8243635971",
+    "sha256": "1a347db071c64db1a17d8f21c89b167896a4789de3ad3c98352dce9c63c63c52"
+  }
+}

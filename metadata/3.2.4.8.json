@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.4.8",
+  "state": "reviewed",
+  "spec": "HASpec.commutativeAlgebrasFiniteCoproducts",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/330#issuecomment-8192148655",
+    "sha256": "600c365b87a945d314f591afe5e8a8c2f9fd505caf2689c9c07393487ecef327"
+  }
+}

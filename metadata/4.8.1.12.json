@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.1.12",
+  "state": "reviewed",
+  "spec": "HASpec.presheafSymmetricMonoidal",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5688#issuecomment-8230608726",
+    "sha256": "a789006b9489db3a3c0c703bc17aca72e3dcfb89f4068c35c4a285b80c8d4670"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "2.4.1.6",
+  "state": "verified",
+  "spec": "HASpec.weakCartesianRestriction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
+    "sha256": "8c36deedb6568270405ce659729e06f6d43abaf441c47d14cbbe6cc7182e0824"
+  },
+  "proof": "HABook.weakCartesianRestriction",
+  "implementation": "HigherAlgebra.Operad.categoricalEquivalences_restrictFunctors_nerveFiberι",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6177#issuecomment-8250488701",
+    "sha256": "e88dfa46ffcb6ed7250dab871215037c8152d6f21d8192ff55a2fee395bb4024"
+  }
+}

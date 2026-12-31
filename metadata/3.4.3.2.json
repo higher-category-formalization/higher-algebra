@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.3.2",
+  "state": "reviewed",
+  "spec": "HASpec.operadicModuleFiberLimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
+    "sha256": "f0fdb10a2b2ee05b8a34cb3ab6225b314cc1e117dad87e6eafcb6657aab82677"
+  }
+}

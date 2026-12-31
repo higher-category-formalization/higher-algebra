@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.infinityDoldKan",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5211#issuecomment-8157988142",
     "sha256": "fad706977c2677ed5642e88e22d1c71e7542a03df5ade893cad7341d5e4a246c"
+  },
+  "proof": "HABook.infinityDoldKan",
+  "implementation": "HigherAlgebra.FilteredObjects.IsDoldKanFunctor.categoricalEquivalences",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5429#issuecomment-8225626704",
+    "sha256": "4f770f92cf2a3e99f1ce491afffac903414dc749caa068ab4c469c212dcf622b"
   }
 }

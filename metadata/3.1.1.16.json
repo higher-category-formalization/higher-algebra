@@ -1,0 +1,9 @@
+{
+  "ref": "3.1.1.16",
+  "state": "reviewed",
+  "spec": "HASpec.operadicColimitFiberCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/336#issuecomment-8192485023",
+    "sha256": "e830b0fcd15e02fccf92244d061eb8d3c23b0cb6d8354aa42b4d86ccc13c008f"
+  }
+}

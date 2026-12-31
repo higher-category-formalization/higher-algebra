@@ -1,13 +1,37 @@
 # Higher Algebra in Lean
 
-Lean work on [Higher Algebra](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
-is active. Start with the Hub's [ready Track 04 Lean work units](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues?q=is%3Aissue+is%3Aopen+label%3Atrack%3A04-ha+label%3Alane%3Alean+label%3Akind%3Awork-unit+label%3Astatus%3Aready).
-Check prerequisites and [claim one on the Hub](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/parallel-workflow.md#github-claims)
-before editing. Individual holds and the [Rzk library pause](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/30) remain in force.
+We formalize Jacob Lurie’s [*Higher Algebra*, September 18, 2017](https://www.math.ias.edu/~lurie/papers/HA.pdf)
+in Lean 4. The [source catalog](catalog/items.csv) lists the numbered items in
+source order. Each item has matching paths for its [statement](HASpec/README.md)
+and [proof](HABook/README.md).
 
-The [catalog](catalog/README.md)
-indexes 2,866 numbered items from the [2017 edition](https://www.math.ias.edu/~lurie/papers/HA.pdf).
-It records citation evidence separately from formalization and review.
+[Progress](#formalization-progress) · [Contribute](#contribute) · [Build and check](#build-and-check) · [Library structure](#one-package-four-libraries)
+
+## Formalization progress
+
+[![Higher Algebra statement reviews and verified Lean proofs over time](https://raw.githubusercontent.com/higher-category-formalization/synthetic-and-analytic-higher-categories/main/okf/generated/ha.svg)](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/generated/progress.md#higher-algebra-in-lean)
+
+The [Hub report](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/generated/progress.md#higher-algebra-in-lean)
+gives the counts and exact revision behind the chart. This repository’s
+`main` can be ahead of the revision selected by the Hub.
+
+Both curves use the full catalog. **Reviewed** counts items in the
+`reviewed`, `linked` and `verified` states. **Verified** counts only
+`verified` items. See the [review criteria](docs/reviews.md#records).
+For example, follow HA 1.1.1.1 from its [statement](HASpec/Ch01/S01/S01/I001.lean)
+to its [proof](HABook/Ch01/S01/S01/I001.lean) and [review record](metadata/1.1.1.1.json).
+
+## Contribute
+
+- **Check a passage.** Compare a [reported discrepancy](https://github.com/higher-category-formalization/.github/blob/main/profile/REVIEW-HA.md)
+  with the cited edition and reply on the linked issue. Include the page,
+  the claim you checked and your reasoning.
+- **Work in Lean.** [Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
+  is active. Start with the Hub’s [ready Track 04 Lean work units](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues?q=is%3Aissue+is%3Aopen+label%3Atrack%3A04-ha+label%3Alane%3Alean+label%3Akind%3Awork-unit+label%3Astatus%3Aready).
+  Check prerequisites and [claim one on the Hub](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/parallel-workflow.md#github-claims)
+  before editing. Individual holds and the [Rzk library pause](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/30) remain in force.
+
+The [catalog guide](catalog/README.md) explains citation evidence.
 Use [provisional classifications](docs/triage.md) to locate statements inside
 remarks, examples and definitions. Contributors can revise a reading with evidence.
 

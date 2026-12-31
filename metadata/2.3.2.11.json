@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.2.11",
+  "state": "verified",
+  "spec": "HASpec.familyOfOperadsIffFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
+    "sha256": "41c397601af18dc293ed97cc1983f96170923f85df8ee0ca039b673a14953492"
+  },
+  "proof": "HABook.familyOfOperadsIffFibration",
+  "implementation": "HigherAlgebra.Operad.isOperadFamily_iff_isGeneralizedOperad",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6043#issuecomment-8247628789",
+    "sha256": "31fc12d6a3e4a701633b47e127cf20744bc12ca46538a636c15ce2ba206dfe47"
+  }
+}

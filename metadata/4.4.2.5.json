@@ -1,0 +1,9 @@
+{
+  "ref": "4.4.2.5",
+  "state": "reviewed",
+  "spec": "HASpec.relativeTensorCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5714#issuecomment-8220780740",
+    "sha256": "5b38b5b95f9720f3f5a7d2bc2cdf1d26d3867b52adf498d85c966146ab7f67e5"
+  }
+}

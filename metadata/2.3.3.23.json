@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.3.23",
+  "state": "reviewed",
+  "spec": "HASpec.weakApproximationAlgebraEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/311#issuecomment-8252998064",
+    "sha256": "7f008ad99d9ca2846f4dc7111b974464ffc2f7ae63725fba4c2b738900f02e61"
+  }
+}

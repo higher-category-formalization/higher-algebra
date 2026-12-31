@@ -1,0 +1,9 @@
+{
+  "ref": "4.1.2.4",
+  "state": "reviewed",
+  "spec": "HASpec.milnorConstruction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
+    "sha256": "16891f47bfc2cb2ddedc748f61d1b40fb06d1657532895089a7a97fd385c31b1"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "6.1.1.14",
+  "state": "verified",
+  "spec": "HASpec.excisiveOfLargerDegree",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "1325f9be64c1e77fa2e0f468c8161aeedb4bccb632005e8e3dfe85324fd813b4"
+  },
+  "proof": "HABook.excisiveOfLargerDegree",
+  "implementation": "HigherAlgebra.Excision.IsNExcisive.of_le",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "2178e64910218dc680d138eb519254d09f37e633c909acff2c72b8f4653d7cb8"
+  }
+}

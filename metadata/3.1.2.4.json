@@ -1,0 +1,16 @@
+{
+  "ref": "3.1.2.4",
+  "state": "verified",
+  "spec": "HASpec.horn32Extension",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
+    "sha256": "1948e8ffe614e88b3b5d3e1e2dd19d90c7eae5b5edf7c57b98420697a1fe01df"
+  },
+  "proof": "HABook.horn32Extension",
+  "implementation": "HigherAlgebra.Fibrations.exists_quasicategory_horn_extension",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6044#issuecomment-8245508471",
+    "sha256": "bd5afc17630caff0d86cd7eeb3321841b96c8d50649b294f009142d144cb8a1c"
+  }
+}

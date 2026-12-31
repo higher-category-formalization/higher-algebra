@@ -1,0 +1,16 @@
+{
+  "ref": "4.6.1.1",
+  "state": "verified",
+  "spec": "HASpec.dualityDatumIffExactPairing",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/377#issuecomment-8200951540",
+    "sha256": "ea43735903d98909caf1b0573f19fbf989a7da76a8e50348fcd3d10482cd0e82"
+  },
+  "proof": "HABook.dualityDatumIffExactPairing",
+  "implementation": "CategoryTheory.ExactPairing.evaluation_coevaluation",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6089#issuecomment-8246911448",
+    "sha256": "acbf0bf475d9ba3b4eb56dc6470797154c13c12d783d87216194a04f25ad5ce1"
+  }
+}

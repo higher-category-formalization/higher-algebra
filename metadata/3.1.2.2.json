@@ -1,0 +1,16 @@
+{
+  "ref": "3.1.2.2",
+  "state": "verified",
+  "spec": "HASpec.operadicLeftKanExtension",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
+    "sha256": "2a5c975dc28c4103c2762e4564ff7aefee2410edfe07884673dec29dea62cdf1"
+  },
+  "proof": "HABook.operadicLeftKanExtension",
+  "implementation": "HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6146#issuecomment-8248569745",
+    "sha256": "bbc4af508eaf98a8212dd496a324d77290a6d7876ef4b9086ab6631c65770a21"
+  }
+}

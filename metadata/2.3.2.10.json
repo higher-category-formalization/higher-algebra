@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.2.10",
+  "state": "verified",
+  "spec": "HASpec.familyOfInfinityOperads",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
+    "sha256": "d404f90d6b24dfdf1b6b429aca46742620ebc55a0365b417e0c5ab43d4124f7b"
+  },
+  "proof": "HABook.familyOfInfinityOperads",
+  "implementation": "HigherAlgebra.Operad.isOperadFamily_id",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6043#issuecomment-8247628789",
+    "sha256": "a8a7e085857dad4280029b6269b841829e4ce1f2008293ab996cb3233c3e2513"
+  }
+}

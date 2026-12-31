@@ -1,0 +1,16 @@
+{
+  "ref": "A.8.13",
+  "state": "verified",
+  "spec": "HASpec.recollementExtensionByZero",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5702#issuecomment-8192543431",
+    "sha256": "ee2232cee9c12496c2092008a707da1bb630753d6d3e80a1aa33b68b1d2cc5e4"
+  },
+  "proof": "HABook.recollementExtensionByZero",
+  "implementation": "HigherAlgebra.Recollements.IsRecollementWith.exists_leftAdjoint_and_isFullyFaithful",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6050#issuecomment-8244853755",
+    "sha256": "39ac32fc0142791d0c7c753fd8c0bec39c0961c0b47f7aba7d0fe48883c9d6f7"
+  }
+}

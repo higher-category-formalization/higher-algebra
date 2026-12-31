@@ -1,0 +1,16 @@
+{
+  "ref": "1.3.4.3",
+  "state": "verified",
+  "spec": "HASpec.localizationInvertsMorphisms",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/292#issuecomment-8189693934",
+    "sha256": "52ad0ca122a39b6f25bc3321b9a6523e62094ab75be8364d396e93a0d26cd819"
+  },
+  "proof": "HABook.localizationInvertsMorphisms",
+  "implementation": "HigherAlgebra.Localization.isCategoricalEquivalence_inclusion_comp",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6042#issuecomment-8244525739",
+    "sha256": "7bd5e73c37f8e5a01c7493882f5bf9a32ed11c7b80e821ef241bb599064df21a"
+  }
+}

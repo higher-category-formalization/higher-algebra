@@ -1,0 +1,16 @@
+{
+  "ref": "1.2.4.9",
+  "state": "verified",
+  "spec": "HASpec.semisimplicialSpectralSequence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5697#issuecomment-8191959313",
+    "sha256": "d8b49955d63e2c228d80badbe08c234449e290b5560432c6bc06ef964be6b982"
+  },
+  "proof": "HABook.semisimplicialSpectralSequence",
+  "implementation": "HigherAlgebra.SemiSimplicial.existsUnique_iso_alternatingFaceMapComplex",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6060#issuecomment-8245076761",
+    "sha256": "dc87cb7c3c05afcd3eae924c9376ca021b55fb47f52af2fbbb36353dcab08dd9"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.2.5",
+  "state": "verified",
+  "spec": "HASpec.operadIffGeneralizedContractibleZero",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
+    "sha256": "b0bde95a7b9bbdbad0f0572f7337f4fafd4f686538eb6e331e300f9d86833b7d"
+  },
+  "proof": "HABook.operadIffGeneralizedContractibleZero",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_iff_isGeneralizedOperad",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6043#issuecomment-8247628789",
+    "sha256": "f6792f0ef4547f2b851e6d50af322d080372844a31c30d3c6afb9046d5797a47"
+  }
+}

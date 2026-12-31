@@ -1,9 +1,16 @@
 {
   "ref": "1.3.3.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.derivedUniversalProperty",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5219#issuecomment-8155005623",
     "sha256": "5109ec4a4caa53fef0f02fea696f12a1fc31aa2a91b9ffdbb68c90181f067659"
+  },
+  "proof": "HABook.derivedUniversalProperty",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.IsDeterminedByTruncation.categoricalEquivalences_of_isLeftComplete",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5452#issuecomment-8245591309",
+    "sha256": "a6cb6d8a1fc049de6a87841ce683c1d1b33bde7aadf5d3cad5da3b05d6269f71"
   }
 }

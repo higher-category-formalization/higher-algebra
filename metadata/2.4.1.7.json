@@ -1,0 +1,16 @@
+{
+  "ref": "2.4.1.7",
+  "state": "verified",
+  "spec": "HASpec.cartesianStructureAlgebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
+    "sha256": "b81faa9f3a1c9a068654a08825593a2fc902f8052ff8f3ae3f2e684300cd19b0"
+  },
+  "proof": "HABook.cartesianStructureAlgebras",
+  "implementation": "HigherAlgebra.Operad.IsSubsetDiagramObject.exists_trivialKanFibrations_symmetricMonoidal",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6088#issuecomment-8250636708",
+    "sha256": "04937965e9272a4d8802f700281fe6f5cd17c2248d1203bed859efb66cb816eb"
+  }
+}

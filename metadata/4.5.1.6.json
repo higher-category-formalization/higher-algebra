@@ -1,0 +1,9 @@
+{
+  "ref": "4.5.1.6",
+  "state": "reviewed",
+  "spec": "HASpec.commModulesLeftModulesComparison",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
+    "sha256": "e0c6aacda9ba95b4a496737fecee00a0b6e82afec042d25f1ec8015bc63f84c7"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "7.3.1.7",
+  "state": "verified",
+  "spec": "HASpec.stableEnvelopeExistence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
+    "sha256": "edbcd6dcbe2d4a3c6b7399bbabe63c6ddb4e18ac48cc8117cea14818d81dcb7d"
+  },
+  "proof": "HABook.stableEnvelopeExistence",
+  "implementation": "HigherAlgebra.Presentable.exists_isStableEnvelopeOfFibration",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6193#issuecomment-8253480982",
+    "sha256": "7e8fea2d41ea5d695e28dea20f0d45d2773795c9633d92deb0f945e104821f03"
+  }
+}

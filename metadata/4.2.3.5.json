@@ -1,0 +1,16 @@
+{
+  "ref": "4.2.3.5",
+  "state": "verified",
+  "spec": "HASpec.leftModuleColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/342#issuecomment-8193458047",
+    "sha256": "825db4ae99cbb1c6abd9e65e43760e601c07d10b92e714046c2639e31103ee59"
+  },
+  "proof": "HABook.leftModuleColimits",
+  "implementation": "HigherAlgebra.isColimitDiagram_leftModulesOver_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6184#issuecomment-8253720913",
+    "sha256": "39ba07daeb3978547224b434e42ee08eb9de2c83faccd968a0ad51d4e4d6d114"
+  }
+}

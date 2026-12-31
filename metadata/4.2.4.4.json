@@ -1,0 +1,9 @@
+{
+  "ref": "4.2.4.4",
+  "state": "reviewed",
+  "spec": "HASpec.freeLeftModuleAdjoint",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
+    "sha256": "86facd9013ea8eaff30f92a1e2e9cc7e8b5d07097454a98d7090744ae8965e05"
+  }
+}

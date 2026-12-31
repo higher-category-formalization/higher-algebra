@@ -1,0 +1,16 @@
+{
+  "ref": "2.4.3.8",
+  "state": "verified",
+  "spec": "HASpec.cocartesianOperadAlgebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
+    "sha256": "6879e47375466bf5da8db4bd11e02de18570deef2b44169a840fa2a60eb39f6c"
+  },
+  "proof": "HABook.cocartesianOperadAlgebras",
+  "implementation": "HigherAlgebra.Operad.CoproductDiagrams.exists_isCategoricalEquivalence_restriction",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6070#issuecomment-8247467649",
+    "sha256": "5eb933f1bb9b10b41a84b4a91e7d6bcb8df9f65c8304c361c63b4d16ff18f9aa"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "B.1.8",
+  "state": "verified",
+  "spec": "HASpec.categoricalPatternProduct",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6196#issuecomment-8251931722",
+    "sha256": "8a1c3f14b48b32fa8955247e3dbbd9e4c4847e6b9db0471c644b64c5a7b2c9ef"
+  },
+  "proof": "HABook.categoricalPatternProduct",
+  "implementation": "HigherAlgebra.IsCategoricalPattern.prod",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6232#issuecomment-8255158881",
+    "sha256": "ad4c58d011adf78042f9ca6fdbff38b15f42ed019b3760b7e9cf241a4805cae2"
+  }
+}

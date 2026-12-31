@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.1.3",
+  "state": "reviewed",
+  "spec": "HASpec.colimitCategoriesCocartesianFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5688#issuecomment-8230608726",
+    "sha256": "4d04465ca19fbb1506989b9fdb052d58ae7d18a3e5eeeb56951b3d6a5164013f"
+  }
+}

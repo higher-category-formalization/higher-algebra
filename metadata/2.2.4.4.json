@@ -1,0 +1,16 @@
+{
+  "ref": "2.2.4.4",
+  "state": "verified",
+  "spec": "HASpec.monoidalEnvelopeCocartesian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
+    "sha256": "859e9ebee6bea212374ac31a4c3e45649cdfc59446167f9dc8963ac25e7d5b33"
+  },
+  "proof": "HABook.monoidalEnvelopeCocartesian",
+  "implementation": "HigherAlgebra.Operad.RelativeEnvelope.hasSegalMappingSpaces",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6055#issuecomment-8244904107",
+    "sha256": "1c53a1b63a86958e7cd7a25accfcae094bb6eb532571e7d574ced25543fcb7c6"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.3.6",
+  "state": "reviewed",
+  "spec": "HASpec.jointPreservationOfSiftedColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6186#issuecomment-8250822845",
+    "sha256": "b2b61a1098795c5b253cd908e976e6ee23b15bcef41b2045d6dcfc2ec649dffd"
+  }
+}

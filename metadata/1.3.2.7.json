@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.derivedInfinityCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5160#issuecomment-8150565683",
     "sha256": "2e8eae2e4d78b1be02edf0c238f78a37f1778b405fde23e40eef6e30ebd73499"
+  },
+  "proof": "HABook.derivedInfinityCategory",
+  "implementation": "HigherAlgebra.exists_mono_nerve_of_fullSubcategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5389#issuecomment-8190839529",
+    "sha256": "95c5f25be912db456eeb7f068829843d49e01a14724f8943b3145f97d8ce9747"
   }
 }

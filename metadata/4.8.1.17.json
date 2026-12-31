@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.1.17",
+  "state": "reviewed",
+  "spec": "HASpec.presentableTensorRightAdjoints",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/347#issuecomment-8241925529",
+    "sha256": "e1473a347e73f0901b84c42f61c563bd155cd4b6141d01624c47a09d753ff289"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "2.4.3.3",
+  "state": "verified",
+  "spec": "HASpec.coproductOperadIsOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
+    "sha256": "a7c668f96498573860cf1da3cc3ec6065ffa372a75cc5cba1d1ba7c43fa72202"
+  },
+  "proof": "HABook.coproductOperadIsOperad",
+  "implementation": "HigherAlgebra.Operad.CoproductDiagrams.exists_isInfinityOperad_of_classify",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6070#issuecomment-8247467649",
+    "sha256": "987c67020c7837942544e77b3dc606b42f61f1a37251e58d8aab95ad7fdacd5e"
+  }
+}

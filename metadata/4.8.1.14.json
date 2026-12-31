@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.1.14",
+  "state": "reviewed",
+  "spec": "HASpec.indSymmetricMonoidal",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/347#issuecomment-8241925529",
+    "sha256": "6a67a721b4d35f68d44764f7b4805a70156877fd807875923e6cc1ce2ad62172"
+  }
+}

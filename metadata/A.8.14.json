@@ -1,0 +1,16 @@
+{
+  "ref": "A.8.14",
+  "state": "verified",
+  "spec": "HASpec.recollementEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5702#issuecomment-8192543431",
+    "sha256": "fd26c95fd3ed62f86010871a5998fbda9685f3ee39bb5d871d0dd3e0e20855e5"
+  },
+  "proof": "HABook.recollementEquivalence",
+  "implementation": "HigherAlgebra.Recollements.categoricalEquivalences_of_recollement",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6046#issuecomment-8246893464",
+    "sha256": "34ec55cf0dff3ce0d0bc7f36f6b95e46ea3c2ea7d7dccc87057cd124866f4809"
+  }
+}

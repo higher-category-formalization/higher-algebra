@@ -1,0 +1,16 @@
+{
+  "ref": "4.8.1.16",
+  "state": "verified",
+  "spec": "HASpec.presentableRightAdjointsFromOpposite",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5768#issuecomment-8218965640",
+    "sha256": "158e4b7acc712b0893f95e4f97f8845a5fe798ee9c90a37ba40e9f0efad7b8ef"
+  },
+  "proof": "HABook.presentableRightAdjointsFromOpposite",
+  "implementation": "HigherAlgebra.Presentable.isPresentableQuasicategory_funRight_op",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6045#issuecomment-8246869667",
+    "sha256": "ac890caad2dd8341a985762cf058e908fa0d5f065081813e3db3afb888d2c96b"
+  }
+}

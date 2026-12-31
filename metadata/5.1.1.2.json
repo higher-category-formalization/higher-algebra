@@ -1,0 +1,16 @@
+{
+  "ref": "5.1.1.2",
+  "state": "verified",
+  "spec": "HASpec.configurationSpace",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
+    "sha256": "2c73ad92c9d81824374b2ae117e37a219f7cb69df1cf6deb785ed185540d5d9c"
+  },
+  "proof": "HABook.configurationSpace",
+  "implementation": "HigherAlgebra.Topology.configurationSpace_structural_properties",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6023#issuecomment-8242253159",
+    "sha256": "7e75def50d4ddae39639105ba473a3cdfaca57eac6f5a1c214d073063d988f2d"
+  }
+}

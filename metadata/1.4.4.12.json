@@ -1,0 +1,16 @@
+{
+  "ref": "1.4.4.12",
+  "state": "verified",
+  "spec": "HASpec.accessibleTStructure",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/301#issuecomment-8190278529",
+    "sha256": "c3960db74e56793de30094c1bce61290fc4ddfbbc1956724fd1385f4923f2aa3"
+  },
+  "proof": "HABook.accessibleTStructure",
+  "implementation": "HigherAlgebra.Stable.Generation.shiftPresentable",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6065#issuecomment-8245369183",
+    "sha256": "4a4ec61c686a8904bfd5f3b0af7f63c70bb7616b3ec4080863219928b6af6a4e"
+  }
+}

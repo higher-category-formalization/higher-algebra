@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.4.11",
+  "state": "reviewed",
+  "spec": "HASpec.trivialOperadEmbedding",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/294#issuecomment-8189769592",
+    "sha256": "65ebb864f9fc5fbfd03de26d1dc0b190c1a54bb62b8fabe76ebc147a9c9bd869"
+  }
+}
