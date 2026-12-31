@@ -1,9 +1,12 @@
 {
   "ref": "1.4.2.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.pointedFiniteSuspension",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6263#issuecomment-8257684340",
     "sha256": "08cc06aa1e415cfd33ee766329d497f2372c9e7d117a020be866bece4958abd7"
-  }
+  },
+  "proof": "HABook.pointedFiniteSuspension",
+  "implementation": "HigherAlgebra.FiniteSpaces.exists_pointedFiniteSpaces_inclusion",
+  "mode": "derived"
 }
