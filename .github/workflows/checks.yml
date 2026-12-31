@@ -44,17 +44,19 @@ jobs:
             echo "Worker checkout does not match submitted commit $HEAD_SHA." >&2
             exit 1
           fi
-          if ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA"; then
-            echo "Pull request base $BASE_SHA must be available and an ancestor of submitted commit $HEAD_SHA." >&2
+          if ! worker_base=$(git merge-base --all "$BASE_SHA" "$HEAD_SHA") ||
+             [[ ! "$worker_base" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Pull request commits must have one available common ancestor for worker verification." >&2
             exit 1
           fi
+          printf 'Worker comparison base %s for event base %s and submitted head %s\n' \
+            "$worker_base" "$BASE_SHA" "$HEAD_SHA"
+          printf 'WORKER_BASE=%s\n' "$worker_base" >> "$GITHUB_ENV"
       - run: python3 -B -m unittest discover -s tests
       - name: Check the submitted tree before any generation
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "$WORKER" = true ]; then
-            python3 tools/verify.py --static --worker --base "$BASE_SHA"
+            python3 tools/verify.py --static --worker --base "$WORKER_BASE"
           else
             python3 tools/verify.py --static
           fi
