@@ -1,9 +1,16 @@
 {
   "ref": "1.4.4.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.localizationStableIffLeftExact",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
     "sha256": "3c2095f33f08c1d00ac8a2d1e19cabd053a5a3b2bb787e718b0ca2d32d5c65e3"
+  },
+  "proof": "HABook.localizationStableIffLeftExact",
+  "implementation": "HigherAlgebra.Stable.isLeftExact_iff_isStable_of_isLocalizationFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6009#issuecomment-8241150669",
+    "sha256": "eaf04e05397256b7c1af5f616530ba59bac7c316dd5698715623ec4e0a9dbfc7"
   }
 }
