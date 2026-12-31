@@ -1,9 +1,16 @@
 {
   "ref": "1.3.3.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.rightTExactProjectiveRestriction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5220#issuecomment-8154858433",
     "sha256": "0509ba3d474400418ee8fe8cc0cd11b9439860608e3f33577906298bd6578b40"
+  },
+  "proof": "HABook.rightTExactProjectiveRestriction",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.IsDegreeZeroInclusion.exists_categoricalEquivalences_rightTExactFunctors",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5456#issuecomment-8244614305",
+    "sha256": "d9cf095be8c924edfb6931ee7a2f9d5b111f34af9b7abd11808a314dc614f767"
   }
 }
