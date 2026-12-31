@@ -1,9 +1,12 @@
 {
   "ref": "2.4.2.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadMonoidCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6328#issuecomment-8265047622",
     "sha256": "a352b75bed99e482e1878966486f94d2f2fe1e071a2de1b3b9c337c3872dcfa5"
-  }
+  },
+  "proof": "HABook.operadMonoidCriterion",
+  "implementation": "HigherAlgebra.Operad.isOperadMonoid_iff_isProductCone",
+  "mode": "derived"
 }
