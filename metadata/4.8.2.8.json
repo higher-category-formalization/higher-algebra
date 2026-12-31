@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.2.8",
+  "state": "reviewed",
+  "spec": "HASpec.idempotentCommutativeAlgebra",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
+    "sha256": "bf0deb589b536bafd2e69648b0f475325ea27a5b8a6fe8623863a9565121cccd"
+  }
+}
