@@ -1,6 +1,6 @@
 {
   "ref": "1.4.4.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.spectraUniversalProperty",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.spectraUniversalProperty",
   "implementation": "HigherToposTheory.LiteralColimitPreservingPresentability.categoricalEquivalences_printedYonedaRestriction_colimitPreservingFunctors",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6165#issuecomment-8249934763",
+    "sha256": "9ccb08095d996b23c9df70debce240d467e9afeed3b8c45649cc338a23130362"
+  }
 }
