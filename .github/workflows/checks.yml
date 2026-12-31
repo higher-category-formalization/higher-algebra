@@ -14,19 +14,49 @@ jobs:
   structure:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      WORKER: ${{ github.event_name == 'pull_request' && !(github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'agent/integrator/')) }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check out the submitted worker commit
+        if: env.WORKER == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the canonical event commit
+        if: env.WORKER != 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 2
           persist-credentials: false
-      - run: python3 -B -m unittest discover -s tests
-      - name: Check the submitted tree before any generation
+      - name: Validate worker checkout
+        if: env.WORKER == 'true'
         env:
-          WORKER: ${{ github.event_name == 'pull_request' && !(github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'agent/integrator/')) }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ || ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Worker checks require exact head and base commit SHAs from the pull request event." >&2
+            exit 1
+          fi
+          if [ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]; then
+            echo "Worker checkout does not match submitted commit $HEAD_SHA." >&2
+            exit 1
+          fi
+          if ! worker_base=$(git merge-base --all "$BASE_SHA" "$HEAD_SHA") ||
+             [[ ! "$worker_base" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Pull request commits must have one available common ancestor for worker verification." >&2
+            exit 1
+          fi
+          printf 'Worker comparison base %s for event base %s and submitted head %s\n' \
+            "$worker_base" "$BASE_SHA" "$HEAD_SHA"
+          printf 'WORKER_BASE=%s\n' "$worker_base" >> "$GITHUB_ENV"
+      - run: python3 -B -m unittest discover -s tests
+      - name: Check the submitted tree before any generation
+        run: |
           if [ "$WORKER" = true ]; then
-            python3 tools/verify.py --static --worker --base "$BASE_SHA"
+            python3 tools/verify.py --static --worker --base "$WORKER_BASE"
           else
             python3 tools/verify.py --static
           fi
