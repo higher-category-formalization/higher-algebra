@@ -1,7 +1,7 @@
 module
 
 public import HASpec.Ch03.S02.S01.I007
-import HASpec.Ch03.S02.S01.I001
+import HABook.Ch03.S02.S01.I001
 import HigherAlgebra.Pointed.ZeroEdges
 import HigherAlgebra.Quasicategory.MapsOver
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
@@ -12,8 +12,7 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 public section
 
 open CategoryTheory Opposite SSet
-open HigherToposTheory (AreHomotopic overMappingSpace overMappingSpaceVertexEquiv)
-open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
+open HigherToposTheory (AreHomotopic overMappingSpace)
 open LeanFormalizations.Quasicategories (IsZero)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
@@ -70,31 +69,9 @@ private theorem areHomotopic_edges_from_zero {O : SSet.{u}} [O.Quasicategory]
     (SSet.yonedaEquiv.symm (SSet.yonedaEquiv e')) at h
   simpa only [Equiv.symm_apply_apply] using h
 
-/-- An isomorphism of sections gives a pointwise equivalence of the underlying functors. -/
-private theorem areHomotopic_sections_of_iso {O C : SSet.{u}} [C.Quasicategory]
-    {p : C ⟶ O} (hp : IsCategoricalFibration p)
-    {A : (overMappingSpace (Over.mk (𝟙 O)) (Over.mk p)).Subcomplex}
-    {F G : (A : SSet.{u}).HomotopyCategory} (i : F ≅ G) :
-    AreHomotopic
-      (overMappingSpaceVertexEquiv (Over.mk (𝟙 O)) (Over.mk p) (HomotopyCategory.objEquiv F).1).left
-      (overMappingSpaceVertexEquiv (Over.mk (𝟙 O)) (Over.mk p) (HomotopyCategory.objEquiv G).1).left := by
-  let : InnerFibration p := hp.innerFibration
-  let : (overMappingSpace (Over.mk (𝟙 O)) (Over.mk p)).Quasicategory :=
-    HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p (𝟙 O)
-  let i' : mk (HomotopyCategory.objEquiv F).1 ≅ mk (HomotopyCategory.objEquiv G).1 :=
-    (mapHomotopyCategory A.ι).mapIso i
-  let : (Over.mk p).left.Quasicategory := ‹C.Quasicategory›
-  obtain ⟨H, -, hH⟩ := HigherAlgebra.Quasicategory.exists_homotopy_of_iso i'
-  apply HigherToposTheory.areHomotopic_of_pointwise_isIso H.h H.h₀ H.h₁
-  intro x
-  rw [← HigherToposTheory.SliceClassification.homEdge_yoneda H x, Equiv.apply_symm_apply]
-  exact HigherToposTheory.isIso_homMk_of_edge_eq
-    (HigherToposTheory.SliceClassification.homEdge H x) _ rfl (hH x)
-
-/-- The homotopy-invariance clause of the unit-object predicate gives both well-definedness
-clauses for trivial algebras. -/
-private theorem trivialAlgebraObject_of_operadicUnitObject
-    (hUnit : HASpec.operadicUnitObject.{u}) : HASpec.trivialAlgebraObject.{u} := by
+/-- Triviality is independent of the outgoing edges chosen from a zero object and is
+invariant under isomorphisms of algebra objects. -/
+public theorem trivialAlgebraObject : HASpec.trivialAlgebraObject.{u} := by
   unfold HASpec.trivialAlgebraObject
   intro inert active ρ add pr₁ pr₂ isInfinityOperad inertEdge activeEdge isOperadMap
     isOperadFibration actSub O C instO instC r p s hO hC hp hPointed Cact Oact pAct c₁ C₁ iC₁
@@ -102,7 +79,7 @@ private theorem trivialAlgebraObject_of_operadicUnitObject
     FunOver mapOver Alg isTrivial TrivialProp
   have transport (f g : (Δ[1] : SSet.{u}) ⟶ C) (hfg : AreHomotopic f g) :
       exhibitsUnitObject f ↔ exhibitsUnitObject g :=
-    ((hUnit O C r p hO hC hp).2 f g hfg).2
+    ((operadicUnitObject.{u} O C r p hO hC hp).2 f g hfg).2
   constructor
   · intro A
     constructor
@@ -117,7 +94,21 @@ private theorem trivialAlgebraObject_of_operadicUnitObject
       exact (transport _ _ (h.comp_right (mapOver A.1))).1 he
   · constructor
     intro F G i hF z hz X e he₁ he₀
-    have h := areHomotopic_sections_of_iso hp.2 i
+    have hpCat : HigherToposTheory.SimplicialMap.IsCategoricalFibration p := hp.2
+    let : InnerFibration p := hpCat.innerFibration
+    let : (overMappingSpace (Over.mk (𝟙 O)) (Over.mk p)).Quasicategory :=
+      HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p (𝟙 O)
+    let i' : mk (HomotopyCategory.objEquiv F).1 ≅ mk (HomotopyCategory.objEquiv G).1 :=
+      (mapHomotopyCategory Alg.ι).mapIso i
+    let : (Over.mk p).left.Quasicategory := instC
+    obtain ⟨H, -, hH⟩ := HigherAlgebra.Quasicategory.exists_homotopy_of_iso i'
+    have h : AreHomotopic (mapOver (HomotopyCategory.objEquiv F).1)
+        (mapOver (HomotopyCategory.objEquiv G).1) := by
+      apply HigherToposTheory.areHomotopic_of_pointwise_isIso H.h H.h₀ H.h₁
+      intro x
+      rw [← HigherToposTheory.SliceClassification.homEdge_yoneda H x, Equiv.apply_symm_apply]
+      exact HigherToposTheory.isIso_homMk_of_edge_eq
+        (HigherToposTheory.SliceClassification.homEdge H x) _ rfl (hH x)
     exact (transport _ _ (h.comp_left e)).1 (hF z hz X e he₁ he₀)
 
 end HABook

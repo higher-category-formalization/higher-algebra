@@ -1,9 +1,12 @@
 {
   "ref": "3.2.1.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.trivialAlgebraObject",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/333#issuecomment-8192249480",
     "sha256": "f1eeb9805f2b4357ce49514d5264d6d20a3c658e914dc03a8f6c0389773b6c4d"
-  }
+  },
+  "proof": "HABook.trivialAlgebraObject",
+  "implementation": "HigherAlgebra.Quasicategory.exists_homotopy_of_iso",
+  "mode": "derived"
 }
