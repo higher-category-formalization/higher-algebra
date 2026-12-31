@@ -1,6 +1,6 @@
 {
   "ref": "4.2.2.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.gammaIsApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6283#issuecomment-8260765445",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.gammaIsApproximation",
   "implementation": "HigherToposTheory.isCartesianEdge_nerveMap_iff_isStronglyCartesian",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6301#issuecomment-8263108383",
+    "sha256": "8d592eec969eb8f4ed3b5bee6422af30b943462f2158bbf844df15f165166dc1"
+  }
 }
