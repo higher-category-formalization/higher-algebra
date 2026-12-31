@@ -1,11 +1,14 @@
 module
 
 public import HASpec.Ch04.S01.S01.I015
+import HigherAlgebra.Operad.TensorFunctorStability
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 
 public section
 
-open CategoryTheory HigherToposTheory MonoidalCategory SSet
+open CategoryTheory HigherAlgebra.Operad HigherAlgebra.Quasicategory HigherToposTheory Limits
+  MonoidalCategory SSet
+open HigherToposTheory.PresentableFibrations (strictFiber)
 open CartesianMonoidalCategory (fst lift snd)
 open scoped Simplicial
 
@@ -41,5 +44,41 @@ private theorem leftClosed_iff_rightClosed {C : SSet.{u}} [C.Quasicategory]
     apply CartesianMonoidalCategory.hom_ext <;> simp
   simpa only [← Category.assoc, swap] using
     tensorAdjoints_iff h (fun c ↦ lift (𝟙 C) (SSet.const c))
+
+/-- Identify the product indexed by the two inputs with the cartesian simplicial tensor. -/
+private noncomputable def twoInputProductIso (C : SSet.{u}) :
+    (∏ᶜ fun _ : ULift.{u} (Fin 2) ↦ C) ≅ C ⊗ C where
+  hom := lift (Pi.π _ ⟨0⟩) (Pi.π _ ⟨1⟩)
+  inv := Pi.lift fun i ↦ if i = ⟨0⟩ then fst _ _ else snd _ _
+  hom_inv_id := by
+    refine Pi.hom_ext _ _ fun ⟨i⟩ ↦ ?_
+    fin_cases i <;> simp
+  inv_hom_id := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+
+/-- A transport along each of the two projections gives the binary comparison in the reviewed
+statement. -/
+private theorem isTensorFunctor_two_iff {O X : SSet.{u}} {p : X ⟶ O} {a b : O _⦋0⦌}
+    (g : ULift.{u} (Fin 2) → Edge a b) (f : Edge a b)
+    (T : strictFiber p b ⊗ strictFiber p b ⟶ strictFiber p b) :
+    IsTensorFunctor p g f ((twoInputProductIso (strictFiber p b)).hom ≫ T) ↔
+      ∃ (F₀ F₁ L : strictFiber p a ⟶ strictFiber p b),
+        (∃ H, IsEdgeTransport p (g ⟨0⟩) F₀ H) ∧
+        (∃ H, IsEdgeTransport p (g ⟨1⟩) F₁ H) ∧
+        (∃ H, IsEdgeTransport p f L H) ∧
+        AreHomotopic (lift F₀ F₁ ≫ T) L := by
+  have compare (F : ULift.{u} (Fin 2) → (strictFiber p a ⟶ strictFiber p b)) :
+      Pi.lift F ≫ (twoInputProductIso (strictFiber p b)).hom = lift (F ⟨0⟩) (F ⟨1⟩) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp [twoInputProductIso]
+  constructor
+  · rintro ⟨F, L, hF, hL, h⟩
+    exact ⟨F ⟨0⟩, F ⟨1⟩, L, hF ⟨0⟩, hF ⟨1⟩, hL, by rwa [← Category.assoc, compare] at h⟩
+  · rintro ⟨F₀, F₁, L, h₀, h₁, hL, h⟩
+    let F (i : ULift.{u} (Fin 2)) := if i = ⟨0⟩ then F₀ else F₁
+    refine ⟨F, L, fun ⟨i⟩ ↦ ?_, hL, ?_⟩
+    · fin_cases i
+      · simpa [F] using h₀
+      · simpa [F] using h₁
+    · simpa [← Category.assoc, compare, F] using h
 
 end HABook
