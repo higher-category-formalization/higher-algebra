@@ -1,9 +1,16 @@
 {
   "ref": "1.3.3.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.connectiveDerivedUniversalProperty",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5229#issuecomment-8158575870",
     "sha256": "18b1c41c17cf78aaf8ca843a4312bb0bc29c823ac40059ec8005d04a5395d87d"
+  },
+  "proof": "HABook.connectiveDerivedUniversalProperty",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.categoricalEquivalences_restrict_degreeZero",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5439#issuecomment-8244436120",
+    "sha256": "da0e1bcadef269c419f4052f3e4c845b9a56d993617cd63664fd49315d8ab20a"
   }
 }
