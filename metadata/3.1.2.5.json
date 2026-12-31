@@ -1,6 +1,6 @@
 {
   "ref": "3.1.2.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.simplexSliceJoinTrivialCofibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.simplexSliceJoinTrivialCofibration",
   "implementation": "SSet.categoricalEquivalences_colimMap_of_sequence",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6131#issuecomment-8248716455",
+    "sha256": "9390a965300af224aa1ce765541cf76cf841f157f469553e48ef6a8bd10094e5"
+  }
 }
