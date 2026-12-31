@@ -1,21 +1,22 @@
 module
 
 public import HASpec.Ch04.S08.S02.I008
+-- The cylinder naturality lemma is internal to the homotopy tensor product module.
 import all HigherAlgebra.Operad.HomotopyTensorProduct
+import HigherAlgebra.Operad.SymmetricMonoidal
+import HigherAlgebra.Quasicategory.CocartesianFamilies
+import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
+import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.FiberEquivalences
 import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
-import HigherAlgebra.Quasicategory.CocartesianFamilies
-import HigherAlgebra.Quasicategory.EquivalenceEdges
-import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
-import HigherAlgebra.Operad.SymmetricMonoidal
-import HigherToposTheory.Chapter1.CofibrantFunctorRepresentation
-import HigherToposTheory.Chapter7.ProductLeftExactInverse
-import HigherToposTheory.Chapter7.LeftAdjointableReflections
-import HigherToposTheory.Chapter7.SheafStalks
-import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import HigherAlgebra.Quasicategory.MapsOver
+import HigherToposTheory.Chapter1.CofibrantFunctorRepresentation
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
+import HigherToposTheory.Chapter7.LeftAdjointableReflections
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
+import HigherToposTheory.Chapter7.SheafStalks
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 open CategoryTheory HigherAlgebra HigherAlgebra.Quasicategory Limits MonoidalCategory Opposite SSet
@@ -48,19 +49,6 @@ private theorem fiber_isIso_iff_cocartesian
     exact isCocartesianEdge_of_isIso_homMk p e'
   · exact (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct e).2
       (nonempty_invStruct_of_nerveFiber_edge e h)
-
-/-- Cancellation against the fixed coCartesian lift gives the multiplication criterion. -/
-private theorem multiplication_iff
-    {x y : (nerveFiber p M) _⦋0⦌} (m : Edge x y)
-    {c : Edge a ((nerveFiberι p M).app (op ⦋0⦌) x)}
-    {μ : Edge a ((nerveFiberι p M).app (op ⦋0⦌) y)}
-    (hc : IsCocartesianEdge p (SSet.yonedaEquiv.symm c.edge))
-    (τ : Edge.CompStruct c (m.map (nerveFiberι p M)) μ) :
-    IsEquivalenceEdge (SSet.yonedaEquiv.symm m.edge) ↔
-      IsCocartesianEdge p (SSet.yonedaEquiv.symm μ.edge) := by
-  have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
-  exact (isEquivalenceEdge_edge_iff m).trans
-    ((fiber_isIso_iff_cocartesian m).trans (isCocartesianEdge_iff_of_compStruct τ hc))
 
 /-- Naturality of the chosen transport identifies the section composite with the algebra's
 unit triangle, up to the coCartesian lift of the base identity. -/
@@ -281,7 +269,7 @@ private theorem transport_comp_areHomotopic {X : SSet.{u}} {p : X ⟶ FinitePoin
   obtain ⟨_, h⟩ := hf.exists_comp τ hg
   exact h.areHomotopic hp hh
 
-/-- The (FinitePointed.obj.{u} 2) projections of the fixed Segal comparison make a categorical equivalence. -/
+/-- The two projections of the fixed Segal comparison give a categorical equivalence. -/
 private theorem binary_segal_equivalence {X : SSet.{u}} [X.Quasicategory]
     {p : X ⟶ FinitePointed.nerve.{u}} (hp : IsCocartesianFibration p)
     (hop : HigherAlgebra.Operad.IsInfinityOperad p)
@@ -477,5 +465,117 @@ private theorem tensor_map_isIso_iff {C D : SSet.{u}} [C.Quasicategory]
       rfl
   rw [← hmap]
   exact hd.trans (hf.trans ((congrArg IsIso hw).to_iff.trans (isEquivalenceEdge_edge_iff _).symm))
+
+/-- Higher Algebra, Definition 4.8.2.8 and the unit characterization on p. 718. -/
+public theorem idempotentCommutativeAlgebra : HASpec.idempotentCommutativeAlgebra.{u} := by
+  unfold HASpec.idempotentCommutativeAlgebra
+  intro inert ρ β ι₁₂ one isInfinityOperad inertEdge isOperadMap isOperadCocartesianFibration
+    Fun map CAlg fiber inc induced isUnit X hX p hpOp C isIdemProp CAlgIdem
+  have hp : HigherToposTheory.IsCocartesianFibration p := hpOp.1
+  have hop' : HigherAlgebra.Operad.IsInfinityOperad (p ≫ 𝟙 _) := hpOp.2
+  have hop : HigherAlgebra.Operad.IsInfinityOperad p :=
+    (congrArg (fun q : X ⟶ FinitePointed.nerve.{u} ↦
+      (show Prop from HigherAlgebra.Operad.IsInfinityOperad q)) (Category.comp_id p)).mp hop'
+  have ip : InnerFibration p :=
+    ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  have : InnerFibration (Over.mk p).hom := ip
+  have : (Fun (𝟙 FinitePointed.nerve.{u}) p).Quasicategory :=
+    HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ _
+  have : (CAlg p : SSet.{u}).Quasicategory := HigherToposTheory.fullSubcategory_quasicategory _
+  refine ⟨fixedEdge_isClosedUnderIsomorphisms p _ _, HigherToposTheory.fullSubcategory_quasicategory _,
+    ?_⟩
+  intro A unit A₁ a₂ T eq₁ eq₂ _ F₀ F₁ H Hβ hF₀ hF₁ β₀ β₁ hβ hβc hT
+    A₀ e m x₁₂ d_id eFac mFac dFac eMap
+  obtain ⟨c₀, u₀, hc₀, hc₀base, hu₀, ⟨τu⟩⟩ := eFac
+  obtain ⟨c₂, μ₂, hc₂, hμ₂, ⟨τm⟩⟩ := mFac
+  obtain ⟨d₁₂, a₁₂, hd₁₂, hd₁₂base, ha₁₂, ⟨τd⟩⟩ := dFac
+  have hmul := (isEquivalenceEdge_edge_iff m).trans
+    ((fiber_isIso_iff_cocartesian m).trans
+      (isCocartesianEdge_iff_of_compStruct τm (hc₂ ▸ hβc a₂)))
+  have hmIdem : IsEquivalenceEdge (SSet.yonedaEquiv.symm m.edge) ↔
+      isIdemProp (HomotopyCategory.mk A) := by
+    change _ ↔ IsCocartesianEdge p (nerveEdge (β (FinitePointed.obj 2)) ≫ map A.1)
+    rw [← hμ₂]
+    exact hmul
+  have hsection : IsIso (homMk (d_id.map H) ≫ homMk m) :=
+    multiplication_section (f := insertOne) (g := FinitePointed.toOne (FinitePointed.obj 2))
+      insertOne_fold β₀ β₁ hβ hβc d_id m ⟨hd₁₂base, hd₁₂⟩ hc₂ τd τm
+      (section_unit_triangle (map A.1) insertOne_fold eq₁ eq₂ ha₁₂ hμ₂)
+  refine ⟨hmIdem, hsection, ?_⟩
+  let S := map A.1
+  have hS : isOperadMap (𝟙 FinitePointed.nerve.{u}) p S :=
+    (HigherToposTheory.mem_fullSubcategory_obj_zero _ _).1 A.2
+  have hS' {M N : FinitePointed.{u}} (f : M ⟶ N) (hf : FinitePointed.IsInert f) :
+      IsCocartesianEdge p (nerveEdge f ≫ S) := by
+    apply (hS.2 (nerveEdge f) ⟨⟨M, N, f, Category.comp_id _, hf⟩, ?_⟩).2
+    exact (HigherToposTheory.isCocartesianEdge_iff_hasLift_firstOuterHorn _ _).2
+      fun _ _ c sq _ ↦ CommSq.HasLift.mk' ⟨c, by simpa using sq.w.symm, Category.comp_id _⟩
+  let r₀ := algebraEdge S (ρ (FinitePointed.obj 2) ⟨0⟩) eq₂ eq₁
+  let r₁ := algebraEdge S (ρ (FinitePointed.obj 2) ⟨1⟩) eq₂ eq₁
+  let b := algebraEdge S dropOne eq₁ (rfl : A₀ = _)
+  have hr₀ : IsCocartesianLift p r₀ (ρ (FinitePointed.obj 2) ⟨0⟩) :=
+    algebraEdge_isCocartesianLift S hS.1 hS' _ (FinitePointed.isInert_ρ _ ⟨0⟩) eq₂ eq₁
+  have hr₁ : IsCocartesianLift p r₁ (ρ (FinitePointed.obj 2) ⟨1⟩) :=
+    algebraEdge_isCocartesianLift S hS.1 hS' _ (FinitePointed.isInert_ρ _ ⟨1⟩) eq₂ eq₁
+  have hb := algebraEdge_isCocartesianLift S hS.1 hS' dropOne
+    (fun i ↦ i.down.elim0) eq₁ (rfl : A₀ = _)
+  have ha : a₁₂ = algebraEdge S insertOne eq₁ eq₂ :=
+    Edge.ext (SSet.yonedaEquiv.symm.injective (ha₁₂.trans (algebraEdge_map S _ eq₁ eq₂).symm))
+  have hu : u₀ = algebraEdge S (β (FinitePointed.obj 0)) rfl eq₁ :=
+    Edge.ext (SSet.yonedaEquiv.symm.injective (hu₀.trans (algebraEdge_map S _ rfl eq₁).symm))
+  have h₀ : homMk a₁₂ ≫ homMk r₀ =
+      homMk (Edge.id ((inc p one).app (op ⦋0⦌) A₁)) ≫ homMk ((Edge.id A₁).map (inc p one)) := by
+    -- The retained input projects to the identity of the algebra.
+    have h := section_unit_triangle S insertOne_ρ₀ eq₁ eq₂ ha₁₂ (algebraEdge_map S _ eq₂ eq₁)
+    erw [h, HomotopyCategory.homMk_id, Category.id_comp]
+    erw [← mapHomotopyCategory_map_homMk, HomotopyCategory.homMk_id, CategoryTheory.Functor.map_id]
+    rfl
+  obtain ⟨b', ⟨τb⟩⟩ := exists_compStruct b c₀
+  have hb' : IsCocartesianLift p b' (insertOne ≫ ρ (FinitePointed.obj 2) ⟨1⟩) := by
+    erw [insertOne_ρ₁]
+    exact ⟨EdgeOver.comp τb hb.1 hc₀base, (isCocartesianEdge_iff_of_compStruct τb hb.2).1 hc₀⟩
+  have h₁ : homMk a₁₂ ≫ homMk r₁ = homMk b' ≫ homMk (e.map (inc p one)) := by
+    rw [← homMk_comp_homMk τb, Category.assoc, homMk_comp_homMk τu]
+    exact (congrArg (fun q ↦ homMk q ≫ homMk r₁) ha).trans
+      ((algebraEdge_comp S insertOne_ρ₁ eq₁ eq₂ eq₁).trans
+        ((algebraEdge_comp S rfl eq₁ (rfl : A₀ = _) eq₁).symm.trans
+          (congrArg (fun q ↦ homMk b ≫ homMk q) hu.symm)))
+  obtain ⟨K₀, k₀, k₀', k₀p, k₀c⟩ := hF₀
+  obtain ⟨K₁, k₁, k₁', k₁p, k₁c⟩ := hF₁
+  let h₀tr : IsEdgeTransport p (nerve.edgeMk (ρ (FinitePointed.obj 2) ⟨0⟩)) F₀ K₀ :=
+    ⟨k₀, k₀', k₀p, k₀c⟩
+  let h₁tr : IsEdgeTransport p (nerve.edgeMk (ρ (FinitePointed.obj 2) ⟨1⟩)) F₁ K₁ :=
+    ⟨k₁, k₁', k₁p, k₁c⟩
+  let hβtr : IsEdgeTransport p (nerve.edgeMk (β (FinitePointed.obj 2))) H Hβ :=
+    ⟨β₀, β₁, hβ, hβc⟩
+  have hid : IsCocartesianLift p (Edge.id ((inc p one).app (op ⦋0⦌) A₁))
+      (insertOne ≫ ρ (FinitePointed.obj 2) ⟨0⟩) := by
+    erw [insertOne_ρ₀]
+    have : IsIso (homMk (Edge.id ((inc p one).app (op ⦋0⦌) A₁))) := by
+      rw [HomotopyCategory.homMk_id]
+      infer_instance
+    exact ⟨EdgeOver.id (nerveFiber_over A₁), isCocartesianEdge_of_isIso_homMk p _⟩
+  obtain ⟨s₀, t₀, hs₀, ht₀, hn₀⟩ :=
+    compare_projection h₀tr d_id (Edge.id A₁) ⟨hd₁₂base, hd₁₂⟩ hr₀ hid τd h₀
+  obtain ⟨s₁, t₁, hs₁, ht₁, hn₁⟩ :=
+    compare_projection h₁tr d_id e ⟨hd₁₂base, hd₁₂⟩ hr₁ hb' τd h₁
+  rw [HomotopyCategory.homMk_id, Category.id_comp] at hn₀
+  have hright := tensor_map_isIso_iff hT d_id e s₀ s₁ t₀ t₁ hn₀ hn₁
+  have hleft : IsEquivalenceEdge (lift eMap (SSet.const A₁) ≫ T) ↔
+      IsEquivalenceEdge (lift (SSet.const A₁) eMap ≫ T) := by
+    have hswap := (tensor_swap hp hop h₀tr h₁tr hβtr hT).comp_left (lift (SSet.const A₁) eMap)
+    rw [← Category.assoc, CartesianMonoidalCategory.comp_lift,
+      CartesianMonoidalCategory.lift_snd, CartesianMonoidalCategory.lift_fst] at hswap
+    exact HigherToposTheory.isEquivalenceEdge_iff_of_areHomotopic hswap
+  have he : IsIso (homMk (d_id.map H)) ↔ IsIso (homMk m) := by
+    constructor
+    · intro hi
+      exact IsIso.of_isIso_comp_left (homMk (d_id.map H)) (homMk m)
+    · intro hi
+      exact IsIso.of_isIso_comp_right (homMk (d_id.map H)) (homMk m)
+  have hright' : isIdemProp (HomotopyCategory.mk A) ↔
+      IsEquivalenceEdge (lift (SSet.const A₁) eMap ≫ T) :=
+    hmIdem.symm.trans ((isEquivalenceEdge_edge_iff m).trans (he.symm.trans hright))
+  exact ⟨fun h ↦ ⟨hright'.1 h, hleft.2 (hright'.1 h)⟩, fun h ↦ hright'.2 h.1⟩
 
 end HABook
