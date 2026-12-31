@@ -1,9 +1,5 @@
 {
   "ref": "4.6.2.3",
-  "state": "reviewed",
-  "spec": "HASpec.dualizableBimodules",
-  "review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5712#issuecomment-8239662938",
-    "sha256": "de4537fe6c97a78f69756f066685bf3d822e7f792be984fa06ed4287b596fb67"
-  }
+  "state": "draft",
+  "spec": "HASpec.dualizableBimodules"
 }
