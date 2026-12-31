@@ -141,7 +141,14 @@ fibration). Note that because `bimToAlg p 0` and `bimToAlg p 1` agree strictly a
 complex `C⊗_{⟨0⟩}`, so `IsRestriction f X' e` tests morphisms `f : B' ⟶ B` in the strict fiber
 over `id_{A(⟨0⟩)}` under `algEv₀ : Alg(C) ⟶ C⊗_{⟨0⟩}` (since `algEv₀` is a categorical fibration
 over a contractible Kan complex, every morphism in `Alg(C)_{/B}` — including from an initial
-algebra `1` — is equivalent to one in this strict fiber). -/
+algebra `1` — is equivalent to one in this strict fiber).
+
+The bimodule ∞-category `ABModB p A B` is a strict fibre and is empty unless `A` and `B` have
+equal values at `⟨0⟩`, so for other pairs `(A, B)` the statement says nothing. Nothing is lost up
+to equivalence, because the fibre of `C⊗` over `⟨0⟩` is contractible. The
+same convention applies to `ABModB p A B'` for the algebras `B'` in conditions (b), (c) and (d);
+in the presence of `X`, a restriction along `f : B' ⟶ B` exists only for `f` in the strict fiber
+above. -/
 def leftDualizableRestriction : Prop :=
   ∀ (CTens : SSet.{u}) [CTens.Quasicategory] (p : CTens ⟶ AssocNerve.{u}),
     isOperadCocartesianFibration assocMap p →

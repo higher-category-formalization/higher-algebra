@@ -6,7 +6,6 @@ public import HigherToposTheory.Chapter2.InitialFinalObjects
 @[expose] public section
 
 open CategoryTheory HigherAlgebra Limits MonoidalCategory Opposite SSet
-open HigherToposTheory (IsCocartesianEdge)
 open scoped Simplicial
 
 universe u
@@ -54,7 +53,13 @@ spaces
 `Map_{RMod_A(C)}(C₀ ⊗ Y, M) ⟶ Map_C(C₀ ⊗ Y ⊗_A X, M ⊗_A X) —(∘ c)→ Map_C(C₀, M ⊗_A X)`
 is a homotopy equivalence (i.e. the natural transformation `u : id ⟶ G ∘ F` induced by `c`
 between `F = (- ⊗_1 Y) : RMod_1(C) ⟶ RMod_A(C)` and `G = (- ⊗_A X) : RMod_A(C) ⟶ RMod_1(C)`
-satisfies the unit mapping-space criterion `u.IsUnit` of HTT Definition 5.2.2.7). -/
+satisfies the unit mapping-space criterion `u.IsUnit` of HTT Definition 5.2.2.7).
+The morphism `c` is given together with a witness `w` that exhibits its target as `Y ⊗_A X`
+(`TensorWitness`), and both sides refer to this witness.
+
+The bimodule ∞-category `ABModB p A U` is a strict fibre and is empty unless `A` and the initial
+algebra `U` have equal values at `⟨0⟩`, so for other pairs `(A, U)` the statement says nothing.
+Nothing is lost up to equivalence, because the fibre of `C⊗` over `⟨0⟩` is contractible. -/
 def leftModuleDualityCriterion : Prop :=
   ∀ (CTens : SSet.{u}) [CTens.Quasicategory] (p : CTens ⟶ AssocNerve.{u}),
     isOperadCocartesianFibration assocMap p →
@@ -65,17 +70,10 @@ def leftModuleDualityCriterion : Prop :=
       HigherToposTheory.SimplicialMap.IsHInitial U →
       ∀ (X : (ABModB p A U) _⦋0⦌) (Y : (ABModB p U A) _⦋0⦌)
         (regA : (ABModB p A A) _⦋0⦌) (regU : (ABModB p U U) _⦋0⦌)
-        (YX : (ABModB p U U) _⦋0⦌) (pairYX : (Bim2 p) _⦋0⦌)
-        (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p U U).app (op ⦋0⦌) YX))
-        (c : Edge regU YX)
+        (YX : (ABModB p U U) _⦋0⦌) (w : TensorWitness p Y X YX) (c : Edge regU YX)
         (_ : isRegBimod p ((incBMod p A A).app (op ⦋0⦌) regA) A)
-        (_ : isRegBimod p ((incBMod p U U).app (op ⦋0⦌) regU) U)
-        (_ : (restrictBim p ⟨1⟩ 0).app (op ⦋0⦌) pairYX = (incBMod p U A).app (op ⦋0⦌) Y)
-        (_ : (restrictBim p ⟨1⟩ 1).app (op ⦋0⦌) pairYX = (incBMod p A U).app (op ⦋0⦌) X)
-        (hhYX : edgeOverΔ p hYX d1_end)
-        (_ : isOverConstAlgs p hYX.edge U U)
-        (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hYX.edge)),
-        ExhibitsDualityCond1 p A U X Y regA regU YX pairYX hYX c hhYX ↔
-          Cond3RModAt p (qSelf p) (αSelf p) (hαSelf p) A U X Y regU YX pairYX hYX c hhYX
+        (_ : isRegBimod p ((incBMod p U U).app (op ⦋0⦌) regU) U),
+        ExhibitsDuality p X Y regA regU YX w c ↔
+          Cond3RModAt p (qSelf p) (αSelf p) (hαSelf p) A U X Y regU YX w c
 
 end HASpec

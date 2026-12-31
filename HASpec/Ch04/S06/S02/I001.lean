@@ -2368,6 +2368,14 @@ def bimToAlg (cVal : Fin 2) : (BModC p) ⟶ (AlgC p) :=
 def bimToAlgs : (BModC p) ⟶ (AlgC p) ⊗ (AlgC p) :=
   CartesianMonoidalCategory.lift (bimToAlg p 0) (bimToAlg p 1)
 
+/-- The ∞-category `_A BMod_B(C)`, as the strict fibre of `BMod(C) ⟶ Alg(C) × Alg(C)` over the
+vertex `(A, B)`.
+
+Convention: the two algebras of a bimodule have the same value at the object `⟨0⟩` of `Assoc⊗`,
+as an equality of vertices of `C⊗`. Hence this simplicial set is empty unless `A` and `B` have
+equal values at `⟨0⟩`, and for other pairs a statement about all vertices of `ABModB p A B` says
+nothing. Nothing is lost up to equivalence: the fibre `C⊗_{⟨0⟩}` is a contractible Kan complex,
+so each of the two algebras can be replaced by an equivalent one with the required value. -/
 def ABModB (A B : (AlgC p) _⦋0⦌) : SSet.{u} := pullback (bimToAlgs p) (SSet.const (X := (Δ[0] : SSet.{u})) (A, B))
 
 
@@ -2561,22 +2569,39 @@ def inc2 : (Bim2 p) ⟶ (Bim p) := pullback.fst (bimProj p) (ptΔ ⟨1⟩)
 
 def inc3 : (Bim3 p) ⟶ (Bim p) := pullback.fst (bimProj p) (ptΔ ⟨2⟩)
 
+/-- The data that exhibit `YX ∈ _B BMod_D(C)` as the relative tensor product `Y ⊗_A X` of
+`Y ∈ _B BMod_A(C)` and `X ∈ _A BMod_D(C)`: a composable pair with components `Y` and `X`, and a
+coCartesian edge from this pair to `YX` over the inner face map, whose restriction to the two
+outer algebras is the identity of `B` and of `D`.
 
+The witness matters: composing `edge` with an automorphism of `YX` gives another witness for the
+same `Y`, `X` and `YX`, so a condition on a morphism into `Y ⊗_A X` must name the witness. -/
+structure TensorWitness {B A D : (AlgC p) _⦋0⦌} (Y : (ABModB p B A) _⦋0⦌)
+    (X : (ABModB p A D) _⦋0⦌) (YX : (ABModB p B D) _⦋0⦌) where
+  /-- The composable pair `(Y, X)`. -/
+  pair : (Bim2 p) _⦋0⦌
+  /-- The edge `(Y, X) ⟶ Y ⊗_A X`. -/
+  edge : Edge ((inc2 p).app (op ⦋0⦌) pair) ((incBim p B D).app (op ⦋0⦌) YX)
+  /-- The first component of the pair is `Y`. -/
+  restrict_left : (restrictBim p ⟨1⟩ 0).app (op ⦋0⦌) pair = (incBMod p B A).app (op ⦋0⦌) Y
+  /-- The second component of the pair is `X`. -/
+  restrict_right : (restrictBim p ⟨1⟩ 1).app (op ⦋0⦌) pair = (incBMod p A D).app (op ⦋0⦌) X
+  /-- The edge lies over the inner face map `d¹`. -/
+  edge_over : edgeOverΔ p edge d1_end
+  /-- The edge is constant on the outer algebras `B` and `D`. -/
+  edge_constAlgs : isOverConstAlgs p edge.edge B D
+  /-- The edge is coCartesian. -/
+  edge_cocartesian : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm edge.edge)
 
+/-- Condition (1) of Proposition 4.6.2.1 for a morphism `c : B ⟶ Y ⊗_A X`, where the witness `w`
+exhibits `YX` as `Y ⊗_A X`: there is a morphism `e : X ⊗_B Y ⟶ A` such that both triangle
+composites are the identity. The tensor product `X ⊗_B Y` is defined up to equivalence only, and
+the condition is stated for each of its witnesses. -/
 def ExhibitsDualityCond1
     (A B : (AlgC p) _⦋0⦌) (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
     (regA : (ABModB p A A) _⦋0⦌) (regB : (ABModB p B B) _⦋0⦌)
-    (YX : (ABModB p B B) _⦋0⦌) (pairYX : (Bim2 p) _⦋0⦌)
-    (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p B B).app (op ⦋0⦌) YX))
-    (c : Edge regB YX)
-    (hhYX : edgeOverΔ p hYX d1_end) : Prop :=
-  ∀ (XY : (ABModB p A A) _⦋0⦌) (pairXY : (Bim2 p) _⦋0⦌)
-    (hXY : Edge ((inc2 p).app (op ⦋0⦌) pairXY) ((incBim p A A).app (op ⦋0⦌) XY))
-    (_ : (restrictBim p ⟨1⟩ 0).app (op ⦋0⦌) pairXY = (incBMod p A B).app (op ⦋0⦌) X)
-    (_ : (restrictBim p ⟨1⟩ 1).app (op ⦋0⦌) pairXY = (incBMod p B A).app (op ⦋0⦌) Y)
-    (hhXY : edgeOverΔ p hXY d1_end)
-    (_ : isOverConstAlgs p hXY.edge A A)
-    (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hXY.edge)),
+    (YX : (ABModB p B B) _⦋0⦌) (w : TensorWitness p Y X YX) (c : Edge regB YX) : Prop :=
+  ∀ (XY : (ABModB p A A) _⦋0⦌) (w' : TensorWitness p X Y XY),
     ∃ e : Edge XY regA,
       (∀ (XB AX X_YX XY_X : (Bim2 p) _⦋0⦌) (tripXYX : (Bim3 p) _⦋0⦌)
         (X_B_t A_X_t X_YX_t XY_X_t : (ABModB p A B) _⦋0⦌)
@@ -2602,10 +2627,10 @@ def ExhibitsDualityCond1
         (hhd₂ : edgeOverΔ p hd₂ d23_end)
         (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hd₂.edge))
         (_ : restrictD23Left p hd₂.edge hhd₂ ((incBMod p A B).app (op ⦋1⦌) (Edge.id X).edge))
-        (_ : restrictD23Right p hd₂.edge hYX.edge hhd₂ hhYX)
+        (_ : restrictD23Right p hd₂.edge w.edge.edge hhd₂ w.edge_over)
         (hhd₁ : edgeOverΔ p hd₁ d13_end)
         (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hd₁.edge))
-        (_ : restrictD13Left p hd₁.edge hXY.edge hhd₁ hhXY)
+        (_ : restrictD13Left p hd₁.edge w'.edge.edge hhd₁ w'.edge_over)
         (_ : restrictD13Right p hd₁.edge hhd₁ ((incBMod p A B).app (op ⦋1⦌) (Edge.id X).edge))
         (_ : edgeOverΔ p hd_XYX d1_end)
         (_ : isOverConstAlgs p hd_XYX.edge A B)
@@ -2685,12 +2710,12 @@ def ExhibitsDualityCond1
         (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hd_YA.edge))
         (hhd₁ : edgeOverΔ p hd₁ d13_end)
         (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hd₁.edge))
-        (_ : restrictD13Left p hd₁.edge hYX.edge hhd₁ hhYX)
+        (_ : restrictD13Left p hd₁.edge w.edge.edge hhd₁ w.edge_over)
         (_ : restrictD13Right p hd₁.edge hhd₁ ((incBMod p B A).app (op ⦋1⦌) (Edge.id Y).edge))
         (hhd₂ : edgeOverΔ p hd₂ d23_end)
         (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hd₂.edge))
         (_ : restrictD23Left p hd₂.edge hhd₂ ((incBMod p B A).app (op ⦋1⦌) (Edge.id Y).edge))
-        (_ : restrictD23Right p hd₂.edge hXY.edge hhd₂ hhXY)
+        (_ : restrictD23Right p hd₂.edge w'.edge.edge hhd₂ w'.edge_over)
         (_ : edgeOverΔ p hd_YXY d1_end)
         (_ : isOverConstAlgs p hd_YXY.edge B A)
         (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hd_YXY.edge))
@@ -2747,30 +2772,33 @@ def ExhibitsDualityCond1
           stdSimplex.δ (1 : Fin 3) ≫ σ₁ = stdSimplex.δ (1 : Fin 3) ≫ σ₂) →
         homMk lunInv ≫ homMk c_id_t ≫ homMk assocY ≫ homMk id_e_t = homMk runInv)
 
+/-- The morphism `c : B ⟶ Y ⊗_A X` exhibits `X` as the right dual of `Y`, equivalently `Y` as the
+left dual of `X` (Definition 4.6.2.3). Here `w` exhibits `YX` as `Y ⊗_A X`, and `regA`, `regB` are
+the regular bimodules `A` and `B`. The witness `w` is a parameter, so the condition concerns `c`
+itself and not only `c` up to an automorphism of `Y ⊗_A X`. -/
 def ExhibitsDuality
     {A B : (AlgC p) _⦋0⦌} (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
     (regA : (ABModB p A A) _⦋0⦌) (regB : (ABModB p B B) _⦋0⦌)
-    (YX : (ABModB p B B) _⦋0⦌) (c : Edge regB YX) : Prop :=
+    (YX : (ABModB p B B) _⦋0⦌) (w : TensorWitness p Y X YX) (c : Edge regB YX) : Prop :=
   isRegBimod p ((incBMod p A A).app (op ⦋0⦌) regA) A ∧
   isRegBimod p ((incBMod p B B).app (op ⦋0⦌) regB) B ∧
-  ∃ (pairYX : (Bim2 p) _⦋0⦌)
-    (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p B B).app (op ⦋0⦌) YX))
-    (_ : (restrictBim p ⟨1⟩ 0).app (op ⦋0⦌) pairYX = (incBMod p B A).app (op ⦋0⦌) Y)
-    (_ : (restrictBim p ⟨1⟩ 1).app (op ⦋0⦌) pairYX = (incBMod p A B).app (op ⦋0⦌) X)
-    (hhYX : edgeOverΔ p hYX d1_end)
-    (_ : isOverConstAlgs p hYX.edge B B)
-    (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hYX.edge)),
-    ExhibitsDualityCond1 p A B X Y regA regB YX pairYX hYX c hhYX
+  ExhibitsDualityCond1 p A B X Y regA regB YX w c
 
+/-- `X ∈ _A BMod_B(C)` is left dualizable: there are `Y ∈ _B BMod_A(C)`, a tensor product
+`Y ⊗_A X` with its witness, and a morphism `c : B ⟶ Y ⊗_A X` that exhibits `Y` as a left dual
+of `X`. -/
 def IsLeftDualizable {A B : (AlgC p) _⦋0⦌} (X : (ABModB p A B) _⦋0⦌) : Prop :=
   ∃ (Y : (ABModB p B A) _⦋0⦌) (regA : (ABModB p A A) _⦋0⦌)
     (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌)
-    (c : Edge regB YX), ExhibitsDuality p X Y regA regB YX c
+    (w : TensorWitness p Y X YX) (c : Edge regB YX), ExhibitsDuality p X Y regA regB YX w c
 
+/-- `Y ∈ _B BMod_A(C)` is right dualizable: there are `X ∈ _A BMod_B(C)`, a tensor product
+`Y ⊗_A X` with its witness, and a morphism `c : B ⟶ Y ⊗_A X` that exhibits `X` as a right dual
+of `Y`. -/
 def IsRightDualizable {A B : (AlgC p) _⦋0⦌} (Y : (ABModB p B A) _⦋0⦌) : Prop :=
   ∃ (X : (ABModB p A B) _⦋0⦌) (regA : (ABModB p A A) _⦋0⦌)
     (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌)
-    (c : Edge regB YX), ExhibitsDuality p X Y regA regB YX c
+    (w : TensorWitness p Y X YX) (c : Edge regB YX), ExhibitsDuality p X Y regA regB YX w c
 
 end Bimodule
 
@@ -3302,10 +3330,8 @@ def restrictD23RightL (e e₁ : (LBim q) _⦋1⦌)
 
 def Cond2LMod
     (A B : (AlgC p) _⦋0⦌) (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
-    (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌) (pairYX : (Bim2 p) _⦋0⦌)
-    (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p B B).app (op ⦋0⦌) YX))
-    (c : Edge regB YX)
-    (hhYX : edgeOverΔ p hYX d1_end) : Prop :=
+    (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌)
+    (w : TensorWitness p Y X YX) (c : Edge regB YX) : Prop :=
   ∀ (MTens : SSet.{u}) [MTens.Quasicategory] (q : MTens ⟶ LMNerve.{u})
     (α : CTens ⟶ pullback q assocToLM),
     isOperadCocartesianFibration lmMap q →
@@ -3365,7 +3391,7 @@ def Cond2LMod
           (hhd₁ : (lbimProj q).app (op ⦋1⦌) hd₁.edge =
             ComposableArrows.mk₁ d13_last.op)
           (_ : IsCocartesianEdge (lbimProj q) (SSet.yonedaEquiv.symm hd₁.edge))
-          (_ : restrictD13LeftL p q α hd₁.edge hYX.edge hhd₁ hhYX)
+          (_ : restrictD13LeftL p q α hd₁.edge w.edge.edge hhd₁ w.edge_over)
           (_ : restrictD13RightL q hd₁.edge hhd₁ ((incLMod p q α hα B).app (op ⦋1⦌) (Edge.id m).edge))
           (hhd₂ : (lbimProj q).app (op ⦋1⦌) hd₂.edge =
             ComposableArrows.mk₁ d23_last.op)
@@ -3773,10 +3799,8 @@ def restrictD13RightR (α : CTens ⟶ pullback q assocToRM) (e : (RBim q) _⦋1�
 def Cond3RModAt
     (α : CTens ⟶ pullback q assocToRM) (hα : α ≫ pullback.snd q assocToRM = p)
     (A B : (AlgC p) _⦋0⦌) (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
-    (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌) (pairYX : (Bim2 p) _⦋0⦌)
-    (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p B B).app (op ⦋0⦌) YX))
-    (c : Edge regB YX)
-    (hhYX : edgeOverΔ p hYX d1_end) : Prop :=
+    (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌)
+    (w : TensorWitness p Y X YX) (c : Edge regB YX) : Prop :=
     ∀ (F : (RModOf p q α hα B) ⟶ (RModOf p q α hα A)) (G : (RModOf p q α hα A) ⟶ (RModOf p q α hα B))
       (liftF : (RModOf p q α hα B) ⟶ (RBim2 q)) (liftG : (RModOf p q α hα A) ⟶ (RBim2 q))
       (HF : (RModOf p q α hα B) ⊗ (Δ[1] : SSet.{u}) ⟶ (RBim q))
@@ -3828,7 +3852,7 @@ def Cond3RModAt
             ComposableArrows.mk₁ d23_first.op)
           (_ : IsCocartesianEdge (rbimProj q) (SSet.yonedaEquiv.symm hd₂.edge))
           (_ : restrictD23LeftR q hd₂.edge hhd₂ ((incRMod p q α hα B).app (op ⦋1⦌) (Edge.id n).edge))
-          (_ : restrictD23RightR p q α hd₂.edge hYX.edge hhd₂ hhYX)
+          (_ : restrictD23RightR p q α hd₂.edge w.edge.edge hhd₂ w.edge_over)
           (hhd₁ : (rbimProj q).app (op ⦋1⦌) hd₁.edge =
             ComposableArrows.mk₁ d13_first.op)
           (_ : IsCocartesianEdge (rbimProj q) (SSet.yonedaEquiv.symm hd₁.edge))
@@ -3889,10 +3913,8 @@ def Cond3RModAt
 
 def Cond3RMod
     (A B : (AlgC p) _⦋0⦌) (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
-    (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌) (pairYX : (Bim2 p) _⦋0⦌)
-    (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p B B).app (op ⦋0⦌) YX))
-    (c : Edge regB YX)
-    (hhYX : edgeOverΔ p hYX d1_end) : Prop :=
+    (regB : (ABModB p B B) _⦋0⦌) (YX : (ABModB p B B) _⦋0⦌)
+    (w : TensorWitness p Y X YX) (c : Edge regB YX) : Prop :=
   ∀ (NTens : SSet.{u}) [NTens.Quasicategory] (q : NTens ⟶ RMNerve.{u})
     (α : CTens ⟶ pullback q assocToRM),
     isOperadCocartesianFibration rmMap q →
@@ -3902,7 +3924,7 @@ def Cond3RMod
     AdmitsGeoReal N →
     (∃ T : N ⊗ pullback q (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objA_RM.{u})) ⟶ N,
       isRightAction q T ∧ PreservesGeoReal T) →
-    Cond3RModAt p q α hα A B X Y regB YX pairYX hYX c hhYX
+    Cond3RModAt p q α hα A B X Y regB YX w c
 end RightMod
 
 end
@@ -3936,7 +3958,13 @@ equivalent:
 
 Relative tensor products, unitors, and associators are expressed canonically via coCartesian
 pushforwards, explicit degeneracy pushforwards, and total simplicial sub-block restriction maps
-in `BimEnd(C) ⟶ ΔEnd^op`, `LBim(M) ⟶ ΔLast^op`, and `RBim(N) ⟶ ΔFirst^op` (HA §4.4.1–4.4.3). -/
+in `BimEnd(C) ⟶ ΔEnd^op`, `LBim(M) ⟶ ΔLast^op`, and `RBim(N) ⟶ ΔFirst^op` (HA §4.4.1–4.4.3).
+The morphism `c` is given together with a witness that exhibits its target as `Y ⊗_A X`
+(`TensorWitness`), and the three conditions are compared for this witness.
+
+The bimodule ∞-category `ABModB p A B` is a strict fibre and is empty unless `A` and `B` have
+equal values at `⟨0⟩`, so for other pairs `(A, B)` the statement says nothing. Nothing is lost up
+to equivalence, because the fibre of `C⊗` over `⟨0⟩` is contractible. -/
 def bimoduleDualityEquiv : Prop :=
   ∀ (CTens : SSet.{u}) [CTens.Quasicategory] (p : CTens ⟶ AssocNerve.{u}),
     isOperadCocartesianFibration assocMap p →
@@ -3945,19 +3973,12 @@ def bimoduleDualityEquiv : Prop :=
     (∃ T : C ⊗ C ⟶ C, isBinaryTensor p T ∧ PreservesGeoReal T) →
     ∀ (A B : (AlgC p) _⦋0⦌) (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
       (regA : (ABModB p A A) _⦋0⦌) (regB : (ABModB p B B) _⦋0⦌)
-      (YX : (ABModB p B B) _⦋0⦌) (pairYX : (Bim2 p) _⦋0⦌)
-      (hYX : Edge ((inc2 p).app (op ⦋0⦌) pairYX) ((incBim p B B).app (op ⦋0⦌) YX))
-      (c : Edge regB YX)
+      (YX : (ABModB p B B) _⦋0⦌) (w : TensorWitness p Y X YX) (c : Edge regB YX)
       (_ : isRegBimod p ((incBMod p A A).app (op ⦋0⦌) regA) A)
-      (_ : isRegBimod p ((incBMod p B B).app (op ⦋0⦌) regB) B)
-      (_ : (restrictBim p ⟨1⟩ 0).app (op ⦋0⦌) pairYX = (incBMod p B A).app (op ⦋0⦌) Y)
-      (_ : (restrictBim p ⟨1⟩ 1).app (op ⦋0⦌) pairYX = (incBMod p A B).app (op ⦋0⦌) X)
-      (hhYX : edgeOverΔ p hYX d1_end)
-      (_ : isOverConstAlgs p hYX.edge B B)
-      (_ : IsCocartesianEdge (bimProj p) (SSet.yonedaEquiv.symm hYX.edge)),
-      (ExhibitsDualityCond1 p A B X Y regA regB YX pairYX hYX c hhYX ↔
-        Cond2LMod p A B X Y regB YX pairYX hYX c hhYX) ∧
-      (ExhibitsDualityCond1 p A B X Y regA regB YX pairYX hYX c hhYX ↔
-        Cond3RMod p A B X Y regB YX pairYX hYX c hhYX)
+      (_ : isRegBimod p ((incBMod p B B).app (op ⦋0⦌) regB) B),
+      (ExhibitsDualityCond1 p A B X Y regA regB YX w c ↔
+        Cond2LMod p A B X Y regB YX w c) ∧
+      (ExhibitsDualityCond1 p A B X Y regA regB YX w c ↔
+        Cond3RMod p A B X Y regB YX w c)
 
 end HASpec

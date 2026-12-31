@@ -183,7 +183,11 @@ hold:
        v                    v
    RMod_A(M') --G_M'-> RMod_B(M')
    ```
-   is left adjointable (HA Definition 4.7.4.13). -/
+   is left adjointable (HA Definition 4.7.4.13).
+
+The bimodule ∞-category `ABModB p A B` is a strict fibre and is empty unless `A` and `B` have
+equal values at `⟨0⟩`, so for other pairs `(A, B)` the statement says nothing. Nothing is lost up
+to equivalence, because the fibre of `C⊗` over `⟨0⟩` is contractible. -/
 def leftDualizableBimoduleCriterion : Prop :=
   ∀ (CTens : SSet.{u}) [CTens.Quasicategory] (p : CTens ⟶ AssocNerve.{u}),
     isOperadCocartesianFibration assocMap p →
