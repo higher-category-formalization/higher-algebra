@@ -2,8 +2,9 @@ module
 
 public import HASpec.Ch03.S01.S02.I005
 import HigherToposTheory.Chapter1.TypesPushouts
-import HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateSuccessor
+import all HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateSuccessor
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionFiltration
+import LeanFormalizations.Quasicategories.CategoricalAnodynePushouts
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexUnions
 
@@ -576,6 +577,248 @@ private theorem range_quotientSliceBoundary_le {C : SSet.{u}}
     rw [← hg]
     exact range_linkOf_lower_face P σ hout hU a.proper g
 
+
+/-- The next HA stage is the pushout of the same enlarged joined boundary
+as the pinned suffix step, along the actual attaching map to the earlier
+degeneracy stage. -/
+private theorem categoricalAnodyne_sliceStage_insert {C : SSet.{u}} [C.Quasicategory]
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hnd : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {U : Set (OutsideSimplex P)} (s : OutsideSimplex P)
+    (hU : ∀ t : OutsideSimplex P, SliceDegeneracy σ t → t.1 < s.1 → t ∈ U)
+    (hd : ∀ t ∈ U, t.1 ≤ s.1) (hs : s ∉ U)
+    (hσ : SliceDegeneracy σ s) (hn : n < s.1) :
+    SSet.categoricalAnodyneExtensions (SSet.Subcomplex.homOfLE
+      (sup_le_sup_left (suffixStage_mono P (Set.subset_insert s U)) _ :
+       sliceStage P σ U ≤ sliceStage P σ (insert s U))) := by
+  obtain ⟨f, hf, hρ⟩ := hσ
+  let : Epi f := hf
+  let ρ := SSet.yonedaEquiv.symm s.2.val
+  have hρ' : SSet.stdSimplex.map f ≫ σ = ρ := hρ
+  let i := (fullSubcategory C P).ι
+  let E := outsideCellEvaluation P s
+  let T := outsideDegenerateBoundary P s
+  have hdeg : s.2.val ∈ C.degenerate s.1 := by
+    rw [SSet.mem_degenerate_iff]
+    refine ⟨n, hn, f, hf, SSet.yonedaEquiv σ, ?_⟩
+    rw [SSet.yonedaEquiv_naturality, hρ, Equiv.apply_symm_apply]
+  have hdeg' : SSet.yonedaEquiv ρ ∈ C.degenerate s.1 := by
+    simpa only [ρ, Equiv.apply_symm_apply] using hdeg
+  have hface : SSet.Subcomplex.range (outsideCellBoundary P s ≫ E) ≤ sliceStage P σ U := by
+    obtain ⟨d, hd'⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : s.1 ≠ 0)
+    change SSet.Subcomplex.range
+      (simplicialJoinBifunctor.map (𝟙 (relativeLink i ρ) ×ₘ (SSet.boundary s.1).ι) ≫
+        linkEvaluation i ρ) ≤ _
+    rw [← hρ']
+    cases s with
+    | mk m t =>
+      change m = d + 1 at hd'
+      subst m
+      exact range_ordinarySliceBoundary_le P σ hout hU f
+  have hquot : SSet.Subcomplex.range
+      (simplicialJoinBifunctor.map ((degenerateLink i ρ).ι ×ₘ 𝟙 (Δ[s.1] : SSet.{u})) ≫ E) ≤
+      sliceStage P σ U := by
+    change SSet.Subcomplex.range
+      (simplicialJoinBifunctor.map ((degenerateLink i ρ).ι ×ₘ 𝟙 (Δ[s.1] : SSet.{u})) ≫
+        linkEvaluation i ρ) ≤ _
+    rw [← hρ'] at hdeg' ⊢
+    exact range_quotientSliceBoundary_le P σ hout hU f hdeg'
+  have hbound : SSet.Subcomplex.range (T.ι ≫ E) ≤ sliceStage P σ U := by
+    rw [← SSet.Subcomplex.image_eq_range]
+    change ((_ ⊔ _) : (simplicialJoin (cellLink P s) (Δ[s.1] : SSet.{u})).Subcomplex).image E ≤ _
+    apply (SSet.Subcomplex.image_le_iff _ _ _).2
+    apply sup_le
+    · exact (SSet.Subcomplex.image_le_iff _ _ _).1 (by
+        rw [← SSet.Subcomplex.range_comp]
+        exact hquot)
+    · exact (SSet.Subcomplex.image_le_iff _ _ _).1 (by
+        rw [← SSet.Subcomplex.range_comp]
+        exact hface)
+  let V : Set (OutsideSimplex P) := U ∪ {t | t.1 < s.1}
+  have hV : ∀ t : OutsideSimplex P, t.1 < s.1 → t ∈ V := fun _ h ↦ Or.inr h
+  have hsV : s ∉ V := by
+    rintro (h | h)
+    · exact hs h
+    · exact Nat.lt_irrefl _ h
+  have hdV : ∀ t ∈ V, t.1 ≤ s.1 := by
+    rintro t (h | h)
+    · exact hd t h
+    · exact Nat.le_of_lt h
+  have hVM := suffixStage_mono P (Set.subset_insert s V)
+  have hbV := range_outsideDegenerateBoundary_le_stage P s hV hdeg
+  have hEV := range_outsideCellEvaluation_le P (U := insert s V) ⟨s, Set.mem_insert s V⟩
+  have hpV := isPushout_degenerate_outsideCell_successor P s hV hdV hsV hdeg
+  have hcompare : ∀ q (y : (simplicialJoin (cellLink P s) (Δ[s.1] : SSet.{u})).obj q),
+      E.app q y ∈ (sliceStage P σ U).obj q → E.app q y ∈ (suffixStage P V).obj q := by
+    rintro ⟨⟨m⟩⟩ y (hy | hy)
+    · by_contra h
+      have hnB : ¬ FactorsCellBoundary P s (SSet.yonedaEquiv.symm y) := by
+        rintro ⟨z, hz⟩
+        apply h
+        apply range_outsideCellBoundary_le_stage P s hV
+        refine ⟨SSet.yonedaEquiv z, ?_⟩
+        rw [← SSet.yonedaEquiv_comp, ← Category.assoc, hz, SSet.yonedaEquiv_comp,
+          Equiv.apply_symm_apply]
+      obtain ⟨a, ha, _, g, hg, hgf⟩ :=
+        interior_cell_cut P s (SSet.yonedaEquiv.symm y) hnB
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at ha hgf
+      have hg' : Epi g := hg
+      have hcomp : suffix (E.app (op ⦋m⦌) y) a =
+          C.map (g ≫ f).op (SSet.yonedaEquiv σ) := by
+        have hs' : s.2.val = C.map f.op (SSet.yonedaEquiv σ) := by
+          rw [SSet.yonedaEquiv_naturality, hρ, Equiv.apply_symm_apply]
+        rw [hgf, hs', op_comp, Functor.map_comp_apply]
+      exact not_mem_cutBoundary_of_epi_suffix P σ hnd hout ha (g ≫ f) hcomp hy
+    · exact suffixStage_mono P (show U ⊆ V from Set.subset_union_left) _ hy
+  have hp := isPushout_sliceCell_of_largerStage T.ι E hVM hbound hbV hcompare hEV hpV
+  have ht := SSet.categoricalAnodyneExtensions_of_isPushout hp.flip
+    (sliceJoin_degenerateBoundary P s hdeg)
+  have e : sliceStage P σ (insert s U) =
+      sliceStage P σ U ⊔ SSet.Subcomplex.range E := by
+    simp only [sliceStage, suffixStage_insert, sup_assoc, E]
+  refine ⟨inferInstance, ?_⟩
+  apply SSet.categoricalEquivalences.of_postcomp _ (SSet.Subcomplex.eqToIso e).hom
+    (SSet.categoricalEquivalences.of_isIso _)
+  exact ht.2
+
+/-- The full subcategory lies in every cut subcomplex using the constant
+zero cut and its empty one-fiber. -/
+private theorem fullSubcategory_le_cutSubcomplex {C R : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) (r : R ⟶ C) :
+    fullSubcategory C P ≤ cutSubcomplex (fullSubcategory C P).ι r := by
+  rintro ⟨⟨m⟩⟩ x hx
+  let α := SimplexCategory.const ⦋m⦌ ⦋1⦌ 0
+  have hα := stdMap_eq_cutEndpoint.{u} α 0 (fun _ ↦ rfl)
+  let D := pullback (SSet.stdSimplex.map α) (cutEndpoint.{u} 1)
+  have hEmpty (d : SimplexCategoryᵒᵖ) (z : D.obj d) : False := by
+    let d0 : D ⟶ Δ[m] := pullback.fst _ _
+    let d1 : D ⟶ Δ[0] := pullback.snd _ _
+    have he : d0 ≫ SSet.stdSimplex.map α = d1 ≫ cutEndpoint 1 := pullback.condition
+    have hz : d0 ≫ SSet.stdSimplex.map α = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) := by
+      rw [hα, SSet.comp_const]
+    have ho : d1 ≫ cutEndpoint 1 = SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1) :=
+      SSet.comp_const _ _
+    have e' := congrArg (fun k : D ⟶ (Δ[1] : SSet.{u}) ↦
+      (SSet.stdSimplex.objEquiv (k.app d z)).toOrderHom 0) (hz.symm.trans (he.trans ho))
+    exact Fin.zero_ne_one e'
+  let b : D ⟶ R :=
+    { app d := TypeCat.ofHom (fun z ↦ (hEmpty d z).elim)
+      naturality {_ _} _ := by
+        apply ConcreteCategory.hom_ext
+        intro z
+        exact (hEmpty _ z).elim }
+  refine ⟨α, ⟨pullback.fst _ _ ≫ SSet.yonedaEquiv.symm ⟨x, hx⟩, ?_⟩, ⟨b, ?_⟩⟩
+  · rw [Category.assoc, SSet.yonedaEquiv_symm_comp]
+    rfl
+  · apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro z
+    exact (hEmpty d z).elim
+
+/-- An index whose suffix factors through the base simplex is accounted for
+by the boundary cut or by a surjective reindexing. -/
+private theorem suffixStage_singleton_le_sliceStage {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    {U : Set (OutsideSimplex P)} (hU : ∀ s, SliceDegeneracy σ s → s ∈ U)
+    (s : OutsideSimplex P) (f : ⦋s.1⦌ ⟶ ⦋n⦌)
+    (hf : SSet.stdSimplex.map f ≫ σ = SSet.yonedaEquiv.symm s.2.val) :
+    suffixStage P {s} ≤ sliceStage P σ U := by
+  by_cases he : Epi f
+  · apply (suffixStage_mono P _).trans le_sup_right
+    intro t ht
+    rw [Set.mem_singleton_iff.mp ht]
+    exact hU s ⟨f, he, hf⟩
+  · rw [show ({s} : Set (OutsideSimplex P)) = insert s ∅ by simp, suffixStage_insert,
+      suffixStage_empty]
+    apply sup_le ((fullSubcategory_le_cutSubcomplex P _).trans le_sup_left)
+    obtain ⟨q, hq⟩ := exists_stdSimplex_boundary_lift_of_not_surjective f
+      (fun hf' ↦ he (SimplexCategory.epi_iff_surjective.2 hf'))
+    change SSet.Subcomplex.range (linkEvaluation _ (SSet.yonedaEquiv.symm s.2.val)) ≤ _
+    rw [← hf, ← hq, Category.assoc]
+    exact (range_linkEvaluation_le_cutSubcomplex _ _).trans
+      ((cutSubcomplex_le_of_factor _ _ _).trans le_sup_left)
+
+/-- Every simplex of the reviewed cut subcomplex is represented by the
+filtration after all surjective reindexings are admitted. -/
+private theorem cutSubcomplex_le_sliceStage {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {U : Set (OutsideSimplex P)} (hU : ∀ s, SliceDegeneracy σ s → s ∈ U) :
+    cutSubcomplex (fullSubcategory C P).ι σ ≤ sliceStage P σ U := by
+  rintro ⟨⟨m⟩⟩ x hx
+  by_cases hC : x ∈ (fullSubcategory C P).obj (op ⦋m⦌)
+  · exact Or.inr (Or.inl hC)
+  obtain ⟨a, ha, _⟩ := existsUnique_firstOutside P hC
+  obtain ⟨α, ⟨l, hl⟩, ⟨t, ht⟩⟩ := hx
+  have rightLabel : ∀ v : Fin (m + 1), a ≤ v → α.toOrderHom v = 1 := by
+    intro v hv
+    have h0 : α.toOrderHom a ≠ 0 := fun h ↦ ha.1 ((cutFactor_vertex P σ hout x α l hl t ht a).2 h)
+    have h1 : α.toOrderHom a = 1 := by
+      generalize α.toOrderHom a = k at h0 ⊢
+      fin_cases k <;> first | contradiction | rfl
+    have h := α.toOrderHom.monotone hv
+    rw [h1] at h
+    exact le_antisymm (Fin.le_last _) h
+  by_cases hz : a = 0
+  · subst a
+    obtain ⟨y, hy⟩ := cutFactor_restrict α (𝟙 ⦋m⦌) 1
+      (fun v ↦ rightLabel v (Fin.zero_le _)) x σ t ht
+    rw [op_id, Functor.map_id_apply] at hy
+    let s : OutsideSimplex P := ⟨m, ⟨x, ha.1⟩⟩
+    let f := SSet.stdSimplex.preimage y
+    have hf : SSet.stdSimplex.map f ≫ σ = SSet.yonedaEquiv.symm s.2.val := by
+      rw [SSet.stdSimplex.map_preimage, hy]
+    exact suffixStage_singleton_le_sliceStage P σ hU s f hf _
+      (mem_suffixStage_of_outside_zero P ha.1 {s} rfl)
+  · obtain ⟨p, hp⟩ := Nat.exists_eq_succ_of_ne_zero (fun h ↦ hz (Fin.ext h))
+    obtain ⟨q, hq⟩ := Nat.exists_eq_add_of_le (by have := a.isLt; omega : p + 1 ≤ m)
+    have e : m = p + q + 1 := by omega
+    clear hq
+    subst m
+    let g := AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌
+    let k := AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌
+    have hg : ∀ v, a ≤ g.toOrderHom v := by
+      intro v
+      rw [Fin.le_def, hp, AugmentedSimplexCategory.inr'_eval]
+      exact Nat.le_add_right _ _
+    have ga : g.toOrderHom 0 = a := by
+      apply Fin.ext
+      rw [hp, AugmentedSimplexCategory.inr'_eval]
+      rfl
+    have ho : ¬ P (vertexAt (C.map g.op x) 0) := by
+      rw [vertexAt_map, ga]
+      exact ha.1
+    have hpre : ∀ v : Fin (p + 1), P (vertexAt x (k.toOrderHom v)) := by
+      intro v
+      apply ha.2
+      rw [Fin.lt_def, hp, AugmentedSimplexCategory.inl'_eval]
+      exact v.isLt
+    obtain ⟨y, hy⟩ := cutFactor_restrict α g 1 (fun v ↦ rightLabel _ (hg v)) x σ t ht
+    let f := SSet.stdSimplex.preimage y
+    let s : OutsideSimplex P := ⟨q, ⟨C.map g.op x, ho⟩⟩
+    have hf : SSet.stdSimplex.map f ≫ σ = SSet.yonedaEquiv.symm s.2.val := by
+      rw [SSet.stdSimplex.map_preimage, hy]
+    exact suffixStage_singleton_le_sliceStage P σ hU s f hf _
+      (mem_suffixStage_of_mixed P x hpre ho {s} rfl)
+
+/-- Every cell indexed by a surjective reindexing takes values in the
+reviewed cut subcomplex. -/
+private theorem sliceStage_le_cutSubcomplex {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    {U : Set (OutsideSimplex P)} (hU : ∀ s ∈ U, SliceDegeneracy σ s) :
+    sliceStage P σ U ≤ cutSubcomplex (fullSubcategory C P).ι σ := by
+  apply sup_le (cutSubcomplex_le_of_factor _ _ _)
+  apply sup_le (fullSubcategory_le_cutSubcomplex P σ)
+  apply iSup_le
+  rintro ⟨s, hs⟩
+  obtain ⟨f, _, hf⟩ := hU s hs
+  change SSet.Subcomplex.range (linkEvaluation _ (SSet.yonedaEquiv.symm s.2.val)) ≤ _
+  rw [← hf]
+  exact (range_linkEvaluation_le_cutSubcomplex _ _).trans (cutSubcomplex_le_of_factor _ _ _)
 
 end
 
