@@ -19,7 +19,7 @@ open CategoryTheory CartesianMonoidalCategory HigherAlgebra HigherAlgebra.Quasic
 open HASpec.FreeLeftModules
 open HigherAlgebra.Operad (HasSegalMappingSpaces IsDirectSum)
 open LeanFormalizations.Quasicategories (sectionSpaceHomEquiv sectionSpaceHomEquiv_comp_parameter)
-open SSet.HomotopyCategory (homMk homMk_comp_homMk)
+open SSet.HomotopyCategory (homMk homMk_comp_homMk homMk_id)
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsEquivalenceEdge nerveEdge overMappingSpaceHomEquiv)
 open scoped Simplicial
 
@@ -437,6 +437,13 @@ private theorem section_edgeOver {O : SSet.{u}} {q : O ⟶ LM.{u}} {S T : LMObj.
     rw [Category.assoc, h, Category.comp_id]
     rfl)
 
+private noncomputable def moduleEdge {O : SSet.{u}} {q : O ⟶ LM.{u}} (Mbar : (LMod q : SSet.{u}) _⦋0⦌)
+    {M₀ : (fiberM q) _⦋0⦌} (lam : Edge M₀ ((forgetToFiberM q).app (op ⦋0⦌) Mbar)) :
+    Edge ((fiberMProj q).app (op ⦋0⦌) M₀)
+      ((overMap ((LMod q).ι.app (op ⦋0⦌) Mbar)).app (op ⦋0⦌) (nerveEquiv.symm objM)) :=
+  Edge.mk (lam.map (fiberMProj q)).edge (lam.map (fiberMProj q)).src_eq
+    ((lam.map (fiberMProj q)).tgt_eq.trans (forgetToFiberM_vertex q Mbar))
+
 private theorem exists_actionTuple_of_projections {O : SSet.{u}} [O.Quasicategory]
     {q : O ⟶ LM.{u}} (hq : isOperadCocartesianFibration lmMap q)
     (hrA : IsCocartesianEdge lmMap.{u} (nerveEdge ρA)) (hrM : IsCocartesianEdge lmMap.{u} (nerveEdge ρM))
@@ -481,9 +488,7 @@ private theorem exists_actionTuple_of_projections {O : SSet.{u}} [O.Quasicategor
     fin_cases i
     · exact ⟨edgeOver_comp_lmMap ha, haC⟩
     · exact ⟨edgeOver_comp_lmMap hm, hmC⟩
-  let lf := lam.map (fiberMProj q)
-  let l : Edge _ (mbar.app (op ⦋0⦌) (nerveEquiv.symm objM)) :=
-    Edge.mk lf.edge lf.src_eq (lf.tgt_eq.trans (forgetToFiberM_vertex q Mbar))
+  let l := moduleEdge Mbar lam
   have hl : EdgeOver q l (𝟙 objM) := moduleFiber_edgeOver lam
   have hlf : EdgeOver (q ≫ lmMap) l (𝟙 (FinitePointed.obj 1)) := by
     exact (lmForget.map_id objM) ▸ edgeOver_comp_lmMap hl
@@ -600,5 +605,178 @@ private theorem exists_actionTuple {O : SSet.{u}} [O.Quasicategory]
     (isCocartesianEdge_projection_iff hq.1 ρM hrM
       ((SSet.yonedaEquiv_symm_comp _ _).trans (congrArg _ hpm))).2 hpM.2
   exact exists_actionTuple_of_projections hq hrA hrM Mbar lam pA pM ⟨hpa, hpa'⟩ ⟨hpm, hpm'⟩
+
+private theorem faceOfTriangle {O : SSet.{u}} {σ : (Δ[2] : SSet.{u}) ⟶ O}
+    (i : Fin 3) {v : (Δ[1] : SSet.{u}) ⟶ O} (h : stdSimplex.δ i ≫ σ = v) :
+    O.δ i (SSet.yonedaEquiv σ) = SSet.yonedaEquiv v :=
+  (stdSimplex.yonedaEquiv_δ_comp _ _).symm.trans (congrArg _ h)
+
+private theorem map_faceOfTriangle {O : SSet.{u}} {q : O ⟶ LM.{u}} {σ : (Δ[2] : SSet.{u}) ⟶ O}
+    {X Y Z : LMObj.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} (hσ : σ ≫ q = nerveTwoSimplex f g)
+    (i : Fin 3) {x y : O _⦋0⦌} {v : Edge x y} (hv : O.δ i (SSet.yonedaEquiv σ) = v.edge) :
+    q.app (op ⦋1⦌) v.edge = LM.δ i (ComposableArrows.mk₂ f g) := by
+  have h : q.app (op ⦋2⦌) (SSet.yonedaEquiv σ) = ComposableArrows.mk₂ f g :=
+    (SSet.yonedaEquiv_comp _ _).symm.trans
+      ((congrArg (SSet.yonedaEquiv (X := LM.{u})) hσ).trans (Equiv.apply_symm_apply _ _))
+  exact (congrArg (fun w ↦ q.app (op ⦋1⦌) w) hv.symm).trans
+    ((SSet.δ_naturality_apply q i _).trans (congrArg (LM.δ i) h))
+
+private theorem edgeMap_faceOfTriangle {O : SSet.{u}} {σ : (Δ[2] : SSet.{u}) ⟶ O} (i : Fin 3)
+    {x y : O _⦋0⦌} (v : Edge x y) (hv : O.δ i (SSet.yonedaEquiv σ) = v.edge) :
+    SSet.yonedaEquiv.symm v.edge = stdSimplex.δ i ≫ σ :=
+  (congrArg SSet.yonedaEquiv.symm hv.symm).trans
+    ((stdSimplex.δ_comp_yonedaEquiv_symm _ _).symm.trans
+      (congrArg (stdSimplex.δ i ≫ ·) (Equiv.symm_apply_apply _ _)))
+
+private structure ActionView {O : SSet.{u}} (q : O ⟶ LM.{u}) {Y A M₀ M : O _⦋0⦌}
+    (a : Edge Y A) (m μ : Edge Y M) (l : Edge M₀ M) (act : (Δ[1] : SSet.{u}) ⟶ O) where
+  x : O _⦋0⦌
+  pA : Edge x A
+  pM : Edge x M₀
+  e : Edge x Y
+  g : Edge x M
+  hx : IsDirectSum (N := FinitePointed.obj 2) (q ≫ lmMap) (vertexPair A M₀) x (edgePair pA pM)
+  hy : IsDirectSum (N := FinitePointed.obj 2) (q ≫ lmMap) (vertexPair A M) Y (edgePair a m)
+  he : EdgeOver (q ≫ lmMap) e (𝟙 (FinitePointed.obj 2))
+  ha : homMk e ≫ homMk a = homMk pA
+  hm : homMk e ≫ homMk m = homMk pM ≫ homMk l
+  hg : Edge.CompStruct e μ g
+  hact : SSet.yonedaEquiv.symm g.edge = act
+
+private theorem exists_actionView {O : SSet.{u}} [O.Quasicategory]
+    {q : O ⟶ LM.{u}} (hq : isOperadCocartesianFibration lmMap q)
+    (hrA : IsCocartesianEdge lmMap.{u} (nerveEdge ρA)) (hrM : IsCocartesianEdge lmMap.{u} (nerveEdge ρM))
+    {Mbar : (LMod q : SSet.{u}) _⦋0⦌} {M₀ : (fiberM q) _⦋0⦌}
+    {lam : Edge M₀ ((forgetToFiberM q).app (op ⦋0⦌) Mbar)}
+    {v c d : (Δ[1] : SSet.{u}) ⟶ O} {σA σM σF σact : (Δ[2] : SSet.{u}) ⟶ O}
+    (ht : IsActionCompositeTuple q Mbar M₀ lam v c d σA σM σF σact) :
+    let mbar : LM ⟶ O := overMap ((LMod q).ι.app (op ⦋0⦌) Mbar)
+    Nonempty (ActionView q ((nerve.edgeMk ρA).map mbar) ((nerve.edgeMk ρM).map mbar)
+      ((nerve.edgeMk actMor).map mbar) (moduleEdge Mbar lam) (stdSimplex.δ 1 ≫ σact)) := by
+  intro mbar
+  obtain ⟨hA, hA₂, hA₀, hA₁, hM, hM₂, hM₀, hM₁, hF, hF₂, hpM, hF₀, hF₁, hact, hact₂, hact₀⟩ := ht
+  let tA := SSet.yonedaEquiv σA
+  let tM := SSet.yonedaEquiv σM
+  let tF := SSet.yonedaEquiv σF
+  let tG := SSet.yonedaEquiv σact
+  let X := O.δ 1 (SSet.yonedaEquiv v)
+  let a := (nerve.edgeMk ρA).map mbar
+  let m := (nerve.edgeMk ρM).map mbar
+  let μ := (nerve.edgeMk actMor).map mbar
+  let l := moduleEdge Mbar lam
+  have ha₂ := faceOfTriangle 2 hA₂
+  have hm₂ := faceOfTriangle 2 hM₂
+  have hf₂ := faceOfTriangle 2 hF₂
+  have hg₂ := faceOfTriangle 2 hact₂
+  have ha₀ : O.δ (0 : Fin 3) tA = a.edge := (faceOfTriangle 0 hA₀).trans
+    ((SSet.yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _)))
+  have hm₀ : O.δ (0 : Fin 3) tM = m.edge := (faceOfTriangle 0 hM₀).trans
+    ((SSet.yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _)))
+  have hf₀ : O.δ (0 : Fin 3) tF = l.edge := (faceOfTriangle 0 hF₀).trans
+    ((SSet.yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _)))
+  have hg₀ : O.δ (0 : Fin 3) tG = μ.edge := (faceOfTriangle 0 hact₀).trans
+    ((SSet.yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _)))
+  have hFD : O.δ (1 : Fin 3) tF = O.δ (1 : Fin 3) tM :=
+    (faceOfTriangle 1 hF₁).trans (faceOfTriangle 1 hM₁).symm
+  let e : Edge X (mbar.app (op ⦋0⦌) (nerveEquiv.symm objAM)) := Edge.mk (SSet.yonedaEquiv v) rfl
+    ((congrArg (O.δ 0) ha₂.symm).trans
+      ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 1 by decide) tA).trans
+        ((congrArg (O.δ 1) ha₀).trans a.src_eq)))
+  let pA : Edge X (mbar.app (op ⦋0⦌) (nerveEquiv.symm objA)) := Edge.mk (O.δ 1 tA)
+    ((O.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) tA).symm.trans (congrArg (O.δ 1) ha₂))
+    ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 0 by decide) tA).trans
+      ((congrArg (O.δ 0) ha₀).trans a.tgt_eq))
+  let pM : Edge X ((fiberMProj q).app (op ⦋0⦌) M₀) := Edge.mk (O.δ 2 tF)
+    ((O.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) tF).trans
+      ((congrArg (O.δ 1) hFD).trans
+        ((O.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) tM).symm.trans
+          (congrArg (O.δ 1) hm₂))))
+    ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 1 by decide) tF).trans
+      ((congrArg (O.δ 1) hf₀).trans l.src_eq))
+  let diag : Edge X (mbar.app (op ⦋0⦌) (nerveEquiv.symm objM)) := Edge.mk (O.δ 1 tM)
+    ((O.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) tM).symm.trans (congrArg (O.δ 1) hm₂))
+    ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 0 by decide) tM).trans
+      ((congrArg (O.δ 0) hm₀).trans m.tgt_eq))
+  let g : Edge X (mbar.app (op ⦋0⦌) (nerveEquiv.symm objM)) := Edge.mk (O.δ 1 tG)
+    ((O.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) tG).symm.trans (congrArg (O.δ 1) hg₂))
+    ((O.δ_comp_δ_apply (show (0 : Fin 2) ≤ 0 by decide) tG).trans
+      ((congrArg (O.δ 0) hg₀).trans μ.tgt_eq))
+  have τA : Edge.CompStruct e a pA := Edge.CompStruct.mk tA ha₂ ha₀ rfl
+  have τM : Edge.CompStruct e m diag := Edge.CompStruct.mk tM hm₂ hm₀ rfl
+  have τF : Edge.CompStruct pM l diag := Edge.CompStruct.mk tF rfl hf₀ hFD
+  have τG : Edge.CompStruct e μ g := Edge.CompStruct.mk tG hg₂ hg₀ rfl
+  have eQ : EdgeOver q e (𝟙 objAM) := (map_faceOfTriangle hA 2 (v := e) ha₂).trans (nerve.δ₂_mk₂_eq _ _)
+  have pAQ : EdgeOver q pA ρA :=
+    (map_faceOfTriangle hA 1 (v := pA) rfl).trans ((nerve.δ₁_mk₂_eq _ _).trans (congrArg _ (Category.id_comp _)))
+  have pMQ : EdgeOver q pM ρM := (map_faceOfTriangle hF 2 (v := pM) rfl).trans (nerve.δ₂_mk₂_eq _ _)
+  have pAc : IsCocartesianEdge (q ≫ lmMap) (SSet.yonedaEquiv.symm pA.edge) :=
+    (isCocartesianEdge_projection_iff hq.1 ρA hrA
+      ((SSet.yonedaEquiv_symm_comp _ _).trans (congrArg _ pAQ))).1
+        ((edgeMap_faceOfTriangle (σ := σA) 1 pA rfl).symm ▸ hA₁)
+  have pMc : IsCocartesianEdge (q ≫ lmMap) (SSet.yonedaEquiv.symm pM.edge) :=
+    (isCocartesianEdge_projection_iff hq.1 ρM hrM
+      ((SSet.yonedaEquiv_symm_comp _ _).trans (congrArg _ pMQ))).1
+        (((edgeMap_faceOfTriangle (σ := σF) 2 pM rfl).trans hF₂).symm ▸ hpM)
+  have aQ : EdgeOver q a ρA := section_edgeOver _ (overMap_over _)
+  have mQ : EdgeOver q m ρM := section_edgeOver _ (overMap_over _)
+  have ac : IsCocartesianEdge (q ≫ lmMap) (SSet.yonedaEquiv.symm a.edge) :=
+    (SSet.yonedaEquiv_symm_comp _ _).symm ▸ moduleSection_cocartesian_projection ρA hrA
+      (forget_lm_projA.symm ▸ FinitePointed.isInert_ρ (FinitePointed.obj 2) ⟨0⟩) Mbar
+  have mc : IsCocartesianEdge (q ≫ lmMap) (SSet.yonedaEquiv.symm m.edge) :=
+    (SSet.yonedaEquiv_symm_comp _ _).symm ▸ moduleSection_cocartesian_projection ρM hrM
+      (forget_lm_projM.symm ▸ FinitePointed.isInert_ρ (FinitePointed.obj 2) ⟨1⟩) Mbar
+  refine ⟨⟨X, pA, pM, e, g, ?_, ?_, ?_, homMk_comp_homMk τA,
+    (homMk_comp_homMk τM).trans (homMk_comp_homMk τF).symm, τG,
+    edgeMap_faceOfTriangle (σ := σact) 1 g rfl⟩⟩
+  · refine ⟨(edgeOver_comp_lmMap pAQ).source, fun i ↦ ?_⟩
+    rcases i with ⟨i⟩
+    fin_cases i
+    · exact ⟨edgeOver_comp_lmMap pAQ, pAc⟩
+    · exact ⟨edgeOver_comp_lmMap pMQ, pMc⟩
+  · refine ⟨(edgeOver_comp_lmMap aQ).source, fun i ↦ ?_⟩
+    rcases i with ⟨i⟩
+    fin_cases i
+    · exact ⟨edgeOver_comp_lmMap aQ, ac⟩
+    · exact ⟨edgeOver_comp_lmMap mQ, mc⟩
+  · exact (lmForget.map_id objAM) ▸ edgeOver_comp_lmMap eQ
+
+private theorem actionView_component_classes {O : SSet.{u}} {q : O ⟶ LM.{u}} {Y A M₀ M : O _⦋0⦌}
+    {a : Edge Y A} {m μ : Edge Y M} {l : Edge M₀ M} {act : (Δ[1] : SSet.{u}) ⟶ O}
+    (w : ActionView q a m μ l act) (i : ULift.{u} (Fin 2)) :
+    homMk w.e ≫ homMk (edgePair a m i) =
+      homMk (edgePair w.pA w.pM i) ≫ homMk
+        (two (P := fun j ↦ Edge (vertexPair A M₀ ⟨j⟩) (vertexPair A M ⟨j⟩)) (Edge.id A) l i) := by
+  rcases i with ⟨i⟩
+  fin_cases i
+  · change homMk w.e ≫ homMk a = homMk w.pA ≫ homMk (Edge.id A)
+    rw [homMk_id, Category.comp_id]
+    exact w.ha
+  · exact w.hm
+
+/-- The coCartesian inert projections in the chosen model of the left-module operad supply
+all three well-definedness clauses of the free left-module action. -/
+private theorem freeLeftModule_of_projections
+    (hrA : IsCocartesianEdge lmMap.{u} (nerveEdge ρA))
+    (hrM : IsCocartesianEdge lmMap.{u} (nerveEdge ρM)) :
+    HASpec.freeLeftModule.{u} := by
+  intro O _ q hq Mbar M₀ lam
+  have : InnerFibration q := (HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge q).1 hq.1 |>.1
+  have hp : HigherAlgebra.Operad.IsInfinityOperad (q ≫ lmMap) := hq.2
+  refine ⟨exists_actionTuple hq hrA hrM Mbar lam, ?_,
+    fun _ h ↦ freeLeftModule_homotopy_invariant h⟩
+  intro v c d σA σM σF σact ht
+  have hfree : IsFreeLeftModule q Mbar M₀ lam ↔ IsCocartesianEdge q (stdSimplex.δ 1 ≫ σact) := by
+    refine ⟨?_, fun h ↦ ⟨v, c, d, σA, σM, σF, σact, ht, h⟩⟩
+    rintro ⟨v', c', d', σA', σM', σF', σact', ht', h⟩
+    obtain ⟨w⟩ := exists_actionView hq hrA hrM ht
+    obtain ⟨w'⟩ := exists_actionView hq hrA hrM ht'
+    have hc := isCocartesianEdge_action_congr hp.2.1 w.hx w'.hx w.hy w.he w'.he
+      (fun _ ↦ rfl) (actionView_component_classes w) (actionView_component_classes w') w.hg w'.hg
+    rw [w.hact, w'.hact] at hc
+    exact hc.2 h
+  refine ⟨hfree, ?_⟩
+  intro c₀ f τ hτ hfirst hc hlong hlast
+  rw [hfree, ← hlong, ← hlast]
+  exact isCocartesianEdge_action_iff_isEquivalenceEdge τ hτ (hfirst.symm ▸ hc)
 
 end HABook
