@@ -1,5 +1,9 @@
 {
   "ref": "2.4.2.5",
-  "state": "draft",
-  "spec": "HASpec.cartesianAlgebrasEquivMonoids"
+  "state": "reviewed",
+  "spec": "HASpec.cartesianAlgebrasEquivMonoids",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6334#issuecomment-8265360068",
+    "sha256": "fb255186e3a1396c5e70c09b0c6955ea8779f12913a9b5dc3abd81b75d299633"
+  }
 }
