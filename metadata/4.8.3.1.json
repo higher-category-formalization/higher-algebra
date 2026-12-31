@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.3.1",
+  "state": "reviewed",
+  "spec": "HASpec.cocartesianMonoidalFamilyCharacterization",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/385#issuecomment-8204822632",
+    "sha256": "67da672c40dc67fee9e21c21096f863c0762c3e3c7bff99fbdf97d8628f15e79"
+  }
+}

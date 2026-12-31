@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.4.1",
+  "state": "reviewed",
+  "spec": "HASpec.invertingMorphisms",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/292#issuecomment-8189693934",
+    "sha256": "f9afe6cd8d0c9fbc959a3ec3fd4f91841815bfb49b712dac5c706a1b05a11144"
+  }
+}

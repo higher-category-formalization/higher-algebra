@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.3.6",
+  "state": "reviewed",
+  "spec": "HASpec.monoidalModuleFiberLimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
+    "sha256": "ab7fd01c72d2c24a61d3fef7e3032960bed43a580cee04268ce00007da0d9aae"
+  }
+}

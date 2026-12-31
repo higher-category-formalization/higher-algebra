@@ -316,6 +316,7 @@ import HigherAlgebra.Limits.ColimitConeTransformations
 import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.ColimitsOfShape
+import HigherAlgebra.Limits.CompactCoproducts
 import HigherAlgebra.Limits.ConeComparison
 import HigherAlgebra.Limits.ConeTransformations
 import HigherAlgebra.Limits.ConstantSequences
@@ -514,6 +515,7 @@ import HigherAlgebra.Operad.RelativeAlgebraDiagrams
 import HigherAlgebra.Operad.RelativeAlgebras
 import HigherAlgebra.Operad.RelativeAlgebrasExample
 import HigherAlgebra.Operad.SectionRestriction
+import HigherAlgebra.Operad.SemiInert
 import HigherAlgebra.Operad.SimplicialNerveCriterion
 import HigherAlgebra.Operad.SmashBaseChange
 import HigherAlgebra.Operad.SmashConeMarkings
@@ -549,7 +551,9 @@ import HigherAlgebra.Operad.UnitalOperadLocalization
 import HigherAlgebra.Operad.Unitality
 import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Operads.InertImage
+import HigherAlgebra.Order.InjectiveSquare
 import HigherAlgebra.Order.LinearOrderSum
+import HigherAlgebra.Order.SurjectiveSpan
 import HigherAlgebra.Pointed.CofiberAdjunction
 import HigherAlgebra.Pointed.CofiberChoices
 import HigherAlgebra.Pointed.CofiberDiagrams
@@ -742,6 +746,7 @@ import HigherAlgebra.Quasicategory.TransportRelativeLimits
 import HigherAlgebra.Quasicategory.UniverseLift
 import HigherAlgebra.RelativeSlices.Defs
 import HigherAlgebra.RelativeSlices.Fibers
+import HigherAlgebra.RelativeSlices.Fibrations
 import HigherAlgebra.RelativeSlices.Representability
 import HigherAlgebra.SemiSimplicial.AlternatingFaceMapComplex
 import HigherAlgebra.SemiSimplicial.LeftKanExtension
@@ -798,9 +803,11 @@ import HigherAlgebra.SimplicialSet.TranslationColimit
 import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Spectra.Evaluation.Defs
 import HigherAlgebra.Spectra.Evaluation.ZeroSpherePushout
+import HigherAlgebra.Spectra.ExactLift
 import HigherAlgebra.Spectra.FunctorCategory
 import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.ShiftedEvaluation
+import HigherAlgebra.Spectra.SphereDetection
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Spectra.StabilityEvaluation
 import HigherAlgebra.Stable.AdditiveHomotopyCategory
@@ -815,7 +822,9 @@ import HigherAlgebra.Stable.CoherentIdempotents
 import HigherAlgebra.Stable.ColimitsOfCofiberDiagrams
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
 import HigherAlgebra.Stable.CompactClosure
+import HigherAlgebra.Stable.CompactFamilyClosure
 import HigherAlgebra.Stable.CompactGenerators
+import HigherAlgebra.Stable.CompactObjectCriterion
 import HigherAlgebra.Stable.CompleteTStructure
 import HigherAlgebra.Stable.CompletenessCriterion
 import HigherAlgebra.Stable.ConnectiveColimits
@@ -934,6 +943,7 @@ import HigherAlgebra.Stable.UniverseLift
 import HigherAlgebra.Topology.SortedTuples
 import HigherAlgebra.Triangulated.Axioms
 import HigherAlgebra.Triangulated.ColimitDetection
+import HigherAlgebra.Triangulated.CompactGeneration
 import HigherAlgebra.Triangulated.ForwardRotation
 import HigherAlgebra.Triangulated.GivenShift
 import HigherAlgebra.Triangulated.HeartShortExact

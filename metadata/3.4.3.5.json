@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.3.5",
+  "state": "reviewed",
+  "spec": "HASpec.monoidalModuleRelativeLimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
+    "sha256": "cdbb11712c0cec3ec4f667e826a49de597554d02ef33bcd6b6de4eb3a003131d"
+  }
+}

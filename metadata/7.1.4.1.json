@@ -1,0 +1,9 @@
+{
+  "ref": "7.1.4.1",
+  "state": "reviewed",
+  "spec": "HASpec.differentialGradedAlgebraCharacterization",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/378#issuecomment-8201546095",
+    "sha256": "545225404d3b1af9b24d1c9dcec67bbf294268a929dad7ba7be2d0a7a23dedee"
+  }
+}
