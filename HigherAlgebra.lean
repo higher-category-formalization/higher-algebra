@@ -114,6 +114,7 @@ import HigherAlgebra.DGCategory.Nerve.ModelMaps
 import HigherAlgebra.DGCategory.Nerve.Opposite
 import HigherAlgebra.DGCategory.Nerve.OrdinaryNerve
 import HigherAlgebra.DGCategory.Nerve.Quasicategory
+import HigherAlgebra.DGCategory.Nerve.RestrictionToProjectives
 import HigherAlgebra.DGCategory.Nerve.RightQuillen
 import HigherAlgebra.DGCategory.Nerve.StrictDiagrams
 import HigherAlgebra.DGCategory.Nerve.StrictSquares
@@ -962,6 +963,7 @@ import HigherAlgebra.Stable.Product
 import HigherAlgebra.Stable.ProjectiveObjects
 import HigherAlgebra.Stable.RealizationsOfResolutions
 import HigherAlgebra.Stable.ReflectedDiagrams
+import HigherAlgebra.Stable.RestrictionToGenerators
 import HigherAlgebra.Stable.RightCompleteTStructure
 import HigherAlgebra.Stable.RightCompletion
 import HigherAlgebra.Stable.RightCompletionBounded

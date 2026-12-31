@@ -154,6 +154,7 @@ import HABook.Ch01.S03.S03.I008
 import HABook.Ch01.S03.S03.I009
 import HABook.Ch01.S03.S03.I010
 import HABook.Ch01.S03.S03.I011
+import HABook.Ch01.S03.S03.I012
 import HABook.Ch01.S03.S03.I016
 import HABook.Ch01.S03.S04.I001
 import HABook.Ch01.S03.S04.I002
