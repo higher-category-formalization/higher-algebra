@@ -1,9 +1,16 @@
 {
   "ref": "A.3.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.infinityConnectiveIffStalkwiseEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/359#issuecomment-8195247550",
     "sha256": "7b7eee35fc6abb682cdc6c230f2b21d699caea6ab19386c92947ca7f14b14f62"
+  },
+  "proof": "HABook.infinityConnectiveIffStalkwiseEquivalence",
+  "implementation": "HigherToposTheory.isNConnective_top_iff_forall_isIso_map",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/836#issuecomment-8262888993",
+    "sha256": "434d37cdc013de608fe21eede0f638c020e9add862e182d7497740935daf6a62"
   }
 }

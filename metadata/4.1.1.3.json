@@ -1,9 +1,16 @@
 {
   "ref": "4.1.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.associativeOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/310#issuecomment-8190924771",
     "sha256": "f6ab32c28ce75999419508a53fb4a7f24d61cd0c612743c88d7cffcc27a24a1e"
+  },
+  "proof": "HABook.associativeOperad",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_associative",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6103#issuecomment-8247633544",
+    "sha256": "b4b11fa6ad7fe73db5ec9338b7803498fdec4d474f2b8982fb13f2b76de19280"
   }
 }
