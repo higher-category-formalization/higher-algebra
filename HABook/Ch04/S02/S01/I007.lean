@@ -3,6 +3,7 @@ module
 public import HASpec.Ch04.S02.S01.I007
 import HigherAlgebra.ColoredOperad.Operators
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
+import HigherAlgebra.Quasicategory.DiscreteCone
 import LeanFormalizations.Quasicategories.CocartesianComposition
 
 open CategoryTheory HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory
@@ -59,5 +60,18 @@ private theorem infinityOperad_comp_iso {X Y : SSet.{u}} [X.Quasicategory] [Y.Qu
   let : IsIso (Limits.Pi.lift F) :=
     ⟨(ht y).from P, (ht y).hom_ext _ _, hP.hom_ext _ _⟩
   exact MorphismProperty.of_isIso categoricalEquivalences _
+
+/-- The two unary colors give a coproduct of two points. -/
+private noncomputable def nerveTwoColors : nerve (Discrete (ULift.{u} Bool)) ≅ (Δ[0] : SSet.{u}) ⨿ Δ[0] := by
+  let v := discreteVertex (J := ULift.{u} Bool)
+  have hc := (nonempty_isColimit_discreteVertex (ULift.{u} Bool)).some
+  let f : nerve (Discrete (ULift.{u} Bool)) ⟶ (Δ[0] : SSet.{u}) ⨿ Δ[0] :=
+    hc.desc (Cofan.mk _ fun j ↦ if j.down then coprod.inr else coprod.inl)
+  have hf (j : ULift.{u} Bool) : v j ≫ f = if j.down then coprod.inr else coprod.inl :=
+    hc.fac _ ⟨j⟩
+  refine ⟨f, coprod.desc (v ⟨false⟩) (v ⟨true⟩), ?_, ?_⟩
+  · apply hc.hom_ext
+    rintro ⟨⟨_ | _⟩⟩ <;> simp [← Category.assoc _ f, hf, v]
+  · apply coprod.hom_ext <;> simp [hf, v]
 
 end HABook
