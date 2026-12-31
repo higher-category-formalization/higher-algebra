@@ -5,6 +5,8 @@ import HigherToposTheory.Chapter1.TypesPushouts
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateSuccessor
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionFiltration
 import LeanFormalizations.Quasicategories.CategoricalAnodynePushouts
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceSequential
+import Mathlib.CategoryTheory.Limits.Connected
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexUnions
 
@@ -819,6 +821,246 @@ private theorem sliceStage_le_cutSubcomplex {C : SSet.{u}}
   change SSet.Subcomplex.range (linkEvaluation _ (SSet.yonedaEquiv.symm s.2.val)) ≤ _
   rw [← hf]
   exact (range_linkEvaluation_le_cutSubcomplex _ _).trans (cutSubcomplex_le_of_factor _ _ _)
+
+/-- Use the first vertex to view a simplex disjoint from the full
+subcategory as one of the Book's suffix indices. -/
+private def outsideIndex {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌)) : OutsideSimplex P := by
+  refine ⟨n, ⟨SSet.yonedaEquiv σ, ?_⟩⟩
+  let q := SimplexCategory.const ⦋0⦌ ⦋n⦌ 0
+  let v : (Δ[n] : SSet.{u}) _⦋0⦌ := SSet.stdSimplex.objEquiv.symm q
+  have hv := hout v
+  rw [mem_fullSubcategory_obj_zero] at hv
+  change ¬ P (SSet.HomotopyCategory.mk (C.map q.op (SSet.yonedaEquiv σ)))
+  rw [← SSet.yonedaEquiv_symm_app_objEquiv_symm (SSet.yonedaEquiv σ) q,
+    Equiv.symm_apply_apply]
+  exact hv
+
+private theorem finite_sliceDegeneracy_dimension {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    (d : ℕ) : ({s | SliceDegeneracy σ s ∧ s.1 = d} : Set (OutsideSimplex P)).Finite := by
+  let idx (f : ⦋d⦌ ⟶ ⦋n⦌) : OutsideSimplex P :=
+    outsideIndex P (SSet.stdSimplex.map f ≫ σ) (fun v ↦ hout ((SSet.stdSimplex.map f).app _ v))
+  apply (Set.finite_range idx).subset
+  rintro ⟨m, s⟩ ⟨⟨f, _, hf⟩, rfl⟩
+  refine ⟨f, congrArg (Sigma.mk _) (Subtype.ext ?_)⟩
+  change SSet.yonedaEquiv (SSet.stdSimplex.map f ≫ σ) = s.val
+  rw [hf, Equiv.apply_symm_apply]
+
+private theorem sliceStage_mono {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C) :
+    Monotone (sliceStage P σ) :=
+  fun _ _ h ↦ sup_le_sup_left (suffixStage_mono P h) _
+
+private theorem categoricalEquivalences_homOfLE_of_eq {C : SSet.{u}}
+    {L M N : C.Subcomplex} (e : M = N) (hM : L ≤ M) (hN : L ≤ N)
+    (h : SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE hM)) :
+    SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE hN) := by
+  subst N
+  exact h
+
+/-- Finitely many degeneracies in a single dimension can be attached in
+any order within that dimension. -/
+private theorem categoricalEquivalences_sliceStage_adjoin {C : SSet.{u}} [C.Quasicategory]
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hnd : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {d : ℕ} (hn : n < d) {U V : Set (OutsideSimplex P)} (hFinite : V.Finite)
+    (hU : ∀ t : OutsideSimplex P, SliceDegeneracy σ t → t.1 < d → t ∈ U)
+    (hd : ∀ t ∈ U, t.1 < d)
+    (hV : ∀ t ∈ V, SliceDegeneracy σ t ∧ t.1 = d) :
+    SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE
+      (sliceStage_mono P σ (show U ⊆ U ∪ V from Set.subset_union_left))) := by
+  induction V, hFinite using Set.Finite.induction_on with
+  | empty =>
+    have eq : U = U ∪ ∅ := (Set.union_empty U).symm
+    exact categoricalEquivalences_homOfLE_of_eq (congrArg (sliceStage P σ) eq)
+      le_rfl _ (SSet.categoricalEquivalences.id_mem _)
+  | @insert s V hs hFinite ih =>
+    obtain ⟨hσ, hsd⟩ := hV s (Set.mem_insert s V)
+    have hVV : ∀ t ∈ V, SliceDegeneracy σ t ∧ t.1 = d :=
+      fun t ht ↦ hV t (Set.mem_insert_of_mem s ht)
+    have hs' : s ∉ U ∪ V := by
+      rintro (h | h)
+      · exact (Nat.ne_of_lt (hd s h)) hsd
+      · exact hs h
+    have hUV : ∀ t ∈ U ∪ V, t.1 ≤ s.1 := by
+      rintro t (h | h)
+      · exact Nat.le_of_lt (hsd ▸ hd t h)
+      · exact Nat.le_of_eq ((hVV t h).2.trans hsd.symm)
+    have hStep := (categoricalAnodyne_sliceStage_insert P σ hnd hout s
+      (fun t ht hlt ↦ Or.inl (hU t ht (hsd ▸ hlt))) hUV hs' hσ (hsd ▸ hn)).2
+    have eq : U ∪ insert s V = insert s (U ∪ V) := by
+      ext t
+      simp only [Set.mem_union, Set.mem_insert_iff]
+      tauto
+    have hc := SSet.categoricalEquivalences.comp_mem _ _ (ih hVV) hStep
+    rw [SSet.Subcomplex.homOfLE_comp] at hc
+    exact categoricalEquivalences_homOfLE_of_eq (congrArg (sliceStage P σ) eq.symm) _ _ hc
+
+private def sliceDegreeStage {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C) (k : ℕ) : C.Subcomplex :=
+  sliceStage P σ {s | SliceDegeneracy σ s ∧ s.1 ≤ n + k}
+
+private theorem sliceDegreeStage_mono {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C) : Monotone (sliceDegreeStage P σ) := by
+  intro k l h
+  apply sliceStage_mono P σ
+  rintro t ⟨ht, hd⟩
+  exact ⟨ht, hd.trans (Nat.add_le_add_left h n)⟩
+
+private theorem sliceDegreeStage_zero {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌)) :
+    sliceDegreeStage P σ 0 =
+      cutSubcomplex (fullSubcategory C P).ι ((SSet.boundary n).ι ≫ σ) ⊔
+        SSet.Subcomplex.range (linkEvaluation (fullSubcategory C P).ι σ) := by
+  let s := outsideIndex P σ hout
+  have eq : ({t | SliceDegeneracy σ t ∧ t.1 ≤ n + 0} : Set (OutsideSimplex P)) = {s} := by
+    ext t
+    constructor
+    · rintro ⟨⟨f, hf, he⟩, hd⟩
+      have : Epi f := hf
+      have hdim := le_antisymm hd (SimplexCategory.len_le_of_epi f)
+      rcases t with ⟨m, t⟩
+      change m = n at hdim
+      subst m
+      rw [SimplexCategory.eq_id_of_epi f, CategoryTheory.Functor.map_id SSet.stdSimplex,
+        Category.id_comp] at he
+      apply congrArg (Sigma.mk n)
+      apply Subtype.ext
+      change t.val = SSet.yonedaEquiv σ
+      exact SSet.yonedaEquiv.symm.injective (by
+        rw [Equiv.symm_apply_apply]
+        exact he.symm)
+    · intro h
+      change t = s at h
+      subst t
+      change (∃ f : ⦋n⦌ ⟶ ⦋n⦌, Epi f ∧
+        SSet.stdSimplex.map f ≫ σ = SSet.yonedaEquiv.symm (SSet.yonedaEquiv σ)) ∧ n ≤ n + 0
+      refine ⟨⟨𝟙 _, inferInstance, ?_⟩, Nat.le_refl _⟩
+      rw [CategoryTheory.Functor.map_id SSet.stdSimplex, Category.id_comp, Equiv.symm_apply_apply]
+  rw [sliceDegreeStage, eq, show ({s} : Set (OutsideSimplex P)) = insert s ∅ by simp]
+  change _ ⊔ suffixStage P (insert s ∅) = _
+  rw [suffixStage_insert, suffixStage_empty, ← sup_assoc,
+    sup_eq_left.2 (fullSubcategory_le_cutSubcomplex _ _)]
+  change _ ⊔ SSet.Subcomplex.range (linkEvaluation _ (SSet.yonedaEquiv.symm
+    (SSet.yonedaEquiv σ))) = _
+  rw [Equiv.symm_apply_apply]
+
+private theorem categoricalEquivalences_sliceDegreeStage_succ {C : SSet.{u}} [C.Quasicategory]
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hnd : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    (k : ℕ) :
+    SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE
+      (sliceDegreeStage_mono P σ (Nat.le_succ k))) := by
+  let U : Set (OutsideSimplex P) := {s | SliceDegeneracy σ s ∧ s.1 ≤ n + k}
+  let V : Set (OutsideSimplex P) := {s | SliceDegeneracy σ s ∧ s.1 = n + k + 1}
+  have eq : ({s | SliceDegeneracy σ s ∧ s.1 ≤ n + (k + 1)} : Set (OutsideSimplex P)) = U ∪ V := by
+    ext s
+    change (SliceDegeneracy σ s ∧ s.1 ≤ n + (k + 1)) ↔
+      (SliceDegeneracy σ s ∧ s.1 ≤ n + k) ∨ (SliceDegeneracy σ s ∧ s.1 = n + k + 1)
+    constructor
+    · rintro ⟨hs, hd⟩
+      by_cases h : s.1 ≤ n + k
+      · exact Or.inl ⟨hs, h⟩
+      · exact Or.inr ⟨hs, by omega⟩
+    · rintro (⟨hs, h⟩ | ⟨hs, h⟩) <;> exact ⟨hs, by omega⟩
+  change SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE
+    (_ : sliceStage P σ U ≤ sliceStage P σ {s | SliceDegeneracy σ s ∧ s.1 ≤ n + (k+1)}))
+  have h := categoricalEquivalences_sliceStage_adjoin P σ hnd hout
+    (U := U) (V := V) (d := n + k + 1) (by omega)
+    (finite_sliceDegeneracy_dimension P σ hout _) (fun t ht h ↦ ⟨ht, by omega⟩)
+    (fun t ht ↦ Nat.lt_succ_of_le ht.2) (fun _ ht ↦ ht)
+  exact categoricalEquivalences_homOfLE_of_eq (congrArg (sliceStage P σ) eq.symm) _ _ h
+
+/-- The colimit of the dimension stages is the cut subcomplex itself. -/
+private theorem iSup_sliceDegreeStage {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌)) :
+    (⨆ k, sliceDegreeStage P σ k) = cutSubcomplex (fullSubcategory C P).ι σ := by
+  let U (k : ℕ) : Set (OutsideSimplex P) := {s | SliceDegeneracy σ s ∧ s.1 ≤ n + k}
+  apply le_antisymm
+  · exact iSup_le fun k ↦ sliceStage_le_cutSubcomplex P σ (fun s (hs : s ∈ U k) ↦ hs.1)
+  · have h := cutSubcomplex_le_sliceStage P σ hout (U := ⋃ k, U k) (fun s hs ↦
+      Set.mem_iUnion.2 ⟨s.1, hs, Nat.le_add_left _ _⟩)
+    change _ ≤ _ ⊔ suffixStage P (⋃ k, U k) at h
+    rw [suffixStage_iUnion] at h
+    apply h.trans
+    refine sup_le (le_sup_left.trans (le_iSup (sliceDegreeStage P σ) 0)) ?_
+    exact iSup_le fun k ↦ le_sup_right.trans (le_iSup (sliceDegreeStage P σ) k)
+
+/-- The inclusions from the first stage into all finite-dimensional stages
+are equivalences, and the limit stage is their sequential colimit. -/
+private theorem categoricalEquivalences_sliceStage_to_cut {C : SSet.{u}} [C.Quasicategory]
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hnd : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    (hK : cutSubcomplex (fullSubcategory C P).ι ((SSet.boundary n).ι ≫ σ) ⊔
+      SSet.Subcomplex.range (linkEvaluation (fullSubcategory C P).ι σ) ≤
+      cutSubcomplex (fullSubcategory C P).ι σ) :
+    SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE hK) := by
+  let A := sliceDegreeStage P σ
+  let hA := sliceDegreeStage_mono P σ
+  let K := cutSubcomplex (fullSubcategory C P).ι σ
+  have hUnion : (⨆ k, A k) = K := iSup_sliceDegreeStage P σ hout
+  have hFirst (k : ℕ) :
+      SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE (hA (Nat.zero_le k))) := by
+    induction k with
+    | zero =>
+      rw [SSet.Subcomplex.homOfLE_refl]
+      exact SSet.categoricalEquivalences.id_mem _
+    | succ k ih =>
+      rw [← SSet.Subcomplex.homOfLE_comp (hA (Nat.zero_le k)) (hA (Nat.le_succ k))]
+      exact SSet.categoricalEquivalences.comp_mem _ _ ih
+        (categoricalEquivalences_sliceDegreeStage_succ P σ hnd hout k)
+  let F : ℕ ⥤ SSet.{u} := (Functor.const ℕ).obj (A 0 : SSet.{u})
+  let G : ℕ ⥤ SSet.{u} := hA.functor ⋙ SSet.Subcomplex.toSSetFunctor
+  let η : F ⟶ G :=
+    { app k := SSet.Subcomplex.homOfLE (hA (Nat.zero_le k))
+      naturality {_ _} f := by
+        change 𝟙 _ ≫ _ = _ ≫ SSet.Subcomplex.homOfLE (hA (leOfHom f))
+        rw [Category.id_comp, SSet.Subcomplex.homOfLE_comp] }
+  have hη := SSet.categoricalEquivalences_colimMap_of_sequence η hFirst
+  let cF : ColimitCocone F := ⟨constCocone ℕ (A 0 : SSet.{u}), isColimitConstCocone _ _⟩
+  have hLUB : IsLUB (Set.range hA.functor.obj) K := hUnion ▸ isLUB_iSup
+  let c := Preorder.colimitCoconeOfIsLUB hA.functor hLUB
+  let cG : ColimitCocone G :=
+    ⟨SSet.Subcomplex.toSSetFunctor.mapCocone c.cocone,
+      isColimitOfPreserves SSet.Subcomplex.toSSetFunctor c.isColimit⟩
+  let eF := colimit.isoColimitCocone cF
+  let eG := colimit.isoColimitCocone cG
+  have hF0 : eF.inv = colimit.ι F 0 := by
+    have h := colimit.isoColimitCocone_ι_inv cF 0
+    change 𝟙 _ ≫ eF.inv = _ at h
+    rwa [Category.id_comp] at h
+  have heq : eF.inv ≫ colimMap η ≫ eG.hom =
+      SSet.Subcomplex.homOfLE (show A 0 ≤ K from hUnion ▸ le_iSup A 0) := by
+    rw [hF0, ι_colimMap_assoc]
+    rw [show colimit.ι G 0 ≫ eG.hom = cG.cocone.ι.app 0 from
+      colimit.isoColimitCocone_ι_hom cG 0]
+    rfl
+  have h0 := SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso eF.inv)
+    (SSet.categoricalEquivalences.comp_mem _ _ hη (SSet.categoricalEquivalences.of_isIso eG.hom))
+  rw [heq] at h0
+  let e0 := SSet.Subcomplex.eqToIso (sliceDegreeStage_zero P σ hout).symm
+  have hcomp : e0.hom ≫ SSet.Subcomplex.homOfLE (show A 0 ≤ K from hUnion ▸ le_iSup A 0) =
+      SSet.Subcomplex.homOfLE hK := by
+    apply (cancel_mono K.ι).1
+    rw [Category.assoc, SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.homOfLE_ι]
+    rfl
+  rw [← hcomp]
+  exact SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso e0.hom) h0
 
 end
 
