@@ -367,6 +367,8 @@ import HABook.Ch03.S02.S01.I001
 import HABook.Ch03.S02.S01.I007
 import HABook.Ch03.S02.S01.I009
 import HABook.Ch03.S02.S02.I001
+import HABook.Ch03.S02.S02.I003
+import HABook.Ch03.S02.S02.I004
 import HABook.Ch03.S02.S02.I009
 import HABook.Ch03.S02.S03.I004
 import HABook.Ch03.S02.S03.I006
@@ -456,3 +458,4 @@ import HABook.AppB.S00.I028
 import HABook.AppB.S01.I001
 import HABook.AppB.S01.I008
 import HABook.AppB.S02.I009
+import HABook.AppB.S02.I011
