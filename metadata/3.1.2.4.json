@@ -1,0 +1,9 @@
+{
+  "ref": "3.1.2.4",
+  "state": "reviewed",
+  "spec": "HASpec.horn32Extension",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
+    "sha256": "1948e8ffe614e88b3b5d3e1e2dd19d90c7eae5b5edf7c57b98420697a1fe01df"
+  }
+}
