@@ -1,6 +1,7 @@
 module
 
 public import HASpec.Ch03.S02.S01.I001
+import HigherAlgebra.FinitePointed.Active
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
@@ -294,5 +295,122 @@ private theorem postcompose_projection_square {C : SSet.{u}} [C.Quasicategory]
   have := (hQ j).2
   exact ⟨hBase, (isCocartesianEdge_iff_of_compStruct τ (hP j).2).1
     (isCocartesianEdge_of_isIso_homMk s _)⟩
+
+/-- The two unit tests agree at unary targets and are invariant under equivalence of edges. -/
+public theorem operadicUnitObject : HASpec.operadicUnitObject.{u} := by
+  unfold HASpec.operadicUnitObject
+  intro inert active ρ add pr₁ pr₂ isInfinityOperad inertEdge activeEdge isOperadMap
+    isOperadFibration actSub O C instO instC r p s hO hC hp Cact Oact pAct c₁ C₁ iC₁
+    isWeakOperadicColimit isConcat isOperadicColimit overZero overOne exhibitsXUnit exhibitsUnitObject
+  have transportX {f f' : (Δ[1] : SSet.{u}) ⟶ C} (he : AreHomotopic f f')
+      (hF : exhibitsXUnit f) : exhibitsXUnit f' := by
+    obtain ⟨hz, ho, hop⟩ := hF
+    obtain ⟨a, b, ha, hb, -⟩ := arrow_equivalence_components he
+    have hz' : overZero (edgeSource f') := over_of_equivalent_vertex s a ha hz
+    have ho' : overOne (edgeTarget f') := over_of_equivalent_vertex s b hb ho
+    refine ⟨hz', ho', ?_, ?_⟩
+    · obtain ⟨v, hv⟩ := exists_edgeOver (p := s) (typedEdge f') hz' ho'
+      exact ⟨_, _, v, typedEdge_map f' ▸ (symm_edge_comp_eq_nerveEdge_iff _ v).2 hv,
+        (FinitePointed.active_iff_exists _ _ v).2 ⟨Fin.elim0 ∘ ULift.down, fun i ↦ i.down.elim0⟩⟩
+    · intro D g hConcat
+      let N := baseObject s D
+      have hm₀ : baseObject s (edgeSource f') = baseObject s (edgeSource f) :=
+        (congrArg (fun q : FinitePointed.nerve.{u} _⦋0⦌ ↦ q.obj 0) (hz'.trans hz.symm))
+      have hm₁ : baseObject s (edgeTarget f') = baseObject s (edgeTarget f) :=
+        (congrArg (fun q : FinitePointed.nerve.{u} _⦋0⦌ ↦ q.obj 0) (ho'.trans ho.symm))
+      obtain ⟨H₁, H₂, h₀, h₁, hpr₀, hc₀, hpr₁, hc₁, hD₀, hD₁, hdpr₀, hdc₀, hdpr₁, hdc₁⟩ :=
+        hConcat
+      let P : SSet.Homotopy g f' :=
+        { h := H₁
+          h₀ := h₀
+          h₁ := h₁
+          rel := by
+            ext d ⟨x, _⟩
+            exact x.property.elim }
+      have hPH : P.h = H₁ := rfl
+      obtain ⟨Q, hQ⟩ := he.symm.exists_homotopy
+      let M (j : Fin 2) := baseObject s (f'.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j))
+      let v (j : Fin 2) := pr₁ (M j) N
+      have hP' (j : Fin 2) :
+          EdgeOver s (homEdge P (stdSimplex.obj₀Equiv.symm j)) (v j) ∧
+            IsCocartesianEdge s (edgeMap (homEdge P (stdSimplex.obj₀Equiv.symm j))) := by
+        constructor
+        · apply (symm_edge_comp_eq_nerveEdge_iff _ _).1
+          rw [homEdge_yoneda P, hPH]
+          fin_cases j
+          · exact hpr₀
+          · exact hpr₁
+        · change IsCocartesianEdge s (SSet.yonedaEquiv.symm (homEdge P _).edge)
+          rw [homEdge_yoneda P, hPH]
+          fin_cases j
+          · exact hc₀
+          · exact hc₁
+      have baseEval (j : Fin 2) :
+          s.app (op ⦋0⦌) (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j)) =
+            ComposableArrows.mk₀ (M j) := by
+        fin_cases j
+        · exact (baseObject_eq_mk₀ s (edgeSource f)).trans (congrArg _ hm₀.symm)
+        · exact (baseObject_eq_mk₀ s (edgeTarget f)).trans (congrArg _ hm₁.symm)
+      have hQ' (j : Fin 2) :
+          EdgeOver s (homEdge Q (stdSimplex.obj₀Equiv.symm j)) (𝟙 (M j)) ∧
+            IsIso (homMk (homEdge Q (stdSimplex.obj₀Equiv.symm j))) := by
+        have hIso := hQ (stdSimplex.obj₀Equiv.symm j)
+        obtain ⟨i, hi⟩ := exists_iso_over s _ hIso (baseObject_eq_mk₀ s _) (baseEval j)
+        have hId : i.hom = 𝟙 (M j) := by
+          have h0 : M 0 = FinitePointed.obj 0 :=
+            congrArg (fun q : FinitePointed.nerve.{u} _⦋0⦌ ↦ q.obj 0) hz'
+          have h1 : M 1 = FinitePointed.obj 1 :=
+            congrArg (fun q : FinitePointed.nerve.{u} _⦋0⦌ ↦ q.obj 0) ho'
+          have hSub : Subsingleton (ULift.{u} (Fin (M j).arity)) := by
+            fin_cases j
+            · change Subsingleton (ULift.{u} (Fin (M 0).arity))
+              rw [h0]
+              infer_instance
+            · change Subsingleton (ULift.{u} (Fin (M 1).arity))
+              rw [h1]
+              infer_instance
+          exact inert_endomorphism_eq_id (FinitePointed.isInert_of_isIso i.hom)
+        exact ⟨hId ▸ hi, hIso⟩
+      obtain ⟨R, hR⟩ := postcompose_projection_square s P Q (fun j ↦ add (M j) N) M v hP' hQ'
+      have hR₁ (j : Fin 2) :
+          (CartesianMonoidalCategory.lift (SSet.const (stdSimplex.obj₀Equiv.symm j))
+            (𝟙 (Δ[1] : SSet.{u})) ≫ R.h) ≫ s = nerveEdge (v j) ∧
+          IsCocartesianEdge s (CartesianMonoidalCategory.lift
+            (SSet.const (stdSimplex.obj₀Equiv.symm j)) (𝟙 (Δ[1] : SSet.{u})) ≫ R.h) := by
+        have hEdge := (symm_edge_comp_eq_nerveEdge_iff _ _).2 (hR j).1
+        have hCart := (hR j).2
+        change IsCocartesianEdge s
+          (SSet.yonedaEquiv.symm (homEdge R (stdSimplex.obj₀Equiv.symm j)).edge) at hCart
+        rw [homEdge_yoneda R] at hEdge hCart
+        exact ⟨hEdge, hCart⟩
+      -- The second projection stays fixed. In particular the very same active edge and unary
+      -- pullback comparison used for f are used for f'.
+      apply hop.2 D g
+      refine ⟨R.h, H₂, R.h₀, R.h₁, ?_, (hR₁ 0).2, ?_, (hR₁ 1).2, hD₀, hD₁,
+        ?_, hdc₀, ?_, hdc₁⟩
+      · exact (hR₁ 0).1.trans (congrArg (fun A ↦ nerveEdge (pr₁ A N)) hm₀)
+      · exact (hR₁ 1).1.trans (congrArg (fun A ↦ nerveEdge (pr₁ A N)) hm₁)
+      · exact hdpr₀.trans (congrArg (fun A ↦ nerveEdge (pr₂ A N)) hm₀)
+      · exact hdpr₁.trans (congrArg (fun A ↦ nerveEdge (pr₂ A N)) hm₁)
+  have transportUnit {f f' : (Δ[1] : SSet.{u}) ⟶ C} (he : AreHomotopic f f')
+      (hF : exhibitsUnitObject f) : exhibitsUnitObject f' := by
+    obtain ⟨a, -, ha, -, -⟩ := arrow_equivalence_components he
+    refine ⟨over_of_equivalent_vertex s a ha hF.1, ?_⟩
+    intro σ hσ hk ht
+    obtain ⟨τ, hτ, hk', hTarget, hLong⟩ := transport_inert_triangle s σ (hσ.symm ▸ he) hk
+    exact transportX hLong (hF.2 τ hτ hk' (hTarget.symm ▸ ht))
+  constructor
+  · intro f hf
+    constructor
+    · intro hF
+      obtain ⟨σ, h₂, h₁, hbase, hcart, htarget⟩ := unary_degenerate_inert_test s f hf
+      exact h₁ ▸ hF.2 σ h₂ ⟨hbase, hcart⟩ htarget
+    · intro hF
+      refine ⟨hF.1, ?_⟩
+      intro σ hσ hk ht
+      have hLong := areHomotopic_of_unary_inert_triangle s σ (hσ.symm ▸ hf) hk ht
+      exact transportX hLong (hσ.symm ▸ hF)
+  · intro f f' he
+    exact ⟨⟨transportX he, transportX he.symm⟩, ⟨transportUnit he, transportUnit he.symm⟩⟩
 
 end HABook
