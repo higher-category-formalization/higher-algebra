@@ -57,7 +57,7 @@ theorem algebraOperadConstruction : HASpec.algebraOperadConstruction.{u} := by
   let a : B ⟶ (ihom P).obj C := pullback.fst b c
   let d : B ⟶ O := pullback.snd b c
   let E : B ⊗ P ⟶ C := evaluateFamily a
-  have over_base : E ≫ t = (d ▷ P) ≫ f := by
+  have overBase : E ≫ t = (d ▷ P) ≫ f := by
     rw [← evaluateFamily_postcomp, show a ≫ b = d ≫ c from pullback.condition,
       evaluateFamily_precomp, evaluateFamily_curry]
   let Q : ObjectProperty B.HomotopyCategory := fun x ↦
@@ -69,7 +69,7 @@ theorem algebraOperadConstruction : HASpec.algebraOperadConstruction.{u} := by
       (hh : h ≫ π = k) : isAdmissible k ((h ▷ P) ≫ (A.ι ▷ P) ≫ E) := by
     change _ = _ ∧ _
     constructor
-    · rw [Category.assoc, Category.assoc, over_base, ← comp_whiskerRight_assoc,
+    · rw [Category.assoc, Category.assoc, overBase, ← comp_whiskerRight_assoc,
         ← comp_whiskerRight_assoc, Category.assoc, show h ≫ A.ι ≫ d = k from hh]
     · intro v α hα
       rw [← Category.assoc, vertexEdge_whiskerRight h,
@@ -145,7 +145,7 @@ theorem algebraOperadConstruction : HASpec.algebraOperadConstruction.{u} := by
       congrArg Subtype.val (Equiv.apply_symm_apply (e₂ A₁ π₁) _)
     have hh : (e₁ A₂ π₂ h).1 = (e₂ A₂ π₂ i₂).1 :=
       congrArg Subtype.val (Equiv.apply_symm_apply (e₁ A₂ π₂) _)
-    have hom_inv : g.1 ≫ h.1 = 𝟙 A₁ := by
+    have homInv : g.1 ≫ h.1 = 𝟙 A₁ := by
       let j : {l : A₁ ⟶ A₁ // l ≫ π₁ = π₁} := ⟨g.1 ≫ h.1,
         by rw [Category.assoc, h.2, g.2]⟩
       suffices j = i₁ from congrArg Subtype.val this
@@ -158,7 +158,7 @@ theorem algebraOperadConstruction : HASpec.algebraOperadConstruction.{u} := by
           rw [hh]
           simpa only [i₂, Category.comp_id] using (naturality e₂ n₂ g.1 g.2 i₂).symm
         _ = (e₁ A₁ π₁ i₁).1 := hg
-    have inv_hom : h.1 ≫ g.1 = 𝟙 A₂ := by
+    have invHom : h.1 ≫ g.1 = 𝟙 A₂ := by
       let j : {l : A₂ ⟶ A₂ // l ≫ π₂ = π₂} := ⟨h.1 ≫ g.1,
         by rw [Category.assoc, g.2, h.2]⟩
       suffices j = i₂ from congrArg Subtype.val this
@@ -171,6 +171,16 @@ theorem algebraOperadConstruction : HASpec.algebraOperadConstruction.{u} := by
           rw [hg]
           simpa only [i₁, Category.comp_id] using (naturality e₁ n₁ h.1 h.2 i₁).symm
         _ = (e₂ A₂ π₂ i₂).1 := hh
-    exact ⟨⟨g.1, h.1, hom_inv, inv_hom⟩, g.2⟩
+    -- By slice Yoneda, compatibility is detected on the first universal family.
+    have uniqueComparison : ∃! φ : A₁ ≅ A₂, ∃ w : φ.hom ≫ π₂ = π₁,
+        (e₂ A₁ π₁ ⟨φ.hom, w⟩).1 = (e₁ A₁ π₁ i₁).1 := by
+      refine ⟨⟨g.1, h.1, homInv, invHom⟩, ⟨g.2, hg⟩, ?_⟩
+      rintro ψ ⟨w, hw⟩
+      apply Iso.ext
+      have eqLift : (⟨ψ.hom, w⟩ : {j : A₁ ⟶ A₂ // j ≫ π₂ = π₁}) = g :=
+        (e₂ A₁ π₁).injective (Subtype.ext (hw.trans hg.symm))
+      exact congrArg Subtype.val eqLift
+    obtain ⟨φ, ⟨w, _⟩, _⟩ := uniqueComparison
+    exact ⟨φ, w⟩
 
 end HABook
