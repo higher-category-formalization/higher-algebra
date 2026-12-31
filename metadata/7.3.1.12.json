@@ -1,0 +1,9 @@
+{
+  "ref": "7.3.1.12",
+  "state": "reviewed",
+  "spec": "HASpec.tangentBundleLimitsColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6176#issuecomment-8249672114",
+    "sha256": "b1f9440e9942fe9dabfd3ab61155828db8ce1d1b45c42583402e18ba7927816b"
+  }
+}

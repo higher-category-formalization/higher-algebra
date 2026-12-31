@@ -1,9 +1,16 @@
 {
   "ref": "1.4.1.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.brownRepresentability",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/306#issuecomment-8190637353",
     "sha256": "638db5fe166e796a47e90e4b45b3b7eaaa0f1df05795e7e21f476554ecc9e448"
+  },
+  "proof": "HABook.brownRepresentability",
+  "implementation": "HigherAlgebra.BrownRepresentability.exists_bijective_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6147#issuecomment-8249437752",
+    "sha256": "1eae6e7194f45838a2b0bf55c796155c34630923d7efba28af217f83d41064db"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.5.13",
+  "state": "reviewed",
+  "spec": "HASpec.rightModulesPreservesWeaklyContractibleColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/499#issuecomment-8230674859",
+    "sha256": "707996207f29ae1013ae066bb999bbb34a40c160f0e49747d221b9f6a7a035d4"
+  }
+}

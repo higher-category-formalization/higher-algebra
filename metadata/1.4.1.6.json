@@ -1,9 +1,16 @@
 {
   "ref": "1.4.1.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cohomologyTheory",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/306#issuecomment-8190637353",
     "sha256": "6e3a447cc97c9866ce43ffe60c7a2b83be796d19ea25aa360045916fe5a22924"
+  },
+  "proof": "HABook.cohomologyTheory",
+  "implementation": "HigherAlgebra.Pointed.exists_isSuspensionSection",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6112#issuecomment-8250044890",
+    "sha256": "a57c022778bd66ecb7d5e1cec93f5dede3a5130577f0d85ffa49496f0f6cedf8"
   }
 }

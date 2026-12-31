@@ -1,9 +1,16 @@
 {
   "ref": "2.4.3.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cocartesianOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
     "sha256": "7428d5a291ada6089ab1be752bf0fc15deff36d1ea464ac6f2670c9287432ed9"
+  },
+  "proof": "HABook.cocartesianOperad",
+  "implementation": "HigherAlgebra.Operad.CoproductDiagrams.exists_isInfinityOperad_of_classify",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6152#issuecomment-8248674734",
+    "sha256": "cf5925bce04aeb5746423c46e969e4776345a877b43398d770e627cdfc173145"
   }
 }

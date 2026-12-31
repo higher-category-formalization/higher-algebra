@@ -1,5 +1,9 @@
 {
   "ref": "B.1.1",
-  "state": "draft",
-  "spec": "HASpec.categoricalPatternAnodyne"
+  "state": "reviewed",
+  "spec": "HASpec.categoricalPatternAnodyne",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6185#issuecomment-8250973000",
+    "sha256": "8ec7ed83d395a4a8aa6924048fe227ef192274b230385035876920a835517a06"
+  }
 }

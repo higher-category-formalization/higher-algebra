@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.5.1",
+  "state": "reviewed",
+  "spec": "HASpec.moduleCategoryFunctorCocartesian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/499#issuecomment-8230674859",
+    "sha256": "94c54d334c749e1c23fd957b58b73a9e7888dd35e390abdec748c79ff308e95d"
+  }
+}

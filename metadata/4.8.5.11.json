@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.5.11",
+  "state": "reviewed",
+  "spec": "HASpec.presentableModuleCategoryEmbeddingRightAdjoint",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/499#issuecomment-8230674859",
+    "sha256": "f1f7799fee167611d561d32ea3f32fff2f7dd6ca421d242f991974316ba7ef85"
+  }
+}

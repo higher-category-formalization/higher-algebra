@@ -1,9 +1,16 @@
 {
   "ref": "4.2.3.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftModuleLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/342#issuecomment-8193458047",
     "sha256": "0d4d12824e52b04423775e6d9c38998b8c34d581d28ab8b64373427d62a7f8d9"
+  },
+  "proof": "HABook.leftModuleLimits",
+  "implementation": "HigherAlgebra.isLimitDiagram_leftModulesOver_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6099#issuecomment-8249222426",
+    "sha256": "cef7c40fc8f55d4c319812e62257be03854c31457c2fe66b19c848462765c5a3"
   }
 }

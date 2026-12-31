@@ -1,9 +1,16 @@
 {
   "ref": "2.2.6.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadNorm",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/313#issuecomment-8191102671",
     "sha256": "eccdb81b4bcb86d47bc5fdd5e3029f96919e62738e08b4d5582dd09083bd52e1"
+  },
+  "proof": "HABook.operadNorm",
+  "implementation": "SSet.categoricalEquivalences_iff_exists_inverse",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6134#issuecomment-8248271923",
+    "sha256": "9e35ce75665405fe7888c44e412b810c175b17f7b9103a4d1e6208f23c72befe"
   }
 }
