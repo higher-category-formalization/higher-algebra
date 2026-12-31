@@ -1,9 +1,16 @@
 {
   "ref": "B.2.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.categoricalPatternPushforwardLeftQuillen",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6236#issuecomment-8256927382",
     "sha256": "bdade80daaddf3ab21fc0fb7e1b79a055421969f9e224cf5d3a4fefd9b10086b"
+  },
+  "proof": "HABook.categoricalPatternPushforwardLeftQuillen",
+  "implementation": "HigherAlgebra.MarkedOver.isQuillenAdjunction_pattern",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/823#issuecomment-8261632042",
+    "sha256": "d2618972e21efb6ddc683aa8aa76e4efd28901cfb3b3639b0872d09c676594cf"
   }
 }
