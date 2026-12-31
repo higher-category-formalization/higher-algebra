@@ -1,6 +1,6 @@
 {
   "ref": "3.1.3.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.freeAlgebra",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/315#issuecomment-8191410795",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.freeAlgebra",
   "implementation": "HigherAlgebra.Quasicategory.exists_mapsOverSubcomplex_precomp",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6143#issuecomment-8248549645",
+    "sha256": "39d1fa39bc1a0fdfaa9b61231b692c798fb8c7fd9315db58cacb854e2285dd92"
+  }
 }
