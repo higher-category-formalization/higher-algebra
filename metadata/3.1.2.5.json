@@ -1,9 +1,12 @@
 {
   "ref": "3.1.2.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.simplexSliceJoinTrivialCofibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
     "sha256": "ffe0c6206a840e9c84fe1ee69894ed554245209fa78f71826959334ee68a9ddc"
-  }
+  },
+  "proof": "HABook.simplexSliceJoinTrivialCofibration",
+  "implementation": "SSet.categoricalEquivalences_colimMap_of_sequence",
+  "mode": "derived"
 }

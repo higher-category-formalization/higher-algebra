@@ -2,6 +2,7 @@ module
 
 public import HASpec.Ch03.S01.S02.I005
 import HigherToposTheory.Chapter1.TypesPushouts
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateSuccessor
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionFiltration
 import LeanFormalizations.Quasicategories.CategoricalAnodynePushouts
@@ -999,68 +1000,84 @@ private theorem iSup_sliceDegreeStage {C : SSet.{u}} (P : ObjectProperty C.Homot
     refine sup_le (le_sup_left.trans (le_iSup (sliceDegreeStage P σ) 0)) ?_
     exact iSup_le fun k ↦ le_sup_right.trans (le_iSup (sliceDegreeStage P σ) k)
 
-/-- The inclusions from the first stage into all finite-dimensional stages
-are equivalences, and the limit stage is their sequential colimit. -/
-private theorem categoricalEquivalences_sliceStage_to_cut {C : SSet.{u}} [C.Quasicategory]
-    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
-    (hnd : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
-    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
-      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
-    (hK : cutSubcomplex (fullSubcategory C P).ι ((SSet.boundary n).ι ≫ σ) ⊔
-      SSet.Subcomplex.range (linkEvaluation (fullSubcategory C P).ι σ) ≤
-      cutSubcomplex (fullSubcategory C P).ι σ) :
-    SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE hK) := by
-  let A := sliceDegreeStage P σ
-  let hA := sliceDegreeStage_mono P σ
-  let K := cutSubcomplex (fullSubcategory C P).ι σ
-  have hUnion : (⨆ k, A k) = K := iSup_sliceDegreeStage P σ hout
-  have hFirst (k : ℕ) :
-      SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE (hA (Nat.zero_le k))) := by
-    induction k with
-    | zero =>
-      rw [SSet.Subcomplex.homOfLE_refl]
-      exact SSet.categoricalEquivalences.id_mem _
-    | succ k ih =>
-      rw [← SSet.Subcomplex.homOfLE_comp (hA (Nat.zero_le k)) (hA (Nat.le_succ k))]
-      exact SSet.categoricalEquivalences.comp_mem _ _ ih
-        (categoricalEquivalences_sliceDegreeStage_succ P σ hnd hout k)
-  let F : ℕ ⥤ SSet.{u} := (Functor.const ℕ).obj (A 0 : SSet.{u})
-  let G : ℕ ⥤ SSet.{u} := hA.functor ⋙ SSet.Subcomplex.toSSetFunctor
-  let η : F ⟶ G :=
-    { app k := SSet.Subcomplex.homOfLE (hA (Nat.zero_le k))
-      naturality {_ _} f := by
-        change 𝟙 _ ≫ _ = _ ≫ SSet.Subcomplex.homOfLE (hA (leOfHom f))
-        rw [Category.id_comp, SSet.Subcomplex.homOfLE_comp] }
-  have hη := SSet.categoricalEquivalences_colimMap_of_sequence η hFirst
-  let cF : ColimitCocone F := ⟨constCocone ℕ (A 0 : SSet.{u}), isColimitConstCocone _ _⟩
-  have hLUB : IsLUB (Set.range hA.functor.obj) K := hUnion ▸ isLUB_iSup
-  let c := Preorder.colimitCoconeOfIsLUB hA.functor hLUB
-  let cG : ColimitCocone G :=
-    ⟨SSet.Subcomplex.toSSetFunctor.mapCocone c.cocone,
-      isColimitOfPreserves SSet.Subcomplex.toSSetFunctor c.isColimit⟩
-  let eF := colimit.isoColimitCocone cF
-  let eG := colimit.isoColimitCocone cG
-  have hF0 : eF.inv = colimit.ι F 0 := by
-    have h := colimit.isoColimitCocone_ι_inv cF 0
-    change 𝟙 _ ≫ eF.inv = _ at h
-    rwa [Category.id_comp] at h
-  have heq : eF.inv ≫ colimMap η ≫ eG.hom =
-      SSet.Subcomplex.homOfLE (show A 0 ≤ K from hUnion ▸ le_iSup A 0) := by
-    rw [hF0, ι_colimMap_assoc]
-    rw [show colimit.ι G 0 ≫ eG.hom = cG.cocone.ι.app 0 from
-      colimit.isoColimitCocone_ι_hom cG 0]
-    rfl
-  have h0 := SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso eF.inv)
-    (SSet.categoricalEquivalences.comp_mem _ _ hη (SSet.categoricalEquivalences.of_isIso eG.hom))
-  rw [heq] at h0
-  let e0 := SSet.Subcomplex.eqToIso (sliceDegreeStage_zero P σ hout).symm
-  have hcomp : e0.hom ≫ SSet.Subcomplex.homOfLE (show A 0 ≤ K from hUnion ▸ le_iSup A 0) =
-      SSet.Subcomplex.homOfLE hK := by
-    apply (cancel_mono K.ι).1
-    rw [Category.assoc, SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.homOfLE_ι]
-    rfl
-  rw [← hcomp]
-  exact SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso e0.hom) h0
+/-- **Higher Algebra, Lemma 3.1.2.5.** The literal simplex-slice
+pushout maps by a categorical trivial cofibration into the reviewed cut
+subcomplex. The filtration adjoins the surjective reindexings in dimension
+order, grouping the finitely many indices of each dimension before taking
+the sequential colimit. -/
+public theorem simplexSliceJoinTrivialCofibration :
+    HASpec.simplexSliceJoinTrivialCofibration.{u} := by
+  intro C hC P n σ
+  dsimp only
+  intro hnd hout
+  obtain ⟨b, e, hK, hb, hl, hr⟩ := sliceJoin_firstComparison P σ hnd hout
+  have hFiltration : SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE hK) := by
+    let A := sliceDegreeStage P σ
+    let hA := sliceDegreeStage_mono P σ
+    let K := cutSubcomplex (fullSubcategory C P).ι σ
+    have hUnion : (⨆ k, A k) = K := iSup_sliceDegreeStage P σ hout
+    have hFirst (k : ℕ) :
+        SSet.categoricalEquivalences (SSet.Subcomplex.homOfLE (hA (Nat.zero_le k))) := by
+      induction k with
+      | zero =>
+        rw [SSet.Subcomplex.homOfLE_refl]
+        exact SSet.categoricalEquivalences.id_mem _
+      | succ k ih =>
+        rw [← SSet.Subcomplex.homOfLE_comp (hA (Nat.zero_le k)) (hA (Nat.le_succ k))]
+        exact SSet.categoricalEquivalences.comp_mem _ _ ih
+          (categoricalEquivalences_sliceDegreeStage_succ P σ hnd hout k)
+    let F : ℕ ⥤ SSet.{u} := (Functor.const ℕ).obj (A 0 : SSet.{u})
+    let G : ℕ ⥤ SSet.{u} := hA.functor ⋙ SSet.Subcomplex.toSSetFunctor
+    let η : F ⟶ G :=
+      { app k := SSet.Subcomplex.homOfLE (hA (Nat.zero_le k))
+        naturality {_ _} f := by
+          change 𝟙 _ ≫ _ = _ ≫ SSet.Subcomplex.homOfLE (hA (leOfHom f))
+          rw [Category.id_comp, SSet.Subcomplex.homOfLE_comp] }
+    have hη := SSet.categoricalEquivalences_colimMap_of_sequence η hFirst
+    let cF : ColimitCocone F := ⟨constCocone ℕ (A 0 : SSet.{u}), isColimitConstCocone _ _⟩
+    have hLUB : IsLUB (Set.range hA.functor.obj) K := hUnion ▸ isLUB_iSup
+    let c := Preorder.colimitCoconeOfIsLUB hA.functor hLUB
+    let cG : ColimitCocone G :=
+      ⟨SSet.Subcomplex.toSSetFunctor.mapCocone c.cocone,
+        isColimitOfPreserves SSet.Subcomplex.toSSetFunctor c.isColimit⟩
+    let eF := colimit.isoColimitCocone cF
+    let eG := colimit.isoColimitCocone cG
+    have hF0 : eF.inv = colimit.ι F 0 := by
+      have h := colimit.isoColimitCocone_ι_inv cF 0
+      change 𝟙 _ ≫ eF.inv = _ at h
+      rwa [Category.id_comp] at h
+    have heq : eF.inv ≫ colimMap η ≫ eG.hom =
+        SSet.Subcomplex.homOfLE (show A 0 ≤ K from hUnion ▸ le_iSup A 0) := by
+      rw [hF0, ι_colimMap_assoc]
+      rw [show colimit.ι G 0 ≫ eG.hom = cG.cocone.ι.app 0 from
+        colimit.isoColimitCocone_ι_hom cG 0]
+      rfl
+    have h0 := SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso eF.inv)
+      (SSet.categoricalEquivalences.comp_mem _ _ hη (SSet.categoricalEquivalences.of_isIso eG.hom))
+    rw [heq] at h0
+    let e0 := SSet.Subcomplex.eqToIso (sliceDegreeStage_zero P σ hout).symm
+    have hcomp : e0.hom ≫ SSet.Subcomplex.homOfLE (show A 0 ≤ K from hUnion ▸ le_iSup A 0) =
+        SSet.Subcomplex.homOfLE hK := by
+      apply (cancel_mono K.ι).1
+      rw [Category.assoc, SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.homOfLE_ι]
+      rfl
+    rw [← hcomp]
+    exact SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso e0.hom) h0
+  let j := SSet.Subcomplex.homOfLE hK
+  let i := e.hom ≫ j
+  refine ⟨b, i, hb, ?_, ?_, ?_, ?_⟩
+  · change pushout.inl _ b ≫ (e.hom ≫ j) ≫ (cutSubcomplex (fullSubcategory C P).ι σ).ι = _
+    rw [Category.assoc e.hom j, SSet.Subcomplex.homOfLE_ι]
+    exact hl
+  · change pushout.inr _ b ≫ (e.hom ≫ j) ≫ (cutSubcomplex (fullSubcategory C P).ι σ).ι = _
+    rw [Category.assoc e.hom j, SSet.Subcomplex.homOfLE_ι]
+    exact hr
+  · change Mono i
+    dsimp only [i, j]
+    infer_instance
+  · exact HigherToposTheory.SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences i
+      (SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso e.hom)
+        hFiltration)
 
 end
 
