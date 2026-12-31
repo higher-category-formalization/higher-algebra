@@ -1,0 +1,9 @@
+{
+  "ref": "4.1.1.14",
+  "state": "reviewed",
+  "spec": "HASpec.symmetricMonoidalOfPullbackToAssoc",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/310#issuecomment-8190924771",
+    "sha256": "34b3d5567b67452fc906c678745114a1d40380d79e9664f77ac80c17ebaae04b"
+  }
+}
