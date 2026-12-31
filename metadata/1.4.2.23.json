@@ -1,9 +1,16 @@
 {
   "ref": "1.4.2.23",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftExactSpectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
     "sha256": "8ad631f4cad63719efadf12b7fd345bb789dd4876727958f512179e0f7ab87d0"
+  },
+  "proof": "HABook.leftExactSpectrumObjects",
+  "implementation": "HigherAlgebra.Spectra.exists_categoricalEquivalence_reducedExcisive_spectrumObjects",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6135#issuecomment-8248317843",
+    "sha256": "baa3476f1b1e14dc9fe5a6ad872cc85323e22fe2e58a2b3c912de46038ba2f59"
   }
 }
