@@ -1,6 +1,6 @@
 {
   "ref": "7.1.1.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftModulesStable",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/458#issuecomment-8221862739",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftModulesStable",
   "implementation": "HigherAlgebra.limitClosed_leftModulesOver",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6286#issuecomment-8261442551",
+    "sha256": "884403e34cc38e897fac6a16abc07fe2d2b7ce44ebb7b326aec4f2fa1b1d3396"
+  }
 }
