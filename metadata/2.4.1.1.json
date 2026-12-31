@@ -1,6 +1,6 @@
 {
   "ref": "2.4.1.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cartesianStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cartesianStructure",
   "implementation": "HigherToposTheory.isLimitDiagram_comp_iff_of_categoricalEquivalences",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6117#issuecomment-8265609028",
+    "sha256": "27d3b41d6f4c4e81ef68ff85fe6d38e9d98e0c690bbaef364ffb5b703bc657aa"
+  }
 }
