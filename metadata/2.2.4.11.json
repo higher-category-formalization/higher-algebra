@@ -1,6 +1,6 @@
 {
   "ref": "2.2.4.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.reflectiveSubcategoryCocartesian",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.reflectiveSubcategoryCocartesian",
   "implementation": "HigherAlgebra.Localization.isCocartesianFibration_of_fiberwise_leftAdjoint",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5996#issuecomment-8240747405",
+    "sha256": "00c5b34f3df3c34d711f136995a9b853f0b2563c05188be3fdf0591afa951b50"
+  }
 }
