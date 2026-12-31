@@ -1,5 +1,9 @@
 {
   "ref": "4.2.2.8",
-  "state": "draft",
-  "spec": "HASpec.gammaIsApproximation"
+  "state": "reviewed",
+  "spec": "HASpec.gammaIsApproximation",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6283#issuecomment-8260765445",
+    "sha256": "b8ab17a6768b4f2c54141df6299061b17c4091fdbdd0cc77ad6757a1850850d6"
+  }
 }
