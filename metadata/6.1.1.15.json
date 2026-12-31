@@ -1,6 +1,6 @@
 {
   "ref": "6.1.1.15",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stronglyCocartesianCubes",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stronglyCocartesianCubes",
   "implementation": "HigherAlgebra.Excision.isStronglyCocartesianCube_tfae",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "a428381eee0c7f03b5e7680fa9f862086762e16ea8f52f540dae1f214cd1dc67"
+  }
 }
