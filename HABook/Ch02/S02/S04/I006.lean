@@ -2,19 +2,26 @@ module
 
 public import HASpec.Ch02.S02.S04.I006
 import HABook.Ch02.S02.S04.I005
+import all HigherAlgebra.FactorizationSystems.Nerve
 import HigherAlgebra.Operad.TensorFunctor
 import HigherAlgebra.Operad.SmashPattern
+import all HigherAlgebra.Operad.MonoidalEnvelope
+import HigherAlgebra.Operad.RelativeEnvelope.Basic
 import HigherAlgebra.ColoredOperad.SingleColor
 import all HigherAlgebra.Operad.SymmetricMonoidal
 import HigherAlgebra.Operad.NaturalPreoperad
 import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Quasicategory.CocartesianLifts
+import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.NormalizedUnitCylinder
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
+import HigherToposTheory.Chapter6.EssentialImageClosure
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # The sum on the active subcategory
@@ -553,6 +560,150 @@ private theorem exists_cylinders_over_decompositions {J : Type u} {K X : SSet.{u
     rw [← Category.assoc, hswap, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
       Category.id_comp]
     exact (hlegs k i).2
+
+
+open HigherToposTheory (IsEquivalenceEdge)
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
+
+/-- An equivalence of outputs preserves arity and carries every direct-sum
+presentation to the same reindexing of its summands. -/
+private theorem equivalent_directSum_permutation {X : SSet.{u}} [X.Quasicategory]
+    {p : X ⟶ FinitePointed.nerve.{u}} {N : FinitePointed.{u}} {x y : X _⦋0⦌}
+    (e : Edge x y) [IsIso (HomotopyCategory.homMk e)]
+    (hy : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N) :
+    p.app (op ⦋0⦌) x = ComposableArrows.mk₀ N ∧
+      ∃ σ : Equiv.Perm (ordinary N), ∀ (z : ordinary N → X _⦋0⦌) (b : ∀ i, Edge y (z i)),
+        IsDirectSum p z y b → ∃ d, IsDirectSum p (z ∘ σ) x d := by
+  have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 inferInstance
+  generalize hM : (p.app (op ⦋0⦌) x).obj 0 = M
+  have hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ M := ComposableArrows.ext₀ hM
+  obtain ⟨f, hf⟩ := exists_edgeOver e hx hy
+  have hf' := (symm_edge_comp_eq_nerveEdge_iff e f).2 hf
+  have he' : IsIso (HomotopyCategory.homMk (e.map p)) := by
+    change IsIso ((mapHomotopyCategory p).map (HomotopyCategory.homMk e))
+    infer_instance
+  have hn : IsEquivalenceEdge (SSet.yonedaEquiv.symm (e.map p).edge) :=
+    (isEquivalenceEdge_edge_iff _).2 he'
+  have hne : SSet.yonedaEquiv.symm (e.map p).edge = HigherToposTheory.nerveEdge f := by
+    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, hf']
+  rw [hne] at hn
+  let isof : M ≅ N := @asIso _ _ _ _ f (HigherAlgebra.FactorizationSystems.isIso_of_isEquivalenceEdge hn)
+  let E : Option (ordinary M) ≃ Option (ordinary N) :=
+    { toFun := f.toFun
+      invFun := isof.inv.toFun
+      left_inv := fun t ↦ congrArg (fun k : M ⟶ M ↦ k.toFun t) isof.hom_inv_id
+      right_inv := fun t ↦ congrArg (fun k : N ⟶ N ↦ k.toFun t) isof.inv_hom_id }
+  have hcard : M.arity = N.arity := by
+    simpa only [ordinary, Fintype.card_ulift, Fintype.card_fin] using Fintype.card_congr E.removeNone
+  have eq : M = N := by
+    cases M
+    cases N
+    congr 1
+  clear hM
+  subst M
+  refine ⟨hx, E.removeNone, fun z b hb ↦ ?_⟩
+  have hfi : FinitePointed.IsInert f := fun i ↦ ⟨E.symm (some i), E.apply_symm_apply _, fun _ hx' ↦
+    E.injective (hx'.trans (E.apply_symm_apply _).symm)⟩
+  have hE (i : ordinary N) : f.toFun (some i) = some (E.removeNone i) := by
+    have hn : E (some i) ≠ none := fun h ↦ Option.some_ne_none _
+      (E.injective (h.trans f.map_point.symm))
+    exact (E.removeNone_some (Option.ne_none_iff_exists'.mp hn)).symm
+  have hc := isCocartesianEdge_of_isIso_homMk p e
+  have each (i : ordinary N) : ∃ k : Edge x (z (E.removeNone i)),
+      IsCocartesianLift p k (ρ N i) := by
+    obtain ⟨k, ⟨τ⟩⟩ := exists_compStruct e (b (E.removeNone i))
+    have h := hf.comp τ (hb.2 (E.removeNone i)).1
+    rw [comp_ρ_eq hfi (hE i)] at h
+    exact ⟨k, h, (isCocartesianEdge_iff_of_compStruct τ hc).mp (hb.2 (E.removeNone i)).2⟩
+  choose d hd using each
+  exact ⟨d, hx, hd⟩
+
+private theorem homotopic_directSum_permutation {K X : SSet.{u}} [X.Quasicategory]
+    {p : X ⟶ FinitePointed.nerve.{u}} {F G : K ⟶ X} (h : AreHomotopic F G)
+    (k : K _⦋0⦌) {N : FinitePointed.{u}}
+    (hy : p.app (op ⦋0⦌) (G.app (op ⦋0⦌) k) = ComposableArrows.mk₀ N) :
+    p.app (op ⦋0⦌) (F.app (op ⦋0⦌) k) = ComposableArrows.mk₀ N ∧
+      ∃ σ : Equiv.Perm (ordinary N), ∀ (z : ordinary N → X _⦋0⦌)
+        (b : ∀ i, Edge (G.app (op ⦋0⦌) k) (z i)),
+        IsDirectSum p z (G.app (op ⦋0⦌) k) b →
+          ∃ d, IsDirectSum p (z ∘ σ) (F.app (op ⦋0⦌) k) d := by
+  obtain ⟨j⟩ := h.iso_app_zero k
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom j.hom
+  have hIso : IsIso (HomotopyCategory.homMk e) := he.symm ▸ inferInstanceAs (IsIso j.hom)
+  exact @equivalent_directSum_permutation _ _ p N _ _ e hIso hy
+
+/-- The ordered tensor's object formula determines the object formula for any
+homotopic tensor. The reindexing depends only on the equivalence of the outputs. -/
+private theorem tensor_object_formula_of_ordered {A X : SSet.{u}} [X.Quasicategory]
+    {p : X ⟶ FinitePointed.nerve.{u}} (hp : HasInertLifts p) (ι : A ⟶ X)
+    {G G₀ : A ⊗ A ⟶ A} (hG : AreHomotopic G G₀)
+    (M N : FinitePointed.{u}) (x y : A _⦋0⦌)
+    (hx : p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) x) = ComposableArrows.mk₀ M)
+    (hy : p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) y) = ComposableArrows.mk₀ N)
+    (h₀ : ∀ (z : ordinary M → X _⦋0⦌) (w : ordinary N → X _⦋0⦌)
+        (a : ∀ i, Edge (ι.app (op ⦋0⦌) x) (z i))
+        (b : ∀ j, Edge (ι.app (op ⦋0⦌) y) (w j)),
+      IsDirectSum p z (ι.app (op ⦋0⦌) x) a → IsDirectSum p w (ι.app (op ⦋0⦌) y) b →
+      ∃ d, IsDirectSum p (N := FinitePointed.obj (M.arity + N.arity))
+        (fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) k.down)
+        (ι.app (op ⦋0⦌) (G₀.app (op ⦋0⦌) (x, y))) d) :
+    let s := ι.app (op ⦋0⦌) (G.app (op ⦋0⦌) (x, y))
+    let S := FinitePointed.obj.{u} (M.arity + N.arity)
+    p.app (op ⦋0⦌) s = ComposableArrows.mk₀ S ∧
+      ∃ σ : Equiv.Perm (ordinary S), ∀ (z : ordinary M → X _⦋0⦌) (w : ordinary N → X _⦋0⦌)
+          (a : ∀ i, Edge (ι.app (op ⦋0⦌) x) (z i))
+          (b : ∀ j, Edge (ι.app (op ⦋0⦌) y) (w j)),
+        IsDirectSum p z (ι.app (op ⦋0⦌) x) a → IsDirectSum p w (ι.app (op ⦋0⦌) y) b →
+          ∃ d, IsDirectSum p (N := S)
+            (fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) (σ k).down) s d := by
+  intro s S
+  obtain ⟨z, a, _, ha⟩ := hp.exists_isDirectSum hx
+  obtain ⟨w, b, _, hb⟩ := hp.exists_isDirectSum hy
+  obtain ⟨d, hd⟩ := h₀ z w a b ha hb
+  obtain ⟨hs, σ, hσ⟩ := homotopic_directSum_permutation (hG.comp_right ι) (x, y) hd.1
+  exact ⟨hs, σ, fun z w a b ha hb ↦
+    let ⟨e, he⟩ := h₀ z w a b ha hb
+    hσ _ e he⟩
+
+
+open HigherToposTheory (evalAtVertex)
+open HigherAlgebra.Operad.MonoidalEnvelope (Env' π₁ π₂ q' ActiveArrow activeSource activeTarget
+  mkVertex mkVertex_fst mkVertex_snd mkVertex_proj mkEdge mkEdge_fst mkEdge_proj
+  mkEdge_isCocartesian exists_iso_activeArrowsSubcomplex)
+
+/-- The ordinary active-arrow presentation of the relative envelope over the
+nerve of finite pointed sets preserves both projections. -/
+private theorem exists_envelopeIso_preserves_projections {C : SSet.{u}}
+    (p : C ⟶ FinitePointed.nerve.{u}) :
+    ∃ e : Env' p ≅ RelativeEnvelope.obj (𝟙 _) p,
+      e.hom ≫ RelativeEnvelope.source (𝟙 _) p = π₁ p ∧
+      e.hom ≫ RelativeEnvelope.proj (𝟙 _) p = q' p := by
+  obtain ⟨e, h₀, h₁⟩ := exists_iso_activeArrowsSubcomplex.{u}
+  let ev₀ := evalAtVertex (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) FinitePointed.nerve.{u}
+  let ev₁ := evalAtVertex (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) FinitePointed.nerve.{u}
+  let t := pullback.map p (nerveMap.{u, u} activeSource.{u})
+    p (activeArrowsSubcomplex.{u}.ι ≫ ev₀) (𝟙 C) e.hom (𝟙 _)
+    (by simp) (by rw [Category.comp_id, h₀])
+  refine ⟨asIso t, ?_, ?_⟩
+  · change t ≫ pullback.fst _ _ = π₁ p
+    rw [pullback.lift_fst, Category.comp_id]
+  · change t ≫ pullback.snd _ _ ≫ activeArrowsSubcomplex.{u}.ι ≫ ev₁ = q' p
+    rw [← Category.assoc, pullback.lift_snd, Category.assoc, h₁]
+
+private theorem exists_envelopeProjectionLift {C : SSet.{u}}
+    {p : C ⟶ FinitePointed.nerve.{u}} {x y : C _⦋0⦌} {S T : ActiveArrow.{u}}
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ S.obj.left)
+    (hy : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ T.obj.left)
+    (φ : S ⟶ T) (e : Edge x y) (he : IsCocartesianLift p e φ.hom.left)
+    (hφ : FinitePointed.IsInert φ.hom.left) :
+    ∃ k : Edge (mkVertex p hx) (mkVertex p hy), IsCocartesianLift (q' p) k φ.hom.right := by
+  let e' : Edge ((π₁ p).app (op ⦋0⦌) (mkVertex p hx)) ((π₁ p).app (op ⦋0⦌) (mkVertex p hy)) :=
+    Edge.mk e.edge (e.src_eq.trans (mkVertex_fst p hx).symm)
+      (e.tgt_eq.trans (mkVertex_fst p hy).symm)
+  have he' : IsCocartesianLift p e' φ.hom.left := he
+  exact ⟨_, mkEdge_proj p e' φ (mkVertex_snd p hx) (mkVertex_snd p hy) he'.1,
+    mkEdge_isCocartesian p e' φ (mkVertex_snd p hx) (mkVertex_snd p hy) he' hφ⟩
 
 end
 
