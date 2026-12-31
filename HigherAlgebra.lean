@@ -281,6 +281,7 @@ import HigherAlgebra.GappedObjects.Restriction
 import HigherAlgebra.GappedObjects.SpectralObject
 import HigherAlgebra.GappedObjects.Transformations
 import HigherAlgebra.GrothendieckAbelian.BoundedInjectiveNerve
+import HigherAlgebra.GrothendieckAbelian.ChainComplexTStructure
 import HigherAlgebra.GrothendieckAbelian.DerivedCategoryStable
 import HigherAlgebra.GrothendieckAbelian.DerivedLocalization
 import HigherAlgebra.GrothendieckAbelian.FibrantComplex
