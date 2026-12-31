@@ -1,5 +1,9 @@
 {
   "ref": "2.3.3.19",
-  "state": "draft",
-  "spec": "HASpec.approximationIffZeroSlices"
+  "state": "reviewed",
+  "spec": "HASpec.approximationIffZeroSlices",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/895#issuecomment-8267959339",
+    "sha256": "278ee629f93f39687787ed1d9075956f4f05f69bf8d02a39e83fee21b0d3d15d"
+  }
 }
