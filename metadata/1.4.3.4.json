@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.3.4",
+  "state": "reviewed",
+  "spec": "HASpec.spectrumObjectsTStructure",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/298#issuecomment-8241866835",
+    "sha256": "a8e03ebccea28cca9e89cb3c3b47225671b2284f212997cc6f10a68c52e7d957"
+  }
+}
