@@ -2,6 +2,8 @@ module
 
 public import HASpec.Ch02.S04.S04.I001
 import HigherAlgebra.Operad.CoproductDiagrams
+import HigherAlgebra.Operad.InfinityOperad
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
 
@@ -855,5 +857,161 @@ private theorem flatten_arrow {A D : Sequence FinitePointed.{u}} (f : SequenceHo
     (h : SequenceArrow f e) : e ≫ flatten = nerveEdge (flattenMap f) := by
   rw [sequenceComparison_arrow_eq h, flatten, Category.assoc, Iso.hom_inv_id_assoc, nerveEdge_map]
   rfl
+
+private abbrev FlattenRule (Φ : (family FinitePointed.nerve.{u}).left ⟶ FinitePointed.nerve.{u}) :
+    Prop :=
+  (∀ (A : Sequence FinitePointed.{u}) x, SequenceVertex A x →
+    x ≫ Φ = vertexOf (total A)) ∧
+  ∀ (A D : Sequence FinitePointed.{u}) (f : SequenceHom A D) e, SequenceArrow f e →
+    ∃ g : total A ⟶ total D, e ≫ Φ = nerveEdge g ∧
+      ∀ (x : Input (total A)) (y : Input (total D)), g.toFun (some x) = some y ↔
+        ∃ (i : Input A.1) (j : Input D.1) (h : f.1.toFun (some i) = some j)
+          (a : Input (A.2 i)) (b : Input (D.2 j)), (f.2 i j h).toFun (some a) = some b ∧
+          position A i a = x.down.val ∧ position D j b = y.down.val
+
+private theorem flatten_rule : FlattenRule flatten :=
+  ⟨flatten_vertex, fun _ _ f e h ↦ ⟨flattenMap f, flatten_arrow f e h, flatten_surviving_input f⟩⟩
+
+private theorem inert_of_nerveEdge_eq {A D A' D' : FinitePointed.{u}}
+    {f : A ⟶ D} {g : A' ⟶ D'} (h : nerveEdge f = nerveEdge g)
+    (hf : FinitePointed.IsInert f) : FinitePointed.IsInert g := by
+  have h' := nerveEdge_eq_arrow h
+  have hA := congrArg Arrow.left h'
+  have hD := congrArg Arrow.right h'
+  dsimp at hA hD
+  subst A'
+  subst D'
+  exact (Arrow.mk_injective _ _ h') ▸ hf
+
+private theorem inert_flatten {A D : Sequence FinitePointed.{u}} (f : SequenceHom A D)
+    (g : total A ⟶ total D) (hf : FinitePointed.IsInert f.1)
+    (hc : ∀ i j h, FinitePointed.IsInert (f.2 i j h))
+    (hrule : ∀ (x : Input (total A)) (y : Input (total D)), g.toFun (some x) = some y ↔
+      ∃ (i : Input A.1) (j : Input D.1) (h : f.1.toFun (some i) = some j)
+        (a : Input (A.2 i)) (b : Input (D.2 j)), (f.2 i j h).toFun (some a) = some b ∧
+        position A i a = x.down.val ∧ position D j b = y.down.val) :
+    FinitePointed.IsInert g := by
+  have rule (x : Input (total A)) (y : Input (total D)) : g.toFun (some x) = some y ↔
+      ∃ (i : Input A.1) (j : Input D.1) (h : f.1.toFun (some i) = some j)
+        (a : Input (A.2 i)) (b : Input (D.2 j)), (f.2 i j h).toFun (some a) = some b ∧
+        inputPosition A ⟨i, a⟩ = x ∧ inputPosition D ⟨j, b⟩ = y := by
+    simpa only [← inputPosition_val, Fin.val_inj, ULift.down_inj] using hrule x y
+  intro y
+  obtain ⟨⟨j, b⟩, rfl⟩ := (inputPosition D).surjective y
+  obtain ⟨_ | i, hi, hi_unique⟩ := hf j
+  · rw [pointed_none] at hi
+    contradiction
+  obtain ⟨_ | a, ha, ha_unique⟩ := hc i j hi b
+  · rw [pointed_none] at ha
+    contradiction
+  refine ⟨some (inputPosition A ⟨i, a⟩), (rule _ _).2 ⟨i, j, hi, a, b, ha, rfl, rfl⟩, ?_⟩
+  intro x hx
+  cases x with
+  | none =>
+    rw [pointed_none] at hx
+    contradiction
+  | some x =>
+    obtain ⟨i', j', h', a', b', ha', rfl, hb'⟩ := (rule _ _).1 hx
+    have hpair := (inputPosition D).injective hb'
+    obtain ⟨rfl, he⟩ := Sigma.mk.inj_iff.mp hpair
+    have he' := eq_of_heq he
+    subst b'
+    have hi' := Option.some.inj (hi_unique _ h')
+    subst i'
+    have ha'' := Option.some.inj (ha_unique _ ha')
+    subst a'
+    rfl
+
+private noncomputable abbrev wreath {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u})
+    (Y : SSet.{u}) := pullback p (family Y).hom
+
+private def InertEdge {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u})
+    (e : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
+  (∃ (M N : FinitePointed.{u}) (f : M ⟶ N), e ≫ p = nerveEdge f ∧ FinitePointed.IsInert f) ∧
+    HigherToposTheory.IsCocartesianEdge p e
+
+private def WreathMarked {X Y : SSet.{u}}
+    (p : X ⟶ FinitePointed.nerve.{u}) (q : Y ⟶ FinitePointed.nerve.{u})
+    (e : (Δ[1] : SSet.{u}) ⟶ wreath p Y) : Prop :=
+  InertEdge p (e ≫ pullback.fst _ _) ∧
+    let g := e ≫ pullback.snd p (family Y).hom
+    ∀ t : (Δ[1] : SSet.{u}) ⟶ pullback inputNerveMap.{u} (g ≫ (family Y).hom),
+      t ≫ pullback.snd _ _ = 𝟙 _ → InertEdge q (t ≫ simplexTranspose inputNerveMap.{u} g)
+
+private theorem wreath_quasicategory {X Y : SSet.{u}} [X.Quasicategory]
+    (p : X ⟶ FinitePointed.nerve.{u}) (h : (family Y).left.Quasicategory) :
+    (wreath p Y).Quasicategory := by
+  have : InnerFibration (family Y).hom := (HigherToposTheory.innerFibration_nerve_iff_quasicategory _).2 h
+  have : InnerFibration (pullback.fst p (family Y).hom) := (innerFibration_iff _).2
+    (innerFibrations.of_isPullback (IsPullback.of_hasPullback p (family Y).hom).flip
+      (mem_innerFibrations _))
+  exact quasicategory_of_innerFibration (pullback.fst p (family Y).hom)
+
+private theorem wreath_marking {X Y : SSet.{u}}
+    (p : X ⟶ FinitePointed.nerve.{u}) (q : Y ⟶ FinitePointed.nerve.{u})
+    (Φ : (family FinitePointed.nerve.{u}).left ⟶ FinitePointed.nerve.{u}) (hΦ : FlattenRule Φ)
+    (e : (Δ[1] : SSet.{u}) ⟶ wreath p Y) (he : WreathMarked p q e) :
+    ∃ (M N : FinitePointed.{u}) (f : M ⟶ N),
+      e ≫ pullback.snd p (family Y).hom ≫ postcompose inputNerveMap.{u} q ≫ Φ = nerveEdge f ∧
+        FinitePointed.IsInert f := by
+  let g := e ≫ pullback.snd p (family Y).hom
+  let g' := g ≫ postcompose inputNerveMap.{u} q
+  have hbase : g' ≫ (family FinitePointed.nerve.{u}).hom = g ≫ (family Y).hom := by
+    rw [Category.assoc, postcompose_hom]
+  obtain ⟨A, D, f, hf⟩ := exists_nerveEdge_eq
+    (g' ≫ (sequenceNerveIso FinitePointed.{u}).inv)
+  have he' : nerveEdge f ≫ (sequenceNerveIso FinitePointed.{u}).hom = g' := by
+    rw [hf, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hArrow : SequenceArrow f g' := he' ▸ comparison_arrow f
+  have hinert : FinitePointed.IsInert f.1 := by
+    obtain ⟨M, N, α, hα, hα'⟩ := he.1.1
+    apply inert_of_nerveEdge_eq _ hα'
+    calc
+      nerveEdge α = (e ≫ pullback.fst p (family Y).hom) ≫ p := hα.symm
+      _ = g ≫ (family Y).hom := by
+        rw [Category.assoc, pullback.condition]
+        rfl
+      _ = g' ≫ (family FinitePointed.nerve.{u}).hom := hbase.symm
+      _ = nerveEdge f.1 := hArrow.1
+  have hcomp : ∀ i j h, FinitePointed.IsInert (f.2 i j h) := by
+    intro i j h
+    let w : @Quiver.Hom ChosenInput.{u} inferInstance ⟨A.1, i⟩ ⟨D.1, j⟩ := ⟨f.1, h⟩
+    have comm : nerveEdge w ≫ inputNerveMap.{u} = 𝟙 _ ≫ (g ≫ (family Y).hom) := by
+      rw [Category.id_comp, ← hbase, hArrow.1]
+      exact nerveEdge_map ChosenInput.projection w
+    have comm' : nerveEdge w ≫ inputNerveMap.{u} = 𝟙 _ ≫ (g' ≫ (family FinitePointed.nerve.{u}).hom) := by
+      rw [hbase]
+      exact comm
+    let t := pullback.lift _ _ comm
+    let t' := pullback.lift _ _ comm'
+    have ht' := hArrow.2.2.2 i j h t' (pullback.lift_snd _ _ comm') (pullback.lift_fst _ _ comm')
+    let b : Over.mk (g ≫ (family Y).hom) ⟶ family Y := Over.homMk g rfl
+    let c := b ≫ postcomposeOver inputNerveMap.{u} q
+    have htranspose :
+        t' ≫ simplexTranspose inputNerveMap.{u} g' =
+          t ≫ (simplexTranspose inputNerveMap.{u} g ≫ q) := by
+      exact (simplexTranspose_comp_eq c t' t
+        ((pullback.lift_fst _ _ comm').trans (pullback.lift_fst _ _ comm).symm)
+        ((pullback.lift_snd _ _ comm').trans (pullback.lift_snd _ _ comm).symm)).trans
+        (congrArg (t ≫ ·) (transposeEquiv_postcompose inputNerveMap.{u} _ b q))
+    obtain ⟨M, N, β, hβ, hβ'⟩ := (he.2 t (pullback.lift_snd _ _ comm)).1
+    apply inert_of_nerveEdge_eq _ hβ'
+    rw [← hβ, Category.assoc, ← htranspose, ht']
+  obtain ⟨l, hl, hl'⟩ := hΦ.2 A D f g' hArrow
+  refine ⟨total A, total D, l, ?_, inert_flatten f l hinert hcomp hl'⟩
+  simpa only [g', g, Category.assoc] using hl
+
+private theorem wreathProductConstruction_of_family
+    (hfamily : ∀ (Y : SSet.{u}) [Y.Quasicategory], (family Y).left.Quasicategory) :
+    HASpec.wreathProductConstruction.{u} := by
+  unfold HASpec.wreathProductConstruction
+  constructor
+  · intro J _
+    exact ⟨sequenceCategory, fun _ _ ↦ Equiv.refl _, sequenceNerveIso J,
+      comparison_vertex, fun _ _ f ↦ comparison_arrow f⟩
+  constructor
+  · exact ⟨flatten, flatten_rule⟩
+  · intro Φ hΦ X Y _ _ p q _ _
+    exact ⟨wreath_quasicategory p (hfamily Y), wreath_marking p q Φ hΦ⟩
 
 end HABook
