@@ -1,9 +1,12 @@
 {
   "ref": "2.2.4.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.monoidalEnvelopeCocartesianEdges",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
     "sha256": "7560ec1c8656275f06f33b13d3bdfccaae85c5db78b457279ecae9d08375f3d2"
-  }
+  },
+  "proof": "HABook.monoidalEnvelopeCocartesianEdges",
+  "implementation": "HigherAlgebra.Quasicategory.isCocartesianFibration_commaProjection",
+  "mode": "derived"
 }
