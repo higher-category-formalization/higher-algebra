@@ -1,5 +1,9 @@
 {
   "ref": "B.2.11",
-  "state": "draft",
-  "spec": "HASpec.patternFiberedEquivalenceMarking"
+  "state": "reviewed",
+  "spec": "HASpec.patternFiberedEquivalenceMarking",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/828#issuecomment-8261997503",
+    "sha256": "2da8cfddb901b75641b54f944adb90961fa69de7b9c1c2c4fe54e6b1332e58eb"
+  }
 }
