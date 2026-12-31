@@ -17,6 +17,7 @@ import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter3.PrescribedVertexHomotopies
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.NormalizedUnitCylinder
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
@@ -704,6 +705,208 @@ private theorem exists_envelopeProjectionLift {C : SSet.{u}}
   have he' : IsCocartesianLift p e' φ.hom.left := he
   exact ⟨_, mkEdge_proj p e' φ (mkVertex_snd p hx) (mkVertex_snd p hy) he'.1,
     mkEdge_isCocartesian p e' φ (mkVertex_snd p hx) (mkVertex_snd p hy) he' hφ⟩
+
+
+private abbrev binaryN (M N : FinitePointed.{u}) (i : ULift.{u} Bool) : FinitePointed.{u} :=
+  if i.down then N else M
+
+private abbrev binaryS (M N : FinitePointed.{u}) :=
+  FinitePointed.obj.{u} (M.arity + N.arity)
+
+private def binaryEquiv (M N : FinitePointed.{u}) :
+    (Σ i, ordinary (binaryN M N i)) ≃ ordinary (binaryS M N) where
+  toFun
+    | ⟨⟨false⟩, j⟩ => ⟨Fin.castAdd N.arity j.down⟩
+    | ⟨⟨true⟩, j⟩ => ⟨Fin.natAdd M.arity j.down⟩
+  invFun x := Fin.addCases (fun j ↦ ⟨⟨false⟩, ⟨j⟩⟩) (fun j ↦ ⟨⟨true⟩, ⟨j⟩⟩) x.down
+  left_inv := by
+    rintro ⟨⟨i⟩, ⟨j⟩⟩
+    cases i
+    · exact Fin.addCases_left _
+    · exact Fin.addCases_right _
+  right_inv := by
+    rintro ⟨k⟩
+    induction k using Fin.addCases with
+    | left j =>
+      simp only [Fin.addCases_left]
+    | right j =>
+      simp only [Fin.addCases_right]
+
+private abbrev blockIndex (i : ULift.{u} Bool) : ordinary two.{u} :=
+  ⟨if i.down then 1 else 0⟩
+
+private def binaryBlockMap (M N : FinitePointed.{u}) : binaryS M N ⟶ two.{u} :=
+  ⟨fun x ↦ x.map fun j ↦ blockIndex ((binaryEquiv M N).symm j).1, rfl⟩
+
+private def binaryBlockProj (M N : FinitePointed.{u}) (i : ULift.{u} Bool) :
+    binaryS M N ⟶ binaryN M N i :=
+  ⟨fun x ↦ x.bind fun k ↦
+    let s := (binaryEquiv M N).symm k
+    if h : s.1 = i then some (h ▸ s.2) else none, rfl⟩
+
+private theorem binaryBlockProj_value (M N : FinitePointed.{u}) (i : ULift.{u} Bool)
+    (j : ordinary (binaryN M N i)) :
+    (binaryBlockProj M N i).toFun (some (binaryEquiv M N ⟨i, j⟩)) = some j := by
+  let α := binaryEquiv M N
+  change (if h : (α.symm (α ⟨i, j⟩)).1 = i then some (h ▸ (α.symm (α ⟨i, j⟩)).2)
+    else none) = some j
+  rw [Equiv.symm_apply_apply]
+  simp
+
+private theorem binaryBlockDecomposition (M N : FinitePointed.{u}) :
+    Decomposition (binaryBlockProj M N) := by
+  let α := binaryEquiv M N
+  have hα := binaryBlockProj_value M N
+  refine ⟨fun i j ↦ ⟨some (α ⟨i, j⟩), hα i j, ?_⟩, α, fun s ↦ hα s.1 s.2⟩
+  rintro (_ | k) hk
+  · exact (Option.some_ne_none _ hk.symm).elim
+  · change (if h : (α.symm k).1 = i then some (h ▸ (α.symm k).2) else none) = some j at hk
+    rcases hs : α.symm k with ⟨i', j'⟩
+    rw [hs] at hk
+    split_ifs at hk with h
+    change i' = i at h
+    subst i'
+    obtain rfl := Option.some.inj hk
+    exact congrArg some ((α.apply_symm_apply k).symm.trans (congrArg α hs))
+
+private def unaryFold (M : FinitePointed.{u}) : M ⟶ one.{u} :=
+  ⟨Option.map fun _ ↦ ⟨0⟩, rfl⟩
+
+private theorem unaryFold_active (M : FinitePointed.{u}) :
+    (unaryFold M).toFun ⁻¹' {none} = {none} := by
+  ext (_ | _) <;> simp [unaryFold]
+
+private theorem binaryBlock_active (M N : FinitePointed.{u}) :
+    (binaryBlockMap M N).toFun ⁻¹' {none} = {none} := by
+  ext (_ | _) <;> simp [binaryBlockMap]
+
+private theorem binaryBlockProj_square (M N : FinitePointed.{u}) (i : ULift.{u} Bool) :
+    binaryBlockProj M N i ≫ unaryFold (binaryN M N i) =
+      binaryBlockMap M N ≫ ρ two (blockIndex i) := by
+  have index_inj : Function.Injective (blockIndex : ULift.{u} Bool → ordinary two.{u}) := by
+    rintro ⟨i⟩ ⟨j⟩ e
+    cases i <;> cases j <;> first | rfl | simp [blockIndex] at e
+  rw [← Category.comp_id (binaryBlockMap M N ≫ ρ two (blockIndex i))]
+  refine HigherAlgebra.Operad.MonoidalEnvelope.active_square_to_one rfl _ _ _
+    (unaryFold_active _) _ ?_
+  rintro (_ | k)
+  · simp [binaryBlockProj, binaryBlockMap]
+  · change (if h : ((binaryEquiv M N).symm k).1 = i then
+      some (h ▸ ((binaryEquiv M N).symm k).2) else none) = none ↔
+      some (blockIndex ((binaryEquiv M N).symm k).1) ≠ some (blockIndex i)
+    split_ifs with h
+    · simp [h]
+    · simp [index_inj.ne h]
+
+private theorem exists_binaryBlockLifts {X : SSet.{u}} [X.Quasicategory]
+    {p : X ⟶ FinitePointed.nerve.{u}} (hp : IsInfinityOperad p)
+    {M N : FinitePointed.{u}} {x y : X _⦋0⦌}
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ M)
+    (hy : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N) :
+    ∃ (s : X _⦋0⦌) (e : ∀ i : ULift.{u} Bool, Edge s (if i.down then y else x)),
+      p.app (op ⦋0⦌) s = ComposableArrows.mk₀ (binaryS M N) ∧
+      (∀ i, IsCocartesianLift p (e i) (binaryBlockProj M N i)) ∧
+      ∀ (z : ordinary M → X _⦋0⦌) (w : ordinary N → X _⦋0⦌)
+          (a : ∀ i, Edge x (z i)) (b : ∀ i, Edge y (w i)),
+        IsDirectSum p z x a → IsDirectSum p w y b → ∃ d, IsDirectSum p
+          (N := binaryS M N) (fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) k.down) s d := by
+  let Y (i : ULift.{u} Bool) := if i.down then y else x
+  have hY (i : ULift.{u} Bool) : p.app (op ⦋0⦌) (Y i) = ComposableArrows.mk₀ (binaryN M N i) := by
+    rcases i with ⟨i⟩
+    cases i
+    · exact hx
+    · exact hy
+  obtain ⟨s, e, hs, he⟩ := (binaryBlockDecomposition M N).lift hp Y hY
+  refine ⟨s, e, hs, he, fun z w a b ha hb ↦ ?_⟩
+  let v (i : ULift.{u} Bool) : ordinary (binaryN M N i) → X _⦋0⦌ :=
+    match i with
+    | ⟨false⟩ => z
+    | ⟨true⟩ => w
+  let c (i : ULift.{u} Bool) : ∀ j, Edge (Y i) (v i j) :=
+    match i with
+    | ⟨false⟩ => a
+    | ⟨true⟩ => b
+  have hc (i : ULift.{u} Bool) : IsDirectSum p (v i) (Y i) (c i) := by
+    rcases i with ⟨i⟩
+    cases i
+    · exact ha
+    · exact hb
+  have h := isDirectSum_of_blockLifts (binaryBlockDecomposition M N).1 (binaryEquiv M N)
+    (fun i ↦ binaryBlockProj_value M N i.1 i.2) hs he hc
+  have eq : (fun k : ordinary (binaryS M N) ↦
+      v ((binaryEquiv M N).symm k).1 ((binaryEquiv M N).symm k).2) =
+      fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) k.down := by
+    funext k
+    rcases k with ⟨k⟩
+    induction k using Fin.addCases
+    case left i =>
+      rw [Fin.append_left]
+      have hi : (binaryEquiv M N).symm ⟨Fin.castAdd N.arity i⟩ =
+          ⟨⟨false⟩, ⟨i⟩⟩ := (binaryEquiv M N).symm_apply_eq.mpr rfl
+      rw [hi]
+      rfl
+    case right i =>
+      rw [Fin.append_right]
+      have hi : (binaryEquiv M N).symm ⟨Fin.natAdd M.arity i⟩ =
+          ⟨⟨true⟩, ⟨i⟩⟩ := (binaryEquiv M N).symm_apply_eq.mpr rfl
+      rw [hi]
+      rfl
+  exact Eq.mp (congrArg (fun f ↦ ∃ d, IsDirectSum p f s d) eq) h
+
+
+open HigherToposTheory (IsCocartesianEdge isIso_homMk_iff_nonempty_invStruct)
+open HigherToposTheory.PresentableFibrations (strictFiber)
+open LeanFormalizations.Quasicategories (exists_coherentIso_of_isomorphic_vertices)
+
+private theorem transportVertex_iso {X B : SSet.{u}} [X.Quasicategory] [B.Quasicategory]
+    {q : X ⟶ B} [InnerFibration q] {s t : B _⦋0⦌} {g : Edge s t}
+    {F : strictFiber q s ⟶ strictFiber q t} {H : strictFiber q s ⊗ Δ[1] ⟶ X}
+    (h : IsEdgeTransport q g F H) (v : (strictFiber q s) _⦋0⦌)
+    (w : (strictFiber q t) _⦋0⦌)
+    (e : Edge ((pullback.fst q _).app (op ⦋0⦌) v) ((pullback.fst q _).app (op ⦋0⦌) w))
+    (he : q.app (op ⦋1⦌) e.edge = g.edge)
+    (hc : IsCocartesianEdge q (SSet.yonedaEquiv.symm e.edge)) :
+    Nonempty (HomotopyCategory.mk (F.app (op ⦋0⦌) v) ≅ HomotopyCategory.mk w) := by
+  obtain ⟨a, _, ha, hac⟩ := h.exists_edge v
+  obtain ⟨l, _, ⟨τ⟩, hl⟩ := exists_invStruct_of_isCocartesianEdge a e hac hc (ha.trans he.symm)
+  have hlc := (isCocartesianEdge_iff_of_compStruct τ hac).2 hc
+  have hl' := hl.trans (congrArg (B.σ 0) (strictFiber_over (F.app (op ⦋0⦌) v)))
+  obtain ⟨b, hb⟩ := exists_strictFiber_edge l hl' hlc
+  have : (strictFiber q t).Quasicategory := quasicategory_strictFiber t
+  let : IsIso (HomotopyCategory.homMk b) := (isIso_homMk_iff_nonempty_invStruct _).2 hb
+  exact ⟨asIso (HomotopyCategory.homMk b)⟩
+
+private theorem exists_ordered_replacement {A C : SSet.{u}} [A.Quasicategory]
+    (j : A ⟶ C) (G : A ⊗ A ⟶ A)
+    (P : (A ⊗ A) _⦋0⦌ → C _⦋0⦌ → Prop)
+    (h : ∀ k, ∃ (v : A _⦋0⦌), P k (j.app (op ⦋0⦌) v) ∧
+        Nonempty (HomotopyCategory.mk (G.app (op ⦋0⦌) k) ≅ HomotopyCategory.mk v)) :
+    ∃ G' : A ⊗ A ⟶ A, AreHomotopic G G' ∧
+      ∀ k, P k (j.app (op ⦋0⦌) (G'.app (op ⦋0⦌) k)) := by
+  choose v hv hi using h
+  obtain ⟨G', hG', hGv⟩ := HigherToposTheory.exists_areHomotopic_of_vertices G v hi
+  exact ⟨G', hG', fun k ↦ (hGv k).symm ▸ hv k⟩
+
+private theorem binaryMap_iso_at_vertices {A D : SSet.{u}} [A.Quasicategory] [D.Quasicategory]
+    (G : A ⊗ A ⟶ D) {x x' y y' : A _⦋0⦌}
+    (hx : Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk x'))
+    (hy : Nonempty (HomotopyCategory.mk y ≅ HomotopyCategory.mk y')) :
+    Nonempty (HomotopyCategory.mk (G.app (op ⦋0⦌) (x, y)) ≅
+      HomotopyCategory.mk (G.app (op ⦋0⦌) (x', y'))) := by
+  obtain ⟨j, hj₀, hj₁⟩ := exists_coherentIso_of_isomorphic_vertices hx.some
+  obtain ⟨k, hk₀, hk₁⟩ := exists_coherentIso_of_isomorphic_vertices hy.some
+  let w := lift j k ≫ G
+  have hw₀ : w.app (op ⦋0⦌) coherentIso.x₀ = G.app (op ⦋0⦌) (x, y) := by
+    change G.app (op ⦋0⦌) (j.app _ coherentIso.x₀, k.app _ coherentIso.x₀) = _
+    rw [hj₀, hk₀]
+  have hw₁ : w.app (op ⦋0⦌) coherentIso.x₁ = G.app (op ⦋0⦌) (x', y') := by
+    change G.app (op ⦋0⦌) (j.app _ coherentIso.x₁, k.app _ coherentIso.x₁) = _
+    rw [hj₁, hk₁]
+  let e := coherentIso.hom.map w
+  have : IsIso (HomotopyCategory.homMk e) :=
+    (isIso_homMk_iff_nonempty_invStruct e).2 ⟨coherentIso.invStructHom.map w⟩
+  rw [← hw₀, ← hw₁]
+  exact ⟨asIso (HomotopyCategory.homMk e)⟩
 
 end
 
