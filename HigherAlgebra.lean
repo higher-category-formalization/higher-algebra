@@ -400,6 +400,7 @@ import HigherAlgebra.Limits.TruncatedRealizations
 import HigherAlgebra.Limits.WeakInitial
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.FiberwiseLocalization
+import HigherAlgebra.Localization.FiberwiseReflection
 import HigherAlgebra.Localization.FullyFaithfulRestriction
 import HigherAlgebra.Localization.InvertedEdges
 import HigherAlgebra.Localization.InvertingEdges
