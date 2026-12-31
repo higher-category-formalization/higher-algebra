@@ -1,9 +1,16 @@
 {
   "ref": "2.2.5.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.preoperadMonoidalModelCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5834#issuecomment-8210688780",
     "sha256": "2d2513237375859ba0d16b01f8d5d5599575de110de946d89bbe3af782d485d8"
+  },
+  "proof": "HABook.preoperadMonoidalModelCategory",
+  "implementation": "HigherAlgebra.Operad.exists_preoperad_monoidalModelCategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5934#issuecomment-8237509762",
+    "sha256": "62029ec6da8a67c222a4fe2c3c2a9b9302d5a644a438c9c07dbe001a0a1fa29d"
   }
 }

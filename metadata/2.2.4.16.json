@@ -1,9 +1,16 @@
 {
   "ref": "2.2.4.16",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.activePointedRelativeLimit",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
     "sha256": "b74d7d57004cf6530bb9de46eb7bdcc07315bbf8a71df652e8dc8e51ded41876"
+  },
+  "proof": "HABook.activePointedRelativeLimit",
+  "implementation": "HigherAlgebra.Operad.isRelativeLimitDiagram_of_isInertEdge",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5998#issuecomment-8240569829",
+    "sha256": "c1b7f0fabf544faaf759316737e97bc3d10883bf9092265d419dbedb1062ad63"
   }
 }

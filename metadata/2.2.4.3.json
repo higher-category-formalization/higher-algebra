@@ -1,9 +1,16 @@
 {
   "ref": "2.2.4.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.symmetricEnvelopeFiber",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
     "sha256": "f10e5577fb78ca3f9fee94d1e2d061bfcaf8bba78a9abc4631c421b6f526d32c"
+  },
+  "proof": "HABook.symmetricEnvelopeFiber",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isFactorizationSystem",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5991#issuecomment-8240274671",
+    "sha256": "99fad4948ffd28f320a3d0899ca1d4ce3d4399a23b14915afe295de0b48fb4fe"
   }
 }
