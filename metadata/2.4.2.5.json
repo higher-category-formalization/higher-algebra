@@ -1,6 +1,6 @@
 {
   "ref": "2.4.2.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cartesianAlgebrasEquivMonoids",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6334#issuecomment-8265360068",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cartesianAlgebrasEquivMonoids",
   "implementation": "HigherAlgebra.Operad.exists_categoricalEquivalences_operadMonoids",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6352#issuecomment-8266256805",
+    "sha256": "0bd77774e89c2018aa36dd32d903848766d7e6dff28b549131a6a6539a3ce3fc"
+  }
 }
