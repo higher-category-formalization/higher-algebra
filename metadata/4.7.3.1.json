@@ -1,6 +1,6 @@
 {
   "ref": "4.7.3.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.adjunctionEndomorphismClassifying",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.adjunctionEndomorphismClassifying",
   "implementation": "LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_iff_of_kan",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6075#issuecomment-8265609030",
+    "sha256": "a2b012d4b234650654896608c9e9b9d340878b208af2e052fe159a2103c52af2"
+  }
 }
