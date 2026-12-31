@@ -314,6 +314,84 @@ private theorem isPushout_sliceJoin_firstStage {C : SSet.{u}}
   exact not_mem_cutBoundary_of_epi_suffix P _ hnd' hout ha f
     (by simpa only [Equiv.apply_symm_apply] using hz) hy
 
+/-- Composing the right target map carries the same cut witness forward. -/
+private theorem cutSubcomplex_le_of_factor {A R S C : SSet.{u}}
+    (j : A ⟶ C) (q : R ⟶ S) (r : S ⟶ C) :
+    cutSubcomplex j (q ≫ r) ≤ cutSubcomplex j r := by
+  rintro d x ⟨α, hl, t, ht⟩
+  exact ⟨α, hl, t ≫ q, (Category.assoc _ _ _).trans ht⟩
+
+/-- Transport the first-stage pushout to the order of the pullback legs in
+the reviewed HA statement. -/
+private theorem sliceJoin_firstComparison {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hn : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌)) :
+    let C0 := fullSubcategory C P
+    let K0 := cutSubcomplex C0.ι ((SSet.boundary n).ι ≫ σ)
+    let K := cutSubcomplex C0.ι σ
+    let K1 := K0 ⊔ SSet.Subcomplex.range (linkEvaluation C0.ι σ)
+    let L := pullback C0.ι (simplicialOvercategoryProjection σ)
+    let ev := (simplicialOvercategoryHomEquiv σ L (pullback.snd _ _)).val
+    let a := simplicialJoinBifunctor.map (𝟙 L ×ₘ (SSet.boundary n).ι)
+    ∃ (b : simplicialJoin L ∂Δ[n] ⟶ (K0 : SSet.{u})) (e : pushout a b ≅ (K1 : SSet.{u}))
+      (_hK : K1 ≤ K),
+      b ≫ K0.ι = a ≫ ev ∧
+      pushout.inl a b ≫ e.hom ≫ K1.ι = ev ∧
+      pushout.inr a b ≫ e.hom ≫ K1.ι = K0.ι := by
+  obtain ⟨x, rfl⟩ := SSet.yonedaEquiv.symm.surjective σ
+  let σ := SSet.yonedaEquiv.symm x
+  let j := (fullSubcategory C P).ι
+  have houtside : ¬ P (vertexAt x 0) := by
+    let v : (Δ[n] : SSet.{u}) _⦋0⦌ :=
+      SSet.stdSimplex.objEquiv.symm (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0)
+    have h := hout v
+    rw [mem_fullSubcategory_obj_zero] at h
+    exact h
+  let s : OutsideSimplex P := ⟨n, ⟨x, houtside⟩⟩
+  have hnd : s.2.val ∈ C.nonDegenerate s.1 := by
+    rwa [Equiv.apply_symm_apply] at hn
+  let K0 := cutSubcomplex j ((SSet.boundary n).ι ≫ σ)
+  let K1 := K0 ⊔ SSet.Subcomplex.range (linkEvaluation j σ)
+  let b0 := SSet.Subcomplex.lift
+    (outsideCellBoundary P s ≫ outsideCellEvaluation P s)
+    (range_sliceJoinBoundary_le_cutSubcomplex j σ)
+  let c0 := SSet.Subcomplex.lift (linkEvaluation j σ) (le_sup_right :
+      SSet.Subcomplex.range (linkEvaluation j σ) ≤ K1)
+  let j0 := SSet.Subcomplex.homOfLE (le_sup_left : K0 ≤ K1)
+  let e0 := pullbackSymmetry j (simplicialOvercategoryProjection σ)
+  let eB := simplicialJoinBifunctor.mapIso (Iso.prod e0 (Iso.refl (∂Δ[n] : SSet.{u})))
+  let eS := simplicialJoinBifunctor.mapIso (Iso.prod e0 (Iso.refl (Δ[n] : SSet.{u})))
+  let b := eB.hom ≫ b0
+  let c := eS.hom ≫ c0
+  let a := simplicialJoinBifunctor.map (𝟙 (pullback j (simplicialOvercategoryProjection σ)) ×ₘ
+    (SSet.boundary n).ι)
+  have he : eB.hom ≫ outsideCellBoundary P s = a ≫ eS.hom := by
+    change simplicialJoinBifunctor.map (e0.hom ×ₘ 𝟙 (∂Δ[n] : SSet.{u})) ≫
+        simplicialJoinBifunctor.map (𝟙 _ ×ₘ (SSet.boundary n).ι) =
+      simplicialJoinBifunctor.map (𝟙 _ ×ₘ (SSet.boundary n).ι) ≫
+        simplicialJoinBifunctor.map (e0.hom ×ₘ 𝟙 (Δ[n] : SSet.{u}))
+    simp only [← Functor.map_comp, prod_comp, Category.comp_id, Category.id_comp]
+  have hp0 : IsPushout (outsideCellBoundary P s) b0 c0 j0 :=
+    (isPushout_sliceJoin_firstStage P s hnd hout).flip
+  have hp : IsPushout a b c j0 := by
+    refine hp0.of_iso' eB eS (Iso.refl _) (Iso.refl _) he ?_ ?_ ?_
+    · exact (Category.comp_id _).symm
+    · exact (Category.comp_id _).symm
+    · simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
+  refine ⟨b, hp.isoPushout.symm, sup_le (cutSubcomplex_le_of_factor _ _ _)
+    (range_linkEvaluation_le_cutSubcomplex _ _), ?_, ?_, ?_⟩
+  · change (eB.hom ≫ b0) ≫ K0.ι = a ≫ _
+    rw [Category.assoc, SSet.Subcomplex.lift_ι, ← Category.assoc, he, Category.assoc]
+    exact congrArg (a ≫ ·) (sliceJoin_evaluation j σ)
+  · rw [Iso.symm_hom, ← Category.assoc, hp.inl_isoPushout_inv]
+    change (eS.hom ≫ c0) ≫ K1.ι = _
+    rw [Category.assoc, SSet.Subcomplex.lift_ι]
+    exact sliceJoin_evaluation j σ
+  · rw [Iso.symm_hom, ← Category.assoc, hp.inr_isoPushout_inv]
+    exact SSet.Subcomplex.homOfLE_ι _
+
 /-- The locally used categorical equivalence in the printed degenerate
 attachment is already available at the pinned HTT revision. -/
 private theorem sliceJoin_degenerateBoundary {C : SSet.{u}} [C.Quasicategory]
