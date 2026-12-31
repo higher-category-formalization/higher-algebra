@@ -1,9 +1,12 @@
 {
   "ref": "7.2.4.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.finitePresentationOverLeftCoherent",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/340#issuecomment-8193360461",
     "sha256": "c1b909d2d71efecbfba60e095668874f9de7efd03c6b72c1bf868352bf77717e"
-  }
+  },
+  "proof": "HABook.finitePresentationOverLeftCoherent",
+  "implementation": "HigherAlgebra.LeftCoherent.finitePresentation_ker",
+  "mode": "derived"
 }
