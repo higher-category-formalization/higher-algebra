@@ -947,6 +947,7 @@ import HigherAlgebra.Stable.LimitClosed
 import HigherAlgebra.Stable.LocalSmallness
 import HigherAlgebra.Stable.LocalizedCofiberFunctors
 import HigherAlgebra.Stable.LocalizedCofibers
+import HigherAlgebra.Stable.LoopEquivalence
 import HigherAlgebra.Stable.LoopObjects
 import HigherAlgebra.Stable.LoopTowerComparison
 import HigherAlgebra.Stable.MappingSpaceHomotopyGroups
