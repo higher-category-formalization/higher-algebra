@@ -1,13 +1,18 @@
 module
 
+public import HASpec.Ch03.S02.S02.I003
 public import HASpec.Ch03.S02.S02.I004
+import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.RelativeAlgebraDiagrams
 import HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter1.SimplicialCones
+import HigherToposTheory.Chapter2.CartesianFibrations
+import HigherToposTheory.Chapter2.CocartesianEdges
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalentVertices
 import HigherToposTheory.Chapter4.RelativeColimits
+import LeanFormalizations.Quasicategories.CocartesianFibrations
 import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 
 /-!
@@ -21,8 +26,9 @@ of the section to a vertex, with its factorization into the strict fiber.
 open CategoryTheory Limits MonoidalClosed Opposite SSet
 open CategoryTheory.CartesianMonoidalCategory (fst lift)
 open HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory
-open HigherToposTheory (IsLimitDiagram comp_evalAtVertex evalAtVertex
-  ihom_map_comp_evalAtVertex oppositeLimitConeDiagram simplicialLeftCone)
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsLimitDiagram comp_evalAtVertex
+  evalAtVertex ihom_map_comp_evalAtVertex isCartesianFibration_of_isIso
+  isCocartesianEdge_iff_shared oppositeLimitConeDiagram simplicialLeftCone simplicialLeftConeDiagram)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open LeanFormalizations.Quasicategories (uncurry_functionSpaceDiagramPoint)
 open scoped Simplicial
@@ -107,6 +113,57 @@ private theorem relativeLimit_iff_of_isTerminal (hD : IsTerminal D) (q : C ⟶ D
     _ _).trans ((HigherToposTheory.isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal
       hD' (opFunctor.map q) (oppositeLimitConeDiagram c)).trans
       (HigherToposTheory.isLimitDiagram_iff_isColimitDiagram_opposite c).symm)
+
+/-- HA 3.2.2.4 from the relative algebra limit comparison of HA 3.2.2.3. -/
+private theorem relativeAlgebraDiagramLimits
+    (comparison : HASpec.relativeAlgebraRelativeLimits.{u}) :
+    HASpec.relativeAlgebraDiagramLimits.{u} := by
+  unfold HASpec.relativeAlgebraDiagramLimits
+  dsimp only
+  intro O C _ _ r p hr hp
+  have hInert : HasInertLifts r := hr.1
+  have hpOperad : IsOperadFibration (p ≫ r) ((𝟙 O) ≫ r) p := by
+    simpa only [Category.id_comp] using hInert.isOperadFibration_of_isCocartesianFibration hp.1
+  have hId : IsCocartesianFibration (𝟙 O) := by
+    unfold IsCocartesianFibration
+    rw [SSet.opFunctor.map_id]
+    exact isCartesianFibration_of_isIso _
+  have hOverId : ∀ (e : (Δ[1] : SSet.{u}) ⟶ C), IsCocartesianEdge p e →
+      IsCocartesianEdge (𝟙 O) (e ≫ p) := by
+    intro e _
+    exact (isCocartesianEdge_iff_shared _ _).2
+      (LeanFormalizations.Quasicategories.isCocartesianEdge_of_leftFibrations _
+        (MorphismProperty.rlp_of_isIso _ _) _)
+  have hrOperad : IsInfinityOperad r := hr
+  have hrId : IsInfinityOperad (𝟙 O ≫ r) := by rwa [Category.id_comp]
+  obtain ⟨q, evC, evO, -, heC, -, hComparison⟩ := comparison O C O r p (𝟙 O) p hr hp
+    ⟨hId, hrId⟩ (Category.comp_id p) hpOperad hOverId
+  have he (x : O _⦋0⦌) : evC x = algebraEvaluation r p x :=
+    algebraEvaluation_unique r p x _ (heC x)
+  refine ⟨algebraEvaluation r p, algebraEvaluation_fst r p, ?_⟩
+  intro K f hf
+  let hT := isTerminal_algebraOver_id r
+  let g := hT.from (simplicialLeftCone K)
+  have hg : simplicialLeftConeDiagram.app K ≫ g = f ≫ q := hT.hom_ext _ _
+  have hSpecialized := hComparison K f g hg (by
+    intro x hx
+    obtain ⟨c, hc, hlim⟩ := hf x hx
+    refine ⟨c, ?_, (isTerminal_strictFiber_id x).hom_ext _ _, ?_⟩
+    · rw [he x]
+      exact hc
+    · exact (relativeLimit_iff_of_isTerminal (isTerminal_strictFiber_id x) _ _).2 hlim)
+  obtain ⟨⟨c, hc, -, hlim⟩, hIff⟩ := hSpecialized
+  refine ⟨⟨c, hc, (relativeLimit_iff_of_isTerminal hT q c).1 hlim⟩, fun c hc ↦ ?_⟩
+  refine (relativeLimit_iff_of_isTerminal hT q c).symm.trans
+    ((hIff c hc (hT.hom_ext _ _)).trans ?_)
+  constructor
+  · intro h x hx
+    have hEval := (relativeLimit_iff_of_isTerminal (isTerminal_strictFiber_id x) _ _).1 (h x hx)
+    rwa [he x] at hEval
+  · intro h x hx
+    have hEval := h x hx
+    rw [← he x] at hEval
+    exact (relativeLimit_iff_of_isTerminal (isTerminal_strictFiber_id x) _ _).2 hEval
 
 end
 
