@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Topology.rectilinearEvaluation_homotopyEquiv",
   "mode": "exact",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6021#issuecomment-8244349351",
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6021#issuecomment-8244491487",
     "sha256": "4c24f5d3278b98493b6ee8674b0b3779c7e3030d3c0979f4467d7a9b70019a30"
   }
 }
