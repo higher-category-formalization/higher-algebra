@@ -1,9 +1,12 @@
 {
   "ref": "2.2.4.13",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.innerFibrationReflectivePullback",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
     "sha256": "af80f9bab456eed233ceae204756aca85c23255f87dd36225c346154788da284"
-  }
+  },
+  "proof": "HABook.innerFibrationReflectivePullback",
+  "implementation": "HigherAlgebra.Quasicategory.isLocalizationMorphism_iff_forall_horn",
+  "mode": "derived"
 }
