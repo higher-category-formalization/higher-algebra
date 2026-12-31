@@ -420,6 +420,7 @@ import HigherAlgebra.Localization.FiberwiseLocalization
 import HigherAlgebra.Localization.FiberwiseReflection
 import HigherAlgebra.Localization.FullyFaithfulRestriction
 import HigherAlgebra.Localization.InvertedEdges
+import HigherAlgebra.Localization.InvertingEdgeClasses
 import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.MarkedReplacement
