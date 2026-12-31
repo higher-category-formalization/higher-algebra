@@ -12,7 +12,7 @@ Finite sequences in an ordinary category form a category whose morphisms consist
 pointed map and a component morphism for each surviving input.
 -/
 
-open CategoryTheory HigherAlgebra Limits Opposite SSet
+open CategoryTheory HigherAlgebra Limits MonoidalCategory Opposite SSet
 open HigherAlgebra.FinitePointed (ChosenInput)
 open HigherToposTheory (nerveEdge)
 open HigherToposTheory.CocartesianSliceExponentials
@@ -396,5 +396,231 @@ private theorem inputNervePullback {K : Type u} [SmallCategory K]
       (nerveMap ChosenInput.projection) (nerveMap F) := by
   let := nerveAdjunction.{u}.rightAdjoint_preservesLimits
   exact (inputCatPullback F).map nerveFunctor
+
+private def mapInputs {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (G : K ⥤ L) (F : L ⥤ FinitePointed.{u}) : InputOver (G ⋙ F) ⥤ InputOver F where
+  obj x := ⟨G.obj x.1, x.2⟩
+  map f := ⟨G.map f.1, f.2⟩
+  map_id x := Subtype.ext (G.map_id x.1)
+  map_comp f g := Subtype.ext (G.map_comp f.1 g.1)
+
+private def sequenceEvaluation {J : Type u} [SmallCategory J] :
+    InputOver (sequenceProjection (J := J)) ⥤ J where
+  obj x := x.1.2 x.2
+  map {x y} f := f.1.2 x.2 y.2 f.2
+  map_id _ := rfl
+  map_comp f g := sequenceComp_component f.1 g.1 f.2 g.2
+
+private abbrev curryObj {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ FinitePointed.{u}) (V : InputOver F ⥤ J) (x : K) : Sequence J :=
+  ⟨F.obj x, fun i ↦ V.obj ⟨x, i⟩⟩
+
+private def curryMap {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ FinitePointed.{u}) (V : InputOver F ⥤ J) {x y : K} (f : x ⟶ y) :
+    SequenceHom (curryObj F V x) (curryObj F V y) :=
+  ⟨F.map f, fun _ _ h ↦ V.map ⟨f, h⟩⟩
+
+private def sequenceCurry {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ FinitePointed.{u}) (V : InputOver F ⥤ J) : K ⥤ Sequence J where
+  obj := curryObj F V
+  map := curryMap F V
+  map_id x := by
+    change curryMap F V (𝟙 x) = sequenceId (curryObj F V x)
+    apply sequenceHom_ext (f := curryMap F V (𝟙 x))
+      (g := sequenceId (curryObj F V x)) (F.map_id x)
+    intro i j _ h
+    have hij : i = j := Option.some.inj h
+    subst j
+    exact V.map_id ⟨x, i⟩
+  map_comp {x y z} f g := by
+    change curryMap F V (f ≫ g) = sequenceComp (curryMap F V f) (curryMap F V g)
+    apply sequenceHom_ext (f := curryMap F V (f ≫ g))
+      (g := sequenceComp (curryMap F V f) (curryMap F V g)) (F.map_comp f g)
+    intro i k _ h
+    obtain ⟨j, hj, hk⟩ := intermediateInput (F.map f) (F.map g) h
+    rw [sequenceComp_component _ _ hj hk]
+    exact V.map_comp
+      (⟨f, hj⟩ : @Quiver.Hom (InputOver F) inferInstance ⟨x, i⟩ ⟨y, j⟩)
+      (⟨g, hk⟩ : @Quiver.Hom (InputOver F) inferInstance ⟨y, j⟩ ⟨z, k⟩)
+
+private theorem sequenceCurry_evaluation {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (G : K ⥤ Sequence J) :
+    sequenceCurry (G ⋙ sequenceProjection) (mapInputs G sequenceProjection ⋙ sequenceEvaluation) =
+      G := by
+  exact Functor.hext (fun _ ↦ rfl) (fun _ _ _ ↦ HEq.rfl)
+
+private theorem sequenceEvaluation_curry {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ FinitePointed.{u}) (V : InputOver F ⥤ J) :
+    mapInputs (sequenceCurry F V) sequenceProjection ⋙ sequenceEvaluation = V := by
+  exact Functor.hext (fun _ ↦ rfl) (fun _ _ _ ↦ HEq.rfl)
+
+private abbrev inputNerveMap := nerveMap (ChosenInput.projection.{u})
+
+private noncomputable abbrev inputNerveIso {K : Type u} [SmallCategory K]
+    (F : K ⥤ FinitePointed.{u}) : nerve (InputOver F) ≅ pullback inputNerveMap.{u} (nerveMap F) :=
+  (inputNervePullback F).isoPullback
+
+private def nerveOver {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (G : K ⥤ L) (F : L ⥤ FinitePointed.{u}) :
+    Over.mk (nerveMap (G ⋙ F)) ⟶ Over.mk (nerveMap F) :=
+  Over.homMk (nerveMap G) rfl
+
+private noncomputable def sequenceComparison {J : Type u} [SmallCategory J] :
+    Over.mk (nerveMap (sequenceProjection (J := J))) ⟶ exponential inputNerveMap.{u} (nerve J) :=
+  (transposeEquiv _ _ _).symm ((inputNerveIso sequenceProjection).inv ≫ nerveMap sequenceEvaluation)
+
+attribute [local instance] Over.cartesianMonoidalCategory
+
+private theorem transpose_sequenceComparison {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (G : K ⥤ Sequence J) :
+    (inputNerveIso (G ⋙ sequenceProjection)).hom ≫
+      transposeEquiv inputNerveMap.{u} _ (nerve J)
+        (nerveOver G sequenceProjection ≫ sequenceComparison) =
+        nerveMap (mapInputs G sequenceProjection ⋙ sequenceEvaluation) := by
+  rw [transposeEquiv_precompose, sequenceComparison, Equiv.apply_symm_apply]
+  have h :
+      (inputNerveIso (G ⋙ sequenceProjection)).hom ≫
+        ((Over.mk inputNerveMap.{u}) ◁ nerveOver G sequenceProjection).left =
+        nerveMap (mapInputs G sequenceProjection) ≫ (inputNerveIso sequenceProjection).hom := by
+    apply pullback.hom_ext
+    · simp only [Category.assoc, Over.whiskerLeft_left_fst]
+      change (inputNerveIso (G ⋙ sequenceProjection)).hom ≫
+        pullback.fst inputNerveMap.{u} (nerveMap (G ⋙ sequenceProjection)) =
+        nerveMap (mapInputs G sequenceProjection) ≫ (inputNerveIso sequenceProjection).hom ≫
+          pullback.fst inputNerveMap.{u} (nerveMap (sequenceProjection (J := J)))
+      rw [(inputNervePullback _).isoPullback_hom_fst, (inputNervePullback _).isoPullback_hom_fst]
+      rfl
+    · simp only [Category.assoc, Over.whiskerLeft_left_snd]
+      change (inputNerveIso (G ⋙ sequenceProjection)).hom ≫
+          pullback.snd inputNerveMap.{u} (nerveMap (G ⋙ sequenceProjection)) ≫ nerveMap G =
+        nerveMap (mapInputs G sequenceProjection) ≫ (inputNerveIso sequenceProjection).hom ≫
+          pullback.snd inputNerveMap.{u} (nerveMap (sequenceProjection (J := J)))
+      rw [← Category.assoc, (inputNervePullback _).isoPullback_hom_snd,
+        (inputNervePullback _).isoPullback_hom_snd]
+      rfl
+  rw [← Category.assoc, ← Category.assoc, h]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  rfl
+
+private noncomputable def nervePreimage {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (f : nerve K ⟶ nerve L) : K ⥤ L :=
+  (nerveFunctor.fullyfaithful.preimage f : Cat.of K ⟶ Cat.of L).toFunctor
+
+private theorem nerveMap_preimage {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (f : nerve K ⟶ nerve L) : nerveMap (nervePreimage f) = f :=
+  nerveFunctor.fullyfaithful.map_preimage (X := Cat.of K) (Y := Cat.of L) f
+
+private theorem nervePreimage_map {K L : Type u} [SmallCategory K] [SmallCategory L]
+    (F : K ⥤ L) : nervePreimage (nerveMap F) = F :=
+  congrArg Cat.Hom.toFunctor
+    (nerveFunctor.fullyfaithful.preimage_map F.toCatHom)
+
+private noncomputable def decodeOver {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ FinitePointed.{u})
+    (b : Over.mk (nerveMap F) ⟶ exponential inputNerveMap.{u} (nerve J)) : K ⥤ Sequence J :=
+  sequenceCurry F (nervePreimage ((inputNerveIso F).hom ≫ transposeEquiv _ _ _ b))
+
+private noncomputable def decodeComparison {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (e : nerve K ⟶ (exponential inputNerveMap.{u} (nerve J)).left) : K ⥤ Sequence J :=
+  decodeOver (nervePreimage (e ≫ (exponential inputNerveMap.{u} (nerve J)).hom))
+    (Over.homMk e (nerveMap_preimage _).symm)
+
+private theorem decodeComparison_over {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (F : K ⥤ FinitePointed.{u})
+    (b : Over.mk (nerveMap F) ⟶ exponential inputNerveMap.{u} (nerve J)) :
+    decodeComparison b.left = decodeOver F b := by
+  have hb : b.left ≫ (exponential inputNerveMap.{u} (nerve J)).hom = nerveMap F := Over.w b
+  have hF : nervePreimage (b.left ≫ (exponential inputNerveMap.{u} (nerve J)).hom) = F :=
+    (congrArg nervePreimage hb).trans (nervePreimage_map F)
+  have compare (F' : K ⥤ FinitePointed.{u}) (h : F' = F)
+      (c : Over.mk (nerveMap F') ⟶ exponential inputNerveMap.{u} (nerve J))
+      (hc : c.left = b.left) : decodeOver F' c = decodeOver F b := by
+    subst F'
+    exact congrArg (decodeOver F) (Over.OverMorphism.ext hc)
+  exact compare _ hF _ rfl
+
+private theorem decodeComparison_comp {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (G : K ⥤ Sequence J) :
+    decodeComparison (nerveMap G ≫ (sequenceComparison (J := J)).left) = G := by
+  let b : Over.mk (nerveMap (G ⋙ sequenceProjection)) ⟶
+      exponential inputNerveMap.{u} (nerve J) := nerveOver G sequenceProjection ≫ sequenceComparison
+  change decodeComparison b.left = G
+  rw [decodeComparison_over (G ⋙ sequenceProjection) b, decodeOver,
+    transpose_sequenceComparison, nervePreimage_map,
+    sequenceCurry_evaluation]
+
+private theorem comp_decodeComparison {K J : Type u} [SmallCategory K] [SmallCategory J]
+    (e : nerve K ⟶ (exponential inputNerveMap.{u} (nerve J)).left) :
+    nerveMap (decodeComparison e) ≫ (sequenceComparison (J := J)).left = e := by
+  let F := nervePreimage (e ≫ (exponential inputNerveMap.{u} (nerve J)).hom)
+  let b : Over.mk (nerveMap F) ⟶ exponential inputNerveMap.{u} (nerve J) :=
+    Over.homMk e (nerveMap_preimage _).symm
+  let G := decodeOver F b
+  change nerveMap (decodeComparison b.left) ≫ _ = b.left
+  rw [decodeComparison_over F b]
+  change nerveMap G ≫ _ = b.left
+  let c : Over.mk (nerveMap (G ⋙ sequenceProjection)) ⟶
+      exponential inputNerveMap.{u} (nerve J) := nerveOver G sequenceProjection ≫ sequenceComparison
+  change c.left = b.left
+  have hv :
+      (inputNerveIso F).hom ≫ transposeEquiv inputNerveMap.{u} (nerveMap F) (nerve J) c =
+      (inputNerveIso F).hom ≫ transposeEquiv inputNerveMap.{u} (nerveMap F) (nerve J) b := by
+    change (inputNerveIso (G ⋙ sequenceProjection)).hom ≫
+      transposeEquiv inputNerveMap.{u} _ _ (nerveOver G sequenceProjection ≫ sequenceComparison) = _
+    rw [transpose_sequenceComparison]
+    let V : InputOver F ⥤ J :=
+      nervePreimage ((inputNerveIso F).hom ≫ transposeEquiv inputNerveMap.{u} (nerveMap F) (nerve J) b)
+    exact (congrArg (fun W : InputOver F ⥤ J ↦ nerveMap W)
+      (sequenceEvaluation_curry F V)).trans (nerveMap_preimage _)
+  exact congrArg (fun x : Over.mk (nerveMap F) ⟶ _ ↦ x.left)
+    ((transposeEquiv inputNerveMap.{u} (nerveMap F) (nerve J)).injective
+      ((cancel_epi (inputNerveIso F).hom).mp hv))
+
+private theorem sequenceComparison_bijective {K J : Type u} [SmallCategory K] [SmallCategory J] :
+    Function.Bijective (fun f : nerve K ⟶ nerve (Sequence J) ↦
+      f ≫ (sequenceComparison (J := J)).left) := by
+  constructor
+  · intro f g h
+    have h' := congrArg (fun e ↦ nerveMap (decodeComparison e)) h
+    rw [← nerveMap_preimage f, ← nerveMap_preimage g] at h' ⊢
+    rw [decodeComparison_comp, decodeComparison_comp] at h'
+    exact h'
+  · exact fun e ↦ ⟨nerveMap (decodeComparison e), comp_decodeComparison e⟩
+
+private theorem sequenceComparison_isIso {J : Type u} [SmallCategory J] :
+    IsIso (sequenceComparison (J := J)).left := by
+  refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ ?_
+  rintro ⟨⟨n⟩⟩
+  apply (CategoryTheory.isIso_iff_bijective _).2
+  let E := (SSet.yonedaEquiv (X := nerve (Sequence J)) (n := ⦋n⦌)).symm
+  let D := SSet.yonedaEquiv (X := (exponential inputNerveMap.{u} (nerve J)).left) (n := ⦋n⦌)
+  let i := stdSimplex.isoNerve.{u} n
+  let T := (sequenceComparison (J := J)).left
+  have h : Function.Bijective (fun f : (Δ[n] : SSet.{u}) ⟶ nerve (Sequence J) ↦ f ≫ T) := by
+    constructor
+    · intro f g hfg
+      apply (cancel_epi i.inv).mp
+      apply sequenceComparison_bijective.injective
+      simpa only [Category.assoc] using congrArg (i.inv ≫ ·) hfg
+    · intro f
+      obtain ⟨g, hg⟩ := sequenceComparison_bijective.surjective (i.inv ≫ f)
+      change g ≫ T = i.inv ≫ f at hg
+      refine ⟨i.hom ≫ g, ?_⟩
+      change (i.hom ≫ g) ≫ T = f
+      rw [Category.assoc, hg, Iso.hom_inv_id_assoc]
+  let m : (nerve (Sequence J)) _⦋n⦌ → (exponential inputNerveMap.{u} (nerve J)).left _⦋n⦌ :=
+    T.app (op ⦋n⦌)
+  change Function.Bijective m
+  have eq : m = D ∘ (fun f ↦ f ≫ T) ∘ E := by
+    funext x
+    change T.app (op ⦋n⦌) x = SSet.yonedaEquiv (E x ≫ T)
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  rw [eq]
+  exact D.bijective.comp (h.comp E.bijective)
+
+private noncomputable def sequenceNerveIso (J : Type u) [SmallCategory J] :
+    nerve (Sequence J) ≅ (exponential inputNerveMap.{u} (nerve J)).left :=
+  letI := sequenceComparison_isIso (J := J)
+  asIso (sequenceComparison (J := J)).left
 
 end HABook
