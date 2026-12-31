@@ -19,6 +19,7 @@ import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter5.PresentableJoyalPullbacks
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import HigherToposTheory.Chapter6.AdjunctionCounits
+import HigherToposTheory.Chapter6.LiteralAccessibility
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.InvertedArrowsSmallGeneration
 import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
@@ -27,6 +28,7 @@ import HigherToposTheory.Chapter6.TruncationFiniteProducts
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 import HigherAlgebra.Quasicategories.SimplexVertices
+import HigherToposTheory.Chapter5.AccessibilityOfAdjoints
 import HigherToposTheory.Chapter5.AccessibleLocalizations
 import HigherToposTheory.Chapter5.AccessibleLocalizationGenerators
 import HigherToposTheory.Chapter5.SmallSetLocalizations
@@ -278,5 +280,50 @@ private theorem presentable_connective_of_continuous_reflection {C : SSet.{u + 1
     induction Z using SSet.HomotopyCategory.rec with
     | mk z => rw [pair'.left_iff st, pair.left_iff st, le_antisymm hB'B hBB']
   exact same ▸ presD
+
+/-- Higher Algebra, Proposition 1.4.4.13. Both truncation adjoints exist, and the six
+accessibility and presentability criteria agree for every choice of these adjoints. -/
+public theorem accessibleTStructureEquivalences : HASpec.accessibleTStructureEquivalences.{u} := by
+  unfold HASpec.accessibleTStructureEquivalences
+  intro vertex FiberSequence CofiberSequence Stable Suspension shift IsTStructure
+    C _ hc (st : IsStable C) P Q (ht : HigherAlgebra.Stable.IsTStructure P Q)
+  let left := ht.isTruncationPair_left st
+  let right := ht.isTruncationPair_right st
+  refine ⟨right.isReflectiveSubcategory st, left.exists_isQuasicategoryLeftAdjoint_ι st, ?_⟩
+  intro L R hL hR
+  tfae_have 1 ↔ 2 := (accessible_iff_presentable_left st hc left).symm
+  tfae_have 3 ↔ 4 := (accessible_iff_presentable_right hc hL).symm
+  tfae_have 3 ↔ 5 := (accessible_iff_presentable_right hc hL).symm.trans
+    (accessible_reflection_iff hc hL).symm
+  tfae_have 5 ↔ 6 := accessible_truncations_iff st hc ht hL hR
+  tfae_have 1 → 6 := by
+    intro hP
+    let := fullSubcategory_quasicategory P
+    obtain ⟨-, κC, hκC⟩ := hc.1
+    obtain ⟨-, κP, hκP⟩ := hP.1
+    have regC := hκC.1.isRegular
+    have regP := hκP.1.isRegular
+    obtain ⟨κ, -, -, cont⟩ := hR.exists_isSmallKappaContinuous_rightAdjoint.{u, u + 1} regC regP
+      ((isKappaAccessibleQuasicategory_iff_inAmbient.{u, u, u + 1} regC).1 hκC)
+      ((isKappaAccessibleQuasicategory_iff_inAmbient.{u, u, u + 1} regP).1 hκP)
+    apply (AccessibleFunctorsDefinition.isAccessibleFunctor_iff_of_isIndAccessible
+      (isIndAccessible_iff.2 hc.1)).2
+    exact ⟨κ, ⟨cont.domain, inferInstance, fun hK ↦
+      (PreservesColimitsOfShape.comp (cont.preserves_colimit hK)
+        (left.preservesColimitsOfShape_left_ι st))⟩⟩
+  tfae_have 3 → 1 := by
+    intro hQ
+    have accessibleR := (accessible_truncations_iff st hc ht hL hR).1
+      ((accessible_reflection_iff hc hL).2 hQ.1)
+    obtain ⟨κ, cont⟩ := (AccessibleFunctorsDefinition.isAccessibleFunctor_iff_of_isIndAccessible
+      (isIndAccessible_iff.2 hc.1)).1 accessibleR
+    obtain ⟨Lneg, hLneg⟩ := left.isReflectiveSubcategory st
+    apply presentable_connective_of_continuous_reflection st hc ht hLneg
+    refine ⟨κ, ⟨cont.domain, inferInstance, ?_⟩⟩
+    intro K _ hK
+    have hKC : HasColimitsOfShape K C := fun p ↦ hc.2 p
+    exact left.preservesColimitsOfShape_leftAdjoint_comp_ι st hKC
+      (stableUnderColimitsOfShape_of_coreflection st left hR (cont.preserves_colimit hK)) hLneg
+  tfae_finish
 
 end HABook
