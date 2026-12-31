@@ -1,6 +1,6 @@
 {
   "ref": "4.1.2.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.milnorConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.milnorConstruction",
   "implementation": "HigherToposTheory.isIso_of_bijective_vertices_edges_of_uniqueInnerHornFillers",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6098#issuecomment-8247346945",
+    "sha256": "a3754075b13517c8043bd6784c8bf4a24d4ee1c304fd96d78d58067364299300"
+  }
 }
