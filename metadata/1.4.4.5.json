@@ -1,9 +1,12 @@
 {
   "ref": "1.4.4.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.leftAdjointSpectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
     "sha256": "f18af8dfacef135b506efbec8228e0ce13864f63f2088ace7fc8651457617e82"
-  }
+  },
+  "proof": "HABook.leftAdjointSpectrumObjects",
+  "implementation": "HigherAlgebra.Excision.categoricalEquivalences_composeLeftAdjoint",
+  "mode": "derived"
 }
