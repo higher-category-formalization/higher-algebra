@@ -1,15 +1,20 @@
 module
 
 public import HASpec.Ch04.S02.S04.I001
+import HigherAlgebra.Operad.DirectSum
+import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import LeanFormalizations.Quasicategories.CocartesianTriangleCancellation
 
-open CategoryTheory HigherAlgebra.Quasicategory Opposite SSet
+open CategoryTheory HigherAlgebra HigherAlgebra.Quasicategory Opposite SSet
 open HASpec.FreeLeftModules
+open HigherAlgebra.Operad (HasSegalMappingSpaces IsDirectSum)
+open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsEquivalenceEdge nerveEdge)
 open scoped Simplicial
 
@@ -127,5 +132,73 @@ private theorem exists_actionFactorization {O : SSet.{u}} {q : O ⟶ LM.{u}}
   · exact (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans
       ((congrArg _ τ.d₁).trans (Equiv.symm_apply_apply _ _))
   · exact (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans (congrArg _ τ.d₀)
+
+private theorem isCocartesianEdge_projection_iff {O : SSet.{u}} [O.Quasicategory]
+    {q : O ⟶ LM.{u}} (hq : IsCocartesianFibration q)
+    {Z : LMObj.{u}} (r : objAM ⟶ Z) (hr : IsCocartesianEdge lmMap (nerveEdge r))
+    {e : (Δ[1] : SSet.{u}) ⟶ O} (he : e ≫ q = nerveEdge r) :
+    IsCocartesianEdge q e ↔ IsCocartesianEdge (q ≫ lmMap) e := by
+  constructor
+  · intro hc
+    exact Operads.isCocartesianEdge_comp _ _ _ hc (he.symm ▸ hr)
+  · intro hc
+    have : InnerFibration (q ≫ lmMap) :=
+      (HigherToposTheory.innerFibration_nerve_iff_quasicategory (q ≫ lmMap)).2 ‹_›
+    refine Operads.isCocartesianEdge_of_comp_of_exists_lift q lmMap hq e hc
+      ⟨nerveEdge r, ?_, ?_, hr⟩
+    · rw [he]
+    · rw [← Category.assoc, he]
+
+private theorem moduleSection_isOperadMap {O : SSet.{u}} (q : O ⟶ LM.{u})
+    (Mbar : (LMod q : SSet.{u}) _⦋0⦌) :
+    isOperadMap (𝟙 LM ≫ lmMap) (q ≫ lmMap) (overMap ((LMod q).ι.app (op ⦋0⦌) Mbar)) :=
+  (HigherToposTheory.mem_fullSubcategory_obj_zero _ _).1 Mbar.property
+
+private theorem moduleSection_cocartesian_projection {O : SSet.{u}}
+    {q : O ⟶ LM.{u}} {Z : LMObj.{u}} (r : objAM ⟶ Z)
+    (hr : IsCocartesianEdge lmMap (nerveEdge r))
+    (hi : FinitePointed.IsInert (lmForget.map r))
+    (Mbar : (LMod q : SSet.{u}) _⦋0⦌) :
+    IsCocartesianEdge (q ≫ lmMap)
+      (nerveEdge r ≫ overMap ((LMod q).ι.app (op ⦋0⦌) Mbar)) := by
+  refine ((moduleSection_isOperadMap q Mbar).2 (nerveEdge r) ?_).2
+  refine ⟨⟨objAM.base, Z.base, lmForget.map r, ?_, hi⟩, ?_⟩
+  · rw [Category.id_comp]
+    exact (SSet.yonedaEquiv_symm_comp _ _).trans (congrArg _ (nerveMap_app_mk₁ _ _))
+  · rwa [Category.id_comp]
+
+private theorem isCocartesianEdge_action_congr {O : SSet.{u}} [O.Quasicategory]
+    {q : O ⟶ LM.{u}} [InnerFibration q]
+    (h₂ : HasSegalMappingSpaces (q ≫ lmMap))
+    {N : HigherAlgebra.FinitePointed.{u}} {x x' y z : O _⦋0⦌}
+    {s t : ULift.{u} (Fin N.arity) → O _⦋0⦌}
+    {p : ∀ i, Edge x (s i)} {p' : ∀ i, Edge x' (s i)} {r : ∀ i, Edge y (t i)}
+    (hx : IsDirectSum (q ≫ lmMap) s x p) (hx' : IsDirectSum (q ≫ lmMap) s x' p')
+    (hy : IsDirectSum (q ≫ lmMap) t y r)
+    {e : Edge x y} {e' : Edge x' y} (he : EdgeOver (q ≫ lmMap) e (𝟙 N))
+    (he' : EdgeOver (q ≫ lmMap) e' (𝟙 N))
+    {d d' : ∀ i, Edge (s i) (t i)} (hd : ∀ i, homMk (d i) = homMk (d' i))
+    (h : ∀ i, homMk e ≫ homMk (r i) = homMk (p i) ≫ homMk (d i))
+    (h' : ∀ i, homMk e' ≫ homMk (r i) = homMk (p' i) ≫ homMk (d' i))
+    {μ : Edge y z} {a : Edge x z} {a' : Edge x' z}
+    (σ : Edge.CompStruct e μ a) (σ' : Edge.CompStruct e' μ a') :
+    IsCocartesianEdge q (SSet.yonedaEquiv.symm a.edge) ↔
+      IsCocartesianEdge q (SSet.yonedaEquiv.symm a'.edge) := by
+  obtain ⟨k, hk, hkp, hlegs, -⟩ := hx.exists_invStruct h₂ hx'
+  obtain ⟨v, ⟨τ⟩⟩ := exists_compStruct k e'
+  have hv := hkp.comp τ he'
+  rw [Category.id_comp] at hv
+  have hv' : homMk v = homMk e := by
+    apply (h₂ N N (𝟙 N) x y hx.1 hy.1 t r hy.2).homMk_eq hv he
+    intro i
+    rw [← homMk_comp_homMk τ, Category.assoc, h' i, ← Category.assoc,
+      homMk_comp_homMk (hlegs i).some, ← hd i, h i]
+  have ha : homMk k ≫ homMk a' = homMk a := by
+    rw [← homMk_comp_homMk σ', ← Category.assoc, homMk_comp_homMk τ, hv',
+      homMk_comp_homMk σ]
+  have : IsIso (homMk k) :=
+    (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).2 hk
+  exact (isCocartesianEdge_iff_of_compStruct (nonempty_compStruct_iff.2 ha).some
+    (isCocartesianEdge_of_isIso_homMk q k)).symm
 
 end HABook
