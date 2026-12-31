@@ -1,12 +1,16 @@
 {
   "ref": "1.4.4.13",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.accessibleTStructureEquivalences",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/301#issuecomment-8190278529",
     "sha256": "2d832a9584574fb580a62ddfe012c0d79881a79a5ae25c4d21e8f24ccdbcd1d3"
   },
   "proof": "HABook.accessibleTStructureEquivalences",
-  "implementation": "HigherAlgebra.Stable.IsTruncationPair.preservesColimitsOfShape_leftAdjoint_comp_ι",
-  "mode": "derived"
+  "implementation": "HigherAlgebra.Stable.IsTruncationPair.preservesColimitsOfShape_leftAdjoint_comp_\u03b9",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6078#issuecomment-8247069670",
+    "sha256": "5dd71f3a77425a9a7114a400e98b73b85c273163b7314d97c542b82531650670"
+  }
 }
