@@ -5,6 +5,7 @@ import HigherAlgebra.ColoredOperad.OperatorsFibers
 import HigherAlgebra.ColoredOperad.OperatorsProducts
 import HigherAlgebra.FinitePointed.InertFiberCard
 import HigherAlgebra.Operad.NerveCriterion
+import HigherAlgebra.Quasicategory.NerveCocartesianEdges
 import HigherAlgebra.Quasicategory.NerveCommaObject
 
 public section
@@ -731,5 +732,13 @@ private theorem pairing_preserves_inert
   rw [prMap_nerveEdge]
   exact ⟨⟨_, _, _, Quasicategory.nerveEdge_comp_nerveMap bmForget _, h⟩,
     bmCocartesian _ h⟩
+
+/-- Higher Algebra, Construction 4.3.2.1. The native bimodule pairing has the stated strict
+slices and preserves pairs of inert edges. Its three categories of operators give ∞-operads. -/
+theorem bimodulePairingConstruction : HASpec.bimodulePairingConstruction.{u} := by
+  refine ⟨lm_operad, rm_operad, bm_operad, pairingSlices.1, pairingSlices.2, ?_⟩
+  refine pairing_preserves_inert (fun {_ _} f hf ↦ ?_)
+  exact @HigherAlgebra.Quasicategory.isCocartesianEdge_nerveMap _ _ _ _ bmForget _ _ f
+    (bmStronglyCocartesian f hf)
 
 end HABook
