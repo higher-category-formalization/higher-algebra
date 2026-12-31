@@ -1,5 +1,9 @@
 {
   "ref": "2.2.4.12",
-  "state": "draft",
-  "spec": "HASpec.reflectiveSubcategoryFiberwise"
+  "state": "reviewed",
+  "spec": "HASpec.reflectiveSubcategoryFiberwise",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6003#issuecomment-8240816931",
+    "sha256": "2f3ba72d94509d3412ecf306ce5939d469567a888ba3ba7e0d9ef687f158d52d"
+  }
 }
