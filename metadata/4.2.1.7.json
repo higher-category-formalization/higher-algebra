@@ -1,9 +1,16 @@
 {
   "ref": "4.2.1.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftModuleOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
     "sha256": "2b306394679efc1f7da7256c09573eb4a43159b74df3be83bcce76e729d9643e"
+  },
+  "proof": "HABook.leftModuleOperad",
+  "implementation": "HigherAlgebra.ColoredOperad.isInfinityOperad_nerveMap_projection",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6137#issuecomment-8248717151",
+    "sha256": "1ab1f723c7588b7035be5f59d9765fe1e0f9b8c994a3c7946a1dcba2f89aba32"
   }
 }
