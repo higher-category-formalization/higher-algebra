@@ -1,6 +1,6 @@
 {
   "ref": "2.2.4.12",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.reflectiveSubcategoryFiberwise",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6003#issuecomment-8240816931",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.reflectiveSubcategoryFiberwise",
   "implementation": "HigherToposTheory.isReflectiveSubcategory_iff_forall_exists_isLocalizationMorphism",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6074#issuecomment-8246911446",
+    "sha256": "0286fe15978db1840d4f1f6828d9966d83ca684327a548cc67380a05e896d9bb"
+  }
 }
