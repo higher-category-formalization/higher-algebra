@@ -1,9 +1,16 @@
 {
   "ref": "2.4.3.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.coproductDiagramConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6203#issuecomment-8254853467",
     "sha256": "4539eed65954d04cc58b7081ccf855520f2143033776a76f6fab9c13453da925"
+  },
+  "proof": "HABook.coproductDiagramConstruction",
+  "implementation": "HigherAlgebra.Operad.CoproductDiagrams.classify_precomp",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6319#issuecomment-8264459566",
+    "sha256": "440bc992a1fdff09e1aad6bdfef965b7a8bf255582b42f2dcb695c16bd7f0b16"
   }
 }
