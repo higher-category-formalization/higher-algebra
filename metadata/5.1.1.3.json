@@ -1,9 +1,16 @@
 {
   "ref": "5.1.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.rectilinearEvaluationHomotopyEquiv",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
     "sha256": "e863e8fac771b2a8bf4416820f607f8bac42a9c918baabd3cd633956be080942"
+  },
+  "proof": "HABook.rectilinearEvaluationHomotopyEquiv",
+  "implementation": "HigherAlgebra.Topology.rectilinearEvaluation_homotopyEquiv",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6021#issuecomment-8244491487",
+    "sha256": "4c24f5d3278b98493b6ee8674b0b3779c7e3030d3c0979f4467d7a9b70019a30"
   }
 }

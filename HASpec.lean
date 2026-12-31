@@ -99,6 +99,10 @@ import HASpec.Ch01.S02.S04.I004
 import HASpec.Ch01.S02.S04.I005
 import HASpec.Ch01.S02.S04.I006
 import HASpec.Ch01.S02.S04.I008
+import HASpec.Ch01.S02.S04.I009
+import HASpec.Ch01.S02.S04.I010
+import HASpec.Ch01.S02.S04.I011
+import HASpec.Ch01.S02.S04.I012
 import HASpec.Ch01.S02.S04.I013
 import HASpec.Ch01.S02.S04.I014
 import HASpec.Ch01.S02.S04.I015
