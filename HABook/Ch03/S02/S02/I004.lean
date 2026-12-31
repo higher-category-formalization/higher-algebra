@@ -1,7 +1,7 @@
 module
 
-public import HASpec.Ch03.S02.S02.I003
 public import HASpec.Ch03.S02.S02.I004
+import HABook.Ch03.S02.S02.I003
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.RelativeAlgebraDiagrams
 import HigherToposTheory.Chapter1.MappingSpaces
@@ -115,8 +115,7 @@ private theorem relativeLimit_iff_of_isTerminal (hD : IsTerminal D) (q : C ⟶ D
       (HigherToposTheory.isLimitDiagram_iff_isColimitDiagram_opposite c).symm)
 
 /-- HA 3.2.2.4 from the relative algebra limit comparison of HA 3.2.2.3. -/
-private theorem relativeAlgebraDiagramLimits
-    (comparison : HASpec.relativeAlgebraRelativeLimits.{u}) :
+public theorem relativeAlgebraDiagramLimits :
     HASpec.relativeAlgebraDiagramLimits.{u} := by
   unfold HASpec.relativeAlgebraDiagramLimits
   dsimp only
@@ -136,8 +135,9 @@ private theorem relativeAlgebraDiagramLimits
         (MorphismProperty.rlp_of_isIso _ _) _)
   have hrOperad : IsInfinityOperad r := hr
   have hrId : IsInfinityOperad (𝟙 O ≫ r) := by rwa [Category.id_comp]
-  obtain ⟨q, evC, evO, -, heC, -, hComparison⟩ := comparison O C O r p (𝟙 O) p hr hp
-    ⟨hId, hrId⟩ (Category.comp_id p) hpOperad hOverId
+  obtain ⟨q, evC, evO, -, heC, -, hComparison⟩ :=
+    relativeAlgebraRelativeLimits O C O r p (𝟙 O) p hr hp
+      ⟨hId, hrId⟩ (Category.comp_id p) hpOperad hOverId
   have he (x : O _⦋0⦌) : evC x = algebraEvaluation r p x :=
     algebraEvaluation_unique r p x _ (heC x)
   refine ⟨algebraEvaluation r p, algebraEvaluation_fst r p, ?_⟩
