@@ -19,8 +19,8 @@ open scoped Simplicial
 universe u
 
 /-- HA Proposition 1.4.3.7 (p. 152). Apply the Ind and adjunction argument
-to evaluation at every pointed finite space. This enlarges the family of
-shifted zero-sphere evaluations and gives joint conservativity pointwise. -/
+to evaluation at every pointed finite space. These evaluations detect equivalences
+pointwise, so no reduction to a family of sphere evaluations is needed. -/
 public theorem HABook.spectrumObjectsCompactlyGenerated :
     HASpec.spectrumObjectsCompactlyGenerated.{u} := by
   intro C _ hC
