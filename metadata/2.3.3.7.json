@@ -1,6 +1,6 @@
 {
   "ref": "2.3.3.7",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.approximationFactorizationIndependence",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/859#issuecomment-8265045417",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.approximationFactorizationIndependence",
   "implementation": "HigherAlgebra.Operad.approximationConditions_iff_of_factorizations",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/878#issuecomment-8266282304",
+    "sha256": "bcdd0579880263a11ce04187f0df7b2ae2e8cf0910702d24d505000990d0db93"
+  }
 }
