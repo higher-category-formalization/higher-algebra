@@ -406,7 +406,7 @@ private theorem exists_familyOfInertCones {J : Type u} {K X : SSet.{u}} [X.Quasi
 
 
 open HigherAlgebra.Limits (transpose transpose_bijective comp_transpose)
-open HigherToposTheory (simplicialLeftCone simplicialLeftConePoint)
+open HigherToposTheory (IsCocartesianEdge nerveEdge simplicialLeftCone simplicialLeftConePoint)
 open HigherToposTheory.CoskeletalHypercoverEffectivity.FiniteMatchingComparison
   (uncurry_const_functionSpaceVertexEquiv)
 
@@ -440,6 +440,119 @@ private theorem exists_coneOfCylinders {J : Type u} {K X : SSet.{u}}
   · have eq : transpose (discreteConeLeg i ▷ K ≫ l) = curry (H i) := by
       rw [← comp_transpose, hl, hc']
     exact curry_injective eq
+
+
+/-- A family of ordered block decompositions over a prescribed apex diagram
+lifts coherently with both endpoints and the bases of all cylinders fixed. -/
+private theorem exists_cylinders_over_decompositions {J : Type u} {K X : SSet.{u}} [X.Quasicategory]
+    {p : X ⟶ FinitePointed.nerve.{u}} (hp : IsInfinityOperad p)
+    (a : K ⟶ FinitePointed.nerve.{u}) (z : J → (K ⟶ X))
+    (B : J → (K ⊗ Δ[1] ⟶ FinitePointed.nerve.{u}))
+    (h₀ : ∀ i, ι₀ ≫ B i = a) (h₁ : ∀ i, ι₁ ≫ B i = z i ≫ p)
+    (hpart : ∀ k : K _⦋0⦌, ∃ (M : FinitePointed.{u}) (N : J → FinitePointed.{u})
+        (f : ∀ i, M ⟶ N i), Decomposition f ∧
+        a.app (op ⦋0⦌) k = ComposableArrows.mk₀ M ∧
+        ∀ i, lift (SSet.const k) (𝟙 _) ≫ B i = nerveEdge (f i)) :
+    ∃ A : K ⟶ X, A ≫ p = a ∧ ∀ i : J, ∃ H : K ⊗ Δ[1] ⟶ X,
+      ι₀ ≫ H = A ∧ ι₁ ≫ H = z i ∧ H ≫ p = B i ∧
+      ∀ k : K _⦋0⦌, IsCocartesianEdge p (lift (SSet.const k) (𝟙 _) ≫ H) := by
+  let D := nerve (Discrete J)
+  let W := shape J
+  let j := simplicialLeftConeDiagram.app D
+  let pt : (Δ[0] : SSet.{u}) ⟶ W := simplicialLeftConePoint.app D
+  obtain ⟨q, hq₀, hqleg⟩ := exists_coneOfCylinders a B h₀
+  have hq' (i : J) : (discreteConeLeg i ▷ K) ≫ q = (β_ Δ[1] K).hom ≫ B i := by
+    have hw := congrArg ((β_ Δ[1] K).hom ≫ ·) (hqleg i)
+    have hh : (β_ Δ[1] K).hom ≫ (β_ K Δ[1]).hom = 𝟙 _ := by
+      apply CategoryTheory.CartesianMonoidalCategory.hom_ext <;> simp
+    simpa only [← Category.assoc, hh, Category.id_comp] using hw
+  have end₀ : (stdSimplex.δ (1 : Fin 2) ▷ K) ≫ (β_ Δ[1] K).hom = snd _ _ ≫ ι₀ := by
+    apply CategoryTheory.CartesianMonoidalCategory.hom_ext
+    · simp [Category.assoc]
+    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_snd,
+        CartesianMonoidalCategory.whiskerRight_fst, Category.assoc, ι₀_snd,
+        stdSimplex.δ_one_eq_const, SSet.comp_const, SSet.comp_const]
+  have end₁ : (stdSimplex.δ (0 : Fin 2) ▷ K) ≫ (β_ Δ[1] K).hom = snd _ _ ≫ ι₁ := by
+    apply CategoryTheory.CartesianMonoidalCategory.hom_ext
+    · simp [Category.assoc]
+    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_snd,
+        CartesianMonoidalCategory.whiskerRight_fst, Category.assoc, ι₁_snd,
+        stdSimplex.δ_zero_eq_const, SSet.comp_const, SSet.comp_const]
+  let χ := (nonempty_isColimit_discreteVertex J).some
+  let G : D ⟶ (ihom K).obj X := χ.desc (Cofan.mk _ (fun i : J ↦
+    SSet.const (functionSpaceVertexEquiv K X (z i))))
+  obtain ⟨g, hg⟩ : ∃ g : D ⊗ K ⟶ X, transpose g = G := transpose_bijective.surjective G
+  have hgleg (i : J) : (discreteVertex i ▷ K) ≫ g = snd _ _ ≫ z i := by
+    apply transpose_bijective.injective
+    rw [← comp_transpose, hg]
+    have h : discreteVertex i ≫ G = SSet.const (functionSpaceVertexEquiv K X (z i)) :=
+      χ.fac _ (Discrete.mk i)
+    rw [h, transpose, ← Category.assoc, CartesianMonoidalCategory.braiding_hom_snd,
+      ← uncurry_const_functionSpaceVertexEquiv, curry_uncurry]
+  have hqend (i : J) : (discreteVertex i ▷ K) ≫ (j ▷ K) ≫ q = snd _ _ ≫ z i ≫ p := by
+    rw [← comp_whiskerRight_assoc, ← δ_zero_discreteConeLeg, comp_whiskerRight_assoc,
+      hq', ← Category.assoc, end₁, Category.assoc, h₁]
+  have hgp : g ≫ p = (j ▷ K) ≫ q := by
+    apply transpose_bijective.injective
+    apply Cofan.IsColimit.hom_ext χ
+    intro i
+    rw [comp_transpose, comp_transpose]
+    apply congrArg transpose
+    change (discreteVertex i ▷ K) ≫ g ≫ p = (discreteVertex i ▷ K) ≫ (j ▷ K) ≫ q
+    rw [← Category.assoc (discreteVertex i ▷ K) g, hgleg, Category.assoc, hqend]
+  have slice {A E : SSet.{u}} (f : A ⟶ E) (k : K _⦋0⦌) :
+      f ≫ lift (𝟙 E) (SSet.const k) = lift (𝟙 A) (SSet.const k) ≫ (f ▷ K) := by
+    rw [CartesianMonoidalCategory.comp_lift, Category.comp_id, SSet.comp_const,
+      CartesianMonoidalCategory.lift_whiskerRight, Category.id_comp]
+  have hspec (k : K _⦋0⦌) : SpecifiedCone (lift (𝟙 W) (SSet.const k) ≫ q) := by
+    obtain ⟨M, N, f, hf, hm, hlegs⟩ := hpart k
+    refine ⟨M, N, f, hf, ?_, fun i ↦ ?_⟩
+    · change pt ≫ lift (𝟙 W) (SSet.const k) ≫ q = _
+      rw [← Category.assoc, slice, Category.assoc, hq₀]
+      change lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const k) ≫ snd Δ[0] K ≫ a = _
+      refine ((Category.assoc _ _ _).symm.trans ?_).trans
+        (congrArg (SSet.const (X := Δ[0]) (Y := FinitePointed.nerve.{u})) hm)
+      rw [CartesianMonoidalCategory.lift_snd, SSet.const_comp]
+    · rw [← Category.assoc, slice, Category.assoc, hq', ← Category.assoc]
+      have hswap : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const k) ≫ (β_ Δ[1] K).hom =
+          lift (SSet.const k) (𝟙 _) := by
+        apply CategoryTheory.CartesianMonoidalCategory.hom_ext <;> simp
+      rw [hswap, hlegs]
+  obtain ⟨l, hl, hlj, hlegs⟩ := exists_familyOfInertCones hp q g hgp hspec
+  let t := lift (stdSimplex.isTerminalObj₀.from K) (𝟙 K)
+  have ht : t ≫ snd Δ[0] K = 𝟙 K := CartesianMonoidalCategory.lift_snd _ _
+  have ht₀ : ι₀ ≫ (β_ K Δ[1]).hom = t ≫ (stdSimplex.δ (1 : Fin 2) ▷ K) := by
+    apply CategoryTheory.CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_fst, ι₀_snd,
+        Category.assoc, CartesianMonoidalCategory.whiskerRight_fst,
+        ← Category.assoc t]
+      dsimp only [t]
+      rw [CartesianMonoidalCategory.lift_fst, stdSimplex.δ_one_eq_const, SSet.comp_const]
+    · simp [t, Category.assoc]
+  have ht₁ : ι₁ ≫ (β_ K Δ[1]).hom = t ≫ (stdSimplex.δ (0 : Fin 2) ▷ K) := by
+    apply CategoryTheory.CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_fst, ι₁_snd,
+        Category.assoc, CartesianMonoidalCategory.whiskerRight_fst,
+        ← Category.assoc t]
+      dsimp only [t]
+      rw [CartesianMonoidalCategory.lift_fst, stdSimplex.δ_zero_eq_const, SSet.comp_const]
+    · simp [t, Category.assoc]
+  refine ⟨t ≫ (pt ▷ K) ≫ l, ?_, fun i ↦ ?_⟩
+  · rw [Category.assoc, Category.assoc, hl, hq₀]
+    change t ≫ snd Δ[0] K ≫ a = a
+    rw [← Category.assoc, ht, Category.id_comp]
+  refine ⟨(β_ K Δ[1]).hom ≫ (discreteConeLeg i ▷ K) ≫ l, ?_, ?_, ?_, fun k ↦ ?_⟩
+  · rw [← Category.assoc ι₀, ht₀, Category.assoc, ← comp_whiskerRight_assoc, δ_one_discreteConeLeg]
+  · rw [← Category.assoc ι₁, ht₁, Category.assoc, ← comp_whiskerRight_assoc,
+      δ_zero_discreteConeLeg, comp_whiskerRight_assoc, hlj, hgleg, ← Category.assoc,
+      ht, Category.id_comp]
+  · rw [Category.assoc, Category.assoc, hl, hqleg]
+  · have hswap : lift (SSet.const k) (𝟙 (Δ[1] : SSet.{u})) ≫ (β_ K Δ[1]).hom =
+        lift (𝟙 _) (SSet.const k) := by
+      apply CategoryTheory.CartesianMonoidalCategory.hom_ext <;> simp
+    rw [← Category.assoc, hswap, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
+      Category.id_comp]
+    exact (hlegs k i).2
 
 end
 
