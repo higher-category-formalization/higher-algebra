@@ -1,6 +1,6 @@
 {
   "ref": "4.1.2.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cutFunctor",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cutFunctor",
   "implementation": "CategoryTheory.Functor.ext",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6114#issuecomment-8250414283",
+    "sha256": "94e50908aa49b53c6678e34b70d873d9724b4b7187694822f0f4f27431fb1582"
+  }
 }
