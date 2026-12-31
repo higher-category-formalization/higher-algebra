@@ -1,9 +1,16 @@
 {
   "ref": "1.3.5.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.boundedGrothendieckDerived",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/291#issuecomment-8189675542",
     "sha256": "291d7bdca6ecedf7090dffa0e6cad7a7004f058d30632fa7232b994ab67086e9"
+  },
+  "proof": "HABook.boundedGrothendieckDerived",
+  "implementation": "HigherAlgebra.exists_mono_nerve_of_fullSubcategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5987#issuecomment-8239930573",
+    "sha256": "7bb887ed70669781c13b89dc20e828f24cd14b1a27e1584808751698c4a859e4"
   }
 }
