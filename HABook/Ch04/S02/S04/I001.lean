@@ -302,8 +302,9 @@ private theorem moduleFiber_edgeOver {O : SSet.{u}} {q : O ⟶ LM.{u}}
   change SSet.yonedaEquiv (SSet.const m : Δ[1] ⟶ LM) = SSet.yonedaEquiv (nerveEdge (𝟙 objM))
   have hconst : (SSet.const m : Δ[1] ⟶ LM) = stdSimplex.σ 0 ≫ SSet.const m :=
     (SSet.comp_const _ _).symm
-  rw [hconst, stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const, nerveEdge]
-  exact (nerve.σ₀_mk₀_eq objM).trans (Equiv.apply_symm_apply _ _).symm
+  rw [hconst, stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
+  exact (nerve.σ₀_mk₀_eq objM).trans (Equiv.apply_symm_apply
+    (SSet.yonedaEquiv (X := LM.{u}) (n := ⦋1⦌)) (ComposableArrows.mk₁ (𝟙 objM))).symm
 
 private theorem replace_moduleFiber_face {O : SSet.{u}} [O.Quasicategory]
     {q : O ⟶ LM.{u}} {x y : (fiberM q) _⦋0⦌} {f f' : Edge x y}
@@ -854,6 +855,16 @@ private theorem strong_projection (a : ULift.{u} (Fin 2)) (c : Bool)
 
 private theorem strong_ρA :
     lmForget.IsStronglyCocartesian (lmForget.map ρA.{u}) ρA :=
-  strong_projection ⟨0⟩ false ρA rfl (fun i ↦ by simp [ρA]) (fun _ ↦ rfl)
+  strong_projection ⟨0⟩ false ρA rfl (fun ⟨i⟩ ↦ by fin_cases i <;> rfl) (fun _ ↦ rfl)
+
+private theorem strong_ρM :
+    lmForget.IsStronglyCocartesian (lmForget.map ρM.{u}) ρM :=
+  strong_projection ⟨1⟩ true ρM rfl (fun ⟨i⟩ ↦ by fin_cases i <;> rfl) (fun _ ↦ rfl)
+
+/-- HA 4.2.4.1. The free left-module criterion for the induced action composite. -/
+public theorem freeLeftModule : HASpec.freeLeftModule.{u} :=
+  freeLeftModule_of_projections
+    (isCocartesianLift_nerveMap (F := lmForget) ρA _ (h := strong_ρA)).2
+    (isCocartesianLift_nerveMap (F := lmForget) ρM _ (h := strong_ρM)).2
 
 end HABook
