@@ -8,17 +8,21 @@ import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import all HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import LeanFormalizations.Quasicategories.CocartesianTriangleCancellation
+import LeanFormalizations.Quasicategories.TriangleSectionFamilies
 
-open CategoryTheory HigherAlgebra HigherAlgebra.Quasicategory Opposite SSet
+open CategoryTheory CartesianMonoidalCategory HigherAlgebra HigherAlgebra.Quasicategory
+  Limits MonoidalCategory Opposite SSet
 open HASpec.FreeLeftModules
 open HigherAlgebra.Operad (HasSegalMappingSpaces IsDirectSum)
+open LeanFormalizations.Quasicategories (sectionSpaceHomEquiv sectionSpaceHomEquiv_comp_parameter)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
-open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsEquivalenceEdge nerveEdge)
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsEquivalenceEdge nerveEdge overMappingSpaceHomEquiv)
 open scoped Simplicial
 
-universe u
+universe u v
 
 namespace HABook
 
@@ -200,5 +204,87 @@ private theorem isCocartesianEdge_action_congr {O : SSet.{u}} [O.Quasicategory]
     (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).2 hk
   exact (isCocartesianEdge_iff_of_compStruct (nonempty_compStruct_iff.2 ha).some
     (isCocartesianEdge_of_isIso_homMk q k)).symm
+
+private theorem forgetToFiberM_vertex {O : SSet.{u}} (q : O ⟶ LM.{u})
+    (Mbar : (LMod q : SSet.{u}) _⦋0⦌) :
+    (fiberMProj q).app (op ⦋0⦌) ((forgetToFiberM q).app (op ⦋0⦌) Mbar) =
+      (overMap ((LMod q).ι.app (op ⦋0⦌) Mbar)).app (op ⦋0⦌) (nerveEquiv.symm objM) := by
+  let K : SSet.{u} := LMod q
+  let pt : (Δ[0] : SSet.{u}) ⟶ LM := SSet.const (nerveEquiv.symm objM)
+  let a : (Δ[0] : SSet.{u}) ⟶ K := SSet.yonedaEquiv.symm Mbar
+  let U := (LMod q).ι
+  apply SSet.yonedaEquiv.symm.injective
+  rw [← SSet.yonedaEquiv_symm_comp, ← SSet.yonedaEquiv_symm_comp]
+  have hr : SSet.yonedaEquiv.symm
+      ((overMap (U.app (op ⦋0⦌) Mbar)).app (op ⦋0⦌) (nerveEquiv.symm objM)) =
+        pt ≫ overMap (U.app (op ⦋0⦌) Mbar) := by
+    let m : LM.{u} _⦋0⦌ := nerveEquiv.symm objM
+    refine (SSet.yonedaEquiv_symm_comp m _).symm.trans ?_
+    exact congrArg (· ≫ overMap (U.app (op ⦋0⦌) Mbar)) (SSet.yonedaEquiv_symm_zero m)
+  rw [hr]
+  have hU : a ≫ U = SSet.yonedaEquiv.symm (U.app (op ⦋0⦌) Mbar) :=
+    SSet.yonedaEquiv_symm_comp _ _
+  unfold overMap forgetToFiberM
+  rw [Category.assoc, pullback.lift_fst, ← hU]
+  change _ = pt ≫ lift (𝟙 LM) (SSet.stdSimplex.isTerminalObj₀.from LM) ≫
+      (sectionSpaceHomEquiv q (𝟙 LM) Δ[0] (a ≫ U)).val
+  rw [sectionSpaceHomEquiv_comp_parameter]
+  let e0 : (Δ[0] : SSet.{u}) ≅ 𝟙_ SSet.{u} :=
+    SSet.stdSimplex.isTerminalObj₀.uniqueUpToIso isTerminalTensorUnit
+  have hp : a ≫ (λ_ K).inv ≫ (e0.inv ▷ K) ≫ (pt ▷ K) =
+      pt ≫ lift (𝟙 LM) (SSet.stdSimplex.isTerminalObj₀.from LM) ≫ (LM ◁ a) := by
+    have hL : a ≫ (λ_ K).inv ≫ fst _ _ ≫ e0.inv = 𝟙 (Δ[0] : SSet.{u}) :=
+      SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    have hR : pt ≫ SSet.stdSimplex.isTerminalObj₀.from LM = 𝟙 (Δ[0] : SSet.{u}) :=
+      SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [Category.assoc, whiskerLeft_fst, lift_fst, Category.comp_id]
+      rw [whiskerRight_fst pt K, whiskerRight_fst_assoc e0.inv K]
+      simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫ pt) hL
+    · simp only [Category.assoc, whiskerRight_snd, whiskerLeft_snd, leftUnitor_inv_snd,
+        lift_snd_assoc, Category.comp_id]
+      simpa only [Category.assoc, Category.id_comp] using (congrArg (· ≫ a) hR).symm
+  unfold overMappingSpaceHomEquiv
+  have hp' := congrArg (· ≫ (sectionSpaceHomEquiv q (𝟙 LM) K U).val) hp
+  simp only [Category.assoc] at hp'
+  exact hp'
+
+private def two {P : Fin 2 → Sort v} (a : P 0) (b : P 1) (i : ULift.{u} (Fin 2)) :
+    P i.down :=
+  Fin.cases a (fun j ↦ (congrArg Fin.succ (Subsingleton.elim (0 : Fin 1) j)) ▸ b) i.down
+
+private abbrev vertexPair {O : SSet.{u}} (y z : O _⦋0⦌) :=
+  two (P := fun _ ↦ O _⦋0⦌) y z
+
+private def edgePair {O : SSet.{u}} {x y z : O _⦋0⦌} (e : Edge x y) (f : Edge x z)
+    (i : ULift.{u} (Fin 2)) : Edge x (vertexPair y z i) :=
+  two (P := fun j ↦ Edge x (vertexPair y z ⟨j⟩)) e f i
+
+private theorem exists_actionPair {O : SSet.{u}} [O.Quasicategory] {p : O ⟶ FinitePointed.nerve.{u}}
+    (h₂ : HasSegalMappingSpaces p) {x y A M₀ M : O _⦋0⦌}
+    {pA : Edge x A} {pM : Edge x M₀} {rA : Edge y A} {rM : Edge y M}
+    (hx : IsDirectSum (N := FinitePointed.obj 2) p (vertexPair A M₀) x (edgePair pA pM))
+    (hy : IsDirectSum (N := FinitePointed.obj 2) p (vertexPair A M) y (edgePair rA rM))
+    {lam : Edge M₀ M} (hlam : EdgeOver p lam (𝟙 (FinitePointed.obj 1))) :
+    ∃ (e : Edge x y) (dM : Edge x M), EdgeOver p e (𝟙 (FinitePointed.obj 2)) ∧
+      Nonempty (Edge.CompStruct e rA pA) ∧ Nonempty (Edge.CompStruct e rM dM) ∧
+      Nonempty (Edge.CompStruct pM lam dM) := by
+  obtain ⟨dM, ⟨σ⟩⟩ := exists_compStruct pM lam
+  have hpM : EdgeOver p pM (FinitePointed.ρ (FinitePointed.obj 2) ⟨1⟩) := (hx.2 ⟨1⟩).1
+  have hpA : EdgeOver p pA (FinitePointed.ρ (FinitePointed.obj 2) ⟨0⟩) := (hx.2 ⟨0⟩).1
+  have hdM : EdgeOver p dM (FinitePointed.ρ (FinitePointed.obj 2) ⟨1⟩) := by
+    simpa only [Category.comp_id] using hpM.comp σ hlam
+  have hprod := h₂ (FinitePointed.obj 2) (FinitePointed.obj 2) (𝟙 _) x y
+    hx.1 hy.1 (vertexPair A M) (edgePair rA rM) hy.2
+  have hLegs (i : ULift.{u} (Fin 2)) :
+      EdgeOver p (edgePair pA dM i) (𝟙 _ ≫ FinitePointed.ρ (FinitePointed.obj 2) i) := by
+    rcases i with ⟨i⟩
+    fin_cases i
+    · change EdgeOver p pA (𝟙 _ ≫ FinitePointed.ρ (FinitePointed.obj 2) ⟨0⟩)
+      simpa only [Category.id_comp] using hpA
+    · change EdgeOver p dM (𝟙 _ ≫ FinitePointed.ρ (FinitePointed.obj 2) ⟨1⟩)
+      simpa only [Category.id_comp] using hdM
+  obtain ⟨e, he, hσ⟩ := hprod.exists_edge (edgePair pA dM) hLegs
+  exact ⟨e, dM, he, hσ ⟨0⟩, hσ ⟨1⟩, ⟨σ⟩⟩
 
 end HABook
