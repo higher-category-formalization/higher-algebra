@@ -248,10 +248,12 @@ private theorem inert_smashMap {M N M' N' : FinitePointed.{u}}
           apply Prod.ext
           · have h1 := Option.some.inj hp1
             rw [← splitFiber_fst_val f g c ⟨p, hz⟩, h1]
-            simp [HASpec.LittleCubesBifunctorSpec.pair]
+            change a.down = (finProdFinEquiv.symm (finProdFinEquiv (a.down, b.down))).1
+            rw [Equiv.symm_apply_apply]
           · have h2 := Option.some.inj hp2
             rw [← splitFiber_snd_val f g c ⟨p, hz⟩, h2]
-            simp [HASpec.LittleCubesBifunctorSpec.pair]
+            change b.down = (finProdFinEquiv.symm (finProdFinEquiv (a.down, b.down))).2
+            rw [Equiv.symm_apply_apply]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem lift_rho_proj_eq_nerveEdge {k k' : ℕ}
@@ -295,7 +297,11 @@ private theorem lift_rho_proj_eq_nerveEdge {k k' : ℕ}
       (SSet.yonedaEquiv (nerveEdge f)).prod' (SSet.yonedaEquiv (nerveEdge g)) :=
     nerveProdComparison_app FinitePointed.{u} FinitePointed.{u} (op ⦋1⦌) _
   rw [hpc]
-  simp only [nerveEdge, Equiv.apply_symm_apply]
+  change (nerveMap smashFin.{u}).app (op ⦋1⦌)
+      ((SSet.yonedaEquiv (SSet.yonedaEquiv.symm (ComposableArrows.mk₁ f))).prod'
+        (SSet.yonedaEquiv (SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g)))) =
+    SSet.yonedaEquiv (SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (smashMap f g)))
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   exact smashFin_nerveMap_prod' f g
 
 open Classical in
