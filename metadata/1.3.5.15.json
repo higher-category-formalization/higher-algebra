@@ -1,9 +1,12 @@
 {
   "ref": "1.3.5.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.grothendieckOrdinaryNerveLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6154#issuecomment-8248825229",
     "sha256": "3d9bbeb11a1ffd38a4df55fc190ca959644dfe931bf51400882cff6f5da8608a"
-  }
+  },
+  "proof": "HABook.grothendieckOrdinaryNerveLocalization",
+  "implementation": "HigherAlgebra.GrothendieckAbelian.isLocalizationAt_quasiIso_nerve_comp_leftAdjoint",
+  "mode": "derived"
 }
