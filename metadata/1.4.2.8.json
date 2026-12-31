@@ -1,9 +1,12 @@
 {
   "ref": "1.4.2.8",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.spectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
     "sha256": "14886713a85132b65dd04ab7017335780d6b805d268f1316615ebeb2ad44c83c"
-  }
+  },
+  "proof": "HABook.spectrumObjects",
+  "implementation": "HigherAlgebra.FiniteSpaces.admitsFiniteColimits_pointedFiniteSpaces",
+  "mode": "derived"
 }
