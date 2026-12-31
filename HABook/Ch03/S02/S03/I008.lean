@@ -1,6 +1,9 @@
 module
 
 public import HASpec.Ch03.S02.S03.I008
+import HABook.Ch03.S02.S02.I009
+import HigherAlgebra.Limits.ProductDiagrams
+import all HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianLifts
@@ -11,6 +14,17 @@ import HigherToposTheory.Chapter4.DiagramExistenceTransport
 import HigherToposTheory.Chapter4.LeftFibrationColimitCones
 import all HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 import HigherToposTheory.Chapter5.ProductColimits
+import HigherToposTheory.Chapter2.InitialSectionEvaluation
+import HigherToposTheory.Chapter2.OppositeColimitDiagrams
+import HigherToposTheory.Chapter3.CartesianClassifierLimitSections
+import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
+import all HigherToposTheory.Chapter6.ToposSectionLimits
+import HigherToposTheory.Chapter5.ColimitPreservationOnCompacts
+import HigherToposTheory.Chapter5.LimitClosedSectionCategories
+import HigherToposTheory.Chapter5.PresheafRecognition
+import HigherAlgebra.Operad.DiagramOperad
+import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
+import all HigherToposTheory.Chapter1.MappingSpaces
 import LeanFormalizations.Quasicategories.UndercategoryLeftFibration
 import LeanFormalizations.Quasicategories.PointUndercategoryYoneda
 
@@ -349,6 +363,247 @@ private theorem fiberColimit_iff_relative (hp : IsCocartesianFibration p)
   · exact (isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal
       stdSimplex.isTerminalObj₀ _ c).1
         (isRelativeColimitDiagram_of_isPullback (IsPullback.of_hasPullback p _) c hc)
+
+
+open MonoidalClosed
+open HigherAlgebra.Limits (transpose comp_transpose transpose_evalAtVertex)
+open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open LeanFormalizations.Quasicategories (sectionSpace sectionSpaceHomEquiv functionSpaceDiagramPoint)
+
+private abbrev Sections (q : C ⟶ O) := sectionSpace q (𝟙 O)
+
+private def sectionFamily {D : SSet.{u}} (q : C ⟶ O) (f : D ⟶ Sections q) :
+    D ⊗ O ⟶ C :=
+  (β_ D O).hom ≫ (sectionSpaceHomEquiv q (𝟙 O) D f).val
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem sectionFamily_comp {D E : SSet.{u}} (q : C ⟶ O) (j : D ⟶ E)
+    (f : E ⟶ Sections q) : sectionFamily q (j ≫ f) = j ▷ O ≫ sectionFamily q f := by
+  unfold sectionFamily
+  change (β_ D O).hom ≫ uncurry ((j ≫ f) ≫ pullback.fst _ _) = _
+  rw [Category.assoc, uncurry_natural_left, ← Category.assoc, ← BraidedCategory.braiding_naturality_left, Category.assoc]
+  rfl
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem sectionFamily_base {D : SSet.{u}} (q : C ⟶ O) (f : D ⟶ Sections q) :
+    sectionFamily q f ≫ q = snd D O := by
+  unfold sectionFamily
+  rw [Category.assoc, (sectionSpaceHomEquiv q (𝟙 O) D f).property, Category.comp_id]
+  exact CartesianMonoidalCategory.braiding_hom_fst D O
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem sectionFamily_vertex {D : SSet.{u}} (q : C ⟶ O) (f : D ⟶ Sections q)
+    (x : O _⦋0⦌) :
+    lift (𝟙 D) (SSet.const x) ≫ sectionFamily q f =
+      f ≫ strictFiberSectionEvaluation q x ≫ pullback.fst q (SSet.const x) := by
+  rw [comp_strictFiberSectionEvaluation_fst, sectionFamily, ← Category.assoc,
+    CartesianMonoidalCategory.lift_braiding_hom]
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem sectionFamily_transpose {D : SSet.{u}} (q : C ⟶ O) (f : D ⟶ Sections q) :
+    transpose (sectionFamily q f) = f ≫ pullback.fst _ _ := by
+  rw [transpose, sectionFamily, ← Category.assoc, SymmetricCategory.symmetry,
+    Category.id_comp]
+  exact curry_uncurry _
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem packSectionFamily {D : SSet.{u}} (q : C ⟶ O)
+    (g : D ⊗ O ⟶ C) (hg : g ≫ q = snd D O) :
+    ∃ f : D ⟶ Sections q, sectionFamily q f = g := by
+  let R := sectionSpaceHomEquiv q (𝟙 O) D
+  refine ⟨R.symm ⟨(β_ O D).hom ≫ g, ?_⟩, ?_⟩
+  · rw [Category.assoc, hg, Category.comp_id]
+    exact CartesianMonoidalCategory.braiding_hom_snd O D
+  · unfold sectionFamily
+    change (β_ D O).hom ≫ (R (R.symm _)).val = _
+    rw [Equiv.apply_symm_apply, ← Category.assoc, SymmetricCategory.symmetry, Category.id_comp]
+
+private theorem sectionLimitsOfFiberLimits (q : C ⟶ O)
+    (hq : HigherToposTheory.SimplicialMap.IsCategoricalFibration q)
+    (h : ∀ (x : O _⦋0⦌) (d : K ⟶ strictFiber q x), ∃ c : simplicialLeftCone K ⟶ strictFiber q x,
+      simplicialLeftConeDiagram.app K ≫ c = d ∧ IsLimitDiagram c)
+    (hrel : ∀ (x : O _⦋0⦌) (c : simplicialLeftCone K ⟶ strictFiber q x),
+      IsLimitDiagram c ↔ IsRelativeLimitDiagram q (c ≫ pullback.fst q (SSet.const x))) :
+    (∀ d : K ⟶ Sections q, ∃ c : simplicialLeftCone K ⟶ Sections q,
+      simplicialLeftConeDiagram.app K ≫ c = d ∧
+      ∀ x, IsLimitDiagram (c ≫ strictFiberSectionEvaluation q x)) ∧
+    ∀ c : simplicialLeftCone K ⟶ Sections q,
+      (∀ x, IsLimitDiagram (c ≫ strictFiberSectionEvaluation q x)) → IsLimitDiagram c := by
+  let L := simplicialLeftCone K
+  let i := simplicialLeftConeDiagram.app K
+  have hv (c : L ⟶ Sections q) (x : O _⦋0⦌) :
+      IsLimitDiagram (c ≫ strictFiberSectionEvaluation q x) ↔
+        IsRelativeLimitDiagram q (lift (𝟙 L) (SSet.const x) ≫ sectionFamily q c) := by
+    rw [sectionFamily_vertex, ← Category.assoc]
+    exact hrel x _
+  have hb {D : SSet.{u}} (x : O _⦋0⦌) (d : D ⟶ strictFiber q x) :
+      d ≫ pullback.fst q (SSet.const x) ≫ q = SSet.const x := by
+    rw [pullback.condition, ← Category.assoc, SSet.comp_const]
+  have out (d : K ⟶ Sections q) :=
+    HABook.relativeLimitsInFunctorCategories C O q hq O K (sectionFamily q d) (snd L O)
+      ((sectionFamily_base q d).trans (CartesianMonoidalCategory.whiskerRight_snd _ _).symm)
+      (fun x ↦ by
+        obtain ⟨c, hc, hl⟩ := h x (d ≫ strictFiberSectionEvaluation q x)
+        refine ⟨c ≫ pullback.fst q (SSet.const x), ?_, ?_, (hrel x c).1 hl⟩
+        · rw [← Category.assoc, hc, sectionFamily_vertex, Category.assoc]
+        · rw [Category.assoc, hb, CartesianMonoidalCategory.lift_snd])
+  constructor
+  · intro d
+    obtain ⟨g, ⟨hg, hgp⟩, hgl⟩ := (out d).1
+    obtain ⟨c, hcg⟩ := packSectionFamily q g hgp
+    refine ⟨c, ?_, fun x ↦ (hv c x).2 (hcg.symm ▸ hgl x)⟩
+    have hf : sectionFamily q (i ≫ c) = sectionFamily q d := by
+      rw [sectionFamily_comp, hcg, hg]
+    apply pullback.hom_ext
+    · simpa only [sectionFamily_transpose] using congrArg transpose hf
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  · intro c hc
+    have ht := ((out (i ≫ c)).2 (sectionFamily q c)
+      ⟨(sectionFamily_comp q i c).symm, sectionFamily_base q c⟩).1 (fun x ↦ (hv c x).1 (hc x))
+    change IsRelativeLimitDiagram _ (transpose (sectionFamily q c)) at ht
+    rw [sectionFamily_transpose] at ht
+    let : InnerFibration q := hq.innerFibration
+    have hpull : IsRelativeLimitDiagram
+        (pullback.snd ((ihom O).map q) (functionSpaceDiagramPoint (𝟙 O))) c :=
+      isRelativeLimitDiagram_of_isPullback (IsPullback.of_hasPullback _ _) ht
+    rw [isRelativeLimitDiagram_iff_op] at hpull
+    exact (isLimitDiagram_iff_isColimitDiagram_opposite c).2
+      ((isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal
+        (stdSimplex.isTerminalObj₀.isTerminalObj opFunctor) _ _).1 hpull)
+
+open LeanFormalizations.Quasicategories
+  (leftJoinExtensionsRelativeComparisonIsoOfReindex oppositeUnderJoinSimplexIso
+   rlp_monomorphisms_relativeComparison_op_iff quasicategory_op)
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem relativeColimit_iff_limit_op (q : C ⟶ O)
+    (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :
+    IsRelativeColimitDiagram q c ↔
+      IsRelativeLimitDiagram (opFunctor.map q) (oppositeCoconeDiagram c) := by
+  refine (isRelativeColimitDiagram_iff_shared q c).trans
+    ((rlp_monomorphisms_relativeComparison_op_iff _ c q).trans ?_)
+  refine Iff.trans ?_ ((isRelativeLimitDiagram_iff (opFunctor.map q)
+    (I := K.op) (oppositeCoconeDiagram c))).symm
+  rw [trivialKanFibrations_eq_rlp_monomorphisms]
+  let e := oppositeUnderJoinSimplexIso K ⦋0⦌
+  let i := simplicialJoinInr (Δ[0] : SSet.{u}) K.op
+  let j : K.op ⟶ (simplicialJoin K (Δ[0] : SSet.{u})).op := opFunctor.map (simplicialJoinInl K _)
+  have h' : j ≫ e.hom = i :=
+    LeanFormalizations.Quasicategories.oppositeUnderJoinSimplexIso_fixed K ⦋0⦌
+  have h : (𝟙 K.op) ≫ j = i ≫ e.inv :=
+    (Category.id_comp j).trans (((Category.assoc j e.hom e.inv).trans
+      ((congrArg (j ≫ ·) e.hom_inv_id).trans (Category.comp_id j))).symm.trans
+      (congrArg (· ≫ e.inv) h'))
+  let f := oppositeCoconeDiagram c
+  let comparison := leftJoinExtensionsRelativeComparisonIsoOfReindex (𝟙 _) e.inv i j h
+    f (opFunctor.map c) rfl (opFunctor.map q)
+  exact (MorphismProperty.monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff
+    (comparison ≪≫ (simplicialOvercategoryRelativeComparisonIsoShared i f _).symm)
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem oppositeCocone_bijective (A : SSet.{u}) :
+    Function.Bijective (oppositeCoconeDiagram (K := K) (X := A)) := by
+  let e := oppositeUnderJoinSimplexIso K ⦋0⦌
+  let ff := opEquivalence.{u}.fullyFaithfulFunctor
+  constructor
+  · intro a b h
+    apply ff.map_injective
+    exact (cancel_epi e.inv).1 h
+  · intro b
+    refine ⟨ff.preimage (e.hom ≫ b), ?_⟩
+    change e.inv ≫ opEquivalence.functor.map (ff.preimage (e.hom ≫ b)) = _
+    rw [ff.map_preimage]
+    exact (Iso.inv_hom_id_assoc e b)
+
+private theorem sectionColimitsOfFiberColimits (hp : IsCocartesianFibration p)
+    (hf : ∀ x, Admits K (strictFiber p x))
+    (hrel : ∀ (x : O _⦋0⦌) (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ strictFiber p x),
+      IsColimitDiagram c ↔ IsRelativeColimitDiagram p (c ≫ pullback.fst p (SSet.const x))) :
+    Admits K (Sections p) ∧ ∀ c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ Sections p,
+      IsColimitDiagram c ↔ ∀ x, IsColimitDiagram (c ≫ strictFiberSectionEvaluation p x) := by
+  let q := opFunctor.map p
+  let S := Sections p
+  let T := Sections q
+  let e := sectionSpaceOpIdIso p
+  let Cₓ (x : O _⦋0⦌) := strictFiber p x
+  let eₓ (x : O _⦋0⦌) := strictFiberOpIso p x
+  let j := simplicialLeftConeDiagram.app K.op
+  let i := simplicialJoinInl K (Δ[0] : SSet.{u})
+  let : O.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  let : C.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  have hq : HigherToposTheory.SimplicialMap.IsCategoricalFibration q :=
+    HigherToposTheory.SimplicialMap.IsCategoricalFibration.of_categoricalFibrations ((categoricalFibrations_op_iff p).2
+      ((HigherToposTheory.SimplicialMap.isCategoricalFibration_iff_categoricalFibrations p).1
+        hp.isCategoricalFibration))
+  have hr (x : O _⦋0⦌) (a : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ Cₓ x) :
+      oppositeCoconeDiagram a ≫ (eₓ x).hom ≫ pullback.fst q (SSet.const (opObjEquiv.symm x)) =
+        oppositeCoconeDiagram (a ≫ pullback.fst p (SSet.const x)) := by
+    rw [strictFiberOpIso_hom_fst, oppositeCoconeDiagram_postcomp]
+  have relOp (x : O.op _⦋0⦌) (c : simplicialLeftCone K.op ⟶ strictFiber q x) :
+      IsLimitDiagram c ↔ IsRelativeLimitDiagram q (c ≫ pullback.fst q (SSet.const x)) := by
+    obtain ⟨x, rfl⟩ := opObjEquiv.symm.surjective x
+    obtain ⟨a, ha⟩ := (oppositeCocone_bijective (Cₓ x)).surjective (c ≫ (eₓ x).inv)
+    have hca : oppositeCoconeDiagram a ≫ (eₓ x).hom = c := by
+      rw [ha]
+      exact (Category.assoc c (eₓ x).inv (eₓ x).hom).trans ((congrArg (c ≫ ·) (eₓ x).inv_hom_id).trans (Category.comp_id c))
+    have hh := hrel x a
+    rw [relativeColimit_iff_limit_op, ← hr, ← Category.assoc, hca] at hh
+    rwa [isColimitDiagram_iff_isLimitDiagram_opposite, ← isLimitDiagram_comp_iso_iff (eₓ x),
+      hca] at hh
+  have limitsOp (x : O.op _⦋0⦌) (d : K.op ⟶ strictFiber q x) :
+      ∃ c : simplicialLeftCone K.op ⟶ strictFiber q x, j ≫ c = d ∧ IsLimitDiagram c := by
+    obtain ⟨x, rfl⟩ := opObjEquiv.symm.surjective x
+    have ff := opEquivalence.{u}.fullyFaithfulFunctor
+    let a := ff.preimage (d ≫ (eₓ x).inv)
+    obtain ⟨c, hc, hl⟩ := hf x a
+    refine ⟨oppositeCoconeDiagram c ≫ (eₓ x).hom, ?_,
+      (isLimitDiagram_comp_iso_iff (eₓ x) _).2 ((isColimitDiagram_iff_isLimitDiagram_opposite c).1 hl)⟩
+    change simplicialJoinInr (Δ[0] : SSet.{u}) K.op ≫ oppositeCoconeDiagram c ≫ (eₓ x).hom = d
+    rw [oppositeCoconeDiagram_restrict_assoc, hc]
+    change opEquivalence.functor.map (ff.preimage _) ≫ (eₓ x).hom = _
+    rw [ff.map_preimage]
+    exact (Category.assoc d (eₓ x).inv (eₓ x).hom).trans ((congrArg (d ≫ ·) (eₓ x).inv_hom_id).trans (Category.comp_id d))
+  obtain ⟨hex, htest⟩ := sectionLimitsOfFiberLimits q hq limitsOp relOp
+  have eval (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ S) (x : O _⦋0⦌) :
+      IsLimitDiagram ((oppositeCoconeDiagram c ≫ e.hom) ≫
+        strictFiberSectionEvaluation q (opObjEquiv.symm x)) ↔
+      IsColimitDiagram (c ≫ strictFiberSectionEvaluation p x) := by
+    rw [Category.assoc, sectionSpaceOpIdIso_hom_strictFiberSectionEvaluation, ← Category.assoc,
+      ← oppositeCoconeDiagram_postcomp, isLimitDiagram_comp_iso_iff,
+      ← isColimitDiagram_iff_isLimitDiagram_opposite]
+  have suff (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ S)
+      (hc : ∀ x, IsColimitDiagram (c ≫ strictFiberSectionEvaluation p x)) : IsColimitDiagram c :=
+    (isColimitDiagram_iff_isLimitDiagram_opposite c).2
+      ((isLimitDiagram_comp_iso_iff e _).1
+        (htest (oppositeCoconeDiagram c ≫ e.hom) (fun x ↦ by
+          obtain ⟨x, rfl⟩ := opObjEquiv.symm.surjective x
+          exact (eval c x).2 (hc x))))
+  have existsPointwise (d : K ⟶ S) : ∃ c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ S,
+      i ≫ c = d ∧ ∀ x, IsColimitDiagram (c ≫ strictFiberSectionEvaluation p x) := by
+    obtain ⟨l, hl, hL⟩ := hex (opFunctor.map d ≫ e.hom)
+    obtain ⟨c, hc⟩ := (oppositeCocone_bijective S).surjective (l ≫ e.inv)
+    have w : oppositeCoconeDiagram c ≫ e.hom = l := by
+      rw [hc]
+      exact (Category.assoc l e.inv e.hom).trans ((congrArg (l ≫ ·) e.inv_hom_id).trans (Category.comp_id l))
+    refine ⟨c, ?_, fun x ↦ (eval c x).1 (w.symm ▸ hL (opObjEquiv.symm x))⟩
+    apply opEquivalence.{u}.fullyFaithfulFunctor.map_injective
+    change opFunctor.map (i ≫ c) = opFunctor.map d
+    rw [← oppositeCoconeDiagram_restrict, hc]
+    change j ≫ (l ≫ e.inv) = _
+    calc
+      j ≫ l ≫ e.inv = (j ≫ l) ≫ e.inv := (Category.assoc j l e.inv).symm
+      _ = (opFunctor.map d ≫ e.hom) ≫ e.inv := congrArg (· ≫ e.inv) hl
+      _ = _ := (Category.assoc (opFunctor.map d) e.hom e.inv).trans
+        ((congrArg (opFunctor.map d ≫ ·) e.hom_inv_id).trans (Category.comp_id _))
+  let : InnerFibration p := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  let : S.Quasicategory := PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p _
+  let := quasicategory_strictFiber (p := p)
+  refine ⟨fun d ↦ ?_, fun c ↦ ⟨fun hc x ↦ ?_, suff c⟩⟩
+  · obtain ⟨c, hd, hk⟩ := existsPointwise d
+    exact ⟨c, hd, suff c hk⟩
+  · obtain ⟨a, ha, hk⟩ := existsPointwise (i ≫ c)
+    have ht := areHomotopic_of_isColimitDiagram_same_base (suff a hk) hc ha
+    exact (isColimitDiagram_iff_of_areHomotopic (ht.comp_right (strictFiberSectionEvaluation p x))).1 (hk x)
 
 end
 end HABook
