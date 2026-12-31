@@ -1,5 +1,9 @@
 {
   "ref": "2.3.3.18",
-  "state": "draft",
-  "spec": "HASpec.approximationCancellation"
+  "state": "reviewed",
+  "spec": "HASpec.approximationCancellation",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/883#issuecomment-8266588784",
+    "sha256": "8369e10927a92e49e4bd1261f26e1bf2a7a4c5e0b615cb0e2fb7cea60c4836ba"
+  }
 }

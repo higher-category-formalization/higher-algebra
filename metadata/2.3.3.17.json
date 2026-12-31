@@ -1,5 +1,9 @@
 {
   "ref": "2.3.3.17",
-  "state": "draft",
-  "spec": "HASpec.approximationIffActiveRightFibration"
+  "state": "reviewed",
+  "spec": "HASpec.approximationIffActiveRightFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/883#issuecomment-8266588784",
+    "sha256": "f579c49300c2128b7f4f7075c32816cc0dfff2e81df9c103a346e469d84d01c4"
+  }
 }
