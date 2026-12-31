@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.4.2",
+  "state": "reviewed",
+  "spec": "HASpec.doublyMarkedSimplicialSets",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8194156661",
+    "sha256": "3ed8a1122947526f52e597a1958eba5ec9a8305ed8087d700c7289c6a744ff8a"
+  }
+}
