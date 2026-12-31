@@ -1,9 +1,12 @@
 {
   "ref": "4.7.3.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.barrBeckSplitColimitCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/811#issuecomment-8259837539",
     "sha256": "c033d337f84965388f30beb841394e7d624e5b8c4e446a2993e3929ada344aee"
-  }
+  },
+  "proof": "HABook.barrBeckSplitColimitCriterion",
+  "implementation": "HigherAlgebra.Limits.isColimitDiagram_of_jointlyReflectsEquivalences",
+  "mode": "derived"
 }
