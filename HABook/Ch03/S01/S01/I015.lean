@@ -749,8 +749,8 @@ public theorem operadicColimitCocartesianInvariance : HASpec.operadicColimitCoca
     · cases h
     change Fin (M.arity + N.arity) at k
     induction k using Fin.addCases with
-    | left j => simp [binProj1, finSumFinEquiv] at h; subst j; rfl
-    | right j => simp [binProj1, finSumFinEquiv] at h
+    | left j => simp [binProj1] at h; subst j; rfl
+    | right j => simp [binProj1] at h
   have ir (M N : FinitePointed.{u}) : FinitePointed.IsInert (binProj2 M N) := by
     rintro ⟨i⟩
     refine ⟨some ⟨finSumFinEquiv (Sum.inr i)⟩, by simp [binProj2], ?_⟩
@@ -758,8 +758,8 @@ public theorem operadicColimitCocartesianInvariance : HASpec.operadicColimitCoca
     · cases h
     change Fin (M.arity + N.arity) at k
     induction k using Fin.addCases with
-    | left j => simp [binProj2, finSumFinEquiv] at h
-    | right j => simp [binProj2, finSumFinEquiv] at h; subst j; rfl
+    | left j => simp [binProj2] at h
+    | right j => simp [binProj2] at h; subst j; rfl
   -- The comparison of HA 2.2.4.8, with the second edge the identity.
   have compat : ∀ F, IsBinConcat (q ≫ r) F → ∀ (c : (A : SSet.{u}) _⦋0⦌)
       (e : (Δ[1] : SSet.{u}) ⟶ (A : SSet.{u})),
