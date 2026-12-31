@@ -3,6 +3,7 @@ module
 public import HASpec.Ch03.S01.S02.I005
 import HigherToposTheory.Chapter1.TypesPushouts
 import HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateSuccessor
+import all HigherToposTheory.Chapter4.PointwiseKanExtensionFiltration
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 open CategoryTheory Limits Opposite
@@ -236,6 +237,82 @@ private theorem isPushout_sliceCell_of_largerStage
       · exact Or.inr ⟨y, Subtype.ext hy⟩
     · intro x y hx _ h
       exact HigherToposTheory.eq_of_isPushout_of_notMem_range hb.flip hx (Subtype.ext h))⟩
+
+/-- A surjective suffix of the fixed nondegenerate simplex cannot factor
+through its boundary. This uses uniqueness of the ordinal operator, even
+when the simplex map into the ambient category is not monic. -/
+private theorem not_mem_cutBoundary_of_epi_suffix {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) {n : ℕ} (σ : (Δ[n] : SSet.{u}) ⟶ C)
+    (hnd : SSet.yonedaEquiv σ ∈ C.nonDegenerate n)
+    (hout : ∀ v : (Δ[n] : SSet.{u}) _⦋0⦌,
+      σ.app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌))
+    {m : ℕ} {x : C _⦋m⦌} {a : Fin (m + 1)} (ha : IsFirstOutside P x a)
+    (f : ⦋m - a.val⦌ ⟶ ⦋n⦌) [Epi f]
+    (hf : suffix x a = C.map f.op (SSet.yonedaEquiv σ)) :
+    x ∉ (cutSubcomplex (fullSubcategory C P).ι ((SSet.boundary n).ι ≫ σ)).obj (op ⦋m⦌) := by
+  intro hx
+  let b := (SSet.boundary n).ι
+  have hb : ∀ v : (∂Δ[n] : SSet.{u}) _⦋0⦌,
+      (b ≫ σ).app (op ⦋0⦌) v ∉ (fullSubcategory C P).obj (op ⦋0⦌) :=
+    fun v ↦ hout v.val
+  obtain ⟨y, hy⟩ := cutSubcomplex_suffix_factor P (b ≫ σ) hb ha hx
+  let g := SSet.stdSimplex.preimage (y ≫ b)
+  have hg : SSet.stdSimplex.map g = y ≫ b := SSet.stdSimplex.map_preimage _
+  have hz : suffix x a = C.map g.op (SSet.yonedaEquiv σ) := by
+    rw [SSet.yonedaEquiv_naturality, hg, Category.assoc, hy, Equiv.apply_symm_apply]
+  have hfg := C.unique_nonDegenerate_map (suffix x a) f ⟨SSet.yonedaEquiv σ, hnd⟩ hf
+    g ⟨SSet.yonedaEquiv σ, hnd⟩ hz
+  have hmem : SSet.yonedaEquiv (SSet.stdSimplex.map g) ∈
+      (SSet.boundary n).obj (op ⦋m - a.val⦌) := by
+    rw [hg, SSet.yonedaEquiv_comp]
+    exact (SSet.yonedaEquiv y).property
+  obtain ⟨v, hv⟩ := (SSet.mem_boundary_iff_notMem_range _).1 hmem
+  apply hv
+  change v ∈ Set.range g.toOrderHom
+  exact (SimplexCategory.epi_iff_surjective.1 (hfg ▸ ‹Epi f›)) v
+
+/-- The first stage really is the pushout of the joined boundary over the
+cut subcomplex defined using the boundary of the fixed simplex. -/
+private theorem isPushout_sliceJoin_firstStage {C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) (s : OutsideSimplex P)
+    (hnd : s.2.val ∈ C.nonDegenerate s.1)
+    (hout : ∀ v : (Δ[s.1] : SSet.{u}) _⦋0⦌,
+      (SSet.yonedaEquiv.symm s.2.val).app (op ⦋0⦌) v ∉
+        (fullSubcategory C P).obj (op ⦋0⦌)) :
+    let K0 := cutSubcomplex (fullSubcategory C P).ι
+      ((SSet.boundary s.1).ι ≫ SSet.yonedaEquiv.symm s.2.val)
+    let a := outsideCellBoundary P s
+    let ev := outsideCellEvaluation P s
+    IsPushout (SSet.Subcomplex.lift (a ≫ ev) (range_sliceJoinBoundary_le_cutSubcomplex _ _))
+      a (SSet.Subcomplex.homOfLE (le_sup_left : K0 ≤ K0 ⊔ SSet.Subcomplex.range ev))
+      (SSet.Subcomplex.lift ev le_sup_right) := by
+  let U : Set (OutsideSimplex P) := {t | t.1 < s.1}
+  have hU : ∀ t : OutsideSimplex P, t.1 < s.1 → t ∈ U := fun _ h ↦ h
+  have hN := suffixStage_mono P (Set.subset_insert s U)
+  have hB := range_outsideCellBoundary_le_stage P s hU
+  have hE := range_outsideCellEvaluation_le P (U := insert s U) ⟨s, Set.mem_insert s U⟩
+  have hBig := isPushout_outsideCell_successor P s hU
+    (fun t ht ↦ Nat.le_of_lt (show t.1 < s.1 from ht))
+    (fun h ↦ Nat.lt_irrefl _ h) hnd
+  have : Mono (outsideCellBoundary P s) :=
+    HigherToposTheory.simplicialJoin_map_mono (𝟙 _) (SSet.boundary s.1).ι
+  refine isPushout_sliceCell_of_largerStage _ _ hN _ hB ?_ hE hBig
+  rintro ⟨⟨m⟩⟩ y hy
+  by_contra h
+  have hn : ¬ FactorsCellBoundary P s (SSet.yonedaEquiv.symm y) := by
+    rintro ⟨z, hz⟩
+    apply h
+    apply hB (op ⦋m⦌)
+    refine ⟨SSet.yonedaEquiv z, ?_⟩
+    rw [← SSet.yonedaEquiv_comp, ← Category.assoc, hz, SSet.yonedaEquiv_comp,
+      Equiv.apply_symm_apply]
+  obtain ⟨a, ha, _, f, hf, hz⟩ := interior_cell_cut P s (SSet.yonedaEquiv.symm y) hn
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at ha hz
+  let : Epi f := hf
+  have hnd' : SSet.yonedaEquiv (SSet.yonedaEquiv.symm s.2.val) ∈ C.nonDegenerate s.1 := by
+    simpa only [Equiv.apply_symm_apply] using hnd
+  exact not_mem_cutBoundary_of_epi_suffix P _ hnd' hout ha f
+    (by simpa only [Equiv.apply_symm_apply] using hz) hy
 
 /-- The locally used categorical equivalence in the printed degenerate
 attachment is already available at the pinned HTT revision. -/
