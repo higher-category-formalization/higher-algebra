@@ -81,4 +81,29 @@ private theorem isTensorFunctor_two_iff {O X : SSet.{u}} {p : X ⟶ O} {a b : O 
       · simpa [F] using h₁
     · simpa [← Category.assoc, compare, F] using h
 
+/-- An indexed tensor functor gives a binary tensor functor on the same strict fiber. -/
+private theorem exists_binaryTensor {X O : SSet.{u}} {p : X ⟶ O} {a b : O _⦋0⦌}
+    {g : ULift.{u} (Fin 2) → Edge a b} {f : Edge a b}
+    (h : ∃ G, IsTensorFunctor p g f G) :
+    ∃ T : strictFiber p b ⊗ strictFiber p b ⟶ strictFiber p b,
+      IsTensorFunctor p g f ((twoInputProductIso (strictFiber p b)).hom ≫ T) := by
+  obtain ⟨G, hG⟩ := h
+  refine ⟨(twoInputProductIso (strictFiber p b)).inv ≫ G, ?_⟩
+  simpa only [← Category.assoc, Iso.hom_inv_id, Category.id_comp] using hG
+
+/-- Homotopy uniqueness of indexed tensor functors restricts to the binary product. -/
+private theorem areHomotopic_binaryTensor {X O : SSet.{u}} [X.Quasicategory] [O.Quasicategory]
+    {r : O ⟶ HigherAlgebra.FinitePointed.nerve.{u}} {p : X ⟶ O} {a b : O _⦋0⦌}
+    {g : ULift.{u} (Fin 2) → Edge a b} {f : Edge a b}
+    (hr : IsInfinityOperad r) (hp : IsCocartesianFibration p) (hpr : IsInfinityOperad (p ≫ r))
+    (hsum : IsDirectSum r (N := HigherAlgebra.FinitePointed.obj 2) (fun _ ↦ b) a g)
+    {T T' : strictFiber p b ⊗ strictFiber p b ⟶ strictFiber p b}
+    (hT : IsTensorFunctor p g f ((twoInputProductIso (strictFiber p b)).hom ≫ T))
+    (hT' : IsTensorFunctor p g f ((twoInputProductIso (strictFiber p b)).hom ≫ T')) :
+    AreHomotopic T T' := by
+  have h := hr.areHomotopic_of_isTensorFunctor hp hpr hsum
+    (fun i ↦ Edge.CompStruct.idComp (g i)) (Edge.CompStruct.idComp f) hT hT'
+  simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using
+    h.comp_left (twoInputProductIso (strictFiber p b)).inv
+
 end HABook
