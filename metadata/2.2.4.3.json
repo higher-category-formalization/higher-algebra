@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.4.3",
+  "state": "reviewed",
+  "spec": "HASpec.symmetricEnvelopeFiber",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/293#issuecomment-8189769472",
+    "sha256": "f10e5577fb78ca3f9fee94d1e2d061bfcaf8bba78a9abc4631c421b6f526d32c"
+  }
+}

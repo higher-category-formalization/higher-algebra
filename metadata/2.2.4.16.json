@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.4.16",
+  "state": "reviewed",
+  "spec": "HASpec.activePointedRelativeLimit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
+    "sha256": "b74d7d57004cf6530bb9de46eb7bdcc07315bbf8a71df652e8dc8e51ded41876"
+  }
+}
