@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.27",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stableCriterionSuspensionLoop",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stableCriterionSuspensionLoop",
   "implementation": "HigherAlgebra.Stable.isStable_tfae_suspension_loop",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6028#issuecomment-8243022198",
+    "sha256": "ced64d7d65234abc41bae2ccc5538788ca5e25acd9776c0036e63095c0ffab76"
+  }
 }
