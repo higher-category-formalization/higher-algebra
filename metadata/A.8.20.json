@@ -1,6 +1,6 @@
 {
   "ref": "A.8.20",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stableRecollementCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5702#issuecomment-8192543431",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stableRecollementCriterion",
   "implementation": "HigherAlgebra.Recollements.exists_isRecollement_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6050#issuecomment-8244853755",
+    "sha256": "6a76b807332b18ff0432b9b379fccaa52313053b3f71225ddc705b71a803e72d"
+  }
 }
