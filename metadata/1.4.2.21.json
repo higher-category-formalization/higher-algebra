@@ -1,9 +1,12 @@
 {
   "ref": "1.4.2.21",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.stabilityBySpectrumEvaluation",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5564#issuecomment-8187564093",
     "sha256": "4aeeb48de6728a036eb6f4ce488ed3961a0a0f2c59f0c95699e23aa79febbbb5"
-  }
+  },
+  "proof": "HABook.stabilityBySpectrumEvaluation",
+  "implementation": "HigherAlgebra.Spectra.stabilityBySpectrumEvaluation",
+  "mode": "exact"
 }
