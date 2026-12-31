@@ -1,9 +1,12 @@
 {
   "ref": "A.8.19",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.stableRecollementAdjoints",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5702#issuecomment-8192543431",
     "sha256": "ed69a4aaaa16fb38ea4de72cb2f4e8f508021e0c50caaf9e875dea2ccb22de69"
-  }
+  },
+  "proof": "HABook.stableRecollementAdjoints",
+  "implementation": "HigherAlgebra.Recollements.IsRecollementWith.exists_leftAdjoint_isFiberSequence",
+  "mode": "derived"
 }
