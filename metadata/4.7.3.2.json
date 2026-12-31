@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.3.2",
+  "state": "reviewed",
+  "spec": "HASpec.endomorphismMonad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
+    "sha256": "27ba3762340c8aabed66727fc469d797fdcfa952fda1f4d3b5bd8b1fef45025a"
+  }
+}
