@@ -1,9 +1,12 @@
 {
   "ref": "4.1.2.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.monoidObject",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
     "sha256": "4950d5578eebcb889fed4552b12fbce32bc528a0acae7b00e70e46f79d4812bb"
-  }
+  },
+  "proof": "HABook.monoidObject",
+  "implementation": "HigherToposTheory.isLimitDiagram_iff_isFinal_of_isInitial",
+  "mode": "derived"
 }
