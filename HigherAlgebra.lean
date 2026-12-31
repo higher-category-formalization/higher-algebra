@@ -513,6 +513,7 @@ import HigherAlgebra.Operad.InitialObjects
 import HigherAlgebra.Operad.MarkedElements
 import HigherAlgebra.Operad.MonoidObjects
 import HigherAlgebra.Operad.MonoidalColocalization
+import HigherAlgebra.Operad.MonoidalEnvelope
 import HigherAlgebra.Operad.MonoidalFunctorEquivalence
 import HigherAlgebra.Operad.MonoidalFunctorImage
 import HigherAlgebra.Operad.MonoidalLocalization
@@ -784,6 +785,7 @@ import HigherAlgebra.Quasicategory.TransportNaturality
 import HigherAlgebra.Quasicategory.TransportObjects
 import HigherAlgebra.Quasicategory.TransportRelativeLimits
 import HigherAlgebra.Quasicategory.UniverseLift
+import HigherAlgebra.Recollements.Basic
 import HigherAlgebra.RelativeSlices.Defs
 import HigherAlgebra.RelativeSlices.Fibers
 import HigherAlgebra.RelativeSlices.Fibrations
