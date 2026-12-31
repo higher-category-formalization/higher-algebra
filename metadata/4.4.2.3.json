@@ -1,0 +1,9 @@
+{
+  "ref": "4.4.2.3",
+  "state": "reviewed",
+  "spec": "HASpec.relativeTensorProduct",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5714#issuecomment-8220780740",
+    "sha256": "cbe13418cb22d3c163ec154904d1f086328114a1bbccb57714186c160205e64c"
+  }
+}

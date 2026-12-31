@@ -1,0 +1,9 @@
+{
+  "ref": "4.3.2.1",
+  "state": "reviewed",
+  "spec": "HASpec.bimodulePairingConstruction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
+    "sha256": "c2307acd371ea90f4e0bfc7f275cb3b96aca65f0a83e9141628db529fd6b2e81"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "4.8.2.18",
+  "state": "reviewed",
+  "spec": "HASpec.spectraIdempotentPrL",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
+    "sha256": "263cf7b0a666dfdc8ff92fef2fcaf2092bde25ba79a59e35a373a38da913664d"
+  }
+}

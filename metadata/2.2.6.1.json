@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.6.1",
+  "state": "reviewed",
+  "spec": "HASpec.operadNorm",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/313#issuecomment-8191102671",
+    "sha256": "eccdb81b4bcb86d47bc5fdd5e3029f96919e62738e08b4d5582dd09083bd52e1"
+  }
+}

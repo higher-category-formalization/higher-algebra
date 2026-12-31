@@ -1,0 +1,9 @@
+{
+  "ref": "4.4.2.14",
+  "state": "reviewed",
+  "spec": "HASpec.relativeTensorPreservesColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5714#issuecomment-8221105730",
+    "sha256": "24e7ad11cd0feb9e941942f87ba9baa878d4ef13b899f8d39e9e2d46da8e7cfd"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.3.3",
+  "state": "reviewed",
+  "spec": "HASpec.kappaSmallColimitsOfAlgebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
+    "sha256": "57a30e6fa8b8335b83740a30f0be9988108ba05382324e8428c3fcde4ed6ad7b"
+  }
+}

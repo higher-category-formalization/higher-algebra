@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.2.11",
+  "state": "reviewed",
+  "spec": "HASpec.splitSimplicialOfRightFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/332#issuecomment-8192188311",
+    "sha256": "72b293ca3173143bc60c554d4c0f56ea81ebe670abb2a3bc2d1da858a925a7b9"
+  }
+}

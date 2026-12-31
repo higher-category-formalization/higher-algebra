@@ -1,0 +1,9 @@
+{
+  "ref": "4.3.2.7",
+  "state": "reviewed",
+  "spec": "HASpec.bimodulesAsRightModulesInLeftModules",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
+    "sha256": "85c04215e5313a268eb494e0a3179cfcb4dcf1a502974451bb838ef5c2e38d62"
+  }
+}

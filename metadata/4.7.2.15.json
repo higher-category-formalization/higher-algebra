@@ -1,0 +1,9 @@
+{
+  "ref": "4.7.2.15",
+  "state": "reviewed",
+  "spec": "HASpec.splitAugmentedIffRetractOfShift",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/332#issuecomment-8192188311",
+    "sha256": "33c2b917d11f65225578be460339b5fef0130cc76afd2264a8815f76fe7463a6"
+  }
+}

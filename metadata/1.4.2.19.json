@@ -1,9 +1,16 @@
 {
   "ref": "1.4.2.19",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.excisionAlongFreePointing",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5521#issuecomment-8179620382",
     "sha256": "511730da238a0c72cfe19f275345fa44d81ce3c67d9d27a9ba3ec43f5400db93"
+  },
+  "proof": "HABook.excisionAlongFreePointing",
+  "implementation": "HigherAlgebra.Excision.excisionAlongFreePointing",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/331#issuecomment-8192148668",
+    "sha256": "7482015c21d247b4ffaa7bcbb9107a0abe21a36ee1afd417197fbb2aa9901813"
   }
 }

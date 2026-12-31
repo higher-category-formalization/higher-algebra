@@ -1,0 +1,9 @@
+{
+  "ref": "4.1.1.6",
+  "state": "reviewed",
+  "spec": "HASpec.associativeAlgebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/310#issuecomment-8190924771",
+    "sha256": "039271ed6d93df6adc25812baed441160d21d946c98f1d653de5671c8eca322b"
+  }
+}

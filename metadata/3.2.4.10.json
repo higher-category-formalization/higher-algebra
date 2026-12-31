@@ -1,0 +1,9 @@
+{
+  "ref": "3.2.4.10",
+  "state": "reviewed",
+  "spec": "HASpec.commutativeAlgebrasOperadCoCartesian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/330#issuecomment-8192148655",
+    "sha256": "b90e2b08e474c918a560e78a410cbdaa1371458bbce7b02f41fdaf26af05b379"
+  }
+}
