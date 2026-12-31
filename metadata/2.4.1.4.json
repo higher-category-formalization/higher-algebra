@@ -1,6 +1,6 @@
 {
   "ref": "2.4.1.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cartesianSubsetDiagramConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6205#issuecomment-8253246786",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cartesianSubsetDiagramConstruction",
   "implementation": "HigherAlgebra.Operad.IsSubsetDiagramObject.isIso_fiberDiagram",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6321#issuecomment-8264626734",
+    "sha256": "833554cb54b9023b1f329a7390a5b8feabe6cf9dc196af73c5f1cda7691e9a63"
+  }
 }
