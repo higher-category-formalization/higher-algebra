@@ -1,0 +1,16 @@
+{
+  "ref": "1.3.5.20",
+  "state": "verified",
+  "spec": "HASpec.tStructureCompatibleWithFilteredColimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/300#issuecomment-8190191586",
+    "sha256": "0450cc8b5aea4e2902a6e0ae57b8d212b8f123da624d7dd5f10d114119738f42"
+  },
+  "proof": "HABook.tStructureCompatibleWithFilteredColimits",
+  "implementation": "HigherAlgebra.Limits.stableUnderColimitsOfShape_iff_preservesColimitsOfShape",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5982#issuecomment-8239815426",
+    "sha256": "ae5b23d0e299acf6153b192ba8f1c668abba9b8fb129e734b3a605c7ffe50074"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.4.1",
+  "state": "reviewed",
+  "spec": "HASpec.stableColimitsAndCompactness",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5798#issuecomment-8209200828",
+    "sha256": "95a0769e0bb1f6854bbaf19de3c67219be9f4254a4bd67ee26098e1684736cb8"
+  }
+}

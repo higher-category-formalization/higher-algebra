@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.1.9",
+  "state": "verified",
+  "spec": "HASpec.unitalOperadEssentialImage",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5799#issuecomment-8211759383",
+    "sha256": "83c958184937f25252e12cc968571365aff5bdca99e7e3f7d3a92d400c7ed10a"
+  },
+  "proof": "HABook.unitalOperadEssentialImage",
+  "implementation": "HigherAlgebra.Operad.unital_iff_essentialImage_pointedLocalization",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5924#issuecomment-8236358580",
+    "sha256": "a41e227ff2a963dd2d68741d849274a644a31ade2898637474c53fcd6e5c4bb6"
+  }
+}

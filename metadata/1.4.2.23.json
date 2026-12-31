@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.2.23",
+  "state": "reviewed",
+  "spec": "HASpec.leftExactSpectrumObjects",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
+    "sha256": "8ad631f4cad63719efadf12b7fd345bb789dd4876727958f512179e0f7ab87d0"
+  }
+}

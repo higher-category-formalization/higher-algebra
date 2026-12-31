@@ -1,0 +1,16 @@
+{
+  "ref": "5.2.1.8",
+  "state": "verified",
+  "spec": "HASpec.universalObjectsOfPairings",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5694#issuecomment-8191821207",
+    "sha256": "0251799287e918f6cfc01fc1d15164186c3167d321e43bf88955ffe17f88a596"
+  },
+  "proof": "HABook.universalObjectsOfPairings",
+  "implementation": "HigherAlgebra.Quasicategory.pairing_universalObjects_properties",
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5964#issuecomment-8238212680",
+    "sha256": "c4ff91c4f54027a84250a0b48d5eac9e6bc201a7f8143dbdb57e286bb815c11c"
+  }
+}

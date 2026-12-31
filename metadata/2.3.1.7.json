@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.1.7",
+  "state": "verified",
+  "spec": "HASpec.pointedOperadTensorUnit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5792#issuecomment-8209199774",
+    "sha256": "491f633fccd0983d368ac5e6649c06264f04f2c372a2927e1ef9277e43e4b00b"
+  },
+  "proof": "HABook.pointedOperadTensorUnit",
+  "implementation": "HigherAlgebra.Operad.simplicialGeometricWeakEquivalences_precomp_pointedUnit",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5920#issuecomment-8233395545",
+    "sha256": "9dbc6dca2b16bcc412c147b7fa8a513eb9a731a92fda68bd443d22503f2f8999"
+  }
+}
