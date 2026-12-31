@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.2.13",
+  "state": "reviewed",
+  "spec": "HASpec.generalizedOperadFiberFamilies",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
+    "sha256": "c2e48cd12a631984ed81c54a173970de2b5e5cb24478773aae18403081d17c68"
+  }
+}
