@@ -3962,6 +3962,12 @@ in `BimEnd(C) ⟶ ΔEnd^op`, `LBim(M) ⟶ ΔLast^op`, and `RBim(N) ⟶ ΔFirst^o
 The morphism `c` is given together with a witness that exhibits its target as `Y ⊗_A X`
 (`TensorWitness`), and the three conditions are compared for this witness.
 
+The first clause records that such witnesses exist: every composable pair of bimodules
+`Y ∈ _B BMod_A(C)`, `X ∈ _A BMod_D(C)` has a relative tensor product with a strict witness. The
+book uses this without comment (HA Lemma 4.4.3.9 and Remark 4.4.2.6). With it, neither the
+quantification over the witness of `Y ⊗_A X` nor the one over the witness of `X ⊗_B Y` in
+condition (1) is vacuous.
+
 The bimodule ∞-category `ABModB p A B` is a strict fibre and is empty unless `A` and `B` have
 equal values at `⟨0⟩`, so for other pairs `(A, B)` the statement says nothing. Nothing is lost up
 to equivalence, because the fibre of `C⊗` over `⟨0⟩` is contractible. -/
@@ -3971,6 +3977,10 @@ def bimoduleDualityEquiv : Prop :=
     let C := pullback p pt1
     AdmitsGeoReal C →
     (∃ T : C ⊗ C ⟶ C, isBinaryTensor p T ∧ PreservesGeoReal T) →
+    -- Existence of relative tensor products
+    (∀ (A B D : (AlgC p) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌) (X : (ABModB p A D) _⦋0⦌),
+      ∃ YX : (ABModB p B D) _⦋0⦌, Nonempty (TensorWitness p Y X YX)) ∧
+    -- Equivalence of the three conditions
     ∀ (A B : (AlgC p) _⦋0⦌) (X : (ABModB p A B) _⦋0⦌) (Y : (ABModB p B A) _⦋0⦌)
       (regA : (ABModB p A A) _⦋0⦌) (regB : (ABModB p B B) _⦋0⦌)
       (YX : (ABModB p B B) _⦋0⦌) (w : TensorWitness p Y X YX) (c : Edge regB YX)

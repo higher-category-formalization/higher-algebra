@@ -156,6 +156,128 @@ noncomputable def mkUR {CTens MTens M'Tens : SSet.{u}} (p : CTens ⟶ AssocNerve
           (sndR ≫ SSet.const (X := (Δ[0] : SSet.{u})) (algVertR p q' α' hα' R))).val
       rw [hL2, hR2, Category.assoc, Category.assoc, Category.assoc, hUα])
 
+/-- The data that exhibit `iso : U_B ∘ G_M ≃ G_{M'} ∘ U_A` as the canonical identification
+`U(M₀ ⊗_A X) ≃ U(M₀) ⊗_A X`. Here `GM`, `GM'` are the functors `- ⊗_A X` for `M` and `M'` with the
+witnesses `(liftM, HM)` and `(liftM', HM')` of `IsTensorX`, and `Ustar`, `Ustar2`, `UA`, `UB` are
+induced by the `C`-linear functor `U : M ⟶ M'`. The data are a homotopy `hLift` between the two
+composable pairs `(U(M₀), X)`, constant in both components, a homotopy `h` that represents `iso`,
+and two families of triangles `K₁`, `K₂` that relate `h` and `hLift` through the coCartesian edges
+`HM` and `HM'`. -/
+def IsTensorSquare {CTens MTens M'Tens : SSet.{u}} (p : CTens ⟶ AssocNerve.{u})
+    (q : MTens ⟶ RMNerve.{u}) (q' : M'Tens ⟶ RMNerve.{u})
+    (α : CTens ⟶ pullback q assocToRM) (α' : CTens ⟶ pullback q' assocToRM)
+    (hα : α ≫ pullback.snd q assocToRM = p) (hα' : α' ≫ pullback.snd q' assocToRM = p)
+    {A B : (AlgC p) _⦋0⦌} (X : (ABModB p A B) _⦋0⦌)
+    (Ustar : RBim q ⟶ RBim q') (Ustar2 : RBim2 q ⟶ RBim2 q')
+    (UA : RModOf p q α hα A ⟶ RModOf p q' α' hα' A)
+    (UB : RModOf p q α hα B ⟶ RModOf p q' α' hα' B)
+    (GM : RModOf p q α hα A ⟶ RModOf p q α hα B)
+    (GM' : RModOf p q' α' hα' A ⟶ RModOf p q' α' hα' B)
+    (liftM : RModOf p q α hα A ⟶ RBim2 q) (liftM' : RModOf p q' α' hα' A ⟶ RBim2 q')
+    (HM : RModOf p q α hα A ⊗ (Δ[1] : SSet.{u}) ⟶ RBim q)
+    (HM' : RModOf p q' α' hα' A ⊗ (Δ[1] : SSet.{u}) ⟶ RBim q')
+    [(RModOf p q' α' hα' B).Quasicategory]
+    (iso : functorHomotopyObj (GM ≫ UB) ≅ functorHomotopyObj (UA ≫ GM')) : Prop :=
+  ∃ (hLift : SSet.Homotopy (liftM ≫ Ustar2) (UA ≫ liftM'))
+    (h : SSet.Homotopy (GM ≫ UB) (UA ≫ GM'))
+    (K₁ K₂ : RModOf p q α hα A ⊗ (Δ[2] : SSet.{u}) ⟶ RBim q'),
+    hLift.h ≫ rbimToRMod q' ⟨1⟩ =
+      CartesianMonoidalCategory.fst _ _ ≫ UA ≫ incRMod p q' α' hα' A ∧
+    hLift.h ≫ rbimToBarRM q' ⟨1⟩ 1 (by decide) =
+      constMap _ ((αBarR p q' α' hα').app (op ⦋0⦌) ((incBMod p A B).app (op ⦋0⦌) X)) ∧
+    natTransHom h = iso.hom ∧
+    K₁ ≫ rbimProj q' = CartesianMonoidalCategory.snd _ _ ≫
+      SSet.yonedaEquiv.symm (ComposableArrows.mk₂ (𝟙 (⟨1⟩ : ΔFirstObj.{u})).op d1_first.op) ∧
+    K₂ ≫ rbimProj q' = CartesianMonoidalCategory.snd _ _ ≫
+      SSet.yonedaEquiv.symm (ComposableArrows.mk₂ d1_first.op (𝟙 (⟨0⟩ : ΔFirstObj.{u})).op) ∧
+    isRBimOverConstAlg p q' α' hα' K₁ B ∧
+    isRBimOverConstAlg p q' α' hα' K₂ B ∧
+    RModOf p q α hα A ◁ stdSimplex.δ (2 : Fin 3) ≫ K₁ = hLift.h ≫ incR2 q' ∧
+    RModOf p q α hα A ◁ stdSimplex.δ (0 : Fin 3) ≫ K₁ = (UA ▷ (Δ[1] : SSet.{u})) ≫ HM' ∧
+    RModOf p q α hα A ◁ stdSimplex.δ (2 : Fin 3) ≫ K₂ = HM ≫ Ustar ∧
+    RModOf p q α hα A ◁ stdSimplex.δ (0 : Fin 3) ≫ K₂ = h.h ≫ incR p q' α' hα' B ∧
+    RModOf p q α hα A ◁ stdSimplex.δ (1 : Fin 3) ≫ K₁ =
+      RModOf p q α hα A ◁ stdSimplex.δ (1 : Fin 3) ≫ K₂
+
+/-- For every `M` as in condition (1) of Proposition 4.6.2.10 the functor
+`G_M = (- ⊗_A X) : RMod_A(M) ⟶ RMod_B(M)` exists, with the strict witness of `IsTensorX`. -/
+def TensorFunctorExists {CTens : SSet.{u}} (p : CTens ⟶ AssocNerve.{u})
+    {A B : (AlgC p) _⦋0⦌} (X : (ABModB p A B) _⦋0⦌) : Prop :=
+  ∀ (MTens : SSet.{u}) [MTens.Quasicategory] (q : MTens ⟶ RMNerve.{u})
+    (α : CTens ⟶ pullback q assocToRM)
+    (_ : isOperadCocartesianFibration rmMap q)
+    (hα : α ≫ pullback.snd q assocToRM = p)
+    (_ : SSet.categoricalEquivalences α),
+    let M := pullback q (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objM_RM.{u}))
+    AdmitsGeoReal M →
+    (∃ T : M ⊗ pullback q (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objA_RM.{u})) ⟶ M,
+      isRightAction q T ∧ PreservesGeoReal T) →
+    ∃ (G : RModOf p q α hα A ⟶ RModOf p q α hα B)
+      (liftG : RModOf p q α hα A ⟶ RBim2 q)
+      (HG : RModOf p q α hα A ⊗ (Δ[1] : SSet.{u}) ⟶ RBim q),
+      IsTensorX p q α hα X G liftG HG
+
+/-- For every `C`-linear functor `U : M ⟶ M'` as in condition (2) of Proposition 4.6.2.10, and for
+all choices of the functors `G_M` and `G_{M'}`, the square of that condition commutes by a
+canonical natural equivalence, with the witness of `IsTensorSquare`. -/
+def TensorSquareExists {CTens : SSet.{u}} (p : CTens ⟶ AssocNerve.{u})
+    {A B : (AlgC p) _⦋0⦌} (X : (ABModB p A B) _⦋0⦌) : Prop :=
+  ∀ (MTens M'Tens : SSet.{u}) [MTens.Quasicategory] [M'Tens.Quasicategory]
+    (q : MTens ⟶ RMNerve.{u}) (q' : M'Tens ⟶ RMNerve.{u})
+    (α : CTens ⟶ pullback q assocToRM) (α' : CTens ⟶ pullback q' assocToRM)
+    (U : MTens ⟶ M'Tens)
+    (_ : isOperadCocartesianFibration rmMap q)
+    (_ : isOperadCocartesianFibration rmMap q')
+    (hα : α ≫ pullback.snd q assocToRM = p)
+    (hα' : α' ≫ pullback.snd q' assocToRM = p)
+    (_ : SSet.categoricalEquivalences α)
+    (_ : SSet.categoricalEquivalences α'),
+    let M := pullback q (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objM_RM.{u}))
+    let M' := pullback q' (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objM_RM.{u}))
+    AdmitsGeoReal M →
+    AdmitsGeoReal M' →
+    (∃ T : M ⊗ pullback q (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objA_RM.{u})) ⟶ M,
+      isRightAction q T ∧ PreservesGeoReal T) →
+    (∃ T' : M' ⊗ pullback q' (SSet.const (X := (Δ[0] : SSet.{u})) (ComposableArrows.mk₀ objA_RM.{u})) ⟶ M',
+      isRightAction q' T' ∧ PreservesGeoReal T') →
+    -- U is C-linear (RM-variant of Definition 4.6.2.7) and preserves geometric realizations
+    ∀ (hUq : U ≫ q' = q)
+      (_ : ∀ e : (Δ[1] : SSet.{u}) ⟶ MTens, IsCocartesianEdge q e → IsCocartesianEdge q' (e ≫ U))
+      (hUα : α ≫ pullback.fst q assocToRM ≫ U = α' ≫ pullback.fst q' assocToRM),
+      let Um : M ⟶ M' :=
+        pullback.lift (pullback.fst q _ ≫ U) (pullback.snd q _)
+          (by rw [Category.assoc, hUq, pullback.condition])
+      PreservesGeoReal Um →
+      ∀ (Ustar : RBim q ⟶ RBim q')
+        (hUstarApp : ∀ (n : SimplexCategoryᵒᵖ) (x : (RBim q).obj n) (m : SimplexCategoryᵒᵖ)
+          (u : m.unop ⟶ n.unop) (t : TensRMNerve.obj m)
+          (ht : ΔFirstOpNerve.map u.op x.1.1.1 = tensRMToDelta.app m t)
+          (ht' : ΔFirstOpNerve.map u.op (Ustar.app n x).1.1.1 = tensRMToDelta.app m t),
+          (Ustar.app n x).1.1.2 m u t ht' = U.app m (x.1.1.2 m u t ht))
+        (hUstarProj : Ustar ≫ rbimProj q' = rbimProj q),
+        let Ustar2 : RBim2 q ⟶ RBim2 q' :=
+          pullback.lift (incR2 q ≫ Ustar)
+            (pullback.snd (rbimProj q) (ptR ⟨1⟩))
+            (by dsimp only [incR2, RBim2]; rw [Category.assoc, hUstarProj, pullback.condition])
+        let UA : RModOf p q α hα A ⟶ RModOf p q' α' hα' A :=
+          mkUR p q q' α α' hα hα' U hUα Ustar hUstarApp hUstarProj A
+        let UB : RModOf p q α hα B ⟶ RModOf p q' α' hα' B :=
+          mkUR p q q' α α' hα hα' U hUα Ustar hUstarApp hUstarProj B
+        ∀ (GM : RModOf p q α hα A ⟶ RModOf p q α hα B)
+          (GM' : RModOf p q' α' hα' A ⟶ RModOf p q' α' hα' B)
+          (liftM : RModOf p q α hα A ⟶ RBim2 q)
+          (liftM' : RModOf p q' α' hα' A ⟶ RBim2 q')
+          (HM : RModOf p q α hα A ⊗ (Δ[1] : SSet.{u}) ⟶ RBim q)
+          (HM' : RModOf p q' α' hα' A ⊗ (Δ[1] : SSet.{u}) ⟶ RBim q')
+          [(RModOf p q α hα A).Quasicategory]
+          [(RModOf p q α hα B).Quasicategory]
+          [(RModOf p q' α' hα' A).Quasicategory]
+          [(RModOf p q' α' hα' B).Quasicategory],
+          IsTensorX p q α hα X GM liftM HM →
+          IsTensorX p q' α' hα' X GM' liftM' HM' →
+          ∃ iso : functorHomotopyObj (GM ≫ UB) ≅ functorHomotopyObj (UA ≫ GM'),
+            IsTensorSquare p q q' α α' hα hα' X Ustar Ustar2 UA UB GM GM' liftM liftM' HM HM' iso
+
 end BimoduleSpec
 
 open BimoduleSpec
@@ -184,6 +306,11 @@ hold:
    RMod_A(M') --G_M'-> RMod_B(M')
    ```
    is left adjointable (HA Definition 4.7.4.13).
+
+In (1) and (2) the functors `G_M` and the commuting square are given by strict witnesses
+(`IsTensorX`, `IsTensorSquare`), and the conditions quantify over all of them. The first two
+clauses of the statement record that these witnesses exist for every `X`, dualizable or not, so
+that the quantification over them is never vacuous. The book uses this without comment.
 
 The bimodule ∞-category `ABModB p A B` is a strict fibre and is empty unless `A` and `B` have
 equal values at `⟨0⟩`, so for other pairs `(A, B)` the statement says nothing. Nothing is lost up
@@ -269,27 +396,9 @@ def leftDualizableBimoduleCriterion : Prop :=
                 IsTensorX p q α hα X GM liftM HM →
                 IsTensorX p q' α' hα' X GM' liftM' HM' →
                 -- Canonical commutativity square witness (via vertical lift homotopy + two 2-simplices)
-                (∃ (hLift : SSet.Homotopy (liftM ≫ Ustar2) (UA ≫ liftM'))
-                  (h : SSet.Homotopy (GM ≫ UB) (UA ≫ GM'))
-                  (K₁ K₂ : RModOf p q α hα A ⊗ (Δ[2] : SSet.{u}) ⟶ RBim q'),
-                  hLift.h ≫ rbimToRMod q' ⟨1⟩ =
-                    CartesianMonoidalCategory.fst _ _ ≫ UA ≫ incRMod p q' α' hα' A ∧
-                  hLift.h ≫ rbimToBarRM q' ⟨1⟩ 1 (by decide) =
-                    constMap _ ((αBarR p q' α' hα').app (op ⦋0⦌) ((incBMod p A B).app (op ⦋0⦌) X)) ∧
-                  natTransHom h = iso.hom ∧
-                  K₁ ≫ rbimProj q' = CartesianMonoidalCategory.snd _ _ ≫
-                    SSet.yonedaEquiv.symm (ComposableArrows.mk₂ (𝟙 (⟨1⟩ : ΔFirstObj.{u})).op d1_first.op) ∧
-                  K₂ ≫ rbimProj q' = CartesianMonoidalCategory.snd _ _ ≫
-                    SSet.yonedaEquiv.symm (ComposableArrows.mk₂ d1_first.op (𝟙 (⟨0⟩ : ΔFirstObj.{u})).op) ∧
-                  isRBimOverConstAlg p q' α' hα' K₁ B ∧
-                  isRBimOverConstAlg p q' α' hα' K₂ B ∧
-                  RModOf p q α hα A ◁ stdSimplex.δ (2 : Fin 3) ≫ K₁ = hLift.h ≫ incR2 q' ∧
-                  RModOf p q α hα A ◁ stdSimplex.δ (0 : Fin 3) ≫ K₁ = (UA ▷ (Δ[1] : SSet.{u})) ≫ HM' ∧
-                  RModOf p q α hα A ◁ stdSimplex.δ (2 : Fin 3) ≫ K₂ = HM ≫ Ustar ∧
-                  RModOf p q α hα A ◁ stdSimplex.δ (0 : Fin 3) ≫ K₂ = h.h ≫ incR p q' α' hα' B ∧
-                  RModOf p q α hα A ◁ stdSimplex.δ (1 : Fin 3) ≫ K₁ =
-                    RModOf p q α hα A ◁ stdSimplex.δ (1 : Fin 3) ≫ K₂) →
+                IsTensorSquare p q q' α α' hα hα' X Ustar Ustar2 UA UB GM GM' liftM liftM' HM HM' iso →
                 LeftAdjointable iso
-      IsLeftDualizable p X ↔ (cond1 ∧ cond2)
+      TensorFunctorExists p X ∧ TensorSquareExists p X ∧
+        (IsLeftDualizable p X ↔ (cond1 ∧ cond2))
 
 end HASpec
