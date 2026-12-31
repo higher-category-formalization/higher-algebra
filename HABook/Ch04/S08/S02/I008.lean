@@ -3,6 +3,7 @@ module
 public import HASpec.Ch04.S08.S02.I008
 import all HigherAlgebra.Operad.HomotopyTensorProduct
 import HigherAlgebra.Quasicategory.FiberEquivalences
+import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
 import HigherAlgebra.Quasicategory.CocartesianFamilies
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MapsOver
@@ -13,7 +14,8 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 open CategoryTheory HigherAlgebra HigherAlgebra.Quasicategory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift snd)
-open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge)
+open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge fullSubcategory nerveEdge
+  overMappingSpace overMappingSpaceVertexEquiv)
 open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open scoped Simplicial
@@ -103,5 +105,58 @@ private theorem multiplication_section {f : M ⟶ N} {g : N ⟶ M} (hfg : f ≫ 
   exact isIso_homMk_of_isPullback_point (IsPullback.of_hasPullback p _) q
 
 end Fiber
+
+/-- In a slice mapping space, carrying a fixed edge to a coCartesian edge is invariant under
+equivalence, including after restricting to a full subcategory of maps. -/
+private theorem fixedEdge_isClosedUnderIsomorphisms {S X : SSet.{u}}
+    [X.Quasicategory] [S.Quasicategory] (p : X ⟶ S) [InnerFibration p]
+    (P : ObjectProperty (overMappingSpace (Over.mk (𝟙 S)) (Over.mk p)).HomotopyCategory)
+    (e : (Δ[1] : SSet.{u}) ⟶ S) :
+    ObjectProperty.IsClosedUnderIsomorphisms
+      (fun A : (fullSubcategory _ P : SSet.{u}).HomotopyCategory ↦
+        IsCocartesianEdge p (e ≫ (overMappingSpaceVertexEquiv (Over.mk (𝟙 S)) (Over.mk p)
+          (HomotopyCategory.objEquiv A).1).left)) where
+  of_iso {A B} i hA := by
+    have : InnerFibration (Over.mk p).hom := ‹InnerFibration p›
+    have : (overMappingSpace (Over.mk (𝟙 S)) (Over.mk p)).Quasicategory :=
+      HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ _
+    have : (Over.mk p).left.Quasicategory := ‹X.Quasicategory›
+    let j := (mapHomotopyCategory (fullSubcategory _ P).ι).mapIso i
+    obtain ⟨H, _, hH⟩ := exists_homotopy_of_iso j
+    exact (isCocartesianEdge_comp_iff_of_homotopy (q := p) H hH e).mp hA
+
+/-- Compose the images of two consecutive edges in the nerve. -/
+private theorem homMk_nerve_comp {B : Type u} [SmallCategory B] {X : SSet.{u}}
+    (A : nerve B ⟶ X) {M N K : B} (f : M ⟶ N) (g : N ⟶ K) :
+    homMk ((nerve.edgeMk f).map A) ≫ homMk ((nerve.edgeMk g).map A) =
+      homMk ((nerve.edgeMk (f ≫ g)).map A) :=
+  homMk_comp_homMk (((nerve.nonempty_compStruct_iff f g (f ≫ g)).2 rfl).some.map A)
+
+private theorem edgeMap_nerve {B : Type u} [SmallCategory B] {X : SSet.{u}}
+    (A : nerve B ⟶ X) {M N : B} (f : M ⟶ N) :
+    SSet.yonedaEquiv.symm ((nerve.edgeMk f).map A).edge = nerveEdge f ≫ A :=
+  (SSet.yonedaEquiv_symm_comp _ _).symm
+
+/-- The image of the identity triangle supplies the algebra unit law. -/
+private theorem section_unit_triangle {B : Type u} [SmallCategory B] {X : SSet.{u}}
+    (A : nerve B ⟶ X) {M N : B} {f : M ⟶ N} {g : N ⟶ M} (hfg : f ≫ g = 𝟙 M)
+    {x y : X _⦋0⦌} {η : Edge x y} {μ : Edge y x}
+    (hx : x = A.app (op ⦋0⦌) (ComposableArrows.mk₀ M))
+    (hy : y = A.app (op ⦋0⦌) (ComposableArrows.mk₀ N))
+    (hη : SSet.yonedaEquiv.symm η.edge = nerveEdge f ≫ A)
+    (hμ : SSet.yonedaEquiv.symm μ.edge = nerveEdge g ≫ A) :
+    homMk η ≫ homMk μ = 𝟙 _ := by
+  subst x y
+  obtain rfl : η = (nerve.edgeMk f).map A :=
+    Edge.ext (SSet.yonedaEquiv.symm.injective (hη.trans (edgeMap_nerve A f).symm))
+  obtain rfl : μ = (nerve.edgeMk g).map A :=
+    Edge.ext (SSet.yonedaEquiv.symm.injective (hμ.trans (edgeMap_nerve A g).symm))
+  refine (homMk_nerve_comp A f g).trans ?_
+  rw [hfg, nerve.edgeMk_id]
+  have hid : (Edge.id ((nerveEquiv (C := B)).symm M)).map A =
+      Edge.id (A.app (op ⦋0⦌) (nerveEquiv.symm M)) :=
+    Edge.ext (SSet.σ_naturality_apply A (0 : Fin 1) (nerveEquiv.symm M))
+  rw [hid]
+  exact HomotopyCategory.homMk_id _
 
 end HABook
