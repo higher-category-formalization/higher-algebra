@@ -3,11 +3,13 @@ module
 public import HASpec.Ch03.S02.S03.I008
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
+import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter4.DiagramExistenceTransport
 import HigherToposTheory.Chapter4.LeftFibrationColimitCones
+import all HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 import HigherToposTheory.Chapter5.ProductColimits
 import LeanFormalizations.Quasicategories.UndercategoryLeftFibration
 import LeanFormalizations.Quasicategories.PointUndercategoryYoneda
@@ -233,6 +235,120 @@ private theorem preservesEveryTransport (hp : IsCocartesianFibration p)
     obtain ⟨_, hAD⟩ := hA.exists_comp σ hD
     exact (isColimitDiagram_iff_of_areHomotopic ((hAD.areHomotopic hp hB).comp_left c)).1
       (by rw [← Category.assoc]; exact preservesFromNullary hp hr hc hK hg.1.target D (c ≫ A))
+
+
+open RelativeColimitEdgeTransport
+open CartesianMonoidalCategory (fst lift snd)
+open LeanFormalizations.Quasicategories
+  (ι₀_braiding_eq_leftCylinderEndpoint ι₁_braiding_eq_leftCylinderEndpoint)
+
+-- Identify HTT's transport by coCartesian sections with the vertex-fiber
+-- cylinder used in the statement of HA 3.2.3.8.
+omit [C.Quasicategory] in
+private theorem transportCylinder {e : (Δ[1] : SSet.{u}) ⟶ O}
+    (hp : IsCocartesianFibration p)
+    {X Y : O _⦋0⦌} (a : Edge X Y) (ha : SSet.yonedaEquiv.symm a.edge = e)
+    (h₁ : stdSimplex.δ (1 : Fin 2) ≫ e = SSet.const X)
+    (h₀ : stdSimplex.δ (0 : Fin 2) ≫ e = SSet.const Y)
+    (t : Transport p e (𝟙 (endpointFiber p e 1))) :
+    ∃ H, IsEdgeTransport p a
+      ((pullback.congrHom rfl h₁).inv ≫ t.diagram ≫ (pullback.congrHom rfl h₀).hom) H := by
+  let s := pullback.congrHom (f₁ := p) rfl h₁
+  let d := pullback.congrHom (f₁ := p) rfl h₀
+  let A := strictFiber p X
+  let E := endpointFiber p e 1
+  let k := s.inv ▷ (Δ[1] : SSet.{u})
+  let w := (β_ E (Δ[1] : SSet.{u})).hom
+  let q := pullback.fst p e
+  have hsrc : ι₀ ≫ k ≫ w = s.inv ≫ parameterEndpoint E 1 := by
+    change ι₀ ≫ (s.inv ▷ _) ≫ (β_ E (Δ[1] : SSet.{u})).hom = _
+    rw [SSet.ι₀_comp_assoc, ι₀_braiding_eq_leftCylinderEndpoint]
+    simp [LeanFormalizations.Quasicategories.leftCylinderEndpoint, parameterEndpoint,
+      stdSimplex.δ_one_eq_const]
+    exact congrArg (lift _) (Category.comp_id s.inv).symm
+  have htgt : ι₁ ≫ k ≫ w = s.inv ≫ parameterEndpoint E 0 := by
+    change ι₁ ≫ (s.inv ▷ _) ≫ (β_ E (Δ[1] : SSet.{u})).hom = _
+    rw [SSet.ι₁_comp_assoc, ι₁_braiding_eq_leftCylinderEndpoint]
+    simp [LeanFormalizations.Quasicategories.leftCylinderEndpoint, parameterEndpoint,
+      stdSimplex.δ_zero_eq_const]
+    exact congrArg (lift _) (Category.comp_id s.inv).symm
+  refine ⟨k ≫ w ≫ t.family ≫ q, ⟨?_, ?_, ?_, ?_⟩⟩
+  · rw [reassoc_of% hsrc, reassoc_of% t.family_source]
+    change s.inv ≫ _ ≫ pullback.fst p e = _
+    rw [endpointInclusion_fst]
+    simp [s]
+  · rw [reassoc_of% htgt, reassoc_of% t.family_target]
+    change s.inv ≫ t.diagram ≫ _ ≫ pullback.fst p e =
+      (s.inv ≫ t.diagram ≫ d.hom) ≫ pullback.fst p (SSet.const Y)
+    rw [endpointInclusion_fst]
+    simp [d, Category.assoc]
+  · have ht : t.family ≫ pullback.snd p e = fst _ _ := by
+      simpa [Transport.family] using
+        (LeanFormalizations.Quasicategories.sectionSpaceHomEquiv
+          (pullback.snd p e) (𝟙 _) E (t.val ≫ (edgeSections p e).ι)).property
+    rw [ha, Category.assoc, Category.assoc, Category.assoc, pullback.condition, ← Category.assoc t.family,
+      ht, ← Category.assoc w, CartesianMonoidalCategory.braiding_hom_fst, ← Category.assoc k,
+      CartesianMonoidalCategory.whiskerRight_snd]
+  · intro x
+    have hh : lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ k ≫ w =
+        lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (s.inv.app (op ⦋0⦌) x)) := by
+      rw [← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
+        CartesianMonoidalCategory.lift_braiding_hom, SSet.const_comp]
+    rw [reassoc_of% hh]
+    let b := lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (s.inv.app (op ⦋0⦌) x)) ≫ t.family
+    have hb := t.isCocartesianEdge_family (s.inv.app (op ⦋0⦌) x)
+    let j := Edge.mk' (SSet.yonedaEquiv b)
+    let : InnerFibration p := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+    let : (Δ[1] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 1
+    obtain ⟨y, a', ha', hco⟩ := exists_cocartesian_edge hp
+      ((j.map (pullback.snd p e)).map e) (x := q.app (op ⦋0⦌) _) (by
+        change (q ≫ p).app _ _ = (pullback.snd p e ≫ e).app _ _
+        rw [pullback.condition])
+    have hj : SSet.yonedaEquiv.symm j.edge = b := Equiv.symm_apply_apply _ _
+    have hc := isCocartesianEdge_map_of_isPullback (IsPullback.of_hasPullback p e) j
+      (hj.symm ▸ hb) a' hco ha'
+    change IsCocartesianEdge p (b ≫ q)
+    rwa [show SSet.yonedaEquiv.symm (j.map q).edge = b ≫ q by
+      change SSet.yonedaEquiv.symm (q.app (op ⦋1⦌) j.edge) = _
+      rw [← SSet.yonedaEquiv_symm_comp, hj]] at hc
+
+omit [C.Quasicategory] in
+private theorem fiberColimit_iff_relative (hp : IsCocartesianFibration p)
+    (h : ∀ {X Y : O _⦋0⦌} {a : Edge X Y} {F H}, IsEdgeTransport p a F H → Preserves K F)
+    {X : O _⦋0⦌} (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ strictFiber p X) :
+    IsColimitDiagram c ↔ IsRelativeColimitDiagram p (c ≫ pullback.fst p (SSet.const X)) := by
+  let ip : InnerFibration p := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  let : ∀ X : O _⦋0⦌, (strictFiber p X).Quasicategory := quasicategory_strictFiber (p := p)
+  have hloc : IsLocallyCocartesianFibration p := ⟨ip, fun e ↦
+    isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback p e) hp⟩
+  refine ⟨fun hc ↦ ?_, fun hc ↦ ?_⟩
+  · apply (isRelativeColimitDiagram_iff_isColimitDiagram_pushforward hloc c).2
+    intro e he t
+    let a := Edge.mk (SSet.yonedaEquiv e) rfl rfl
+    have hae : SSet.yonedaEquiv.symm a.edge = e := Equiv.symm_apply_apply _ _
+    have hX : _ = X := SSet.yonedaEquiv.symm.injective
+      (by rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hae, he, SSet.yonedaEquiv_symm_zero])
+    rcases hX with rfl
+    have hY : stdSimplex.δ (0 : Fin 2) ≫ e = SSet.const (O.δ 0 (SSet.yonedaEquiv e)) :=
+      by rw [← hae, stdSimplex.δ_comp_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero,
+        Equiv.apply_symm_apply]
+    obtain ⟨H, hH⟩ := transportCylinder hp a hae he hY t
+    have hc' := h hH c hc
+    let d := pullback.congrHom (f₁ := p) rfl hY
+    let s := pullback.congrHom (f₁ := p) rfl he
+    let : (Δ[0] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 0
+    let : InnerFibration (pullback.snd p (stdSimplex.δ (0 : Fin 2) ≫ e)) :=
+      (innerFibration_iff _).2 (innerFibrations.of_isPullback
+        (IsPullback.of_hasPullback _ _) (mem_innerFibrations p))
+    let : (endpointFiber p e 0).Quasicategory := quasicategory_of_innerFibration (pullback.snd _ _)
+    have hd : categoricalEquivalences d.hom := categoricalEquivalences.of_isIso _
+    apply (isColimitDiagram_comp_iff_of_categoricalEquivalences hd _).1
+    change IsColimitDiagram ((c ≫ s.inv ≫ t.diagram) ≫ d.hom)
+    rw [Category.assoc]
+    exact hc'
+  · exact (isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal
+      stdSimplex.isTerminalObj₀ _ c).1
+        (isRelativeColimitDiagram_of_isPullback (IsPullback.of_hasPullback p _) c hc)
 
 end
 end HABook
