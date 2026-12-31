@@ -130,4 +130,58 @@ private noncomputable def segalMonoid {X : SSet.{u}} [Unique (X _⦋0⦌)]
       edge_comp (h 2) x 0 1 2 (by decide) (by decide),
       edge_comp (h 2) x 0 2 3 (by decide) (by decide)]
 
+private theorem segal_strict {X : SSet.{u}} [Unique (X _⦋0⦌)]
+    (h : ∀ n, Function.Bijective (segalTuple X n)) : X.IsStrictSegal where
+  segal n := by
+    constructor
+    · intro x y e
+      exact (h n).injective (funext (fun i => SSet.Path.congr_arrow e i))
+    · intro p
+      obtain ⟨x, hx⟩ := (h n).surjective p.arrow
+      exact ⟨x, SSet.Path.ext (Subsingleton.elim _ _) hx⟩
+
+-- The functor represented by a simplex sends every interval to its restricted edge.
+private noncomputable def comparisonSimplex {X : SSet.{u}} [Unique (X _⦋0⦌)]
+    (h : ∀ n, Function.Bijective (segalTuple X n)) {n : ℕ} (x : X _⦋n⦌) :
+    letI := segalMonoid h
+    ComposableArrows (SingleObj (X _⦋1⦌)) n :=
+  let := segalMonoid h
+  { obj := fun _ => SingleObj.star _
+    map := fun {i j} f => edge x i j (leOfHom f)
+    map_id := fun i => edge_refl x i
+    map_comp := fun {i j k} f g => (edge_comp (h 2) x i j k (leOfHom f) (leOfHom g)).symm }
+
+private noncomputable def segalComparison {X : SSet.{u}} [Unique (X _⦋0⦌)]
+    (h : ∀ n, Function.Bijective (segalTuple X n)) :
+    letI := segalMonoid h
+    X ⟶ nerve (SingleObj (X _⦋1⦌)) :=
+  let := segalMonoid h
+  { app := fun d => ↾fun x => comparisonSimplex h (n := d.unop.len) x
+    naturality := by
+      rintro ⟨⟨m⟩⟩ ⟨⟨n⟩⟩ f
+      apply ConcreteCategory.hom_ext
+      intro x
+      change comparisonSimplex h (X.map f x) =
+        (comparisonSimplex h x).whiskerLeft (SimplexCategory.toCat.map f.unop).toFunctor
+      refine CategoryTheory.Functor.ext (F := comparisonSimplex h (X.map f x))
+        (G := (comparisonSimplex h x).whiskerLeft (SimplexCategory.toCat.map f.unop).toFunctor)
+        (fun _ => rfl) ?_
+      intro i j g
+      simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+      exact edge_map f.unop x i j (leOfHom g) }
+
+private theorem comparison_bijective {X : SSet.{u}} [Unique (X _⦋0⦌)]
+    (h : ∀ n, Function.Bijective (segalTuple X n)) (n : ℕ) :
+    letI := segalMonoid h
+    Function.Bijective ((segalComparison h).app (op ⦋n⦌)) := by
+  let := segalMonoid h
+  let f := (segalComparison h).app (op ⦋n⦌)
+  have he : nerveTuple (X _⦋1⦌) n ∘ f = segalTuple X n := by
+    funext x i
+    change edge x i.castSucc i.succ (Fin.castSucc_le_succ i) = _
+    have e : mkOfLe i.castSucc i.succ (Fin.castSucc_le_succ i) = mkOfSucc i :=
+      Hom.ext_one_left _ _
+    exact congrArg (fun k : ⦋1⦌ ⟶ ⦋n⦌ => X.map k.op x) e
+  exact ((nerveTuple_bijective (X _⦋1⦌) n).of_comp_iff' f).mp (he ▸ h n)
+
 end HABook
