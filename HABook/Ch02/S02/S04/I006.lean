@@ -1,6 +1,7 @@
 module
 
 public import HASpec.Ch02.S02.S04.I006
+import HABook.Ch02.S02.S04.I003
 import HABook.Ch02.S02.S04.I005
 import all HigherAlgebra.FactorizationSystems.Nerve
 import HigherAlgebra.Operad.TensorFunctor
@@ -908,6 +909,266 @@ private theorem binaryMap_iso_at_vertices {A D : SSet.{u}} [A.Quasicategory] [D.
   rw [← hw₀, ← hw₁]
   exact ⟨asIso (HomotopyCategory.homMk e)⟩
 
+
+private def envelopeVertex {C : SSet.{u}} {p : C ⟶ FinitePointed.nerve.{u}}
+    (E : Env' p ≅ RelativeEnvelope.obj (𝟙 _) p)
+    {x : C _⦋0⦌} (S : ActiveArrow.{u})
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ S.obj.left) :
+    (RelativeEnvelope.obj (𝟙 _) p) _⦋0⦌ :=
+  E.hom.app (op ⦋0⦌) (mkVertex p hx)
+
+private theorem envelopeVertex_proj {C : SSet.{u}} {p : C ⟶ FinitePointed.nerve.{u}}
+    (E : Env' p ≅ RelativeEnvelope.obj (𝟙 _) p)
+    (he : E.hom ≫ RelativeEnvelope.proj (𝟙 _) p = q' p)
+    {x : C _⦋0⦌} (S : ActiveArrow.{u})
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ S.obj.left) :
+    (RelativeEnvelope.proj (𝟙 _) p).app (op ⦋0⦌) (envelopeVertex E S hx) =
+      ComposableArrows.mk₀ S.obj.right :=
+  (ConcreteCategory.congr_hom (congr_app he (op ⦋0⦌)) (mkVertex p hx)).trans (mkVertex_proj p hx)
+
+private theorem envelopeVertex_source {C : SSet.{u}} {p : C ⟶ FinitePointed.nerve.{u}}
+    (E : Env' p ≅ RelativeEnvelope.obj (𝟙 _) p)
+    (he : E.hom ≫ RelativeEnvelope.source (𝟙 _) p = π₁ p)
+    {x : C _⦋0⦌} (S : ActiveArrow.{u})
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ S.obj.left) :
+    (RelativeEnvelope.source (𝟙 _) p).app (op ⦋0⦌) (envelopeVertex E S hx) = x :=
+  (ConcreteCategory.congr_hom (congr_app he (op ⦋0⦌)) (mkVertex p hx)).trans (mkVertex_fst p hx)
+
+private theorem exists_relativeEnvelopeProjectionLift {C : SSet.{u}}
+    {p : C ⟶ FinitePointed.nerve.{u}}
+    (E : Env' p ≅ RelativeEnvelope.obj (𝟙 _) p)
+    (hE : E.hom ≫ RelativeEnvelope.proj (𝟙 _) p = q' p)
+    {x y : C _⦋0⦌} {S T : ActiveArrow.{u}}
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ S.obj.left)
+    (hy : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ T.obj.left)
+    (φ : S ⟶ T) (e : Edge x y) (he : IsCocartesianLift p e φ.hom.left)
+    (hφ : FinitePointed.IsInert φ.hom.left) :
+    ∃ k : Edge (envelopeVertex E S hx) (envelopeVertex E T hy),
+      IsCocartesianLift (RelativeEnvelope.proj (𝟙 _) p) k φ.hom.right := by
+  obtain ⟨k, h₁, h₂⟩ := exists_envelopeProjectionLift hx hy φ e he hφ
+  refine ⟨k.map E.hom, ?_, ?_⟩
+  · change (RelativeEnvelope.proj (𝟙 _) p).app (op ⦋1⦌) (E.hom.app (op ⦋1⦌) k.edge) =
+      ComposableArrows.mk₁ φ.hom.right
+    have hk : (q' p).app (op ⦋1⦌) k.edge = ComposableArrows.mk₁ φ.hom.right := h₁
+    exact (ConcreteCategory.congr_hom (congr_app hE (op ⦋1⦌)) k.edge).trans hk
+  · have hE' : E.inv ≫ q' p = RelativeEnvelope.proj (𝟙 _) p := (Iso.inv_comp_eq E).2 hE.symm
+    have sq : IsPullback E.inv (RelativeEnvelope.proj (𝟙 _) p) (q' p) (𝟙 _) :=
+      IsPullback.of_horiz_isIso ⟨hE'.trans (Category.comp_id _).symm⟩
+    refine HigherToposTheory.isCocartesianEdge_of_isPullback sq _ ?_
+    rw [SSet.yonedaEquiv_symm_comp]
+    change IsCocartesianEdge (q' p)
+      (SSet.yonedaEquiv.symm ((E.hom ≫ E.inv).app (op ⦋1⦌) k.edge))
+    simpa only [Iso.hom_inv_id, NatTrans.id_app, ConcreteCategory.id_apply] using h₂
+
+private abbrev envelopeFiber {C : SSet.{u}} (p : C ⟶ FinitePointed.nerve.{u}) (M : FinitePointed.{u}) :=
+  nerveFiber (RelativeEnvelope.proj (𝟙 _) p) M
+
+private theorem exists_binaryEnvelopeLifts {C : SSet.{u}} [C.Quasicategory]
+    {p : C ⟶ FinitePointed.nerve.{u}} (hp : IsInfinityOperad p)
+    {M N : FinitePointed.{u}} {x y : C _⦋0⦌}
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ M)
+    (hy : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N) :
+    let q := RelativeEnvelope.proj (𝟙 _) p
+    let source (T : FinitePointed.{u}) (a : (envelopeFiber p T) _⦋0⦌) :=
+      (nerveFiberι q T ≫ RelativeEnvelope.source (𝟙 _) p).app (op ⦋0⦌) a
+    ∃ (v : (envelopeFiber p two) _⦋0⦌) (a b c : (envelopeFiber p one) _⦋0⦌),
+      source one a = x ∧ source one b = y ∧
+      (∃ d : Edge ((nerveFiberι q two).app (op ⦋0⦌) v) ((nerveFiberι q one).app (op ⦋0⦌) a),
+        IsCocartesianLift q d (ρ two ⟨0⟩)) ∧
+      (∃ d : Edge ((nerveFiberι q two).app (op ⦋0⦌) v) ((nerveFiberι q one).app (op ⦋0⦌) b),
+        IsCocartesianLift q d (ρ two ⟨1⟩)) ∧
+      (∃ d : Edge ((nerveFiberι q two).app (op ⦋0⦌) v) ((nerveFiberι q one).app (op ⦋0⦌) c),
+        IsCocartesianLift q d fold) ∧
+      ∀ (z : ordinary M → C _⦋0⦌) (w : ordinary N → C _⦋0⦌)
+          (d : ∀ i, Edge x (z i)) (e : ∀ i, Edge y (w i)),
+        IsDirectSum p z x d → IsDirectSum p w y e → ∃ f, IsDirectSum p
+          (N := binaryS M N) (fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) k.down)
+          (source one c) f := by
+  intro q source
+  obtain ⟨E, hsource, hproj⟩ := exists_envelopeIso_preserves_projections p
+  obtain ⟨s, d, hs, hd, hsum⟩ := exists_binaryBlockLifts hp hx hy
+  let S : ActiveArrow.{u} := ⟨Arrow.mk (binaryBlockMap M N), binaryBlock_active M N⟩
+  let T (i : ULift.{u} Bool) : ActiveArrow.{u} :=
+    ⟨Arrow.mk (unaryFold (binaryN M N i)), unaryFold_active _⟩
+  have htarget (i : ULift.{u} Bool) :
+      p.app (op ⦋0⦌) (if i.down then y else x) = ComposableArrows.mk₀ (T i).obj.left := by
+    rcases i with ⟨i⟩
+    cases i
+    · exact hx
+    · exact hy
+  let U : ActiveArrow.{u} := ⟨Arrow.mk (unaryFold (binaryS M N)), unaryFold_active _⟩
+  let φ (i : ULift.{u} Bool) : S ⟶ T i :=
+    ObjectProperty.homMk (Arrow.homMk (binaryBlockProj M N i) (ρ two (blockIndex i))
+      (binaryBlockProj_square M N i))
+  have hfold : 𝟙 (binaryS M N) ≫ unaryFold (binaryS M N) = binaryBlockMap M N ≫ fold := by
+    apply Pointed.Hom.ext
+    funext k
+    cases k <;> rfl
+  let ψ : S ⟶ U := ObjectProperty.homMk (Arrow.homMk (𝟙 _) fold hfold)
+  have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
+  have : IsIso (HomotopyCategory.homMk (Edge.id s)) := by
+    rw [HomotopyCategory.homMk_id]
+    infer_instance
+  have hψ : IsCocartesianLift p (Edge.id s) ψ.hom.left :=
+    ⟨EdgeOver.id hs, isCocartesianEdge_of_isIso_homMk p (Edge.id s)⟩
+  obtain ⟨g, hg⟩ := exists_relativeEnvelopeProjectionLift E hproj (S := S) (T := U)
+      hs hs ψ (Edge.id s) hψ (fun i ↦ ⟨some i, rfl, fun _ hi ↦ hi⟩)
+  have projLift (i : ULift.{u} Bool) :
+      ∃ e : Edge (envelopeVertex E S hs) (envelopeVertex E (T i) (htarget i)),
+        IsCocartesianLift q e (ρ two (blockIndex i)) :=
+    exists_relativeEnvelopeProjectionLift E hproj hs (htarget i) (φ i) (d i) (hd i)
+      ((binaryBlockDecomposition M N).1 i)
+  obtain ⟨v, hv⟩ := exists_nerveFiber_vertex (envelopeVertex_proj E hproj S hs)
+  obtain ⟨a, ha⟩ := exists_nerveFiber_vertex (envelopeVertex_proj E hproj (T ⟨false⟩) (htarget ⟨false⟩))
+  obtain ⟨b, hb⟩ := exists_nerveFiber_vertex (envelopeVertex_proj E hproj (T ⟨true⟩) (htarget ⟨true⟩))
+  obtain ⟨c, hc⟩ := exists_nerveFiber_vertex (envelopeVertex_proj E hproj U hs)
+  have ha' : source one a = x :=
+    (congrArg ((RelativeEnvelope.source (𝟙 _) p).app (op ⦋0⦌)) ha).trans
+      (envelopeVertex_source E hsource (T ⟨false⟩) (htarget ⟨false⟩))
+  have hb' : source one b = y :=
+    (congrArg ((RelativeEnvelope.source (𝟙 _) p).app (op ⦋0⦌)) hb).trans
+      (envelopeVertex_source E hsource (T ⟨true⟩) (htarget ⟨true⟩))
+  have hc' : source one c = s :=
+    (congrArg ((RelativeEnvelope.source (𝟙 _) p).app (op ⦋0⦌)) hc).trans
+      (envelopeVertex_source E hsource U hs)
+  change (nerveFiberι q two).app (op ⦋0⦌) v = _ at hv
+  change (nerveFiberι q one).app (op ⦋0⦌) a = _ at ha
+  change (nerveFiberι q one).app (op ⦋0⦌) b = _ at hb
+  change (nerveFiberι q one).app (op ⦋0⦌) c = _ at hc
+  refine ⟨v, a, b, c, ha', hb', ?_, ?_, ?_, ?_⟩
+  · rw [hv, ha]
+    exact projLift ⟨false⟩
+  · rw [hv, hb]
+    exact projLift ⟨true⟩
+  · rw [hv, hc]
+    exact ⟨g, hg⟩
+  · rw [hc']
+    exact hsum
+
+
+private theorem transportIso_of_lift {X : SSet.{u}} [X.Quasicategory]
+    {q : X ⟶ FinitePointed.nerve.{u}} {M N : FinitePointed.{u}} {f : M ⟶ N}
+    {F : nerveFiber q M ⟶ nerveFiber q N} (hF : IsFiberTransport q f F)
+    {a : (nerveFiber q M) _⦋0⦌} {b : (nerveFiber q N) _⦋0⦌}
+    (h : ∃ d : Edge ((nerveFiberι q M).app (op ⦋0⦌) a) ((nerveFiberι q N).app (op ⦋0⦌) b),
+      IsCocartesianLift q d f) :
+    Nonempty (HomotopyCategory.mk (F.app (op ⦋0⦌) a) ≅ HomotopyCategory.mk b) := by
+  have : InnerFibration q := (HigherToposTheory.innerFibration_nerve_iff_quasicategory q).2 ‹_›
+  obtain ⟨H, hH⟩ := isFiberTransport_iff.1 hF
+  obtain ⟨d, h₁, h₂⟩ := h
+  exact transportVertex_iso hH a b d h₁ h₂
+
+private theorem exists_tensorVertex_of_ordered {C A : SSet.{u}} [C.Quasicategory] [A.Quasicategory]
+    {p : C ⟶ FinitePointed.nerve.{u}} (hp : IsInfinityOperad p)
+    [(RelativeEnvelope.obj (𝟙 _) p).Quasicategory]
+    (ι : A ⟶ C) (e : envelopeFiber p one ≅ A)
+    (he : e.hom ≫ ι = nerveFiberι (RelativeEnvelope.proj (𝟙 _) p) one ≫ RelativeEnvelope.source (𝟙 _) p)
+    {G : A ⊗ A ⟶ A}
+    (hG : IsTensorFunctor (RelativeEnvelope.proj (𝟙 _) p) (fun i ↦ nerve.edgeMk (ρ two i))
+      (nerve.edgeMk fold) ((binaryFiberIso e).hom ≫ G ≫ e.inv))
+    {M N : FinitePointed.{u}} {x y : A _⦋0⦌}
+    (hx : p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) x) = ComposableArrows.mk₀ M)
+    (hy : p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) y) = ComposableArrows.mk₀ N)
+    (hinj : Function.Injective (fun a : A _⦋0⦌ ↦ ι.app (op ⦋0⦌) a)) :
+    ∃ t : A _⦋0⦌,
+      Nonempty (HomotopyCategory.mk (G.app (op ⦋0⦌) (x, y)) ≅ HomotopyCategory.mk t) ∧
+      ∀ (z : ordinary M → C _⦋0⦌) (w : ordinary N → C _⦋0⦌)
+          (d : ∀ i, Edge (ι.app (op ⦋0⦌) x) (z i)) (f : ∀ i, Edge (ι.app (op ⦋0⦌) y) (w i)),
+        IsDirectSum p z _ d → IsDirectSum p w _ f →
+          ∃ g, IsDirectSum p (N := binaryS M N)
+            (fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) k.down) (ι.app (op ⦋0⦌) t) g := by
+  obtain ⟨F, L, hF, hL, hcomp⟩ := (tensorFunctor_iff e G).1 hG
+  obtain ⟨v, a, b, c, ha, hb, hproj₀, hproj₁, hfold, hsum⟩ :=
+    exists_binaryEnvelopeLifts hp hx hy
+  have ha' : e.hom.app (op ⦋0⦌) a = x :=
+    hinj ((ConcreteCategory.congr_hom (congr_app he (op ⦋0⦌)) a).trans ha)
+  have hb' : e.hom.app (op ⦋0⦌) b = y :=
+    hinj ((ConcreteCategory.congr_hom (congr_app he (op ⦋0⦌)) b).trans hb)
+  obtain ⟨ja⟩ := transportIso_of_lift (hF ⟨0⟩) hproj₀
+  obtain ⟨jb⟩ := transportIso_of_lift (hF ⟨1⟩) hproj₁
+  obtain ⟨jc⟩ := transportIso_of_lift hL hfold
+  have haIso : Nonempty (HomotopyCategory.mk ((F ⟨0⟩ ≫ e.hom).app (op ⦋0⦌) v) ≅
+      HomotopyCategory.mk x) := by
+    rw [← ha']
+    exact ⟨(mapHomotopyCategory e.hom).mapIso ja⟩
+  have hbIso : Nonempty (HomotopyCategory.mk ((F ⟨1⟩ ≫ e.hom).app (op ⦋0⦌) v) ≅
+      HomotopyCategory.mk y) := by
+    rw [← hb']
+    exact ⟨(mapHomotopyCategory e.hom).mapIso jb⟩
+  obtain ⟨j⟩ := binaryMap_iso_at_vertices G haIso hbIso
+  obtain ⟨k⟩ := hcomp.iso_app_zero v
+  refine ⟨e.hom.app (op ⦋0⦌) c, ⟨j.symm ≪≫ k ≪≫ (mapHomotopyCategory e.hom).mapIso jc⟩, ?_⟩
+  have hc := ConcreteCategory.congr_hom (congr_app he (op ⦋0⦌)) c
+  change ι.app (op ⦋0⦌) (e.hom.app (op ⦋0⦌) c) =
+    (nerveFiberι (RelativeEnvelope.proj (𝟙 _) p) one ≫ RelativeEnvelope.source (𝟙 _) p).app
+      (op ⦋0⦌) c at hc
+  rw [hc]
+  exact hsum
+
+private theorem exists_orderedTensor {C A : SSet.{u}} [C.Quasicategory] [A.Quasicategory]
+    {p : C ⟶ FinitePointed.nerve.{u}} (hp : IsInfinityOperad p)
+    [(RelativeEnvelope.obj (𝟙 _) p).Quasicategory]
+    (ι : A ⟶ C) (e : envelopeFiber p one ≅ A)
+    (he : e.hom ≫ ι = nerveFiberι (RelativeEnvelope.proj (𝟙 _) p) one ≫ RelativeEnvelope.source (𝟙 _) p)
+    (hinj : Function.Injective (fun a : A _⦋0⦌ ↦ ι.app (op ⦋0⦌) a))
+    (G₀ : A ⊗ A ⟶ A) :
+    let q := RelativeEnvelope.proj (𝟙 _) p
+    let isTensor (G : A ⊗ A ⟶ A) :=
+      IsTensorFunctor q (fun i ↦ nerve.edgeMk (ρ two i)) (nerve.edgeMk fold)
+        ((binaryFiberIso e).hom ≫ G ≫ e.inv)
+    let ordered (x y : A _⦋0⦌) (t : C _⦋0⦌) :=
+      ∀ (M N : FinitePointed.{u}),
+        p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) x) = ComposableArrows.mk₀ M →
+        p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) y) = ComposableArrows.mk₀ N →
+        ∀ (z : ordinary M → C _⦋0⦌) (w : ordinary N → C _⦋0⦌)
+            (d : ∀ i, Edge (ι.app (op ⦋0⦌) x) (z i)) (f : ∀ i, Edge (ι.app (op ⦋0⦌) y) (w i)),
+          IsDirectSum p z _ d → IsDirectSum p w _ f →
+            ∃ g, IsDirectSum p (N := binaryS M N)
+              (fun k ↦ Fin.append (z ∘ ULift.up) (w ∘ ULift.up) k.down) t g
+    isTensor G₀ → ∃ G, isTensor G ∧ ∀ x y, ordered x y (ι.app (op ⦋0⦌) (G.app (op ⦋0⦌) (x, y))) := by
+  intro q isTensor ordered hG₀
+  have h (k : (A ⊗ A) _⦋0⦌) : ∃ t : A _⦋0⦌, ordered k.1 k.2 (ι.app (op ⦋0⦌) t) ∧
+      Nonempty (HomotopyCategory.mk (G₀.app (op ⦋0⦌) k) ≅ HomotopyCategory.mk t) := by
+    let x := k.1
+    let y := k.2
+    let M := (p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) x)).obj 0
+    let N := (p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) y)).obj 0
+    have hx : p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) x) = ComposableArrows.mk₀ M := ComposableArrows.ext₀ rfl
+    have hy : p.app (op ⦋0⦌) (ι.app (op ⦋0⦌) y) = ComposableArrows.mk₀ N := ComposableArrows.ext₀ rfl
+    obtain ⟨t, ht, ht'⟩ := exists_tensorVertex_of_ordered hp ι e he hG₀ hx hy hinj
+    refine ⟨t, ?_, ht⟩
+    intro M' N' hx' hy'
+    have hM : M = M' := congrArg (fun a ↦ a.obj 0) (hx.symm.trans hx')
+    have hN : N = N' := congrArg (fun a ↦ a.obj 0) (hy.symm.trans hy')
+    subst M'
+    subst N'
+    exact ht'
+  obtain ⟨G, hG, hordered⟩ := exists_ordered_replacement ι G₀ (fun k t ↦ ordered k.1 k.2 t) h
+  obtain ⟨F, L, hF, hL, hcomp⟩ := (tensorFunctor_iff e G₀).1 hG₀
+  exact ⟨G, (tensorFunctor_iff e G).2 ⟨F, L, hF, hL, (hG.symm.comp_left _).trans hcomp⟩,
+    fun x y ↦ hordered (x, y)⟩
+
 end
+
+/-- Higher Algebra, Remark 2.2.4.6. The induced binary tensor concatenates the
+summands up to a permutation, and one choice realizes the ordered concatenation. -/
+public theorem activeSymmetricMonoidalSum : HASpec.activeSymmetricMonoidalSum.{u} := by
+  intro C _ p hp
+  obtain ⟨hEnv, hq, hop⟩ := Operad.monoidalEnvelope_isSymmetricMonoidal p hp
+  obtain ⟨hAct, _, _, e, he⟩ := symmetricEnvelopeFiber C p hp
+  let := hEnv
+  let := hAct
+  have hop' : IsInfinityOperad (Operad.monoidalEnvelopeProj p ≫ 𝟙 _) := by
+    rwa [Category.comp_id]
+  obtain ⟨⟨G₀, hG₀⟩, huniq⟩ := exists_unique_binaryTensor hq hop' e
+  obtain ⟨G₁, hG₁, hOrder⟩ := exists_orderedTensor hp _ e he Subtype.val_injective G₀ hG₀
+  refine ⟨e, he, ⟨G₁, (tensorFunctor_iff e G₁).1 hG₁⟩, ?_, ?_,
+    ⟨G₁, (tensorFunctor_iff e G₁).1 hG₁, fun M N x y hx hy ↦ hOrder x y M N hx hy⟩⟩
+  · intro G G' hG hG'
+    exact huniq G G' ((tensorFunctor_iff e G).2 hG) ((tensorFunctor_iff e G').2 hG')
+  · intro G hG M N x y hx hy
+    have hHom := huniq G G₁ ((tensorFunctor_iff e G).2 hG) hG₁
+    exact tensor_object_formula_of_ordered hp.1 _ hHom M N x y hx hy (hOrder x y M N hx hy)
+
 
 end HABook
