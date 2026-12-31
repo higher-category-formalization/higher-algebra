@@ -9,6 +9,7 @@ import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import all HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import LeanFormalizations.Quasicategories.CocartesianTriangleCancellation
@@ -778,5 +779,81 @@ private theorem freeLeftModule_of_projections
   intro c₀ f τ hτ hfirst hc hlong hlast
   rw [hfree, ← hlong, ← hlast]
   exact isCocartesianEdge_action_iff_isEquivalenceEdge τ hτ (hfirst.symm ▸ hc)
+
+private theorem projection_fiber {α : Type u} (l : List α) (a : α) (P : Prop) [Decidable P]
+    (hn : l.Nodup) (hm : ∀ i, i ∈ l ↔ i = a ∧ P) :
+    l = if P then [a] else [] := by
+  split
+  · rename_i hp
+    have ha := (hm a).2 ⟨rfl, hp⟩
+    cases l with
+    | nil => cases ha
+    | cons b t =>
+      obtain rfl := ((hm b).1 List.mem_cons_self).1
+      have ht : t = [] := List.eq_nil_iff_forall_not_mem.2 fun i hi ↦ by
+        have h := ((hm i).1 (List.mem_cons_of_mem _ hi)).1
+        exact (List.nodup_cons.1 hn).1 (h ▸ hi)
+      rw [ht]
+  · rename_i hp
+    exact List.eq_nil_iff_forall_not_mem.2 fun i hi ↦ hp ((hm i).1 hi).2
+
+private theorem strong_projection (a : ULift.{u} (Fin 2)) (c : Bool)
+    (p : objAM.{u} ⟶ (⟨FinitePointed.obj 1, fun _ ↦ c⟩ : LMObj.{u}))
+    (hc : objAM.isModule a = c)
+    (hp : ∀ i : ULift.{u} (Fin 2), p.1.1.1.toFun (some i) = if i = a then some (⟨0⟩ : ULift.{u} (Fin 1)) else none)
+    (hl : ∀ i, p.1.1.2 i = [a]) :
+    lmForget.IsStronglyCocartesian (lmForget.map p) p where
+  universal_property' {Z} g φ _ := by
+    classical
+    have he : lmForget.map p ≫ g = lmForget.map φ := IsHomLift.eq_of_isHomLift lmForget _ φ
+    let z : ULift.{u} (Fin 1) := ⟨0⟩
+    let hit (j : ULift.{u} (Fin Z.base.arity)) := g.toFun (some z) = some j
+    have hm (j) (i) : i ∈ φ.1.1.2 j ↔ i = a ∧ hit j := by
+      rw [φ.1.2.2]
+      change (lmForget.map φ).toFun (some i) = some j ↔ _
+      rw [← he]
+      change g.toFun (p.1.1.1.toFun (some i)) = some j ↔ _
+      rw [hp]
+      by_cases h : i = a
+      · simp only [h, ↓reduceIte, true_and]; rfl
+      · simp only [h, ↓reduceIte, false_and]
+        change g.toFun none = some j ↔ False
+        rw [g.map_point]
+        simp
+    have hf (j) := projection_fiber _ a (hit j) (φ.1.2.1 j) (hm j)
+    let χ : (⟨FinitePointed.obj 1, fun _ ↦ c⟩ : LMObj.{u}) ⟶ Z :=
+      ⟨⟨(g, fun j ↦ if hit j then [z] else []), fun j ↦ by by_cases h : hit j <;> simp [h],
+        fun j i ↦ by
+          have hi : i = z := ULift.ext (Subsingleton.elim _ _)
+          subst i
+          change z ∈ (if hit j then [z] else []) ↔ hit j
+          by_cases h : hit j <;> simp [h]⟩,
+        fun i j hi hij ↦ by
+          have ei : i = z := ULift.ext (Subsingleton.elim _ _)
+          subst i
+          exact φ.2.1 a j (hc.trans hi) ((φ.1.2.2 j a).1 ((hm j a).2 ⟨rfl, hij⟩)),
+        fun j hj ↦ by
+          obtain ⟨es, m, hem, _, hmc⟩ := φ.2.2 j hj
+          have hmem : m ∈ φ.1.1.2 j := by simp [hem]
+          obtain ⟨rfl, hh⟩ := (hm j m).1 hmem
+          exact ⟨[], z, (by simp [hh]), (fun _ h ↦ by cases h), hc.symm.trans hmc⟩⟩
+    refine ⟨χ, ⟨IsHomLift.map (p := lmForget) χ, ?_⟩, fun ψ ⟨hψ, _⟩ ↦ ?_⟩
+    · refine Subtype.ext (Subtype.ext (Prod.ext he (funext fun j ↦ ?_)))
+      change (if hit j then [z] else []).flatMap p.1.1.2 = φ.1.1.2 j
+      rw [hf]
+      split <;> simp [hl]
+    · have e : g = lmForget.map ψ := IsHomLift.eq_of_isHomLift lmForget g ψ
+      refine Subtype.ext (Subtype.ext (Prod.ext e.symm (funext fun j ↦ ?_)))
+      apply projection_fiber _ z (hit j) (ψ.1.2.1 j)
+      intro i
+      have hi : i = z := ULift.ext (Subsingleton.elim _ _)
+      subst i
+      rw [ψ.1.2.2]
+      change (lmForget.map ψ).toFun (some z) = some j ↔ _
+      rw [← e, and_iff_right rfl]
+
+private theorem strong_ρA :
+    lmForget.IsStronglyCocartesian (lmForget.map ρA.{u}) ρA :=
+  strong_projection ⟨0⟩ false ρA rfl (fun i ↦ by simp [ρA]) (fun _ ↦ rfl)
 
 end HABook
