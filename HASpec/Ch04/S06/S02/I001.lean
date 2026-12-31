@@ -3964,7 +3964,7 @@ The morphism `c` is given together with a witness that exhibits its target as `Y
 
 The first clause records that such witnesses exist: every composable pair of bimodules
 `Y ∈ _B BMod_A(C)`, `X ∈ _A BMod_D(C)` has a relative tensor product with a strict witness. The
-book uses this without comment (HA Lemma 4.4.3.9 and Remark 4.4.2.6). With it, neither the
+book uses this without comment (HA Example 4.4.2.11, Theorem 4.4.2.8 and Remark 4.4.2.6). With it, neither the
 quantification over the witness of `Y ⊗_A X` nor the one over the witness of `X ⊗_B Y` in
 condition (1) is vacuous.
 

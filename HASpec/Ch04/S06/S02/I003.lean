@@ -30,7 +30,11 @@ dualizability, and printing `_A BMod_A(C)` instead of `_B BMod_B(C)` and omittin
 is *right dualizable* if there exist `X ∈ _A BMod_B(C)` and `c : B ⟶ Y ⊗_A X` exhibiting `X` as a
 right dual of `Y`.
 
-This definition specification asserts:
+The printed definition makes no assertion. The definition itself is `ExhibitsDuality`,
+`IsLeftDualizable` and `IsRightDualizable`. The three clauses below are consequences that this file
+adds; they are not part of the printed text. Clause 1 is HA Example 4.6.2.15 (see also
+Notation 4.6.2.16), and clause 2 follows from HA Remark 4.6.2.11. The equivalences in clause 2 are not
+claimed to be compatible with `c` and `c'`. The added clauses are:
 1. Non-vacuity / canonical instance: for every `A ∈ Alg(C)`, the regular `A`-`A`-bimodule `A`
    is both left dualizable and right dualizable.
 2. Uniqueness of left and right duals up to equivalence (justifying the definite article "*the*

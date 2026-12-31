@@ -55,7 +55,8 @@ is a homotopy equivalence (i.e. the natural transformation `u : id ⟶ G ∘ F` 
 between `F = (- ⊗_1 Y) : RMod_1(C) ⟶ RMod_A(C)` and `G = (- ⊗_A X) : RMod_A(C) ⟶ RMod_1(C)`
 satisfies the unit mapping-space criterion `u.IsUnit` of HTT Definition 5.2.2.7).
 The morphism `c` is given together with a witness `w` that exhibits its target as `Y ⊗_A X`
-(`TensorWitness`), and both sides refer to this witness.
+(`TensorWitness`), and both sides refer to this witness. The existence of `F`, `G` and `u` is not
+asserted. The unit criterion depends only on the homotopy classes of the components of `u`.
 
 The bimodule ∞-category `ABModB p A U` is a strict fibre and is empty unless `A` and the initial
 algebra `U` have equal values at `⟨0⟩`, so for other pairs `(A, U)` the statement says nothing.
