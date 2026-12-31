@@ -1,9 +1,12 @@
 {
   "ref": "3.1.2.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadCorrespondence",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
     "sha256": "9bac8408e14eaaa4bc08e50537b7618ffb151b72c15b3ba72503a2b18902572b"
-  }
+  },
+  "proof": "HABook.operadCorrespondence",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.of_isPullback_nerve",
+  "mode": "derived"
 }
