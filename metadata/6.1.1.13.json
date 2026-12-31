@@ -1,0 +1,9 @@
+{
+  "ref": "6.1.1.13",
+  "state": "reviewed",
+  "spec": "HASpec.facesOfCubes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "7f1332b190fce2c9da649f812ea58d31876a52400601ef9ab721c011db1b36bc"
+  }
+}

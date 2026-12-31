@@ -1,0 +1,9 @@
+{
+  "ref": "6.1.1.14",
+  "state": "reviewed",
+  "spec": "HASpec.excisiveOfLargerDegree",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
+    "sha256": "1325f9be64c1e77fa2e0f468c8161aeedb4bccb632005e8e3dfe85324fd813b4"
+  }
+}
