@@ -469,11 +469,17 @@ import HASpec.Ch04.S07.S03.I002
 import HASpec.Ch04.S07.S03.I003
 import HASpec.Ch04.S07.S03.I004
 import HASpec.Ch04.S07.S03.I005
+import HASpec.Ch04.S07.S04.I001
+import HASpec.Ch04.S07.S04.I002
+import HASpec.Ch04.S07.S04.I010
 import HASpec.Ch04.S07.S04.I013
 import HASpec.Ch04.S07.S04.I014
 import HASpec.Ch04.S07.S04.I016
 import HASpec.Ch04.S07.S04.I018
 import HASpec.Ch04.S07.S04.I019
+import HASpec.Ch04.S07.S05.I001
+import HASpec.Ch04.S07.S05.I002
+import HASpec.Ch04.S07.S05.I003
 import HASpec.Ch04.S08.S01.I001
 import HASpec.Ch04.S08.S01.I016
 import HASpec.Ch04.S08.S02.I004
