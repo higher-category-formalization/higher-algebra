@@ -1,9 +1,12 @@
 {
   "ref": "B.0.21",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.canonicalCategoricalPattern",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
     "sha256": "77ee453965af9b48e878ce70fcdbb6a4b856fa77a5213b8bc49c1605b7b65d66"
-  }
+  },
+  "proof": "HABook.canonicalCategoricalPattern",
+  "implementation": "HigherToposTheory.MarkedSSet.exists_cocartesianModelCategory",
+  "mode": "derived"
 }
