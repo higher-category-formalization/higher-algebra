@@ -1,9 +1,12 @@
 {
   "ref": "4.7.4.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.biCartesianFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8194156661",
     "sha256": "12e75d169e030f7e32fa107f05fe9c4e6811a12c8e3e93fd1242ce7d2b1e9d72"
-  }
+  },
+  "proof": "HABook.biCartesianFibration",
+  "implementation": "HigherToposTheory.isCartesianFibration_comp",
+  "mode": "derived"
 }
