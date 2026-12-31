@@ -1,0 +1,9 @@
+{
+  "ref": "4.2.4.8",
+  "state": "reviewed",
+  "spec": "HASpec.freeLeftModuleOverFixedAlgAdjoint",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
+    "sha256": "20df13f39c5905dfbbeb6ae286c6dcb93b87b2d4367d950b10e2451a11a5dd6e"
+  }
+}

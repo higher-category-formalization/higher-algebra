@@ -1,0 +1,9 @@
+{
+  "ref": "4.2.3.2",
+  "state": "reviewed",
+  "spec": "HASpec.leftModuleForgetfulCartesian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/342#issuecomment-8193458047",
+    "sha256": "9603c07fb27c411a24e3d568be1cc1f9c099d360973d0457ec62256af48a15b1"
+  }
+}

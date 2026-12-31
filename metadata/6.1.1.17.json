@@ -1,9 +1,16 @@
 {
   "ref": "6.1.1.17",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.excisiveOpposite",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
     "sha256": "5aa9207095cb39923fe796b6e7619749343589d2c3c9f69051c8cd343e18beb6"
+  },
+  "proof": "HABook.excisiveOpposite",
+  "implementation": "HigherAlgebra.Excision.isNExcisive_op_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6036#issuecomment-8243357886",
+    "sha256": "0d581b0216136bf02e328dcb25512d4ed1dc297b9b5815e55a78378e80f72710"
   }
 }
