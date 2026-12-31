@@ -1,7 +1,7 @@
 module
 
 public import HASpec.Ch02.S04.S04.I001
-import HigherAlgebra.Operad.CoproductDiagrams
+import HigherAlgebra.Operad.CoproductDiagramEdges
 import HigherAlgebra.Operad.InfinityOperad
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import Mathlib.Algebra.BigOperators.Fin
@@ -11,7 +11,9 @@ import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
 # The wreath-product construction
 
 Finite sequences in an ordinary category form a category whose morphisms consist of a
-pointed map and a component morphism for each surviving input.
+pointed map and a component morphism for each surviving input. The slice classifier
+identifies the nerve of this category with the coproduct-diagram family. The
+lexicographic sum of the blocks defines the projection of the wreath product.
 -/
 
 open CategoryTheory HigherAlgebra Limits MonoidalCategory Opposite SSet
@@ -1013,5 +1015,11 @@ private theorem wreathProductConstruction_of_family
   · exact ⟨flatten, flatten_rule⟩
   · intro Φ hΦ X Y _ _ p q _ _
     exact ⟨wreath_quasicategory p (hfamily Y), wreath_marking p q Φ hΦ⟩
+
+/-- Higher Algebra, Construction 2.4.4.1. The nerve comparison, lexicographic projection,
+and preservation of the inert marking for the wreath product. -/
+public theorem wreathProductConstruction : HASpec.wreathProductConstruction.{u} :=
+  wreathProductConstruction_of_family fun _ _ ↦
+    HigherAlgebra.Operad.CoproductDiagrams.quasicategory_family
 
 end HABook
