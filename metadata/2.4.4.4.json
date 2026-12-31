@@ -1,5 +1,9 @@
 {
   "ref": "2.4.4.4",
-  "state": "draft",
-  "spec": "HASpec.cocartesianConeRestriction"
+  "state": "reviewed",
+  "spec": "HASpec.cocartesianConeRestriction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
+    "sha256": "b2adec1fe18de02a563ee93dba9bd6f97c14c2900f05114273ef53c3e2bdb08a"
+  }
 }
