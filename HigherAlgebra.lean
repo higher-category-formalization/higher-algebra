@@ -17,6 +17,7 @@ import HigherAlgebra.Additive.PreadditiveOfGroups
 import HigherAlgebra.AdjointableDiagrams.AdjointableArrows
 import HigherAlgebra.AdjointableDiagrams.AdjointableArrowsPresentable
 import HigherAlgebra.AdjointableDiagrams.AdjointableDiagramsPresentable
+import HigherAlgebra.AdjointableDiagrams.BicartesianEdgeSquares
 import HigherAlgebra.AdjointableDiagrams.CartesianCylinder
 import HigherAlgebra.AdjointableDiagrams.CatInfinityArrows
 import HigherAlgebra.AdjointableDiagrams.CatInfinityOppositeSquares
@@ -247,12 +248,14 @@ import HigherAlgebra.Excision.LoopComparison
 import HigherAlgebra.Excision.LoopedComparison
 import HigherAlgebra.Excision.NExcisive
 import HigherAlgebra.Excision.NExcisive.Approximation
+import HigherAlgebra.Excision.NExcisive.ApproximationPostcomposition
 import HigherAlgebra.Excision.NExcisive.ApproximationStep
 import HigherAlgebra.Excision.NExcisive.ApproximationTower
 import HigherAlgebra.Excision.NExcisive.ApproximationValues
 import HigherAlgebra.Excision.NExcisive.CartesianReplacement
 import HigherAlgebra.Excision.NExcisive.FunctorCubes
 import HigherAlgebra.Excision.NExcisive.JoinCubes
+import HigherAlgebra.Excision.NExcisive.TransfiniteApproximation
 import HigherAlgebra.Excision.PointedFiniteLimits
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
@@ -461,6 +464,7 @@ import HigherAlgebra.Limits.CoproductsFromGenerators
 import HigherAlgebra.Limits.EndofunctorTower
 import HigherAlgebra.Limits.EquivalencesOnMaps
 import HigherAlgebra.Limits.EquivalentCones
+import HigherAlgebra.Limits.FilteredFiniteLimits
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
 import HigherAlgebra.Limits.FiniteSubcoproducts
 import HigherAlgebra.Limits.FreeCocompletionOfGenerators
@@ -637,7 +641,9 @@ import HigherAlgebra.Nerve.HomotopyDiagram
 import HigherAlgebra.Nerve.IntegerSpine
 import HigherAlgebra.Nerve.Integers
 import HigherAlgebra.Nerve.IntegersReflection
+import HigherAlgebra.Nerve.InterleavedOrder
 import HigherAlgebra.Nerve.KanExtensionRestriction
+import HigherAlgebra.Nerve.LinearOrderPairing
 import HigherAlgebra.Nerve.OneDimensionalDiagrams
 import HigherAlgebra.Nerve.PosetContractibility
 import HigherAlgebra.Nerve.ProjectiveObjects
@@ -784,6 +790,7 @@ import HigherAlgebra.Operad.SmashPattern
 import HigherAlgebra.Operad.SmashPushoutProduct
 import HigherAlgebra.Operad.SmashWeakEquivalences
 import HigherAlgebra.Operad.StableTensorFunctor
+import HigherAlgebra.Operad.StrictConcatenation
 import HigherAlgebra.Operad.SubsetDiagramEdges
 import HigherAlgebra.Operad.SubsetDiagrams
 import HigherAlgebra.Operad.SymmetricCompatibleLocalization
@@ -1039,6 +1046,7 @@ import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverFiberwiseDiagrams
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
 import HigherAlgebra.Quasicategory.MapsOverPostcomposition
+import HigherAlgebra.Quasicategory.MapsOverRestrictionFibers
 import HigherAlgebra.Quasicategory.MapsOverRestrictionTests
 import HigherAlgebra.Quasicategory.MapsOverSubcategory
 import HigherAlgebra.Quasicategory.MapsOverTrivialFibrations
