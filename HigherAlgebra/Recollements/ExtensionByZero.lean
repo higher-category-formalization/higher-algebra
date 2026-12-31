@@ -197,12 +197,9 @@ private theorem exists_isPullbackSquare (h : IsRecollementWith L₀ L₁)
       (Localization.isEquivalenceEdge_homEdge_comp_of_isUnit hu x))).1
     (h.isPullbackSquare_comp_left hσ)
   have h₂ : IsIso (homMk (xb.map L₀)) := isIso_homMk_map_of_isEquivalenceEdge L₀ xb hs.top h₁
-  obtain ⟨i⟩ := Localization.nonempty_iso_of_isQuasicategoryLeftAdjoint h.isLeftAdjoint_left
-    (Quasicategory.prop_fullSubcategory z)
-  let φ := (isFullyFaithful_fullSubcategory_ι P₀).ordinary.some
-  let i' : SSet.HomotopyCategory.mk z ≅
-      SSet.HomotopyCategory.mk (L₀.app (op ⦋0⦌) z.val) := φ.preimageIso i
-  exact Q_of_iso (asIso (homMk (xb.map L₀))).symm (isInitial_of_iso i' hz)
+  obtain ⟨i⟩ := (h.isLeftAdjoint_left.isFullyFaithful_right_iff_areHomotopic_id.1
+    (isFullyFaithful_fullSubcategory_ι P₀)).iso_app_zero z
+  exact Q_of_iso (asIso (homMk (xb.map L₀))).symm (isInitial_of_iso i.symm hz)
 
 omit [C.Quasicategory] in
 private theorem prop_vertex_of_squareRightEdge_eq
@@ -276,7 +273,8 @@ private theorem isIso_homMk_map_of_isPullbackSquare (h : IsRecollementWith L₀ 
   refine isIso_homMk_map_of_isEquivalenceEdge L₁ _ ht.symm
     ((isPullbackSquare_iff_isEquivalenceEdge_ι₀ _ ?_).1 (h.isPullbackSquare_comp_right hτ))
   exact (congrArg (fun k ↦ IsEquivalenceEdge (k ≫ L₁)) hs.right).mp
-    (h.isEquivalenceEdge_comp_right_of_isFinal b (h.isFinal_of_prop _ h₀) (h.isFinal_of_prop _ h₁))
+    (Localization.isEquivalenceEdge_comp_of_isFinal L₁ b (h.isFinal_of_prop _ h₀)
+      (h.isFinal_of_prop _ h₁))
 
 /-- A recollement of a pointed quasicategory has a zero object of `C` in the class `P₀`. It is also
 a zero object of the full subcategory. -/
@@ -343,8 +341,9 @@ theorem IsRecollementWith.exists_leftAdjoint_and_isFullyFaithful (h : IsRecollem
   exact ⟨⟨J, hJ⟩, fun J' h' ↦ hJ'.of_areHomotopic (hJ.areHomotopic_leftAdjoint_of_universe h')⟩
 
 /-- Let `C` be a recollement that is pointed. There is a transformation `δ` from the composite of
-`L₁` with a fully faithful left adjoint `J` of `L₁` to the identity. For every object `x` there is a
-fiber sequence `J (L₁ x) ⟶ x ⟶ L₀ x` whose maps are components of `δ` and of the unit of `L₀`. -/
+`L₁` with a fully faithful left adjoint `J` of `L₁` to the identity. The components of `δ` are
+colocalizing for the objects in the essential image of `J`. For every object `x` there is a fiber
+sequence `J (L₁ x) ⟶ x ⟶ L₀ x` whose maps are components of `δ` and of the unit of `L₀`. -/
 theorem IsRecollementWith.exists_leftAdjoint_isFiberSequence (h : IsRecollementWith L₀ L₁)
     (hC : IsPointed C) {u : AdjunctionUnitTransformation L₀ (fullSubcategory C P₀).ι}
     (hu : u.IsUnit) :

@@ -15,11 +15,11 @@ import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Recollements.Coreflection
 import HigherAlgebra.Stable.CofiberOfTruncatedColimits
 import HigherAlgebra.Stable.CoreflectiveSubcategory
+import HigherAlgebra.Stable.FiberSequenceClosure
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.LeftExactLocalization
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
-import HigherToposTheory.Chapter6.FiniteLimitsFromPullbacks
 import HigherToposTheory.Chapter7.ToposShape.PointInitiality
 
 /-!
@@ -47,7 +47,6 @@ public section
 open CategoryTheory MonoidalCategory Opposite
 open HigherToposTheory hiding rightMappingSpace
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits)
-open HigherToposTheory.PointwiseKanExtension (oppositeObjectProperty_mk)
 open HigherToposTheory.SliceClassification (homEdge)
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge)
 open HigherAlgebra.Pointed HigherAlgebra.Stable
@@ -61,26 +60,6 @@ universe u
 namespace HigherAlgebra.Recollements
 
 variable {C : SSet.{u}} [C.Quasicategory] {P P₀ P₁ : ObjectProperty C.HomotopyCategory}
-
-/-- In a stable quasicategory a class of objects is closed under fiber sequences if the inclusion of
-its full subcategory has a left adjoint and a right adjoint. -/
-theorem isClosedUnderFiberSequences_of_isQuasicategoryLeftAdjoint [P.IsClosedUnderIsomorphisms]
-    (hC : IsStable C) {L R : C ⟶ (fullSubcategory C P : SSet.{u})}
-    (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory C P).ι)
-    (hR : IsQuasicategoryLeftAdjoint (fullSubcategory C P).ι R) :
-    IsClosedUnderFiberSequences P := by
-  have : C.op.Quasicategory := HigherToposTheory.quasicategory_op
-  have h := Localization.isStableUnderFiniteLimits_of_isQuasicategoryLeftAdjoint hL
-  have h' := Localization.isStableUnderFiniteLimits_oppositeObjectProperty hR
-  have hz {z : C _⦋0⦌} (hz : IsZero C z) : P (mk z) := h.prop_of_isFinal hz.2
-  obtain ⟨z, hz'⟩ := hC.1
-  refine ⟨⟨z, hz', hz hz'⟩, fun σ hσ h₁ ↦ ⟨fun h₀ ↦ ?_, fun h₂ ↦ ?_⟩⟩
-  · have hσ' := (hC.isFiberSequence_iff_isCofiberSequence σ).1 hσ
-    have hσ'' := (Limits.isPullbackSquare_oppositeSquare_iff σ).2 hσ'.2
-    exact (oppositeObjectProperty_mk P _).1 (h'.prop_of_isPullbackSquare hσ''
-      ((oppositeObjectProperty_mk P _).2 h₁) ((oppositeObjectProperty_mk P _).2 (hz hσ.1))
-      ((oppositeObjectProperty_mk P _).2 h₀))
-  · exact h.prop_of_isPullbackSquare hσ.2 h₁ (hz hσ.1) h₂
 
 /-- A coreflective class that is closed under fiber sequences is the first class of a truncation
 pair. The second class consists of the objects without nonzero maps from the first class. -/
@@ -102,23 +81,6 @@ private theorem isTruncationPair_of_rightAdjoint (hC : IsStable C)
   · funext Y
     exact propext ⟨fun hY z ↦ hY z.val (Quasicategory.prop_fullSubcategory z),
       fun hY x hx ↦ hY ⟨x, (mem_fullSubcategory_obj_zero P x).2 hx⟩⟩
-
-/-- If the first class of a truncation pair is closed under fiber sequences, then so is the second
-class. -/
-theorem _root_.HigherAlgebra.Stable.IsTruncationPair.isClosedUnderFiberSequences_right
-    (hC : IsStable C) (h : IsTruncationPair P₀ P₁) (h₀ : IsClosedUnderFiberSequences P₀) :
-    IsClosedUnderFiberSequences P₁ := by
-  obtain ⟨z, hz⟩ := hC.1
-  refine ⟨⟨z, hz, h.right_of_isFinal hC hz.2⟩, fun σ hσ h₁ ↦ ?_⟩
-  obtain ⟨f, g, hfg⟩ := hσ.exists_hasFiberSequence
-  refine ⟨fun ha ↦ (h.right_iff hC).2 fun t ht ↦ ?_, h.right_of_hasFiberSequence_left hC hfg h₁⟩
-  obtain ⟨c, k, hgk, hc⟩ := hfg.exists_rotate hC
-  obtain ⟨t', ht'⟩ := hC.exists_isSuspension_left t
-  have ht₀ : P₀ (mk t') := by
-    obtain ⟨τ, hτ, hτ', rfl, rfl⟩ := ht'
-    exact (h₀.2 τ ((hC.isFiberSequence_iff_isCofiberSequence τ).2 hτ) (h₀.prop_of_isZero hτ')).2 ht
-  exact hgk.subsingleton_hom (h.subsingleton_hom ht h₁)
-    ((ht'.subsingleton_hom_iff hC hc).2 (h.subsingleton_hom ht₀ ha))
 
 private theorem preservesFiniteLimits_of_isClosedUnderFiberSequences (hC : IsStable C)
     (hP : IsClosedUnderFiberSequences P) {L : C ⟶ (fullSubcategory C P : SSet.{u})}

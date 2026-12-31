@@ -4,7 +4,6 @@ public import HigherAlgebra.Recollements.Basic
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 import HigherAlgebra.Localization.ReflectiveSubcategory
-import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherAlgebra.Quasicategory.FullSubcategory
 
@@ -129,21 +128,6 @@ theorem isPullbackSquare_comp_right (h : IsRecollementWith L₀ L₁)
   exact (congrArg IsLimitDiagram (Category.assoc _ _ _)).mp
     (h.preservesFiniteLimits_right Λ[2, 2] _ hσ)
 
-/-- If the functor `L₁` carries both ends of an edge to final objects, then it carries the edge to
-an equivalence. -/
-theorem isEquivalenceEdge_comp_right_of_isFinal (_ : IsRecollementWith L₀ L₁)
-    {x y : C _⦋0⦌} (e : SSet.Edge x y)
-    (hx : IsFinal C ((L₁ ≫ (fullSubcategory C P₁).ι).app (op ⦋0⦌) x))
-    (hy : IsFinal C ((L₁ ≫ (fullSubcategory C P₁).ι).app (op ⦋0⦌) y)) :
-    IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge ≫ L₁) := by
-  rw [← isEquivalenceEdge_comp_iff_of_isFullyFaithful (isFullyFaithful_fullSubcategory_ι P₁),
-    Category.assoc,
-    ← Quasicategories.yonedaEquiv_symm_edge_map,
-    Quasicategories.Represents.isEquivalenceEdge_iff ⟨_, rfl, rfl⟩]
-  exact Limits.isIso_of_isTerminal
-    ((SimplicialMap.isHFinal_iff_isFinal _).2 hx).isTerminal_homotopyCategory.some
-    ((SimplicialMap.isHFinal_iff_isFinal _).2 hy).isTerminal_homotopyCategory.some _
-
 /-- Let `u` be a unit of the adjunction of `L₀`. If `L₁` carries `x` to a final object, then the
 component of `u` at `x` is an equivalence. -/
 theorem isEquivalenceEdge_homEdge_of_isFinal (h : IsRecollementWith L₀ L₁)
@@ -152,7 +136,7 @@ theorem isEquivalenceEdge_homEdge_of_isFinal (h : IsRecollementWith L₀ L₁)
     IsEquivalenceEdge (SSet.yonedaEquiv.symm (homEdge u x).edge) :=
   have := h.isClosedUnderIsomorphisms_left
   h.isEquivalenceEdge_of_comp _ (Localization.isEquivalenceEdge_homEdge_comp_of_isUnit hu x)
-    (h.isEquivalenceEdge_comp_right_of_isFinal _ hx
+    (Localization.isEquivalenceEdge_comp_of_isFinal L₁ _ hx
       (h.isFinal_of_prop _ (Quasicategory.prop_fullSubcategory (L₀.app _ x))))
 
 /-- An object belongs to `P₀` if and only if `L₁` carries it to a final object. -/

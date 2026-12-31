@@ -28,7 +28,7 @@ theorem recollementSubcategories : HASpec.recollementSubcategories.{u} := by
       (_ → IsEquivalenceEdge ((lift _ _ ≫ u.h) ≫ L₁) ∧ IsEquivalenceEdge (lift _ _ ≫ u.h))
     rw [← homEdge_yoneda]
     exact ⟨Localization.isEquivalenceEdge_homEdge_comp_of_isUnit hu x, fun hx ↦
-      ⟨h.isEquivalenceEdge_comp_right_of_isFinal _ hx
+      ⟨Localization.isEquivalenceEdge_comp_of_isFinal L₁ _ hx
         (h.isFinal_of_prop _ (Quasicategory.prop_fullSubcategory (L₀.app _ x))),
       h.isEquivalenceEdge_homEdge_of_isFinal hu hx⟩⟩
   · change IsEquivalenceEdge ((lift _ _ ≫ v.h) ≫ L₁)

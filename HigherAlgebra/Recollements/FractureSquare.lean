@@ -145,7 +145,7 @@ theorem IsRecollementWith.isPullbackSquare_fractureSquare (h : IsRecollementWith
     exact Localization.isEquivalenceEdge_homEdge_comp_of_isUnit hv x
   · rw [squareBottomEdge_fractureSquare,
       ← Quasicategories.yonedaEquiv_symm_edge_map]
-    exact h.isEquivalenceEdge_comp_right_of_isFinal _
+    exact Localization.isEquivalenceEdge_comp_of_isFinal L₁ _
       (h.isFinal_of_prop _ (Quasicategory.prop_fullSubcategory (L₀.app _ x)))
       (h.isFinal_of_prop _ (Quasicategory.prop_fullSubcategory (L₀.app _ _)))
 

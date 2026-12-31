@@ -5,21 +5,24 @@ public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 public import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
 public import HigherToposTheory.Chapter6.SmallLimitReduction
+public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.Limits.LocalizedCones
 import HigherAlgebra.Localization.LocalizationUnits
+import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategories.OppositeHoms
+import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Recollements.Basic
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
-import HigherToposTheory.Chapter6.LocalizationIntersection
+import HigherToposTheory.Chapter5.LocalizationAtMorphismsAdjoint
 
 /-!
 # Units and finite limits of reflective subcategories
 
 Let `C` be a quasicategory and `P` a class of objects that is closed under isomorphisms and whose
 full subcategory is reflective, that is, the inclusion has a left adjoint `L`. The components of the
-unit of the adjunction are localization morphisms. So `L` inverts them, and the component at `x` is
-an equivalence if `x` belongs to `P`.
+unit of the adjunction are localization morphisms, so `L` inverts them. An object of `P` is
+equivalent to its image under `L`, since the inclusion is fully faithful.
 
 A reflective class is stable under finite limits. If the inclusion of the full subcategory on `P`
 has a right adjoint instead, then the corresponding class of the opposite quasicategory is
@@ -33,6 +36,7 @@ open HigherToposTheory.LocalEquivalences
 open HigherToposTheory.PointwiseKanExtension
 open HigherToposTheory.SliceClassification (homEdge)
 open HigherAlgebra.Quasicategory (prop_fullSubcategory)
+open LeanFormalizations.Quasicategories (IsFinal)
 open SSet (Edge)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
@@ -43,7 +47,33 @@ namespace HigherAlgebra.Localization
 
 variable {C : SSet.{u}} [C.Quasicategory] {P : ObjectProperty C.HomotopyCategory}
 
-variable [P.IsClosedUnderIsomorphisms] {L : C ⟶ (fullSubcategory C P : SSet.{u})}
+/-- If a functor to a full subcategory carries both ends of an edge to final objects of the ambient
+quasicategory, then it carries the edge to an equivalence. -/
+theorem isEquivalenceEdge_comp_of_isFinal {A : SSet.{u}} (F : A ⟶ (fullSubcategory C P : SSet.{u}))
+    {x y : A _⦋0⦌} (e : Edge x y)
+    (hx : IsFinal C ((F ≫ (fullSubcategory C P).ι).app (op ⦋0⦌) x))
+    (hy : IsFinal C ((F ≫ (fullSubcategory C P).ι).app (op ⦋0⦌) y)) :
+    IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge ≫ F) := by
+  rw [← Recollements.isEquivalenceEdge_comp_iff_of_isFullyFaithful
+      (isFullyFaithful_fullSubcategory_ι P), Category.assoc,
+    ← Quasicategories.yonedaEquiv_symm_edge_map,
+    Quasicategories.Represents.isEquivalenceEdge_iff ⟨_, rfl, rfl⟩]
+  exact Limits.isIso_of_isTerminal
+    ((SimplicialMap.isHFinal_iff_isFinal _).2 hx).isTerminal_homotopyCategory.some
+    ((SimplicialMap.isHFinal_iff_isFinal _).2 hy).isTerminal_homotopyCategory.some _
+
+variable {L : C ⟶ (fullSubcategory C P : SSet.{u})}
+
+/-- An object with the property `P` is equivalent to its image under a left adjoint of the inclusion
+of the full subcategory on `P`. -/
+theorem nonempty_iso_of_isQuasicategoryLeftAdjoint
+    (h : IsQuasicategoryLeftAdjoint L (fullSubcategory C P).ι) {x : C _⦋0⦌} (hx : P (mk x)) :
+    Nonempty (mk x ≅ mk ((L ≫ (fullSubcategory C P).ι).app (op ⦋0⦌) x)) := by
+  have hι := h.isFullyFaithful_right_iff_areHomotopic_id.1 (isFullyFaithful_fullSubcategory_ι P)
+  obtain ⟨i⟩ := hι.iso_app_zero ⟨x, (mem_fullSubcategory_obj_zero P x).2 hx⟩
+  exact ⟨((SSet.mapHomotopyCategory (fullSubcategory C P).ι).mapIso i).symm⟩
+
+variable [P.IsClosedUnderIsomorphisms]
 
 /-- A reflection inverts the components of its unit. -/
 theorem isEquivalenceEdge_homEdge_comp_of_isUnit
@@ -53,14 +83,6 @@ theorem isEquivalenceEdge_homEdge_comp_of_isUnit
     ((isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η, hη⟩) _).2
     ((isLocalizationMorphism_iff_mem_arrowsInvertedBy _ _).1
       ((isUnit_iff_forall_isLocalizationMorphism η).1 hη x)).2
-
-/-- An object of a reflective class is equivalent to its reflection. -/
-theorem nonempty_iso_of_isQuasicategoryLeftAdjoint
-    (h : IsQuasicategoryLeftAdjoint L (fullSubcategory C P).ι) {x : C _⦋0⦌} (hx : P (mk x)) :
-    Nonempty (mk x ≅ mk ((L ≫ (fullSubcategory C P).ι).app (op ⦋0⦌) x)) := by
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 h
-  have := ((isUnit_iff_forall_isLocalizationMorphism η).1 hη x).isIso_homMk_of_mem hx
-  exact ⟨asIso (homMk (homEdge η x))⟩
 
 /-- A reflective class of objects is stable under finite limits. -/
 theorem isStableUnderFiniteLimits_of_isQuasicategoryLeftAdjoint
