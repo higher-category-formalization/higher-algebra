@@ -1,9 +1,16 @@
 {
   "ref": "1.4.3.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.spectrumObjectsCompactlyGenerated",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/298#issuecomment-8241866835",
     "sha256": "b2adbbd21459076f8e7e6530bd2fe9121d883ba0b0ec9849e2619ce1fa856b43"
+  },
+  "proof": "HABook.spectrumObjectsCompactlyGenerated",
+  "implementation": "HigherAlgebra.Presentable.isKappaCompactlyGenerated_of_jointlyConservative",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6058#issuecomment-8245005966",
+    "sha256": "802f8f233abd406485ce6b4309e333521c9a33f42082cc34e861b0c97cc29986"
   }
 }
