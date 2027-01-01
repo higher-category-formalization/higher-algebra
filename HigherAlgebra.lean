@@ -27,8 +27,10 @@ import HigherAlgebra.AdjointableDiagrams.ClassifierEdges
 import HigherAlgebra.AdjointableDiagrams.CocartesianSubcategory
 import HigherAlgebra.AdjointableDiagrams.CylinderCocartesianEdges
 import HigherAlgebra.AdjointableDiagrams.CylinderComma
+import HigherAlgebra.AdjointableDiagrams.CylinderCones
 import HigherAlgebra.AdjointableDiagrams.CylinderEdges
 import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
+import HigherAlgebra.AdjointableDiagrams.CylinderInvertingFunctors
 import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
 import HigherAlgebra.AdjointableDiagrams.CylinderRightKan
 import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
@@ -687,6 +689,17 @@ import HigherAlgebra.Monoidal.ListTensorMap
 import HigherAlgebra.Monoidal.ListTensorObjects
 import HigherAlgebra.Monoidal.OperationPairing
 import HigherAlgebra.Monoidal.OplaxQuotient
+import HigherAlgebra.Monoidal.RelativeTensorFunctor
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.ActiveComparison
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.FiberOneCofinality
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.FiberOnePhi
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.FiberOneRestriction
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.OperadicColimitsConverse
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.OperadicColimitsForward
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.RelativeColimits
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.SiftedDiagonal
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.TensSuccModel
+import HigherAlgebra.Monoidal.RelativeTensorFunctor.TensorDiagrams
 import HigherAlgebra.Monoidal.SymmetricMonoidalFiber
 import HigherAlgebra.Nerve.AbelianProjectiveObjects
 import HigherAlgebra.Nerve.ArrowValues
@@ -732,6 +745,8 @@ import HigherAlgebra.Operad.AlgebraOperadFibration
 import HigherAlgebra.Operad.Approximation
 import HigherAlgebra.Operad.ApproximationCancellation
 import HigherAlgebra.Operad.ApproximationCofinality
+import HigherAlgebra.Operad.ApproximationCylinder
+import HigherAlgebra.Operad.ApproximationMonoidComparison
 import HigherAlgebra.Operad.ApproximationMonoidEquivalence
 import HigherAlgebra.Operad.ApproximationMonoidReplacement
 import HigherAlgebra.Operad.ApproximationMonoidRestriction
@@ -902,6 +917,8 @@ import HigherAlgebra.Operad.TupleReplacement
 import HigherAlgebra.Operad.Tuples
 import HigherAlgebra.Operad.UnaryComma
 import HigherAlgebra.Operad.UnaryCommaComparison
+import HigherAlgebra.Operad.UnaryCommaLimits
+import HigherAlgebra.Operad.UnaryCommaProjections
 import HigherAlgebra.Operad.UnaryInertComponents
 import HigherAlgebra.Operad.UnderlyingCategory
 import HigherAlgebra.Operad.UnderlyingCategoryAdjoint
@@ -1172,6 +1189,7 @@ import HigherAlgebra.Quasicategory.NervePullback
 import HigherAlgebra.Quasicategory.NervePullbackEdges
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
+import HigherAlgebra.Quasicategory.OppositeMappingSpaceReversal
 import HigherAlgebra.Quasicategory.OverMappingPrecomposition
 import HigherAlgebra.Quasicategory.OverMappingRestriction
 import HigherAlgebra.Quasicategory.OvercategoryBaseChange
