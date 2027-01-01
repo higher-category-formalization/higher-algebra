@@ -1,5 +1,9 @@
 {
   "ref": "3.1.1.12",
-  "state": "draft",
-  "spec": "HASpec.relativeOperadicColimitUnaryDetection"
+  "state": "reviewed",
+  "spec": "HASpec.relativeOperadicColimitUnaryDetection",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6467#issuecomment-8273863085",
+    "sha256": "dd9d861df22f828bf6df53a54eda499362214e3484f69ffa144f3c288252b77c"
+  }
 }
