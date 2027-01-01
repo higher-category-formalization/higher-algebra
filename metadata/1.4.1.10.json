@@ -1,9 +1,16 @@
 {
   "ref": "1.4.1.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cohomologyTheoryRepresentable",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/306#issuecomment-8190637353",
     "sha256": "1e0e145ecc7f67cd282e0c5b165456e8530608cb3b756f33461746d64a9d71d0"
+  },
+  "proof": "HABook.cohomologyTheoryRepresentable",
+  "implementation": "HigherAlgebra.BrownRepresentability.exists_bijective_cohomologyTheory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6431#issuecomment-8272857559",
+    "sha256": "ccfb4594a3de0cb75076dd7f514d3d57d3960194db1cf9763aa79df199395d77"
   }
 }

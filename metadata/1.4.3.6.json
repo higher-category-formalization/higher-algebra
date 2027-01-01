@@ -1,9 +1,16 @@
 {
   "ref": "1.4.3.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.spectraTStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/298#issuecomment-8241866835",
     "sha256": "21fc6ef8e87861f02455f8796f7d94c2a86710cb6b786f6db36c6f6580c94eb6"
+  },
+  "proof": "HABook.spectraTStructure",
+  "implementation": "HigherAlgebra.Spectra.spectrumObjects_pointedLoopTower",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6144#issuecomment-8272825451",
+    "sha256": "2e92cd3e5b6ecb85fe25106dcda8d2951c150802d714e1ff00392c4f3ee44b62"
   }
 }

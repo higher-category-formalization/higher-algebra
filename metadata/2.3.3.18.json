@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.18",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.approximationCancellation",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/883#issuecomment-8266588784",
     "sha256": "8369e10927a92e49e4bd1261f26e1bf2a7a4c5e0b615cb0e2fb7cea60c4836ba"
+  },
+  "proof": "HABook.approximationCancellation",
+  "implementation": "HigherAlgebra.Operad.hasActiveCartesianLifts_of_tupleEquivalence",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6441#issuecomment-8272450195",
+    "sha256": "13bb11cdf02714dae239d4e0a4e8bd35069ddd5c68647e55fd3235a2523456f2"
   }
 }
