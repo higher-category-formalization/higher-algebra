@@ -1,9 +1,16 @@
 {
   "ref": "B.1.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.categoricalPatternMappingFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6568#issuecomment-8274819258",
     "sha256": "60f073e729b5acb1c2c55de3d2e3c3aa0d3cb969ccbe7805fdae366167fab45e"
+  },
+  "proof": "HABook.categoricalPatternMappingFibration",
+  "implementation": "HigherToposTheory.fibration_of_isLeftFibration_of_kanComplex",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6585#issuecomment-8276792049",
+    "sha256": "8da7b13e2a59f4c55c4be37213e8dee078819b3be5405ed85c8520835dee8091"
   }
 }

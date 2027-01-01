@@ -1,9 +1,16 @@
 {
   "ref": "B.1.11",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.PatternAnodyneMarkedOuterHorn",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6420#issuecomment-8274174444",
     "sha256": "e4a25cf06e0068b0934e8c02a6084a1c495573d18b3e45e62f4d13d383902d6d"
+  },
+  "proof": "HABook.patternAnodyneMarkedOuterHorn",
+  "implementation": "HigherAlgebra.MarkedOver.patternAnodyne_markSubcomplexToSharp_horn_two_zero",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6612#issuecomment-8276453603",
+    "sha256": "efd7e24f0d23d7c77e53992526cc2e72bbeda69d344b195fbbe631b9957f05d1"
   }
 }

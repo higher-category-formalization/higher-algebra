@@ -1,9 +1,16 @@
 {
   "ref": "4.1.2.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cutSemiSimplexIsApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
     "sha256": "70e6d1ffadedc8bccd612ff96c9dddc27b8e110c940306c551bca52e713497ce"
+  },
+  "proof": "HABook.cutSemiSimplexIsApproximation",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_associative",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6228#issuecomment-8276626461",
+    "sha256": "ba35c3275866be7347283f76355cb471df94ca804f676d7f1c05842af4008bb0"
   }
 }

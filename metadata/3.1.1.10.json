@@ -1,9 +1,16 @@
 {
   "ref": "3.1.1.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicColimitContractibleRelative",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/336#issuecomment-8192485023",
     "sha256": "b37dcf034b23a55af6dd4c2a29c05d84c57da4cb39914acb3916725ea4d46742"
+  },
+  "proof": "HABook.operadicColimitContractibleRelative",
+  "implementation": "HigherAlgebra.Operad.OrderedBinary.strictlyOrdered",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6094#issuecomment-8276546264",
+    "sha256": "6900e0cead5cd45af9a5e9dd13a8daadecb0beb94320c12df1460f009fd66497"
   }
 }
