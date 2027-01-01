@@ -1,9 +1,16 @@
 {
   "ref": "2.3.2.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicModelStructureLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
     "sha256": "54a42bdbc166ce74597ff39c9303f1bf08bbc42bb60d6193c813607bcb6440aa"
+  },
+  "proof": "HABook.operadicModelStructureLocalization",
+  "implementation": "HigherToposTheory.LeftBousfieldLocalization.identityQuillen",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6192#issuecomment-8279858166",
+    "sha256": "a32acbee96df86a8e287cfc0cad408980017bcddfa97c4d13f3a9ef2cefd92a5"
   }
 }
