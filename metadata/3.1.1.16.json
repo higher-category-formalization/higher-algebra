@@ -1,6 +1,6 @@
 {
   "ref": "3.1.1.16",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadicColimitFiberCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/336#issuecomment-8192485023",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadicColimitFiberCriterion",
   "implementation": "HigherAlgebra.Operad.ActiveFiberComparison.trivialKanFibrations_targets_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6087#issuecomment-8276405258",
+    "sha256": "ad8a0dca6c34698cee4de43d8b429205e327555350ecdf592441dd2b8a276a1f"
+  }
 }
