@@ -1,5 +1,7 @@
 module
 
+import HigherAlgebra.Quasicategory.MapsOverBaseChange
+import HigherAlgebra.Quasicategory.EdgeTransport
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import all HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
@@ -372,5 +374,41 @@ private theorem lastRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
     · exact ha y j
   simpa [b] using
     (((h b hb).isPointwiseRelativeRightKanExtension_iff hq hf).1 hK x i)
+
+open HigherToposTheory.PresentableFibrations (strictFiber)
+
+/-- Pass the given cylinders through the pullback square, keeping their common source.
+The two fiber identifications conjugate the original product comparison. -/
+private theorem transportLast {n : ℕ} {I : Type u} {Y Z L : SSet.{u}}
+    {q : Y ⟶ nerve (ChainLeaves n I)} {t : Z ⟶ L} {k : Z ⟶ Y}
+    {b : L ⟶ nerve (ChainLeaves n I)} (sq : IsPullback k t q b)
+    (hco : ∀ e, IsCocartesianEdge t e → IsCocartesianEdge q (e ≫ k))
+    {v : L _⦋0⦌} {w : I → L _⦋0⦌}
+    (hv : b.app (op ⦋0⦌) v = ComposableArrows.mk₀ (lastObj n I))
+    (hw : ∀ i, b.app (op ⦋0⦌) (w i) = ComposableArrows.mk₀ (leaf n i))
+    {G : ∀ i, strictFiber t v ⟶ strictFiber t (w i)}
+    (hG : categoricalEquivalences (Pi.lift G))
+    (ht : ∀ i, ∃ g H, IsEdgeTransport t g (G i) H) :
+    ∃ F : nerveFiber q (lastObj n I) ⟶ ∏ᶜ fun i : I ↦ nerveFiber q (leaf n i),
+      categoricalEquivalences F ∧ ∀ i, IsFiberTransport q (legArrow n i) (F ≫ Pi.π _ i) := by
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  obtain ⟨a, ha⟩ := exists_fiber_iso_of_isPullback sq hv
+  choose c hc using fun i ↦ exists_fiber_iso_of_isPullback sq (hw i)
+  let F := a.inv ≫ Pi.lift G ≫ Limits.Pi.map fun i ↦ (c i).hom
+  refine ⟨F, categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
+    (categoricalEquivalences.comp_mem _ _ hG (categoricalEquivalences.of_isIso _)), fun i ↦ ?_⟩
+  obtain ⟨g, H, hH⟩ := ht i
+  have ha' : a.inv ≫ pullback.fst _ _ ≫ k = pullback.fst _ _ := by rw [← ha, Iso.inv_hom_id_assoc]
+  refine ⟨a.inv ▷ _ ≫ H ≫ k, ?_, ?_, ?_, fun x ↦ ?_⟩
+  · rw [ι₀_comp_assoc, reassoc_of% hH.ι₀_comp, ha']
+  · rw [ι₁_comp_assoc, reassoc_of% hH.ι₁_comp]
+    simp only [F, Category.assoc, Limits.Pi.map_π_assoc, Limits.Pi.lift_comp_π_assoc, hc]
+  · rw [Category.assoc, Category.assoc, sq.w, reassoc_of% hH.comp_eq,
+      CartesianMonoidalCategory.whiskerRight_snd_assoc, SSet.yonedaEquiv_symm_comp]
+    obtain ⟨f, hf⟩ := exists_edgeOver (p := b) g hv (hw i)
+    rw [Subsingleton.elim f (legArrow n i)] at hf
+    rw [hf]
+  · rw [CartesianMonoidalCategory.lift_whiskerRight_assoc, SSet.const_comp, ← Category.assoc]
+    exact hco _ (hH.isCocartesianEdge _)
 
 end HABook
