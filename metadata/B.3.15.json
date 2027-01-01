@@ -1,6 +1,6 @@
 {
   "ref": "B.3.15",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.PullbackEquivalenceAlongFlatCategoricalFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6416#issuecomment-8275116035",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.pullbackEquivalenceAlongFlatCategoricalFibration",
   "implementation": "HigherAlgebra.FlatFibration.categoricalEquivalences_pullbackMap_of_isFlat",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6661#issuecomment-8277340269",
+    "sha256": "3e480ebf352bb9f44ae3dec90fd269a4b94c0df49a643a5f6c7680c4875a2186"
+  }
 }

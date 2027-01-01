@@ -1,6 +1,6 @@
 {
   "ref": "B.3.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.FlatOverTwoSimplexCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6419#issuecomment-8275255833",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.flatOverTwoSimplexCriterion",
   "implementation": "HigherAlgebra.FlatFibration.pullbackMap_id_iff_pullback_fst",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6661#issuecomment-8277340269",
+    "sha256": "4ce48c33a7ddb8929b53ba82b5320cdd638239cc72f5770224ed0f7ddeb177b9"
+  }
 }
