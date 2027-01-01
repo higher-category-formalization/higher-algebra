@@ -1,5 +1,9 @@
 {
   "ref": "1.3.4.21",
-  "state": "draft",
-  "spec": "HASpec.leftQuillenEquivalenceCofibrantMarkedNerve"
+  "state": "reviewed",
+  "spec": "HASpec.leftQuillenEquivalenceCofibrantMarkedNerve",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6256#issuecomment-8274105327",
+    "sha256": "ddc65af7c3719347c8de0242cf48281994a758b2addd87a7f27dd93eeed56306"
+  }
 }
