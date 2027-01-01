@@ -1,9 +1,12 @@
 {
   "ref": "4.8.2.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.idempotentCommutativeAlgebraEmbedding",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
     "sha256": "4659b3319ec617bbff401f87440a4239e72b96a67552bce91c5627ef30714157"
-  }
+  },
+  "proof": "HABook.idempotentCommutativeAlgebraEmbedding",
+  "implementation": "HigherAlgebra.Operad.exists_tensorProduct",
+  "mode": "derived"
 }
