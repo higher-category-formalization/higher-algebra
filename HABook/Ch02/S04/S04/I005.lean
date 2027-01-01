@@ -1,5 +1,7 @@
 module
 
+import LeanFormalizations.Quasicategories.NerveJoin
+import HigherAlgebra.Fibrations.HornExtensions
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
 import HigherAlgebra.Quasicategory.EdgeTransport
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
@@ -410,5 +412,74 @@ private theorem transportLast {n : ℕ} {I : Type u} {Y Z L : SSet.{u}}
     rw [hf]
   · rw [CartesianMonoidalCategory.lift_whiskerRight_assoc, SSet.const_comp, ← Category.assoc]
     exact hco _ (hH.isCocartesianEdge _)
+
+private abbrev disc (I : Type u) : SSet.{u} := (Functor.const SimplexCategoryᵒᵖ).obj I
+private noncomputable abbrev base (n : ℕ) (I : Type u) := simplicialJoin (Δ[n] : SSet.{u}) (disc I)
+private noncomputable def chainIso (n : ℕ) (I : Type u) :
+    base n I ≅ nerve (ChainLeaves n I) :=
+  simplicialJoinBifunctor.mapIso (Iso.prod (stdSimplex.isoNerve n)
+    (HigherAlgebra.SimplicialSet.constIso I)) ≪≫
+    (LeanFormalizations.Quasicategories.nerveJoinIso _ _).symm
+
+private theorem leftImage (n : ℕ) (I : Type u) (j : Fin (n + 1)) :
+    (chainIso n I).hom.app (op ⦋0⦌) ((simplicialJoinInl _ (disc I)).app _
+      (stdSimplex.obj₀Equiv.symm j)) = nerveVertex (Join.left ⟨j⟩ : ChainLeaves n I) := by
+  have h : simplicialJoinInl _ (disc I) ≫ (chainIso n I).hom =
+      (stdSimplex.isoNerve n).hom ≫ nerveMap (Join.inclLeft _ (Discrete I)) := by
+    let f := (stdSimplex.isoNerve.{u} n).hom
+    let g := (HigherAlgebra.SimplicialSet.constIso I).hom
+    let c := (LeanFormalizations.Quasicategories.nerveJoinIso (ULift.{u} (Fin (n+1))) (Discrete I)).inv
+    have h₁ := simplicialJoinInl_naturality f g
+    have h₂ := LeanFormalizations.Quasicategories.nerveJoinIso_inl (ULift.{u} (Fin (n+1))) (Discrete I)
+    exact (Category.assoc _ _ c).symm.trans ((congrArg (· ≫ c) h₁).trans
+      ((Category.assoc _ _ c).trans (congrArg ((stdSimplex.isoNerve n).hom ≫ ·) h₂)))
+  exact (ConcreteCategory.congr_hom (congr_app h _) _).trans (ComposableArrows.ext₀ rfl)
+
+private theorem rightImage (n : ℕ) {I : Type u} (i : I) :
+    (chainIso n I).hom.app (op ⦋0⦌)
+      ((simplicialJoinInr (Δ[n] : SSet.{u}) (disc I)).app _ i) = nerveVertex (leaf n i) := by
+  have h : simplicialJoinInr _ (disc I) ≫ (chainIso n I).hom =
+      (HigherAlgebra.SimplicialSet.constIso I).hom ≫ nerveMap (Join.inclRight _ (Discrete I)) := by
+    let f := (stdSimplex.isoNerve.{u} n).hom
+    let g := (HigherAlgebra.SimplicialSet.constIso I).hom
+    let c := (LeanFormalizations.Quasicategories.nerveJoinIso (ULift.{u} (Fin (n+1))) (Discrete I)).inv
+    have h₁ := simplicialJoinInr_naturality f g
+    have h₂ := LeanFormalizations.Quasicategories.nerveJoinIso_inr (ULift.{u} (Fin (n+1))) (Discrete I)
+    exact (Category.assoc _ _ c).symm.trans ((congrArg (· ≫ c) h₁).trans
+      ((Category.assoc _ _ c).trans (congrArg ((HigherAlgebra.SimplicialSet.constIso I).hom ≫ ·) h₂)))
+  exact (ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) i).trans (ComposableArrows.ext₀ rfl)
+
+private noncomputable abbrev coneIn (n : ℕ) (I : Type u) :
+    simplicialLeftCone (disc I) ⟶ base n I :=
+  simplicialJoinBifunctor.map
+    ((SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : Δ[0] ⟶ Δ[n]) ×ₘ 𝟙 (disc I))
+
+private noncomputable abbrev coneBase (n : ℕ) (I : Type u) :=
+  coneIn n I ≫ (chainIso n I).hom
+
+private theorem conePointImage (n : ℕ) (I : Type u) :
+    (coneBase n I).app (op ⦋0⦌) (simplicialLeftConeVertex (disc I)) =
+      nerveVertex (lastObj n I) := by
+  have h : simplicialLeftConePoint.app _ ≫ coneBase n I =
+      SSet.const (nerveVertex (lastObj n I)) := by
+    change simplicialJoinInl _ _ ≫ coneIn n I ≫ _ = _
+    have h := simplicialJoinInl_naturality
+      (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : Δ[0] ⟶ Δ[n]) (𝟙 (disc I))
+    rw [SSet.const_comp] at h
+    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (chainIso n I).hom) h).trans
+      ((SSet.const_comp _ _).trans (congrArg SSet.const (leftImage n I (Fin.last n)))))
+  exact (SSet.yonedaEquiv_comp _ _).symm.trans ((congrArg SSet.yonedaEquiv h).trans
+    (SSet.yonedaEquiv_const _))
+
+private theorem coneLeafImage (n : ℕ) {I : Type u} (i : I) :
+    (coneBase n I).app (op ⦋0⦌) ((simplicialLeftConeDiagram.app (disc I)).app _ i) =
+      nerveVertex (leaf n i) := by
+  have h : simplicialLeftConeDiagram.app _ ≫ coneIn n I = simplicialJoinInr _ _ := by
+    change simplicialJoinInr _ _ ≫ coneIn n I = _
+    exact (simplicialJoinInr_naturality
+      (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : Δ[0] ⟶ Δ[n]) (𝟙 (disc I))).trans
+        (Category.id_comp _)
+  exact (congrArg ((chainIso n I).hom.app (op ⦋0⦌)) (ConcreteCategory.congr_hom
+    (congr_app h _) i)).trans (rightImage n i)
 
 end HABook
