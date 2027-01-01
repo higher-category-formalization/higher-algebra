@@ -1,5 +1,9 @@
 {
   "ref": "B.2.5",
-  "state": "draft",
-  "spec": "HASpec.categoricalPatternProductLeftQuillen"
+  "state": "reviewed",
+  "spec": "HASpec.categoricalPatternProductLeftQuillen",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6233#issuecomment-8274028979",
+    "sha256": "1374f93220e0f820846e34525f0578b602d222831cc7d8151649dfd3f1cf8438"
+  }
 }
