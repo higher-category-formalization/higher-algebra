@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.approximationFactorizationSystem",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/880#issuecomment-8266432723",
     "sha256": "9d6b9cd99f92453f723f7f08029b35b4619d0a2edecf4201b07a958c149edbae"
+  },
+  "proof": "HABook.approximationFactorizationSystem",
+  "implementation": "HigherAlgebra.FactorizationSystems.isFactorizationSystem_of_exists_isCartesianEdge",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6429#issuecomment-8271932994",
+    "sha256": "cd3db968b53975b11dcc3a9207e7c2a318e9d4e15cd319467c744cb22a833833"
   }
 }
