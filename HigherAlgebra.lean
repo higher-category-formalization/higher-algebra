@@ -1106,6 +1106,7 @@ import HigherAlgebra.Quasicategory.EdgeEndpoints
 import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.EdgeTransportIdentity
+import HigherAlgebra.Quasicategory.EnrichedCocartesianPrecomposition
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.EssentiallySmall
 import HigherAlgebra.Quasicategory.FiberEquivalences
