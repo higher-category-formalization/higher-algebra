@@ -716,6 +716,7 @@ import HigherAlgebra.Nerve.SmallKanExtensions
 import HigherAlgebra.Nerve.SmallNerve
 import HigherAlgebra.Nerve.SmallNerveProducts
 import HigherAlgebra.Nerve.StructuredArrowCones
+import HigherAlgebra.Operad.ActiveNullaryProjectionCylinder
 import HigherAlgebra.Operad.AlgebraCategory
 import HigherAlgebra.Operad.AlgebraColocalization
 import HigherAlgebra.Operad.AlgebraCore
@@ -840,6 +841,7 @@ import HigherAlgebra.Operad.OperadFibration
 import HigherAlgebra.Operad.OperadFibrationCriterion
 import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Operad.OperadMapLifts
+import HigherAlgebra.Operad.OrderedBinaryBlockComparison
 import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedOperadArrow
 import HigherAlgebra.Operad.PointedOperadTensorSquare
@@ -885,6 +887,7 @@ import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
 import HigherAlgebra.Operad.TensorChoices
 import HigherAlgebra.Operad.TensorCoreCriterion
 import HigherAlgebra.Operad.TensorFunctor
+import HigherAlgebra.Operad.TensorFunctorAssociativity
 import HigherAlgebra.Operad.TensorFunctorComparison
 import HigherAlgebra.Operad.TensorFunctorStability
 import HigherAlgebra.Operad.TensorProductExistence
@@ -1103,6 +1106,7 @@ import HigherAlgebra.Quasicategory.EdgeEndpoints
 import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.EdgeTransportIdentity
+import HigherAlgebra.Quasicategory.EnrichedCocartesianPrecomposition
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.EssentiallySmall
 import HigherAlgebra.Quasicategory.FiberEquivalences
