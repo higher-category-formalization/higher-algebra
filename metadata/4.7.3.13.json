@@ -1,6 +1,6 @@
 {
   "ref": "4.7.3.13",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.monadicComparisonHasFullyFaithfulLeftAdjoint",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6262#issuecomment-8257683877",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.monadicComparisonHasFullyFaithfulLeftAdjoint",
   "implementation": "HigherAlgebra.Adjunction.exists_fullyFaithfulLeftAdjoint_of_universalEquivalences",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6437#issuecomment-8277079976",
+    "sha256": "1d3dbf5e77c07579890ba2c5f1936ffe0f29db4b6cf3f32c64ddfb3925d2c6d1"
+  }
 }
