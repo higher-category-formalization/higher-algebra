@@ -697,6 +697,7 @@ import HigherAlgebra.Module.LeftModuleOperad
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Module.LimitClosedModules
 import HigherAlgebra.Module.ModuleColimits
+import HigherAlgebra.Module.ModuleGeneralizedOperad
 import HigherAlgebra.Module.ModuleInertEdges
 import HigherAlgebra.Module.ModuleSectionEvaluation
 import HigherAlgebra.Module.ModuleSections
@@ -1183,6 +1184,7 @@ import HigherAlgebra.Quasicategory.FunctorSubcategories
 import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.HomotopyPullbackFibers
+import HigherAlgebra.Quasicategory.HomotopyPullbackLifts
 import HigherAlgebra.Quasicategory.InitialCommaTarget
 import HigherAlgebra.Quasicategory.InitialObjectUndercategory
 import HigherAlgebra.Quasicategory.KanBasePullback

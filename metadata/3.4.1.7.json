@@ -1,9 +1,16 @@
 {
   "ref": "3.4.1.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.algebraOverModuleOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/354#issuecomment-8194295496",
     "sha256": "7053866c31b43b0da66e8bc001f2682b70584a1fa3fcabec7f6095ee657cafdb"
+  },
+  "proof": "HABook.algebraOverModuleOperad",
+  "implementation": "HigherToposTheory.categoricalEquivalences_of_pullbackMap",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6698#issuecomment-8282172454",
+    "sha256": "1a18698dcfd6454440d72ba158d8a6f74f83df0635fc4dda7d0893a7639e50c6"
   }
 }

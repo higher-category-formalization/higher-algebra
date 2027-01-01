@@ -1,9 +1,16 @@
 {
   "ref": "4.5.1.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.commModulesFiberEquivAInfLeftModules",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
     "sha256": "cf8694e9982e112eb413c4afdd465ce24b68ffcb352681440d1296d46d91df76"
+  },
+  "proof": "HABook.commModulesFiberEquivAInfLeftModules",
+  "implementation": "HigherAlgebra.Quasicategory.categoricalEquivalences_of_joyalHomotopyPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6743#issuecomment-8282010286",
+    "sha256": "730bacd0e3d078f75b72489d3e702c5fc62e0794b203fad807392a778fedbb1c"
   }
 }
