@@ -8,7 +8,7 @@ public import HigherToposTheory.Chapter4.RelativeLeftKanExtensionAt
 @[expose] public section
 
 open CategoryTheory Limits Opposite SSet
-open HigherToposTheory (IsCocartesianFibration fullSubcategory trivialKanFibrations)
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration fullSubcategory trivialKanFibrations)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLeftKanExtensionAt)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open scoped Simplicial
@@ -19,7 +19,11 @@ namespace HASpec
 
 /-- Higher Algebra, Lemma 3.4.2.2 (p. 417). Let `p : X ⟶ S` be an inner fibration of simplicial
 sets, let `X₀ = fullSubcategory X P` be a full simplicial subset of `X` such that `p₀ = p|_{X₀}`
-is a coCartesian fibration, and let `q : Y ⟶ Z` be a categorical fibration of simplicial sets.
+is a coCartesian fibration, and let `q : Y ⟶ Z` be a categorical fibration.
+The printed statement needs the additional hypothesis that inclusion carries every
+`p₀`-coCartesian edge to a `p`-coCartesian edge, which supplies the factorization used in the
+fiberwise comma comparison. Assume also that `Z` is a quasicategory, as in the relative
+left Kan extension results used in the proof.
 
 Let `A ⟶ S` and `B ⟶ S` be simplicial sets over `S` satisfying the universal properties
 * `Hom_{(Set_Δ)/S}(K, A) ≅ Hom(X ×_S K, Y)`,
@@ -31,10 +35,12 @@ is a `q`-left Kan extension of its restriction to `X₀_s` (HTT Definition 4.3.2
 `B₀ ⊆ B` be the full simplicial subset spanned by vertices of the form `φ(a)` for `a ∈ A₀`.
 Then `φ` restricts to a trivial Kan fibration `φ₀ : A₀ ⟶ B₀`. -/
 def relativeLeftKanPushforwardTrivialFibration : Prop :=
-  ∀ (X S Y Z : SSet.{u}) (p : X ⟶ S) (P : ObjectProperty X.HomotopyCategory) (q : Y ⟶ Z),
+  ∀ (X S Y Z : SSet.{u}) [Z.Quasicategory] (p : X ⟶ S) (P : ObjectProperty X.HomotopyCategory)
+    (q : Y ⟶ Z),
     let X₀ : X.Subcomplex := fullSubcategory X P
     let p₀ : (X₀ : SSet.{u}) ⟶ S := X₀.ι ≫ p
     InnerFibration p → IsCocartesianFibration p₀ → IsCategoricalFibration q →
+      (∀ e, IsCocartesianEdge p₀ e → IsCocartesianEdge p (e ≫ X₀.ι)) →
       let isA (A : SSet.{u}) (πA : A ⟶ S) (evA : pullback πA p ⟶ Y) : Prop :=
         ∀ (K : SSet.{u}) (f : K ⟶ S),
           Function.Bijective
