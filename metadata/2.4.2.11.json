@@ -1,9 +1,16 @@
 {
   "ref": "2.4.2.11",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.monoidsOfWeakApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6347#issuecomment-8266086455",
     "sha256": "09a8e6e54bd1663ffb48c575991dd00427f50938930cff0d6f4098577ce60bb3"
+  },
+  "proof": "HABook.monoidsOfWeakApproximation",
+  "implementation": "HigherAlgebra.Operad.categoricalEquivalences_approximationMonoidRestriction",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6457#issuecomment-8274219857",
+    "sha256": "abbba1005321830778579d37447133c2f287209525477cb13b95415036d0f8bf"
   }
 }
