@@ -1290,4 +1290,70 @@ private theorem boundaryStep {n : ℕ} {I : Type u} {X Y : SSet.{u}}
   exact faceFamily p q (coneSquare p) hp hc hq hR Finset.univ Finset.univ_nonempty
     (fun i : Fin n ↦ misses p i.castSucc) (containsLast p)
 
+
+section Cancel
+variable {S X Y Z T : SSet.{u}} {p : X ⟶ S} (q : Y ⟶ S) {k : Z ⟶ X}
+    (P : (Z ⟶ Y) → Prop)
+
+private theorem markedPB (p : X ⟶ S) (j : T ⟶ X) (a : Z ⟶ T) (w : a ≫ j = k) {p' : T ⟶ S} (v : j ≫ p = p') :
+    ∃ r : (mapsOverSubcomplex p q (fun f ↦ P (k ≫ f)) : SSet.{u}) ⟶
+        (mapsOverSubcomplex p' q (fun f ↦ P (a ≫ f)) : SSet.{u}),
+      IsPullback r (mapsOverSubcomplex p q (fun f ↦ P (k ≫ f))).ι
+        (mapsOverSubcomplex p' q (fun f ↦ P (a ≫ f))).ι
+        (sectionSpaceRestrictTo q j v) := by
+  subst k
+  have e := markedPreimage q v (fun f ↦ P (a ≫ f))
+  rw [show (fun f : X ⟶ Y ↦ P ((a ≫ j) ≫ f)) = (fun f ↦ P (a ≫ j ≫ f)) by
+    funext f; rw [Category.assoc]]
+  rw [← e]
+  exact ⟨_, Subcomplex.isPullback_fromPreimage _ _⟩
+
+private theorem compCut (p : X ⟶ S) {U A : X.Subcomplex} (i : U ≤ A) :
+    sectionSpaceRestrictTo q A.ι (rfl : A.ι ≫ p = A.ι ≫ p) ≫ restrict p q i =
+      sectionSpaceRestrictTo q U.ι (rfl : U.ι ≫ p = U.ι ≫ p) := by
+  unfold restrict
+  rw [sectionSpaceRestrictTo_comp]
+  exact sectionSpaceRestrictTo_congr _ (Subcomplex.homOfLE_ι _) _ _
+
+private theorem cancelBoundary (p : X ⟶ S) (j : T ⟶ X) [Mono j]
+    (a : Z ⟶ T) (w : a ≫ j = k) (hc : categoricalFibrations q)
+    (U : X.Subcomplex)
+    (hb : Covers (mapsOverSubcomplex (k ≫ p) q P) U (Subcomplex.range j))
+    (hu : trivialKanFibrations ((mapsOverSubcomplex p q (fun f ↦ P (k ≫ f))).ι ≫
+      sectionSpaceRestrictTo q U.ι (rfl : U.ι ≫ p = U.ι ≫ p))) :
+    ∃ r : (mapsOverSubcomplex p q (fun f ↦ P (k ≫ f)) : SSet.{u}) ⟶
+        (mapsOverSubcomplex (j ≫ p) q (fun f ↦ P (a ≫ f)) : SSet.{u}),
+      r ≫ mapsOverInclusion (j ≫ p) q (fun f ↦ P (a ≫ f)) =
+        mapsOverInclusion p q (fun f ↦ P (k ≫ f)) ≫ (pre j).app Y ∧ trivialKanFibrations r := by
+  obtain ⟨h, i, g⟩ := hb
+  unfold Good zone toCone at g
+  erw [markedPreimage] at g
+  let A := Subcomplex.range j
+  let l := Subcomplex.lift k h
+  obtain ⟨r, hr⟩ := markedPB q P p A.ι l (Subcomplex.lift_ι k h) rfl
+  have t : trivialKanFibrations r := by
+    refine cancelTriv (categoricalFibrations.of_isPullback hr.flip
+      (categoricalFibrations_sectionSpaceRestrictTo hc _ _)) g ?_
+    rw [← Category.assoc, hr.w, Category.assoc]
+    erw [compCut q p i]
+    exact hu
+  let b := Subcomplex.toRange j
+  have wb : a ≫ b = l := by
+    rw [← cancel_mono A.ι, Category.assoc, show b ≫ A.ι = j from Subcomplex.toRange_ι j, w]
+    exact (Subcomplex.lift_ι _ _).symm
+  have eb : b ≫ A.ι ≫ p = j ≫ p := by rw [← Category.assoc, Subcomplex.toRange_ι]
+  have hi := changeDomain q (asIso b) eb
+  obtain ⟨s, hs⟩ := markedPB q P (A.ι ≫ p) b a wb eb
+  have : IsIso s := hs.isIso_fst_of_isIso hi
+  refine ⟨r ≫ s, ?_, ?_⟩
+  · have eq := (hr.paste_horiz hs).w
+    rw [sectionSpaceRestrictTo_comp, sectionSpaceRestrictTo_congr q (Subcomplex.toRange_ι j) _ rfl] at eq
+    unfold mapsOverInclusion
+    erw [← Category.assoc, eq, Category.assoc, sectionSpaceRestrictTo_fst, Category.assoc]
+    rfl
+  · rw [trivialKanFibrations_eq_rlp_monomorphisms] at t ⊢
+    exact MorphismProperty.comp_mem _ _ _ t (MorphismProperty.of_isIso _ _)
+
+end Cancel
+
 end HABook
