@@ -1,6 +1,6 @@
 {
   "ref": "3.1.1.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadicColimitPointCone",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6466#issuecomment-8273821040",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadicColimitPointCone",
   "implementation": "HigherAlgebra.Operad.StrictConcatenation.exists_isConcat",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6544#issuecomment-8274692108",
+    "sha256": "7db5e5a338539358b9f124ac90295a3d41b38be4b57500612894d5f6bbc9692c"
+  }
 }
