@@ -1,9 +1,12 @@
 {
   "ref": "4.1.2.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.nonunitalAssocMonoidEquiv",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
     "sha256": "5b7a7af3f607b2a12260ea70aff91ad5c48af14b3f1626a2c82af68a51ce6615"
-  }
+  },
+  "proof": "HABook.nonunitalAssocMonoidEquiv",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_associative",
+  "mode": "derived"
 }
