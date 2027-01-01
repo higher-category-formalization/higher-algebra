@@ -1,6 +1,6 @@
 {
   "ref": "B.2.7",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.categoricalPatternFibrationCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/828#issuecomment-8261997503",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.categoricalPatternFibrationCriterion",
   "implementation": "HigherAlgebra.MarkedOver.fibration_tfae_isCategoricalFibration_overTarget",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6404#issuecomment-8270469545",
+    "sha256": "c36329cf330e9c180205038e4db90a0097fe105f97aef899c36487b352ed7c0a"
+  }
 }
