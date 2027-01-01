@@ -1,9 +1,12 @@
 {
   "ref": "1.3.4.22",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.combinatorialModelUnderlyingPresentable",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6206#issuecomment-8253246748",
     "sha256": "db0ea284bff334ed62a17db436d50a4fcef6881ee4a9e75b3f99bbc776d86fc1"
-  }
+  },
+  "proof": "HABook.combinatorialModelUnderlyingPresentable",
+  "implementation": "HigherAlgebra.isPresentableQuasicategory_of_isLocalizationAt",
+  "mode": "exact"
 }
