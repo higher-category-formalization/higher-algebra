@@ -1,9 +1,16 @@
 {
   "ref": "1.3.4.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.UnderlyingInfinityCategoryFromCofibrantLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6424#issuecomment-8275340347",
     "sha256": "5977991187080975e03e8fc116dcb2542c60cd8671e2abc7bd95afa2affa1881"
+  },
+  "proof": "HABook.underlyingInfinityCategoryFromCofibrantLocalization",
+  "implementation": "HigherAlgebra.Localization.exists_areHomotopic_comp_of_isLocalizationAt",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6637#issuecomment-8276973771",
+    "sha256": "16d5a3f9817ce2d640281f32ccfce475a8a6babed7b16e06b79bca84500e2609"
   }
 }
