@@ -1,5 +1,9 @@
 {
   "ref": "B.1.9",
-  "state": "draft",
-  "spec": "HASpec.PatternPushoutProductAnodyne"
+  "state": "reviewed",
+  "spec": "HASpec.PatternPushoutProductAnodyne",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6417#issuecomment-8273894918",
+    "sha256": "3a2214f1ad210e2d2b812614fdd092b34c4754b8fbc674fdcf7055a842643ddd"
+  }
 }
