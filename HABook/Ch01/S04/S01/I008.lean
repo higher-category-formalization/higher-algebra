@@ -3,6 +3,7 @@ module
 public import HASpec.Ch01.S04.S01.I008
 import all HigherAlgebra.BrownRepresentability.CohomologyRepresentability
 import HigherAlgebra.Pointed.SuspensionColimits
+import HigherAlgebra.Pointed.TriangleRotation
 import Mathlib.Algebra.Group.Ext
 import Mathlib.Algebra.Group.MinimalAxioms
 import Mathlib.GroupTheory.EckmannHilton
@@ -200,5 +201,42 @@ private theorem exact_middle {C : SSet.{v}} (F : C.HomotopyCategoryᵒᵖ ⥤ Ty
   obtain ⟨O, hO, t, q, htq⟩ := representsCofiberSequence_comp_factors_zero hA
   refine ⟨O, hO, t, F.map q.op b, ?_⟩
   rw [← Functor.map_comp_apply, ← op_comp, ← htq, op_comp, Functor.map_comp_apply]
+
+private noncomputable def suspensionSwap {C : SSet.{v}} [C.Quasicategory]
+    {s : C ⟶ (ihom ((Δ[1] : SSet.{v}) ⊗ Δ[1])).obj C} (hs : IsSuspensionSection s)
+    (Y : C _⦋0⦌) :
+    mk ((suspension s).app (op ⦋0⦌) Y) ⟶ mk ((suspension s).app (op ⦋0⦌) Y) :=
+  ((hs.isSuspensionSquare Y).group _).inv (𝟙 _)
+
+-- The swap identifies the sign directly in a pointed category admitting cofibers.
+private theorem rotate_cohomology_triangle {C : SSet.{v}} [C.Quasicategory]
+    (hCofiber : ∀ a : (Δ[1] : SSet.{v}) ⟶ C, HasCofiber a)
+    {s : C ⟶ (ihom ((Δ[1] : SSet.{v}) ⊗ Δ[1])).obj C} (hs : IsSuspensionSection s)
+    {X Y Z : C _⦋0⦌} {f : mk X ⟶ mk Y} {g : mk Y ⟶ mk Z}
+    {b : mk Z ⟶ mk ((suspension s).app (op ⦋0⦌) X)}
+    (t : IsDistinguishedTriangle (s.app (op ⦋0⦌) X) f g b) :
+    IsDistinguishedTriangle (s.app (op ⦋0⦌) Y) g b
+      ((SSet.mapHomotopyCategory (suspension s)).map f ≫ suspensionSwap hs Y) := by
+  have hX := hs.isSuspensionSquare X
+  have hY := hs.isSuspensionSquare Y
+  exact t.rotate hCofiber hX hY.toIsZeroSquare (hs.hasSquareMap f)
+    (hY.hasSquareMap_swap hY.toIsZeroSquare (.id hY.zero_zero hY.one_one))
+
+private theorem exact_at_cofiber {C : SSet.{v}} (F : C.HomotopyCategoryᵒᵖ ⥤ Type w)
+    (G : ∀ X : C _⦋0⦌, AddCommGroup (F.obj (op (mk X))))
+    (hZero : ∀ X (a : F.obj (op (mk X))), IsZeroElement F a ↔ a = (G X).zero)
+    (hExact : ExactOnCofiber F) {Y Z S : C _⦋0⦌} {g : mk Y ⟶ mk Z} {b : mk Z ⟶ mk S}
+    {q : (ihom ((Δ[1] : SSet.{v}) ⊗ Δ[1])).obj C _⦋0⦌}
+    {W : C _⦋0⦌} {c : mk S ⟶ mk W} (t : IsDistinguishedTriangle q g b c)
+    {D : Type w} (e : D ≃ F.obj (op (mk S))) :
+    letI := G Y
+    Function.Exact (fun x ↦ F.map b.op (e x)) (F.map g.op) := by
+  intro y
+  obtain ⟨B, hB, _⟩ := t
+  refine (exact_middle F G hZero hExact hB y).trans ⟨?_, ?_⟩
+  · rintro ⟨z, hz⟩
+    exact ⟨e.symm z, (congrArg (F.map b.op) (e.apply_symm_apply z)).trans hz⟩
+  · rintro ⟨x, hx⟩
+    exact ⟨e x, hx⟩
 
 end HABook
