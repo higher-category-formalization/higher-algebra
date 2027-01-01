@@ -1,6 +1,6 @@
 {
   "ref": "4.2.2.16",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftModulesFiberComparison",
   "proof": "HABook.leftModulesFiberComparison",
   "implementation": "HigherAlgebra.Quasicategory.exists_categoricalEquivalences_precompositionFibers",
@@ -8,5 +8,9 @@
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6249#issuecomment-8256371269",
     "sha256": "6a1b965ecbfef026065650ac877680808dd05e142d9a92922243cc2954b44c62"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6689#issuecomment-8280250339",
+    "sha256": "04ea38c33500045fcadd561a67099176b0a0e2cb91319a92bf97b25d1c6c4243"
   }
 }
