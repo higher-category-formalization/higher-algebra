@@ -1,9 +1,16 @@
 {
   "ref": "4.2.2.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftModulesAInfinityComparison",
+  "proof": "HABook.leftModulesAInfinityComparison",
+  "implementation": "HigherAlgebra.Quasicategory.isCategoricalEquivalence_sectionSpaceRestrictTo",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6249#issuecomment-8256371269",
     "sha256": "5d3f37ccf6c60513022979e85df989d4dfb00fbe09aa033f55f6b2b121946150"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6493#issuecomment-8278863032",
+    "sha256": "11f4a46117fdfe93aa0c3dfaae5b01069ab559ab467b5964f6f8e0d76bee7320"
   }
 }
