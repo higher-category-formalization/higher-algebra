@@ -326,6 +326,7 @@ import HigherAlgebra.Fibrations.FiberInclusion
 import HigherAlgebra.Fibrations.FlatCategoricalFibrations
 import HigherAlgebra.Fibrations.HomotopyEdges
 import HigherAlgebra.Fibrations.HornExtensions
+import HigherAlgebra.Fibrations.InitialVertexSections
 import HigherAlgebra.Fibrations.InnerHornPreimages
 import HigherAlgebra.Fibrations.IntervalExtension
 import HigherAlgebra.Fibrations.LimitClassifiers
