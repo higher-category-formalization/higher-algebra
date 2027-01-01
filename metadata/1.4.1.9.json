@@ -1,6 +1,6 @@
 {
   "ref": "1.4.1.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cohomologyTheorySatisfiesBrownConditions",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/306#issuecomment-8190637353",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cohomologyTheorySatisfiesBrownConditions",
   "implementation": "HigherAlgebra.BrownRepresentability.cohomology_pushout_amalgamation",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6091#issuecomment-8274414517",
+    "sha256": "9b2059ad699afad8b0e392260862d808934728568fb4b4e98bac768c37c490dd"
+  }
 }
