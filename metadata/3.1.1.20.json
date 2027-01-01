@@ -1,9 +1,12 @@
 {
   "ref": "3.1.1.20",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.OperadicColimitLiftPrescribedCone",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6408#issuecomment-8274126141",
     "sha256": "952dad4384c4f878f8909eb7f746a23167a35bf39c5806ce249f20fece20bbf4"
-  }
+  },
+  "proof": "HABook.operadicColimitLiftPrescribedCone",
+  "implementation": "HigherAlgebra.Operad.ActiveFiberComparison.trivialKanFibrations_targets_iff",
+  "mode": "derived"
 }
