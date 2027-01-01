@@ -54,6 +54,12 @@ import HigherAlgebra.Adjunction.UniversalArrowRestriction
 import HigherAlgebra.Adjunction.UniversalEquivalences
 import HigherAlgebra.BarrBeck.ComparisonLeftAdjoint.FreeResolution
 import HigherAlgebra.BarrBeck.ComparisonLeftAdjoint.FullyFaithfulAdjoint
+import HigherAlgebra.BarrBeck.EndomorphismMonad
+import HigherAlgebra.BarrBeck.EndomorphismOperadFibers
+import HigherAlgebra.BarrBeck.EnrichedStringFibration
+import HigherAlgebra.BarrBeck.FixedTargetArrowEquiv
+import HigherAlgebra.BarrBeck.PlanarStrings
+import HigherAlgebra.BarrBeck.SimplicialMonoidAction
 import HigherAlgebra.BiCartesian.Bifibered
 import HigherAlgebra.BiCartesian.DoublyMarked
 import HigherAlgebra.BiCartesian.ModelStructure

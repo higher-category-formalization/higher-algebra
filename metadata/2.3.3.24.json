@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.24",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.weakApproximationOperadEquivalence",
+  "proof": "HABook.weakApproximationOperadEquivalence",
+  "implementation": "SSet.categoricalEquivalences_iff_exists_inverse",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/311#issuecomment-8190973225",
     "sha256": "b6c3374cd6951a4cd240e822c52600aeab29f29c0e894dccc33fb4d127cd05a6"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6677#issuecomment-8278785831",
+    "sha256": "6c7223b934abd8fab0e09ed6ef3e3947af06537bd4ddf067a2a4b9edb0318442"
   }
 }

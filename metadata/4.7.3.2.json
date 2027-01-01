@@ -1,9 +1,16 @@
 {
   "ref": "4.7.3.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.endomorphismMonad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
     "sha256": "27ba3762340c8aabed66727fc469d797fdcfa952fda1f4d3b5bd8b1fef45025a"
+  },
+  "proof": "HABook.endomorphismMonad",
+  "implementation": "HigherAlgebra.Operad.HasActiveCartesianLifts.hasContractibleInertFactorizations",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6394#issuecomment-8278793961",
+    "sha256": "c714762cae5cab700225252f0ae5e542778d5a1763f94401877b298fa36c6266"
   }
 }

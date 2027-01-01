@@ -1,9 +1,16 @@
 {
   "ref": "B.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.PatternEquivalenceHomotopyInverse",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6414#issuecomment-8275117799",
     "sha256": "e6fe549a1b888fb14685d69b25a0418232475576a1ab7c5ec4cc7e7d93e93c35"
+  },
+  "proof": "HABook.patternEquivalenceHomotopyInverse",
+  "implementation": "HigherAlgebra.IsCategoricalPattern.const_mem",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6553#issuecomment-8278260551",
+    "sha256": "dc06d1e9441203cf2d79b365ff138f5ce9ea8edba3cf821de269c6c6fe2fd0c0"
   }
 }
