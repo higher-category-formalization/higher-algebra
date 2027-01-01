@@ -1,9 +1,12 @@
 {
   "ref": "4.2.1.12",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.weakEnrichment",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
     "sha256": "d9685bc583442fcd4dca12695e6b9abecc98779730576667d888ab2371d03635"
-  }
+  },
+  "proof": "HABook.weakEnrichment",
+  "implementation": "HigherAlgebra.Operad.exists_modelCategory",
+  "mode": "derived"
 }
