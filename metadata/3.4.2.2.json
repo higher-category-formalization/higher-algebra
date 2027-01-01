@@ -1,7 +1,10 @@
 {
   "ref": "3.4.2.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.relativeLeftKanPushforwardTrivialFibration",
+  "proof": "HABook.relativeLeftKanPushforwardTrivialFibration",
+  "implementation": "SSet.categoricalFibrations_inf_categoricalEquivalences",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6678#issuecomment-8278152430",
     "sha256": "24a219732f15341a8d13826cdf87898752a6b2fd7f034fa748de2c3b32935f78"
