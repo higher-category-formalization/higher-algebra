@@ -1,9 +1,16 @@
 {
   "ref": "2.3.4.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.reducedInfinityOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/341#issuecomment-8193349000",
     "sha256": "aa410e537ec33710fd7983a4f1c21da8d2ca7c58d53d9b37995d15a874c1b555"
+  },
+  "proof": "HABook.reducedInfinityOperad",
+  "implementation": "HigherAlgebra.Operad.isReduced_iff_of_categoricalEquivalences",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6400#issuecomment-8269955465",
+    "sha256": "723a1a0ad84b339bcb285cdf06d55ebeb930f987745d7fcf32143db9bb3d4e0c"
   }
 }

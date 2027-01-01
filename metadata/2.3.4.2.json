@@ -1,9 +1,16 @@
 {
   "ref": "2.3.4.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.reducedOperadFamily",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/341#issuecomment-8193349000",
     "sha256": "5dcbc0c23a826eaed3bb351b92863008f47d931823fe61d1d7df9778926b2a7a"
+  },
+  "proof": "HABook.reducedOperadFamily",
+  "implementation": "HigherAlgebra.Operad.isReducedGeneralized_iff_of_categoricalEquivalences",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6400#issuecomment-8269955465",
+    "sha256": "8a877e4ba1f0f7f2a30bcf706a4917322dee21f7e622efa38d0108e9c731840c"
   }
 }
