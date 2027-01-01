@@ -67,6 +67,7 @@ import HigherAlgebra.BrownRepresentability.SliceProducts
 import HigherAlgebra.BrownRepresentability.SliceSquares
 import HigherAlgebra.BrownRepresentability.Suspensions
 import HigherAlgebra.BrownRepresentability.Telescopes
+import HigherAlgebra.CategoricalPattern.InitialEdgeMarking
 import HigherAlgebra.CategoricalPattern.OuterHornMarking
 import HigherAlgebra.CategoricalPattern.PrismAnodyne
 import HigherAlgebra.CategoryTheory.BijectiveOnMaps
@@ -748,6 +749,7 @@ import HigherAlgebra.Nerve.SmallKanExtensions
 import HigherAlgebra.Nerve.SmallNerve
 import HigherAlgebra.Nerve.SmallNerveProducts
 import HigherAlgebra.Nerve.StructuredArrowCones
+import HigherAlgebra.Operad.ActiveFiberComparison
 import HigherAlgebra.Operad.ActiveNullaryProjectionCylinder
 import HigherAlgebra.Operad.AlgebraCategory
 import HigherAlgebra.Operad.AlgebraColocalization
