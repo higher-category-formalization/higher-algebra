@@ -1,9 +1,12 @@
 {
   "ref": "3.1.1.4",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.weakOperadicColimitOfCofinal",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6199#issuecomment-8275365153",
     "sha256": "0c1627d657e7e073a5126caf6adcd91f4ca343122fed84c993db2572bc8d2dc3"
-  }
+  },
+  "proof": "HABook.weakOperadicColimitOfCofinal",
+  "implementation": "HigherAlgebra.Quasicategory.quasicategory_pullback_const",
+  "mode": "derived"
 }
