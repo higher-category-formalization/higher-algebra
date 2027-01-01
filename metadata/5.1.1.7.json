@@ -1,9 +1,12 @@
 {
   "ref": "5.1.1.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.littleCubesAlgebrasTruncated",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
     "sha256": "57dcbbb27f613d5d2f3e4c881ed046e0a2ba9c8203c65786c9d65ed4ca87165d"
-  }
+  },
+  "proof": "HABook.littleCubesAlgebrasTruncated",
+  "implementation": "HigherAlgebra.Operad.categoricalEquivalences_pre_of_boundary_lifts",
+  "mode": "derived"
 }
