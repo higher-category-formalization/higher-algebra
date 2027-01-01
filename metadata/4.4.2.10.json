@@ -1,6 +1,6 @@
 {
   "ref": "4.4.2.10",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.relativeTensorFunctor",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5714#issuecomment-8220778959",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.relativeTensorFunctor",
   "implementation": "HigherAlgebra.Monoidal.RelativeTensorFunctor.exists_relativeTensorFunctor",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6392#issuecomment-8274003945",
+    "sha256": "99228cd36808669431f5cd3f99449968b0e9492fc6a3822e9141e500e0d04e02"
+  }
 }
