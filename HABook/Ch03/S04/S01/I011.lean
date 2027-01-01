@@ -1,10 +1,16 @@
 module
 
 public import HASpec.Ch03.S04.S01.I011
+import HigherToposTheory.Chapter4.CofinalPushouts
+import HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.RelativeColimitBaseChange
+import HigherToposTheory.Chapter4.SmoothMaps
+import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
+import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 
-open CategoryTheory Limits Opposite SSet HigherToposTheory
+open CategoryTheory Limits MorphismProperty Opposite SSet HigherToposTheory
 open scoped Simplicial
 
 universe u
@@ -204,7 +210,6 @@ private theorem commaProjection_isCartesianFibration (w : F ≫ q = p) (d : Δ[0
         (horn.ι (1 : Fin 2) 0 (by decide) ≫ v) (𝟙 Δ[0]), Category.id_comp] at hδ
     exact hδ
 
-#print axioms commaProjection_isCartesianFibration
 
 open FiberwiseKanMap
 
@@ -347,8 +352,60 @@ private theorem identityFiber_isWeaklyContractible (w : F ≫ q = p) (s : E _⦋
   rw [hy] at hComma
   exact (isWeaklyContractible_iff_of_iso (identityFiberIso w s y)).1 hComma
 
-#print axioms identityFiber_isWeaklyContractible
-#print axioms fiberComma_isPullback
-#print axioms identityFiberIso
+private theorem cosliceIdentity_isLeftCofinal [E.Quasicategory] {base : (Δ[0] : SSet.{u}) ⟶ E}
+    {s : E _⦋0⦌} (h : base = point s) :
+    LeanFormalizations.Quasicategories.IsLeftCofinal (cosliceIdentity h) := by
+  subst base
+  let e := simplicialUndercategoryIsoShared (point s)
+  let i := cosliceIdentity (rfl : point s = point s)
+  let j : (Δ[0] : SSet.{u}) ⟶ _ :=
+    SSet.const (LeanFormalizations.Quasicategories.pointUndercategoryIdentity s)
+  have hId : i ≫ e.hom = j := by
+    apply SSet.yonedaEquiv.injective
+    change SSet.yonedaEquiv (i ≫ e.hom) =
+      SSet.yonedaEquiv (SSet.const (LeanFormalizations.Quasicategories.pointUndercategoryIdentity s))
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+    apply Under.UnderMorphism.ext
+    rw [simplicialUndercategoryIsoShared_hom_app_right,
+      ← simplicialUndercategoryHomEquiv_stdSimplex_right, pointUndercategoryIdentity_right]
+    change ((simplicialUndercategoryHomEquiv (point s) Δ[0])
+      ((simplicialUndercategoryHomEquiv (point s) Δ[0]).symm _)).val = _
+    rw [Equiv.apply_symm_apply]
+    rfl
+  let arrowIso : Arrow.mk i ≅ Arrow.mk j := Arrow.isoMk (Iso.refl _) e (by
+    change 𝟙 _ ≫ j = i ≫ e.hom
+    rw [Category.id_comp, hId])
+  have hAnodyne := LeanFormalizations.Quasicategories.IsInitial.leftAnodyneExtensions_point
+    (LeanFormalizations.Quasicategories.isInitial_pointUndercategoryIdentity s)
+  exact LeanFormalizations.Quasicategories.isLeftCofinal_of_leftAnodyne
+    ((LeanFormalizations.Quasicategories.leftFibrations.llp.arrow_mk_iso_iff arrowIso).2 hAnodyne)
+
+/-- Higher Algebra, Lemma 3.4.1.11. Fiberwise left cofinality implies left cofinality
+for a map of Cartesian fibrations that preserves Cartesian edges. -/
+public theorem leftCofinalOfFiberwiseLeftCofinal : HASpec.LeftCofinalOfFiberwiseLeftCofinal.{u} := by
+  intro C D E _ _ _ p q F w hp hq hF hFib
+  apply (isCofinal_iff_isWeaklyContractible_pullback F).2
+  intro d
+  let s := q.app (op ⦋0⦌) d
+  let d₀ : (Δ[0] : SSet.{u}) ⟶ D := SSet.const d
+  have hd : d₀ ≫ q = point s := SSet.const_comp d q
+  let y : Δ[0] ⟶ Fiber q s := pullback.lift d₀ (𝟙 _) (hd.trans (Category.id_comp _).symm)
+  have hy : y ≫ fiberIn q s = d₀ := pullback.lift_fst _ _ _
+  let φ := commaProjection F q (y ≫ fiberIn q s)
+  let k := cosliceIdentity (fiberPoint_base s y)
+  have hφ : IsCartesianFibration φ :=
+    commaProjection_isCartesianFibration w (y ≫ fiberIn q s) hp hq hF
+  let : InnerFibration (pullback.snd q (point s)) :=
+    (isCartesianFibration_of_isPullback (IsPullback.of_hasPullback q (point s)) hq).innerFibration
+  let : (Fiber q s).Quasicategory := SSet.quasicategory_of_innerFibration (pullback.snd q (point s))
+  have hFiber : IsWeaklyContractible (pullback φ k) :=
+    identityFiber_isWeaklyContractible w s y (hFib s)
+  have hLeft := IsLeftCofinal.of_isPullback_isCartesianFibration
+    (IsPullback.of_hasPullback φ k).flip (cosliceIdentity_isLeftCofinal (fiberPoint_base s y)) hφ
+  have hWeak : simplicialGeometricWeakEquivalences (pullback.fst φ k) :=
+    (simplicialGeometricWeakEquivalences_opFunctor_map_iff _).1
+      (simplicialGeometricWeakEquivalences_of_isCofinal ((isLeftCofinal_iff_isCofinal_opFunctor _).1 hLeft))
+  exact (congrArg (fun a ↦ IsWeaklyContractible (comma F a)) hy).mp
+    ((isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences hWeak).1 hFiber)
 
 end HABook
