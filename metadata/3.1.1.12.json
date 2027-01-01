@@ -1,9 +1,16 @@
 {
   "ref": "3.1.1.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.relativeOperadicColimitUnaryDetection",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6467#issuecomment-8273863085",
     "sha256": "dd9d861df22f828bf6df53a54eda499362214e3484f69ffa144f3c288252b77c"
+  },
+  "proof": "HABook.relativeOperadicColimitUnaryDetection",
+  "implementation": "HigherToposTheory.trivialKanFibrations_of_isLeftFibration_of_contractibleFibers",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6545#issuecomment-8274648618",
+    "sha256": "886232ebb797f6b90fa9106d9ee3f12444eb168098f65b892c95a364bd4b51cd"
   }
 }
