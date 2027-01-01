@@ -1,9 +1,12 @@
 {
   "ref": "2.3.3.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadApproximationBaseChange",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6235#issuecomment-8274690920",
     "sha256": "b632872cddc3949e687093f9559c4cd18527c81cb28e88bd9271cef39bd9916b"
-  }
+  },
+  "proof": "HABook.operadApproximationBaseChange",
+  "implementation": "HigherToposTheory.categoricalEquivalences_of_pullbackMap",
+  "mode": "derived"
 }
