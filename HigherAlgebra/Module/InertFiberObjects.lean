@@ -1,7 +1,9 @@
 module
 
 public import HigherAlgebra.Module.OperadicModuleTildeAlgebras.SemiInertHelpers
+-- The cancellation lemma `inertTriangle` for inert edges.
 import all HigherAlgebra.Operad.InertFactorizations
+-- The two triangles of a square of simplicial sets and their edges.
 import all HigherAlgebra.Module.OperadicModuleTildeAlgebras.SemiInertHelpers
 import all HigherAlgebra.Module.OperadicModuleTildeAlgebras.InertPullbackLimits
 import HigherAlgebra.Operad.BifunctorEdges

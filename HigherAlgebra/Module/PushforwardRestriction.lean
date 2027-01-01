@@ -91,7 +91,8 @@ private theorem mono_map {X Y Z W S : SSet.{u}} (f : X ⟶ S) (g : Y ⟶ S) (f' 
 variable [O.Quasicategory]
 
 /-- The pushforward of a categorical fibration along a flat categorical fibration is a categorical
-fibration over the base. -/
+fibration over the base. This is for any object with the universal property. For the constructed
+pushforward see `categoricalFibrations_ssetPushforwardProj`. -/
 theorem categoricalFibrations_of_isPushforward (ha : categoricalFibrations a₀) (hflat : IsFlat a₀)
     (hq : categoricalFibrations q) (h : IsPushforward K a₀ a₁ q P π ev hev) :
     categoricalFibrations π := by

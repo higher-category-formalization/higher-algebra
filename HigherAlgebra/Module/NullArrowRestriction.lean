@@ -261,9 +261,9 @@ variable {C MMod AAlg : SSet.{u}} [C.Quasicategory] {q : C ⟶ O} {πM : MMod �
   {πA : AAlg ⟶ O} {evA : pullback πA ((nullArrows r).ι ≫ e₀ r) ⟶ C}
   {hevA : evA ≫ q = pullback.snd πA ((nullArrows r).ι ≫ e₀ r) ≫ (nullArrows r).ι ≫ e₁ r}
 
-/-- Restriction from module objects to a full subcategory of the diagrams on null arrows is a
-categorical fibration, if evaluation at the source of semi-inert arrows is a flat categorical
-fibration. -/
+/-- Restriction from module objects to diagrams on null arrows is a categorical fibration, if
+evaluation at the source of semi-inert arrows is a flat categorical fibration. The target may be any
+subcomplex `Q` of the diagrams on null arrows through which the restriction factors. -/
 theorem categoricalFibrations_nullArrowRestriction (hr : IsInfinityOperad r)
     (ha : categoricalFibrations (e₀ r)) (hflat : IsFlat (e₀ r)) (hq : categoricalFibrations q)
     (hM : IsPushforward (KO r : SSet.{u}) (e₀ r) (e₁ r) q MMod πM evM hevM)
