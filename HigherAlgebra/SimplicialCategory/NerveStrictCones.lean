@@ -2,6 +2,8 @@ module
 
 public import HigherAlgebra.SimplicialSet.OvercategorySimplices
 public import HigherToposTheory.Chapter1.DiscreteSpaces
+public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
+public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
 import LeanFormalizations.Quasicategories.JoinExtensionsAdjunction
@@ -283,23 +285,12 @@ theorem δ_last_strictCone {n : ℕ} (c : ComposableArrows C n) {y : C}
   exact (congrArg (· ≫ coneFunctor c (SSet.yonedaEquiv.symm σ)) (oldIncl_eq n)).symm.trans
     (coneFunctor_old c _)
 
-/-- The vertex of the nerve at an object. -/
-abbrev nerveVertex (y : C) : (SimplicialNerve C) _⦋0⦌ :=
-  (ordinaryToSimplicialNerve C).app (op ⦋0⦌) (nerveEquiv.symm y)
-
-/-- The object of the vertex of the nerve at `y` is `y`. -/
-theorem coherentNerveVertexEquiv_nerveVertex (y : C) :
-    coherentNerveVertexEquiv (EnrichedCat.of SSet.{u} C) (nerveVertex (C := C) y) = y :=
-  coherentNerveVertexEquiv_eval _
-
 /-- The last vertex is `y`. -/
 theorem last_strictCone {n : ℕ} (c : ComposableArrows C n) {y : C}
     (σ : (c.obj (Fin.last n) ⟶[SSet.{u}] y) _⦋n⦌) :
     (SimplicialNerve C).map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ (Fin.last (n + 1))).op
-      (strictCone c σ) = nerveVertex y := by
-  apply (coherentNerveVertexEquiv (EnrichedCat.of SSet.{u} C)).injective
-  rw [coherentNerveVertexEquiv_nerveVertex]
-  exact (coherentNerveVertexEquiv_eval _).trans (coneFunctor_tip c _)
+      (strictCone c σ) = (simplicialNerveVertexEquiv C).symm y :=
+  (simplicialNerveVertexEquiv C).injective (coneFunctor_tip c _)
 
 section Fiber
 
@@ -420,27 +411,28 @@ private theorem weakEquivalence_of_strictCone_aux
   exact simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _
     (isIso_map_of_comp_iso toKanHomotopyCategory f ((rightMappingSpaceIso a b).symm ≪≫ e) h)
 
-/-- The vertex of the mapping space given by a morphism of `C`. -/
-@[expose] def homVertex {x y : C} (f : x ⟶ y) : (x ⟶[SSet.{u}] y) _⦋0⦌ :=
-  (eHomEquiv SSet.{u} f).app (op ⦋0⦌) PUnit.unit
-
-private theorem comp_yonedaEquiv_symm_homVertex {x y : C} (f : x ⟶ y) {X : SSet.{u}}
-    (g : X ⟶ Δ[0]) : g ≫ SSet.yonedaEquiv.symm (homVertex f) =
+private theorem comp_yonedaEquiv_symm_eHomVertexEquiv {x y : C} (f : x ⟶ y) {X : SSet.{u}}
+    (g : X ⟶ Δ[0]) : g ≫ SSet.yonedaEquiv.symm (eHomVertexEquiv x y f) =
       toUnit X ≫ eHomEquiv SSet.{u} f := by
-  have h : SSet.yonedaEquiv.symm (homVertex f) = toUnit Δ[0] ≫ eHomEquiv SSet.{u} f := by
+  have h : SSet.yonedaEquiv.symm (eHomVertexEquiv x y f) = toUnit Δ[0] ≫ eHomEquiv SSet.{u} f := by
     rw [Equiv.symm_apply_eq, SSet.yonedaEquiv_comp]
     rfl
   rw [h, comp_toUnit_assoc]
 
 /-- The simplex that belongs to the identity of an object is degenerate. -/
-theorem strictCone_homVertex_id (x : C₀) :
-    strictCone (constChain x 0 ⋙ φ) (homVertex (𝟙 (φ.obj x))) =
-      (SimplicialNerve C).map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op (nerveVertex (φ.obj x)) := by
+theorem strictCone_eHomVertexEquiv_id (x : C₀) :
+    strictCone (constChain x 0 ⋙ φ) (eHomVertexEquiv _ _ (𝟙 (φ.obj x))) =
+      (SimplicialNerve C).map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op
+        ((simplicialNerveVertexEquiv C).symm (φ.obj x)) := by
   let c : ComposableArrows C 0 := constChain x 0 ⋙ φ
   let d : ComposableArrows C 1 := constChain x 1 ⋙ φ
-  let σ := SSet.yonedaEquiv.symm (homVertex (𝟙 (φ.obj x)))
-  have hd : coneChain d =
-      (SimplicialNerve C).map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op (nerveVertex (φ.obj x)) := by
+  let σ := SSet.yonedaEquiv.symm (eHomVertexEquiv _ _ (𝟙 (φ.obj x)))
+  have hx : (simplicialNerveVertexEquiv C).symm (φ.obj x) =
+      (ordinaryToSimplicialNerve C).app (op ⦋0⦌) (nerveEquiv.symm (φ.obj x)) :=
+    (simplicialNerveVertexEquiv C).injective rfl
+  have hd : coneChain d = (SimplicialNerve C).map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op
+      ((simplicialNerveVertexEquiv C).symm (φ.obj x)) := by
+    rw [hx]
     refine Eq.trans ?_ ((ordinaryToSimplicialNerve C).naturality_apply
       (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op (nerveEquiv.symm (φ.obj x)))
     refine congrArg ordinaryChainSimplex (CategoryTheory.Functor.ext (fun _ ↦ rfl) fun i j f ↦ ?_)
@@ -454,8 +446,8 @@ theorem strictCone_homVertex_id (x : C₀) :
     rw [oldIncl_eq]
     exact (ordinaryChain_restrict d (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌)).symm
   refine coneOrdinal_hom_ext h₀ (coneFunctor_tip c σ) fun i ↦ ?_
-  refine (homMap_strictCone φ (homVertex (𝟙 (φ.obj x))) i).trans ?_
-  refine ((Category.assoc _ _ _).symm.trans (comp_yonedaEquiv_symm_homVertex _ _)).trans ?_
+  refine (homMap_strictCone φ (eHomVertexEquiv _ _ (𝟙 (φ.obj x))) i).trans ?_
+  refine ((Category.assoc _ _ _).symm.trans (comp_yonedaEquiv_symm_eHomVertexEquiv _ _)).trans ?_
   refine Eq.trans ?_ (ordinaryChainSimplex_map d ⟨⟨i.castSucc⟩⟩ ⟨⟨Fin.last 1⟩⟩
     (Fin.le_last _)).symm
   exact congrArg (fun f ↦ toUnit _ ≫ eHomEquiv SSet.{u} f) (φ.map_id x).symm
@@ -464,7 +456,8 @@ theorem strictCone_homVertex_id (x : C₀) :
 homotopy equivalence if it is given by the simplices `strictCone` of constant chains. -/
 theorem weakEquivalence_of_strictCone [(SimplicialNerve C).Quasicategory] {x : C₀} {y : C}
     [(φ.obj x ⟶[SSet.{u}] y).KanComplex] {a b : (SimplicialNerve C) _⦋0⦌}
-    (ha : a = nerveVertex (φ.obj x)) (hb : b = nerveVertex y)
+    (ha : a = (simplicialNerveVertexEquiv C).symm (φ.obj x))
+    (hb : b = (simplicialNerveVertexEquiv C).symm y)
     (f : (φ.obj x ⟶[SSet.{u}] y) ⟶ pullback (leftJoinExtensionsProjection
       (SSet.const b : (Δ[0] : SSet.{u}) ⟶ _)) (SSet.const a : (Δ[0] : SSet.{u}) ⟶ _))
     (hf : ∀ (n : ℕ) (σ : (φ.obj x ⟶[SSet.{u}] y) _⦋n⦌),
@@ -475,11 +468,12 @@ theorem weakEquivalence_of_strictCone [(SimplicialNerve C).Quasicategory] {x : C
     simplicialGeometricWeakEquivalences f := by
   have : (simplicialNerveFunctor.obj (bundled C)).Quasicategory :=
     inferInstanceAs (SimplicialNerve C).Quasicategory
-  exact weakEquivalence_of_strictCone_aux φ (a := a) (b := b)
-    ((Equiv.symm_apply_eq _).2 ((coherentNerveVertexEquiv_nerveVertex _).symm.trans
-      (congrArg (coherentNerveVertexEquiv (bundled C)) ha.symm)))
-    ((Equiv.symm_apply_eq _).2 ((coherentNerveVertexEquiv_nerveVertex _).symm.trans
-      (congrArg (coherentNerveVertexEquiv (bundled C)) hb.symm))) f
+  have h {z : C} {c : (SimplicialNerve C) _⦋0⦌} (hc : c = (simplicialNerveVertexEquiv C).symm z) :
+      (coherentNerveVertexEquiv (bundled C)).symm z = c := by
+    refine hc ▸ (Equiv.symm_apply_eq _).2 ?_
+    exact (coherentNerveVertexEquiv_eval (C := bundled C)
+      ((simplicialNerveVertexEquiv C).symm z)).symm
+  exact weakEquivalence_of_strictCone_aux φ (a := a) (b := b) (h ha) (h hb) f
     fun n σ ↦ (toSimplex_eq_overcategory _).trans (hf n σ)
 
 end Fiber

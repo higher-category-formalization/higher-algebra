@@ -7,8 +7,9 @@ import HigherAlgebra.ModelCategory.MappingDiagramFibrancy
 import HigherAlgebra.ModelCategory.SimplicialResolutionDetection
 import HigherToposTheory.Chapter1.HomotopyLeftKanExtension
 import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
+import HigherToposTheory.Chapter1.HomotopyLimitRestriction
+import HigherToposTheory.Chapter1.ProjectiveDiagramCofibrationGeneration
 import HigherToposTheory.Chapter4.ModelCategoryDerivedCones
-import Mathlib.CategoryTheory.LiftingProperties.Limits
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.Presentable.Type
 
@@ -42,30 +43,13 @@ attribute [local instance] kanQuillenModelCategory
 variable {A : Type u} [SmallCategory A] [ModelCategory A] {I : Type w} [SmallCategory I]
 
 /-- The values of a projectively cofibrant diagram are cofibrant. -/
-private theorem isCofibrant_obj_of_isProjectivelyCofibrant [HasProducts.{w} A] {F : I ⥤ A}
-    (hF : IsProjectivelyCofibrant F) (i : I) : IsCofibrant (F.obj i) := by
-  refine (isCofibrant_iff _).2 ((cofibration_iff _).2 ?_)
-  rw [← trivialFibrations_llp]
-  intro X Y p hp
-  have h := ((evaluationAdjunctionLeft A i).hasLiftingProperty_iff
-    ((Functor.isInitialConst I initialIsInitial).to F) p).2 (hF _ ?_)
-  · have e : initial.to (F.obj i) = ((Functor.isInitialConst I initialIsInitial).to F).app i :=
-      initial.hom_ext _ _
-    exact e ▸ h
-  · have hp' (k : I) : trivialFibrations A (((evaluationRightAdjoint A i).map p).app k) := by
-      rw [← cofibrations_rlp]
-      intro U V j hj
-      change HasLiftingProperty j (Limits.Pi.lift (fun g : k ⟶ i ↦ Limits.Pi.π _ g ≫ p))
-      have : HasLiftingProperty j p := hasLiftingProperty_of_wfs _ _ hj hp
-      have hProduct : Limits.Pi.lift (fun g : k ⟶ i ↦ Limits.Pi.π _ g ≫ p) =
-          Limits.Pi.map (fun _ : k ⟶ i ↦ p) := by
-        apply Limits.Pi.hom_ext
-        intro g
-        simp
-      have : ∀ _ : k ⟶ i, HasLiftingProperty j p := fun _ ↦ this
-      rw [hProduct]
-      infer_instance
-    exact ⟨fun k ↦ (hp' k).1, fun k ↦ (hp' k).2⟩
+private theorem isCofibrant_obj_of_isProjectivelyCofibrant [IsLocallyPresentable.{w} A]
+    {G G' : MorphismProperty A} [IsSmall.{w} G] [IsSmall.{w} G'] (hG : G.rlp = trivialFibrations A)
+    (hG' : G'.rlp = fibrations A) {F : I ⥤ A} (hF : IsProjectivelyCofibrant F) (i : I) :
+    IsCofibrant (F.obj i) := by
+  have h := (projectiveDiagramCofibrationGeneration (projectiveDiagramModelCategory I A G G' hG hG')
+    (projectiveDiagramModelCategory_classes G G' hG hG').2.2 G hG).2.1 _ hF i
+  exact (isCofibrant_iff_of_isInitial _ initialIsInitial).2 ((cofibration_iff _).2 h)
 
 /-- An injectively fibrant replacement tests whether a cone of simplicial sets is a homotopy
 limit. -/
@@ -103,7 +87,8 @@ private noncomputable def replacement {G G' : MorphismProperty A} [IsSmall.{w} G
       (mapsTo (T.obj.obj y)))
   weakEquivalence j := by
     have := hF (E.functor.obj j.unop)
-    have := isCofibrant_obj_of_isProjectivelyCofibrant R.cofibrant (E.functor.obj j.unop)
+    have := isCofibrant_obj_of_isProjectivelyCofibrant hG hG' R.cofibrant
+      (E.functor.obj j.unop)
     have : WeakEquivalence (R.hom.app (E.functor.obj j.unop)) := ⟨R.weakEquivalence _⟩
     have hW : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
       rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
@@ -112,9 +97,10 @@ private noncomputable def replacement {G G' : MorphismProperty A} [IsSmall.{w} G
       (T.simplicialGeometricWeakEquivalences_homToMapsTo_app (T.isInjectivelyFibrant y) _)
       (simplicialGeometricWeakEquivalences_mapsTo_map (R.hom.app (E.functor.obj j.unop))
         (T.isInjectivelyFibrant y))
-  fibrant := (isInjectivelyFibrant_mapsTo hG hG' (fun _ _ i hi ↦ kanFibrations_mapsTo_map.{w}
-    (T.isInjectivelyFibrant y) (T.unit.app y) (fun n ↦ (T.trivialCofibrations_unit y n).2) i hi)
-      R.cofibrant).whiskerLeft_equivalence E.op
+  fibrant := injectiveFibrations_whiskerLeft_of_adjunction E.op.toAdjunction
+    (isInjectivelyFibrant_mapsTo hG hG' (fun _ _ i hi ↦ kanFibrations_mapsTo_map.{w}
+      (T.isInjectivelyFibrant y) (T.unit.app y) (fun n ↦ (T.trivialCofibrations_unit y n).2) i hi)
+        R.cofibrant)
 
 variable [HasColimitsOfSize.{w, w} A]
 

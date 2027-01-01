@@ -2,7 +2,9 @@ module
 
 public import HigherAlgebra.Localization.FiberwiseEquivalences
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerBisimplicialDiagonal
-import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
+-- The lemma that coproducts of weak equivalences between cofibrant objects are weak equivalences is
+-- private.
+import all HigherToposTheory.Chapter3.MarkedStraighteningSkeletalLocalCriteria
 
 /-!
 # Fibers of simplicial objects over simplices
@@ -56,42 +58,15 @@ section Coproducts
 
 attribute [local instance] kanQuillenModelCategory
 
-/-- A coproduct of weak homotopy equivalences is a weak homotopy equivalence. -/
-private theorem weakEquivalence_sigmaMap {I : Type u} {X Y : I → SSet.{u}} (f : ∀ i, X i ⟶ Y i)
-    (hf : ∀ i, WeakEquivalence (f i)) : WeakEquivalence (Limits.Sigma.map f) := by
-  have hc (X : SSet.{u}) : IsCofibrant X :=
-    (isCofibrant_iff _).2 ((cofibration_iff _).2 (inferInstanceAs (Mono (initial.to X))))
-  let d (i : I) : CofibrantBrownFactorization (f i) :=
-    Classical.choice inferInstance
-  have ht {A B : I → SSet.{u}} (g : ∀ i, A i ⟶ B i) (hg : ∀ i, trivialCofibrations _ (g i)) :
-      WeakEquivalence (Limits.Sigma.map g) := by
-    have : (trivialCofibrations SSet.{u}).IsStableUnderCoproductsOfShape I := by
-      rw [← fibrations_llp]
-      infer_instance
-    exact ((mem_trivialCofibrations_iff _).1
-      (MorphismProperty.IsStableUnderColimitsOfShape.condition _ _ _ _ (coproductIsCoproduct A)
-        (coproductIsCoproduct B) (Discrete.natTrans (fun i ↦ g i.as))
-        (fun i ↦ hg i.as) _ (fun i ↦ Sigma.ι_map g i.as))).2
-  have hp : WeakEquivalence (Limits.Sigma.map (fun i ↦ (d i).p)) := by
-    have := ht (fun i ↦ (d i).s) (fun i ↦ (mem_trivialCofibrations_iff _).2
-      ⟨inferInstance, inferInstance⟩)
-    apply weakEquivalence_of_precomp_of_fac (fg := 𝟙 _)
-      (f := Limits.Sigma.map (fun i ↦ (d i).s))
-    ext i
-    simp
-  have hi := ht (fun i ↦ (d i).i) (fun i ↦
-    (mem_trivialCofibrations_iff _).2 ⟨inferInstance, inferInstance⟩)
-  rw [show Limits.Sigma.map f =
-    Limits.Sigma.map (fun i ↦ (d i).i) ≫ Limits.Sigma.map (fun i ↦ (d i).p) by ext i; simp]
-  infer_instance
-
 private theorem weakEquivalence_cofan {I : Type u} {X Y : I → SSet.{u}} (f : ∀ i, X i ⟶ Y i)
     (hf : ∀ i, simplicialGeometricWeakEquivalences (f i)) {c : Cofan X} {d : Cofan Y}
     (hc : IsColimit c) (hd : IsColimit d) (g : c.pt ⟶ d.pt)
     (hg : ∀ i, c.inj i ≫ g = f i ≫ d.inj i) :
     simplicialGeometricWeakEquivalences g := by
-  have h := (weakEquivalence_iff _).1
-    (weakEquivalence_sigmaMap f fun i ↦ (weakEquivalence_iff _).2 (hf i))
+  have hX (X : SSet.{u}) : IsCofibrant X :=
+    (isCofibrant_iff _).2 ((cofibration_iff _).2 (inferInstanceAs (Mono (initial.to X))))
+  have h := (weakEquivalence_iff _).1 (weakEquivalence_sigmaMap f (fun _ ↦ hX _) (fun _ ↦ hX _)
+    fun i ↦ (weakEquivalence_iff _).2 (hf i))
   refine (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff
     (Arrow.isoMk ((coproductIsCoproduct X).coconePointUniqueUpToIso hc)
       ((coproductIsCoproduct Y).coconePointUniqueUpToIso hd) ?_)).1 h

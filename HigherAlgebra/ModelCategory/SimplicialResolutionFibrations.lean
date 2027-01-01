@@ -2,12 +2,13 @@ module
 
 public import HigherAlgebra.ModelCategory.SimplicialResolutionMaps
 public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
+import HigherToposTheory.Chapter4.DerivedConeMappingTests
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerResolvedAdjunction
+import HigherToposTheory.Chapter5.SimplicialModelUniverseTransport
 import LeanFormalizations.Quasicategories.FilteredUniverse
 import Mathlib.AlgebraicTopology.ModelCategory.Opposite
 import Mathlib.AlgebraicTopology.ModelCategory.Transport
-import Mathlib.CategoryTheory.Adjunction.Whiskering
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Terminal
 
 /-!
@@ -50,7 +51,7 @@ variable {S : Type u} [Category.{w} S] [ModelCategory S] [HasLimitsOfSize.{w, w}
 attribute [local instance] kanQuillenModelCategory projectiveKanQuillenModelCategory
 
 private theorem fibrations_mapsTo_map_of_hasLimits {Y : SimplicialObject S}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) {y : S}
+    (hY : IsInjectivelyFibrant Y) {y : S}
     (u : (SimplicialObject.const S).obj y ⟶ Y) (hu : ∀ n, weakEquivalences S (u.app n))
     {x x' : S} (i : x ⟶ x') (hi : cofibrations S i) :
     fibrations SSet.{w} ((mapsTo Y).map i.op) := by
@@ -66,7 +67,8 @@ private theorem fibrations_mapsTo_map_of_hasLimits {Y : SimplicialObject S}
     refine ⟨fun {_ b} _ ↦ ?_⟩
     let T : SimplexCategoryᵒᵖ ⥤ (C × SimplexCategory)ᵒᵖ :=
       (CategoryTheory.Prod.sectR (⟨⟨⟩⟩ : C) SimplexCategory).op
-    obtain ⟨k, hk⟩ := hY (X := T ⋙ Q.leftOp) (X' := T ⋙ P.leftOp)
+    obtain ⟨k, hk⟩ := isInjectivelyFibrant_iff_exists_comp_eq.1 hY
+      (X := T ⋙ Q.leftOp) (X' := T ⋙ P.leftOp)
       (Functor.whiskerLeft T (NatTrans.leftOp g)) (fun n ↦ ⟨hg _, hg' _⟩)
       { app n := (b.app (⟨⟨⟩⟩, n.unop)).unop
         naturality n m f := Quiver.Hom.op_inj
@@ -104,56 +106,24 @@ private theorem fibrations_mapsTo_map_of_hasLimits {Y : SimplicialObject S}
 
 end Frames
 
-/-- A fully faithful functor preserves and reflects lifting properties between two given maps. -/
-theorem _root_.CategoryTheory.Functor.FullyFaithful.hasLiftingProperty_map_iff {C D : Type*}
-    [Category* C] [Category* D] {G : C ⥤ D} (hG : G.FullyFaithful) {a b x y : C} {i : a ⟶ b}
-    {p : x ⟶ y} : HasLiftingProperty (G.map i) (G.map p) ↔ HasLiftingProperty i p := by
-  constructor
-  · intro h
-    refine ⟨fun sq ↦ ?_⟩
-    have sq' := sq.map G
-    exact ⟨⟨hG.preimage sq'.lift, hG.map_injective (by simp), hG.map_injective (by simp)⟩⟩
-  · intro h
-    refine ⟨fun {f g} sq ↦ ?_⟩
-    have sq' : CommSq (hG.preimage f) i p (hG.preimage g) :=
-      ⟨hG.map_injective (by simpa using sq.w)⟩
-    refine ⟨⟨G.map sq'.lift, ?_, ?_⟩⟩
-    · rw [← G.map_comp, sq'.fac_left, hG.map_preimage]
-    · rw [← G.map_comp, sq'.fac_right, hG.map_preimage]
-
+open SSet.modelCategoryQuillen in
 /-- Universe lifting preserves and reflects Kan fibrations. -/
 theorem kanFibrations_uliftFunctor_map_iff {X Y : SSet.{u}} (p : X ⟶ Y) :
-    SSet.modelCategoryQuillen.J.rlp ((SSet.uliftFunctor.{v, u}).map p) ↔
-      SSet.modelCategoryQuillen.J.rlp p := by
-  have h (n : ℕ) (i : Fin (n + 2)) :
-      HasLiftingProperty (Λ[n + 1, i].ι : _ ⟶ (Δ[n + 1] : SSet.{max u v}))
-        ((SSet.uliftFunctor.{v, u}).map p) ↔
-      HasLiftingProperty (Λ[n + 1, i].ι : _ ⟶ (Δ[n + 1] : SSet.{u})) p := by
-    refine (HasLiftingProperty.iff_of_arrow_iso_left (Arrow.isoMk
-      (f := Arrow.mk ((SSet.uliftFunctor.{v, u}).map Λ[n + 1, i].ι))
-      (g := Arrow.mk Λ[n + 1, i].ι) (uliftHornIso (n + 1) i)
-      (uliftStdIso ⦋n + 1⦌) (uliftHornIso_ι (n + 1) i)) _).symm.trans ?_
-    exact fullyFaithfulSSetULift.hasLiftingProperty_map_iff
-  constructor <;> intro hp _ _ _ hi <;>
-    obtain ⟨n, ⟨i⟩⟩ := (iSup_iff _ _).1 hi
-  · exact (h n i).1 (hp _ (SSet.modelCategoryQuillen.horn_ι_mem_J _ _))
-  · exact (h n i).2 (hp _ (SSet.modelCategoryQuillen.horn_ι_mem_J _ _))
+    J.rlp ((SSet.uliftFunctor.{v, u}).map p) ↔ J.rlp p := by
+  refine ⟨fun hp _ _ _ hi ↦ ?_, fun hp ↦ ?_⟩
+  · obtain ⟨n, ⟨i⟩⟩ := (iSup_iff _ _).1 hi
+    have := (HasLiftingProperty.iff_of_arrow_iso_left (Arrow.isoMk
+      (f := Arrow.mk ((SSet.uliftFunctor.{v, u}).map Λ[n + 1, i].ι)) (g := Arrow.mk Λ[n + 1, i].ι)
+      (uliftHornIso (n + 1) i) (uliftStdIso ⦋n + 1⦌) (uliftHornIso_ι (n + 1) i)) _).2
+        (hp _ (horn_ι_mem_J _ _))
+    refine ⟨fun sq ↦ ?_⟩
+    have sq' := sq.map SSet.uliftFunctor.{v, u}
+    let hG := fullyFaithfulSSetULift.{u, v}
+    exact ⟨⟨hG.preimage sq'.lift, hG.map_injective (by simp), hG.map_injective (by simp)⟩⟩
+  · have : Fibration p := (SSet.modelCategoryQuillen.fibration_iff _).2 hp
+    exact (SSet.modelCategoryQuillen.fibration_iff _).1 (SplitUniverseQuillen.fibration_ulift p)
 
 variable {A : Type u} [Category.{v} A] [ModelCategory A]
-
-/-- A right adjoint whose left adjoint preserves trivial cofibrations preserves injectively fibrant
-simplicial objects. -/
-theorem IsInjectivelyFibrantSimplicialObject.map_rightAdjoint {B : Type*} [Category* B]
-    [ModelCategory B] {L : B ⥤ A} {R : A ⥤ B} (adj : L ⊣ R)
-    (hL : trivialCofibrations B ≤ (trivialCofibrations A).inverseImage L)
-    {Y : SimplicialObject A} (hY : IsInjectivelyFibrantSimplicialObject Y) :
-    IsInjectivelyFibrantSimplicialObject (A := B) (Y ⋙ R) := by
-  intro X X' i hi f
-  let a := adj.whiskerRight SimplexCategoryᵒᵖ
-  obtain ⟨g, hg⟩ := hY (Functor.whiskerRight i L) (fun n ↦ hL _ (hi n)) ((a.homEquiv X Y).symm f)
-  refine ⟨a.homEquiv X' Y g, ?_⟩
-  rw [← a.homEquiv_naturality_left]
-  exact ((a.homEquiv X Y).eq_symm_apply).1 hg
 
 private def mapsToIso {S : Type*} [Category.{w} S] {G : A ⥤ S} (hG : G.FullyFaithful)
     (Y : SimplicialObject A) (x : A) :
@@ -185,7 +155,7 @@ one. Then restriction along a cofibration `x ⟶ x'` is a Kan fibration from the
 maps `x' ⟶ Y` to the simplicial set of maps `x ⟶ Y`. -/
 theorem kanFibrations_mapsTo_map [LocallySmall.{w} A] [HasLimitsOfSize.{w, w} A]
     [HasColimitsOfSize.{w, w} A] {Y : SimplicialObject A}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) {y : A}
+    (hY : IsInjectivelyFibrant Y) {y : A}
     (u : (SimplicialObject.const A).obj y ⟶ Y) (hu : ∀ n, weakEquivalences A (u.app n))
     {x x' : A} (i : x ⟶ x') (hi : cofibrations A i) :
     SSet.modelCategoryQuillen.J.rlp ((mapsTo Y).map i.op) := by
@@ -197,8 +167,8 @@ theorem kanFibrations_mapsTo_map [LocallySmall.{w} A] [HasLimitsOfSize.{w, w} A]
   let : ModelCategory S := ModelCategory.transport e.symm rfl rfl rfl
   have : HasLimitsOfSize.{w, w} S := Adjunction.has_limits_of_equivalence e.inverse
   have : HasColimitsOfSize.{w, w} S := Adjunction.has_colimits_of_equivalence e.inverse
-  have hY' : IsInjectivelyFibrantSimplicialObject (A := S) (Y ⋙ e.functor) :=
-    hY.map_rightAdjoint e.symm.toAdjunction (fun _ _ _ h ↦ h)
+  have q : IsQuillenAdjunction e.symm.toAdjunction := ⟨fun _ _ _ h ↦ h, fun _ _ _ h ↦ h⟩
+  have hY' : IsInjectivelyFibrant (Y ⋙ e.functor) := q.isInjectivelyFibrant_comp hY
   let u' : (SimplicialObject.const S).obj (e.functor.obj y) ⟶ Y ⋙ e.functor :=
     { app n := e.functor.map (u.app n)
       naturality n m f := by
@@ -223,7 +193,7 @@ open SSet.modelCategoryQuillen in
 that is weakly equivalent to a constant one is a Kan complex. -/
 theorem kanComplex_mapsTo_obj [LocallySmall.{w} A] [HasLimitsOfSize.{w, w} A]
     [HasColimitsOfSize.{w, w} A] {Y : SimplicialObject A}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) {y : A}
+    (hY : IsInjectivelyFibrant Y) {y : A}
     (u : (SimplicialObject.const A).obj y ⟶ Y) (hu : ∀ n, weakEquivalences A (u.app n))
     (x : A) [IsCofibrant x] : ((mapsTo Y).obj (op x)).KanComplex := by
   have h := kanFibrations_mapsTo_map.{w} hY u hu (initial.to x) (mem_cofibrations _)
@@ -253,13 +223,13 @@ def homToMapsTo (Y : SimplicialObject A) :
 
 /-- If `Y` is injectively fibrant, then `homToMapsTo` is a trivial Kan fibration at each object. -/
 theorem trivialKanFibrations_homToMapsTo_app {Y : SimplicialObject A}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) (x : Aᵒᵖ) :
+    (hY : IsInjectivelyFibrant Y) (x : Aᵒᵖ) :
     trivialKanFibrations ((T.homToMapsTo Y).app x) :=
   trivialKanFibrations_mapsToOfHom _ (T.trivialCofibrations_unit x.unop) hY
 
 /-- The maps of a resolution to the simplicial sets of maps are weak homotopy equivalences. -/
 theorem simplicialGeometricWeakEquivalences_homToMapsTo_app {Y : SimplicialObject A}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) (x : Aᵒᵖ) :
+    (hY : IsInjectivelyFibrant Y) (x : Aᵒᵖ) :
     simplicialGeometricWeakEquivalences ((T.homToMapsTo Y).app x) :=
   simplicialGeometricWeakEquivalences_of_trivialKanFibrations
     (T.trivialKanFibrations_homToMapsTo_app hY x)

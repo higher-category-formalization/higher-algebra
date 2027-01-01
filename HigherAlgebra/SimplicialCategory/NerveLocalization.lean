@@ -58,8 +58,8 @@ private abbrev base (y : C₀) : (nerve C₀) _⦋0⦌ := nerveEquiv.symm y
 private noncomputable abbrev vertexAt : (SimplicialNerve C) _⦋0⦌ :=
   (toSimplicialNerve φ).app (op ⦋0⦌) (base y)
 
-private theorem vertexAt_eq : vertexAt φ y = nerveVertex (φ.obj y) :=
-  congrArg ((ordinaryToSimplicialNerve C).app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
+private theorem vertexAt_eq : vertexAt φ y = (simplicialNerveVertexEquiv C).symm (φ.obj y) :=
+  (simplicialNerveVertexEquiv C).injective rfl
 
 /-- The overcategory of the vertex at `y`. -/
 private noncomputable abbrev overAt : SSet.{u} :=
@@ -209,8 +209,9 @@ private noncomputable def unitMap : (Functor.const SimplexCategoryᵒᵖ).obj
     (Over.mk (SSet.const (base y) : (Δ[0] : SSet.{u}) ⟶ nerve C₀)) ⟶
       elementsOver (mapPresheaf φ (φ.obj y)) where
   app n := PresheafElements.vertexOver (op (Functor.elementsMk
-    (mapPresheaf φ (φ.obj y) ⋙ (evaluation _ _).obj (op ⦋0⦌)) (op y) (homVertex (𝟙 (φ.obj y))))) ≫
-      (elementsOver (mapPresheaf φ (φ.obj y))).map (SimplexCategory.const n.unop ⦋0⦌ 0).op
+    (mapPresheaf φ (φ.obj y) ⋙ (evaluation _ _).obj (op ⦋0⦌)) (op y)
+      (eHomVertexEquiv _ _ (𝟙 (φ.obj y))))) ≫
+        (elementsOver (mapPresheaf φ (φ.obj y))).map (SimplexCategory.const n.unop ⦋0⦌ 0).op
   naturality n l α := by
     refine (Category.id_comp _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
     exact congrArg (_ ≫ ·) ((elementsOver (mapPresheaf φ (φ.obj y))).map_comp
@@ -224,9 +225,9 @@ private theorem toDiagonalOver_comparison : toDiagonalOver (unitMap φ y) ≫ co
   have h : (toOver φ y).app (op ⦋0⦌) c₀ = pointOvercategoryIdentity (vertexAt φ y) := by
     apply toSimplex_injective
     rw [toSimplex_toOver, toSimplex_pointOvercategoryIdentity, vertexAt_eq]
-    refine Eq.trans ?_ (strictCone_homVertex_id φ y)
+    refine Eq.trans ?_ (strictCone_eHomVertexEquiv_id φ y)
     have h' : (φ.obj y ⟶[SSet.{u}] φ.obj y).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
-        (homVertex (𝟙 (φ.obj y))) = homVertex (𝟙 (φ.obj y)) := by
+        (eHomVertexEquiv _ _ (𝟙 (φ.obj y))) = eHomVertexEquiv _ _ (𝟙 (φ.obj y)) := by
       rw [Subsingleton.elim (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) (𝟙 _), op_id,
         CategoryTheory.Functor.map_id]
       rfl
@@ -251,7 +252,7 @@ theorem isEquivalenceAfterInverting_toOvercategoryBaseChange [(SimplicialNerve C
     (hQ : ∀ n : ℕ, ∃ (t : (Q ⋙ (evaluation _ _).obj (op ⦋n⦌)).Elementsᵒᵖ) (_ : IsTerminal t)
       (f : y ⟶ t.unop.obj.unop), (Q.map f.op).app (op ⦋n⦌) t.unop.val =
         (Q.obj (op y)).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op
-          ((η.app (op y)).app (op ⦋0⦌) (homVertex (𝟙 (φ.obj y)))) ∧
+          ((η.app (op y)).app (op ⦋0⦌) (eHomVertexEquiv _ _ (𝟙 (φ.obj y)))) ∧
       SSet.yonedaEquiv.symm (ComposableArrows.mk₁ f) ∈ W) :
     IsEquivalenceAfterInverting W
       (toOvercategoryBaseChange (toSimplicialNerve φ) (nerveEquiv.symm y)) := by
@@ -269,7 +270,7 @@ theorem isEquivalenceAfterInverting_toOvercategoryBaseChange [(SimplicialNerve C
   let G := Q ⋙ (evaluation _ _).obj (op ⦋n⦌)
   let s : G.Elementsᵒᵖ := op (Functor.elementsMk G (op y) ((η.app (op y)).app (op ⦋n⦌)
     ((φ.obj y ⟶[SSet.{u}] φ.obj y).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op
-      (homVertex (𝟙 (φ.obj y))))))
+      (eHomVertexEquiv _ _ (𝟙 (φ.obj y))))))
   let g : s ⟶ t := (Functor.Elements.homMk f.op (hf.trans
     ((η.app (op y)).naturality_apply (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op _).symm)).op
   exact PresheafElements.isEquivalenceAfterInverting_vertexOver_of_hom g hW
@@ -290,14 +291,12 @@ theorem isLocalizationAt_toSimplicialNerve [(SimplicialNerve C).Quasicategory]
       ∀ n : ℕ, ∃ (t : (Q ⋙ (evaluation _ _).obj (op ⦋n⦌)).Elementsᵒᵖ) (_ : IsTerminal t)
         (f : y ⟶ t.unop.obj.unop), (Q.map f.op).app (op ⦋n⦌) t.unop.val =
           (Q.obj (op y)).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op
-            ((η.app (op y)).app (op ⦋0⦌) (homVertex (𝟙 (φ.obj y)))) ∧
+            ((η.app (op y)).app (op ⦋0⦌) (eHomVertexEquiv _ _ (𝟙 (φ.obj y)))) ∧
         SSet.yonedaEquiv.symm (ComposableArrows.mk₁ f) ∈ W) :
     IsLocalizationAt (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ W) (toSimplicialNerve φ) := by
   refine isLocalizationAt_of_isEquivalenceAfterInverting hW (fun m ↦ ?_) fun y ↦ ?_
-  · obtain ⟨y, hy⟩ := hφ (coherentNerveVertexEquiv (EnrichedCat.of SSet.{u} C) m)
-    refine ⟨base y, (coherentNerveVertexEquiv (EnrichedCat.of SSet.{u} C)).injective ?_⟩
-    exact (congrArg (coherentNerveVertexEquiv (EnrichedCat.of SSet.{u} C)) (vertexAt_eq φ y)).trans
-      ((coherentNerveVertexEquiv_nerveVertex _).trans hy)
+  · obtain ⟨y, hy⟩ := hφ (simplicialNerveVertexEquiv C m)
+    exact ⟨base y, (vertexAt_eq φ y).trans ((Equiv.symm_apply_eq _).2 hy)⟩
   · obtain ⟨y, rfl⟩ := nerveEquiv.symm.surjective y
     obtain ⟨Q, η, hη, hQ⟩ := h y
     exact isEquivalenceAfterInverting_toOvercategoryBaseChange φ y (fun x ↦ hC x y) η hη hQ

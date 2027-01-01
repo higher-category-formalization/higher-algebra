@@ -1,16 +1,15 @@
 module
 
 public import HigherToposTheory.Chapter1.HomotopyColimitOpposite
-public import HigherToposTheory.Chapter4.OrdinaryEnrichedCoconeRecognition
 public import HigherToposTheory.Chapter4.OrdinaryNerveCocones
 public import HigherToposTheory.Chapter4.DiscreteHomReplacement
 import HigherToposTheory.Chapter4.PushoutPasting
--- The definitions of `strictCoconeNerve` and `coconeJoinExtension` are not exposed, and the
--- isomorphism in the former and the lemma `cone_ext` are private.
-import all HigherToposTheory.Chapter4.OrdinaryNerveCocones
-import all HigherToposTheory.Chapter4.StrictDiagramConeNerves
+-- The definition of `OrdinaryRightCone.nerveIso` is not exposed.
 import all HigherToposTheory.Chapter4.StrictFilteredRightCones
+-- The definitions of `coconeChart` and of `coconeJoinExtension`, which it uses, are not exposed.
 import all HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+-- The lemmas `cone_ext` and `liftedRightConeIso_apex`, and the isomorphism in the definition of
+-- `strictCoconeNerve`, are private.
 import all HigherToposTheory.Chapter4.OrdinaryEnrichedCoconeRecognition
 
 /-!
@@ -20,7 +19,7 @@ Let `D` be a simplicial category whose mapping spaces are Kan complexes. A cocon
 underlying category of `D` gives a cocone in the simplicial nerve of `D`: the nerve of `s`, followed
 by the map from the ordinary nerve to the simplicial nerve. We show that this is a colimit diagram
 if and only if the mapping spaces to each object of `D` carry `s` to a homotopy limit
-(`isColimitDiagram_nerveCoconeDiagram_iff`).
+(`isColimitDiagram_comp_ordinaryToSimplicialNerve_iff`).
 
 The criterion is known for the nerve of `s` as a strict enriched cocone, whose index is a universe
 lift of the nerve. Both cocones come from the same functor on the ordinary right cone. So it is
@@ -97,7 +96,7 @@ private theorem map_strictCoconeNerve (s : Cocone F) :
 /-- A cocone in the underlying category of a simplicial category with Kan mapping spaces gives a
 colimit diagram in the simplicial nerve if and only if the mapping spaces to each object carry it to
 a homotopy limit. -/
-theorem isColimitDiagram_nerveCoconeDiagram_iff
+theorem isColimitDiagram_comp_ordinaryToSimplicialNerve_iff
     (hD : ∀ x y : D, (x ⟶[SSet.{u}] y).KanComplex) (s : Cocone F) :
     IsColimitDiagram (nerveCoconeDiagram s ≫ ordinaryToSimplicialNerve D) ↔
       ∀ y : D, IsHomotopyLimit (((eHomFunctor SSet.{u} D).flip.obj y).mapCone

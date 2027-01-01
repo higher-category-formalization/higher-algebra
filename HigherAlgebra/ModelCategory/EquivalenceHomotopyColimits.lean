@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter1.HomotopyColimitOpposite
-import HigherAlgebra.ModelCategory.SimplicialResolutionFibrations
 import HigherToposTheory.Chapter1.HomotopyLeftKanExtension
 
 /-!
@@ -15,9 +14,7 @@ homotopy colimit if and only if its image in `B` is one
 
 Composition with `E` is an equivalence on diagrams, and so it preserves the lifting property that
 defines projectively cofibrant diagrams. Hence `E` carries a projectively cofibrant replacement to
-one, and it carries the comparison map to the comparison map. We also show that `E` preserves and
-reflects cofibrations and cofibrant objects, if it preserves and reflects weak equivalences and
-fibrations.
+one, and it carries the comparison map to the comparison map.
 -/
 
 public section
@@ -57,34 +54,6 @@ private theorem isProjectivelyCofibrant_comp
     Arrow.isoMk ((hA.isInitialObj e.functor).uniqueUpToIso hB) (Iso.refl _)
       ((hA.isInitialObj e.functor).hom_ext _ _)
   exact (HasLiftingProperty.iff_of_arrow_iso_left i p).1 h
-
-/-- An equivalence of model categories that preserves and reflects weak equivalences and fibrations
-preserves and reflects cofibrations. -/
-theorem cofibration_map_iff_of_isEquivalence
-    (hW : ∀ ⦃x y : A⦄ (f : x ⟶ y), WeakEquivalence (E.map f) ↔ WeakEquivalence f)
-    (hF : ∀ ⦃x y : A⦄ (f : x ⟶ y), Fibration (E.map f) ↔ Fibration f) {x y : A} (f : x ⟶ y) :
-    Cofibration (E.map f) ↔ Cofibration f := by
-  have hT ⦃x y : A⦄ (f : x ⟶ y) : trivialFibrations B (E.map f) ↔ trivialFibrations A f :=
-    and_congr ((fibration_iff _).symm.trans ((hF f).trans (fibration_iff _)))
-      ((weakEquivalence_iff _).symm.trans ((hW f).trans (weakEquivalence_iff _)))
-  rw [cofibration_iff, cofibration_iff, ← trivialFibrations_llp, ← trivialFibrations_llp]
-  have hE := CategoryTheory.Functor.FullyFaithful.ofFullyFaithful E
-  refine ⟨fun h X Y p hp ↦ (hE.hasLiftingProperty_map_iff (i := f) (p := p)).1 (h _ ((hT p).2 hp)),
-    fun h X Y p hp ↦ ?_⟩
-  have q : Arrow.mk (E.map (E.asEquivalence.inverse.map p)) ≅ Arrow.mk p :=
-    Arrow.isoMk (E.asEquivalence.counitIso.app _) (E.asEquivalence.counitIso.app _)
-      (E.asEquivalence.counitIso.hom.naturality p).symm
-  refine (HasLiftingProperty.iff_of_arrow_iso_right _ q).1 (hE.hasLiftingProperty_map_iff.2
-    (h _ ((hT _).1 ((arrow_mk_iso_iff _ q).2 hp))))
-
-/-- An equivalence of model categories that preserves and reflects weak equivalences and fibrations
-preserves and reflects cofibrant objects. -/
-theorem isCofibrant_obj_iff_of_isEquivalence
-    (hW : ∀ ⦃x y : A⦄ (f : x ⟶ y), WeakEquivalence (E.map f) ↔ WeakEquivalence f)
-    (hF : ∀ ⦃x y : A⦄ (f : x ⟶ y), Fibration (E.map f) ↔ Fibration f) (x : A) :
-    IsCofibrant (E.obj x) ↔ IsCofibrant x := by
-  rw [isCofibrant_iff_of_isInitial (E.map (initial.to x)) (initialIsInitial.isInitialObj E),
-    cofibration_map_iff_of_isEquivalence E hW hF, isCofibrant_iff]
 
 /-- An equivalence of combinatorial model categories that preserves and reflects weak equivalences
 and reflects fibrations preserves and reflects homotopy colimits. -/

@@ -18,6 +18,7 @@ import HigherAlgebra.ModelCategory.SimplicialResolutions
 import HigherAlgebra.SimplicialCategory.NerveCoconeColimits
 import HigherToposTheory.Chapter4.WeakExponentialLimit.MappingSpaceReflection
 import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+import HigherToposTheory.Chapter5.PresheafDiagramComparison
 
 /-!
 # Homotopy colimits and colimits in the localization of a model category
@@ -103,7 +104,7 @@ theorem isHomotopyColimit_iff_isColimitDiagram_small [P.Full] [P.Faithful]
       nerveCoconeDiagram (φ.mapCocone (c.whisker E.functor)) ≫ ordinaryToSimplicialNerve _ := by
     rw [← WeakExponentialLimit.nerveCoconeDiagram_comp_nerveMap]
     exact (Category.assoc _ _ _).symm
-  refine Iff.trans ?_ ((isColimitDiagram_nerveCoconeDiagram_iff hD _).symm.trans
+  refine Iff.trans ?_ ((isColimitDiagram_comp_ordinaryToSimplicialNerve_iff hD _).symm.trans
     (iff_of_eq (congrArg IsColimitDiagram h.symm)))
   have : IsCofibrant (P.mapCocone c).pt := hP _
   refine (T.isHomotopyColimit_iff.{w} hA (fun i ↦ hP _) (P.mapCocone c) E').trans ?_
@@ -197,11 +198,15 @@ theorem isHomotopyColimit_iff_isColimitDiagram (hA : IsCombinatorialModelCategor
     (fibration_iff _).trans ((iff_of_eq (congrFun (congrFun (congrFun hF x) y) f)).symm.trans
       (fibration_iff _).symm)
   let := hM.isLocallyPresentable
+  have hC (a : AsSmall.{w} A) : IsCofibrant a ↔ IsCofibrant (E.obj a) :=
+    PresheafModels.isCofibrant_iff_of_equivalence E.asEquivalence (fun _ _ f ↦ and_congr
+      ((fibration_iff _).symm.trans ((hF' f).symm.trans (fibration_iff _)))
+      ((weakEquivalence_iff _).symm.trans ((hW' f).symm.trans (weakEquivalence_iff _)))) a
   have hP (x) : IsCofibrant ((smallInclusion.{w} A).obj x) :=
-    (isCofibrant_obj_iff_of_isEquivalence E hW' hF' _).1 (AsSmall.down.obj x).2
+    (hC _).2 (AsSmall.down.obj x).2
   have hP' (a : AsSmall.{w} A) (ha : IsCofibrant a) :
       ∃ x, Nonempty ((smallInclusion.{w} A).obj x ≅ a) := by
-    have := (isCofibrant_obj_iff_of_isEquivalence E hW' hF' a).2 ha
+    have := (hC a).1 ha
     exact ⟨AsSmall.up.obj (CofibrantObject.mk (E.obj a)), ⟨Iso.refl _⟩⟩
   have : (AsSmall.down : AsSmall.{w} (CofibrantObject A) ⥤ _).IsEquivalence :=
     (AsSmall.equiv : CofibrantObject A ≌ AsSmall.{w} (CofibrantObject A)).isEquivalence_inverse

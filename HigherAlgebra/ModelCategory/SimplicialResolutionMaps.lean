@@ -4,7 +4,8 @@ public import HigherAlgebra.ModelCategory.SimplicialResolutions
 public import HigherAlgebra.SimplicialCategory.SimplicialObjectTensor
 public import HigherToposTheory.Chapter2.SimplicialFactorizations
 import HigherToposTheory.Chapter4.QuillenTheoremA
-import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
+import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import Mathlib.AlgebraicTopology.ModelCategory.Opposite
 
 /-!
 # Maps to injectively fibrant simplicial objects
@@ -22,7 +23,7 @@ set `mapsTo Y` of maps `x ⟶ Y`, whose `n`-simplices are the maps from `x` to t
   simplicial set of maps `x ⟶ Y` (`trivialKanFibrations_mapsToOfHom`).
 
 All three follow from an extension property for families of maps indexed by the simplices of a
-simplicial set (`IsInjectivelyFibrantSimplicialObject.exists_homObj`). To prove it, we use tensors
+simplicial set (`exists_homObj_of_isInjectivelyFibrant`). To prove it, we use tensors
 of simplicial objects with simplicial sets: the corner map of a monomorphism of simplicial sets and
 a trivial cofibration is again a trivial cofibration in each degree.
 -/
@@ -82,8 +83,8 @@ private theorem trivialCofibrations_corner {x x' X X' P : A} {i : x ⟶ x'}
 and let `Y` be injectively fibrant. Let `ι : K ⟶ L` be a monomorphism of simplicial sets with
 finitely many simplices in each degree. A family of maps `X' ⟶ Y` indexed by `K` and a compatible
 family of maps `X ⟶ Y` indexed by `L` have a common extension. -/
-theorem IsInjectivelyFibrantSimplicialObject.exists_homObj {Y : SimplicialObject A}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) {X X' : SimplicialObject A} {i : X ⟶ X'}
+theorem exists_homObj_of_isInjectivelyFibrant {Y : SimplicialObject A}
+    (hY : IsInjectivelyFibrant Y) {X X' : SimplicialObject A} {i : X ⟶ X'}
     (hi : ∀ n, trivialCofibrations A (i.app n)) {K L : SSet.{w}} (ι : K ⟶ L) [Mono ι]
     [∀ n, Finite (L _⦋n⦌)] (f : Functor.HomObj X' Y K) (g : Functor.HomObj X Y L)
     (h : ∀ n (k : K.obj n), i.app n ≫ f.app n k = g.app n (ι.app n k)) :
@@ -129,7 +130,7 @@ theorem IsInjectivelyFibrantSimplicialObject.exists_homObj {Y : SimplicialObject
     NatTrans.congr_app (pushout.inl_desc c₁ c₂ hsc) n
   have hj₂ (n) : (pushout.inr s t).app n ≫ j.app n = c₂.app n :=
     NatTrans.congr_app (pushout.inr_desc c₁ c₂ hsc) n
-  obtain ⟨G, hG⟩ := hY j (fun n ↦ by
+  obtain ⟨G, hG⟩ := isInjectivelyFibrant_iff_exists_comp_eq.1 hY j (fun n ↦ by
     obtain ⟨⟨n⟩⟩ := n
     refine trivialCofibrations_corner (hi (op ⦋n⦌)) (hι (op ⦋n⦌)) (hb.isColimit n).some
       (hb'.isColimit n).some (inl := fun k ↦ a' n k ≫ (pushout.inl s t).app (op ⦋n⦌))
@@ -180,7 +181,7 @@ def mapsToOfHom {x : A} {X : SimplicialObject A} (i : (SimplicialObject.const A)
 `mapsToOfHom i Y` is a trivial Kan fibration. -/
 theorem trivialKanFibrations_mapsToOfHom {x : A} {X : SimplicialObject A}
     (i : (SimplicialObject.const A).obj x ⟶ X) (hi : ∀ n, trivialCofibrations A (i.app n))
-    {Y : SimplicialObject A} (hY : IsInjectivelyFibrantSimplicialObject Y) :
+    {Y : SimplicialObject A} (hY : IsInjectivelyFibrant Y) :
     trivialKanFibrations (mapsToOfHom i Y) := by
   rw [trivialKanFibrations_iff]
   refine fun n ↦ ⟨fun {a b} sq ↦ ?_⟩
@@ -190,8 +191,9 @@ theorem trivialKanFibrations_mapsToOfHom {x : A} {X : SimplicialObject A}
       naturality {m m'} α l := by
         refine (Category.id_comp _).trans ?_
         exact b.naturality_apply α l }
-  obtain ⟨e, he, he'⟩ := hY.exists_homObj hi (∂Δ[n] : (Δ[n] : SSet.{v}).Subcomplex).ι f g
-    fun m k ↦ congrArg (fun h : (∂Δ[n] : SSet.{v}) ⟶ (mapsTo Y).obj (op x) ↦ h.app m k) sq.w
+  obtain ⟨e, he, he'⟩ := exists_homObj_of_isInjectivelyFibrant hY hi
+    (∂Δ[n] : (Δ[n] : SSet.{v}).Subcomplex).ι f g fun m k ↦
+      congrArg (fun h : (∂Δ[n] : SSet.{v}) ⟶ (mapsTo Y).obj (op x) ↦ h.app m k) sq.w
   refine ⟨⟨⟨(Functor.functorHomEquiv X Y _).symm e, ?_, ?_⟩⟩⟩
   · apply (Functor.functorHomEquiv X Y _).injective
     change ((Functor.functorHomEquiv X Y _) ((Functor.functorHomEquiv X Y _).symm e)).map _ = f
@@ -206,7 +208,7 @@ theorem trivialKanFibrations_mapsToOfHom {x : A} {X : SimplicialObject A}
 /-- If `Y` is injectively fibrant, then restriction along a trivial cofibration `x ⟶ x'` is a
 trivial Kan fibration from the simplicial set of maps `x' ⟶ Y` to that of maps `x ⟶ Y`. -/
 theorem trivialKanFibrations_mapsTo_map {x x' : A} (i : x ⟶ x') (hi : trivialCofibrations A i)
-    {Y : SimplicialObject A} (hY : IsInjectivelyFibrantSimplicialObject Y) :
+    {Y : SimplicialObject A} (hY : IsInjectivelyFibrant Y) :
     trivialKanFibrations ((mapsTo Y).map i.op) := by
   rw [trivialKanFibrations_iff]
   have hom (K : SSet.{v}) {z : A} (a : K ⟶ (mapsTo Y).obj (op z)) :
@@ -216,7 +218,8 @@ theorem trivialKanFibrations_mapsTo_map {x x' : A} (i : x ⟶ x') (hi : trivialC
   refine fun n ↦ ⟨fun {a b} sq ↦ ?_⟩
   obtain ⟨f, hf⟩ := hom _ a
   obtain ⟨g, hg⟩ := hom _ b
-  obtain ⟨e, he, he'⟩ := hY.exists_homObj (i := (SimplicialObject.const A).map i) (fun _ ↦ hi)
+  obtain ⟨e, he, he'⟩ := exists_homObj_of_isInjectivelyFibrant hY
+    (i := (SimplicialObject.const A).map i) (fun _ ↦ hi)
     (∂Δ[n] : (Δ[n] : SSet.{v}).Subcomplex).ι f g (fun m k ↦ by
       rw [hf, hg]
       exact congrArg (fun h : (∂Δ[n] : SSet.{v}) ⟶ (mapsTo Y).obj (op x) ↦ h.app m k) sq.w)
@@ -235,24 +238,14 @@ theorem trivialKanFibrations_mapsTo_map {x x' : A} (i : x ⟶ x') (hi : trivialC
 objects is a weak homotopy equivalence on the simplicial sets of maps to `Y`. -/
 theorem simplicialGeometricWeakEquivalences_mapsTo_map {x x' : A} [IsCofibrant x] [IsCofibrant x']
     (f : x ⟶ x') [WeakEquivalence f] {Y : SimplicialObject A}
-    (hY : IsInjectivelyFibrantSimplicialObject Y) :
+    (hY : IsInjectivelyFibrant Y) :
     simplicialGeometricWeakEquivalences ((mapsTo Y).map f.op) := by
-  have hW : simplicialGeometricWeakEquivalences.{v}.HasTwoOutOfThreeProperty := by
-    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-    infer_instance
-  let h := Classical.arbitrary (CofibrantBrownFactorization f)
-  have hi := simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-    (trivialKanFibrations_mapsTo_map h.i ⟨h.hi, mem_weakEquivalences _⟩ hY)
-  have hs := simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-    (trivialKanFibrations_mapsTo_map h.s ⟨mem_cofibrations _, mem_weakEquivalences _⟩ hY)
-  have hp : simplicialGeometricWeakEquivalences ((mapsTo Y).map h.p.op) := by
-    refine hW.of_postcomp _ _ hs ?_
-    have hps : (mapsTo Y).map h.p.op ≫ (mapsTo Y).map h.s.op = 𝟙 _ := by
-      rw [← Functor.map_comp, ← op_comp, h.s_p]
-      exact (mapsTo Y).map_id _
-    rw [hps, simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-    exact MorphismProperty.id_mem _ _
-  rw [← h.fac, op_comp, Functor.map_comp]
-  exact simplicialGeometricWeakEquivalences.comp_mem _ _ hp hi
+  let := kanQuillenModelCategory.{v}
+  have h : WeakEquivalence ((mapsTo Y).rightOp.map f) :=
+    map_weakEquivalence_of_trivialCofibrations (fun _ _ _ i hi ↦
+      (weakEquivalences_op_iff ((mapsTo Y).map i.op)).2 ((weakEquivalence_iff _).2
+        (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
+          (trivialKanFibrations_mapsTo_map i hi hY)))) f
+  exact (weakEquivalence_iff _).1 ((weakEquivalences_op_iff ((mapsTo Y).map f.op)).1 h)
 
 end HigherAlgebra

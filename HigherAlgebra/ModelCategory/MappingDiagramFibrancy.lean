@@ -33,32 +33,6 @@ attribute [local instance] kanQuillenModelCategory
 
 variable {A : Type u} [Category.{v} A] {I : Type w} [SmallCategory I]
 
-section Fibrancy
-
-variable {J : Type*} [Category* J] {B : Type*} [Category* B] [ModelCategory B]
-
-private theorem isInjectivelyFibrant_of_isTerminal {F T : J ⥤ B} (hT : IsTerminal T) (p : F ⟶ T)
-    (hp : injectiveFibrations J B p) : IsInjectivelyFibrant F := by
-  let hT' := Functor.isTerminalConst J (terminalIsTerminal (C := B))
-  have h : p ≫ (hT.uniqueUpToIso hT').hom = hT'.from F := hT'.hom_ext _ _
-  rw [IsInjectivelyFibrant, ← h]
-  intro X Y i hi
-  have := hp i hi
-  infer_instance
-
-/-- Restriction along an equivalence of index categories preserves injectively fibrant diagrams. -/
-theorem _root_.HigherToposTheory.IsInjectivelyFibrant.whiskerLeft_equivalence {K : Type*}
-    [Category* K] {F : J ⥤ B} (hF : IsInjectivelyFibrant F) (e : K ≌ J) :
-    IsInjectivelyFibrant (e.functor ⋙ F) := by
-  let hT := Functor.isTerminalConst J (terminalIsTerminal (C := B))
-  let E : (K ⥤ B) ≌ (J ⥤ B) := e.congrLeft
-  refine isInjectivelyFibrant_of_isTerminal
-    (hT.isTerminalObj E.inverse) (E.inverse.map (hT.from F)) fun X Y i hi ↦ ?_
-  exact (E.toAdjunction.hasLiftingProperty_iff i (hT.from F)).1
-    (hF (E.functor.map i) ⟨fun j ↦ hi.1 (e.inverse.obj j), fun j ↦ hi.2 (e.inverse.obj j)⟩)
-
-end Fibrancy
-
 section Free
 
 variable [HasCoproducts.{w} A]
@@ -229,6 +203,11 @@ theorem isInjectivelyFibrant_mapsTo {G G' : MorphismProperty A} [IsSmall.{w} G] 
       (Types.isTerminalEquivUnique _).symm
         { default := (initial.to _ : ⊥_ A ⟶ S.obj n)
           uniq f := initial.hom_ext (f : ⊥_ A ⟶ S.obj n) _ }
-  exact isInjectivelyFibrant_of_isTerminal hT _ (injectiveFibrations_mapsTo hG hG' hS _ hF)
+  refine isInjectivelyFibrant_iff_exists_comp_eq.2 fun X Y i hi f ↦ ?_
+  have := injectiveFibrations_mapsTo hG hG' hS _ hF i ⟨fun j ↦ (hi j).1, fun j ↦ (hi j).2⟩
+  have sq : CommSq f i (Functor.whiskerRight (NatTrans.op
+      ((Functor.isInitialConst I initialIsInitial).to F)) (mapsTo S)) (hT.from Y) :=
+    ⟨hT.hom_ext _ _⟩
+  exact ⟨sq.lift, sq.fac_left⟩
 
 end HigherAlgebra
