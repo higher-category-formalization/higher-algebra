@@ -1,9 +1,12 @@
 {
   "ref": "3.4.3.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadicModuleRelativeLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
     "sha256": "dccefb679bd33c43d75d1bbc6d9e74166150302ba2d822b93e675912f266bd0d"
-  }
+  },
+  "proof": "HABook.operadicModuleRelativeLimits",
+  "implementation": "HigherAlgebra.Module.operadicModuleRelativeLimits",
+  "mode": "derived"
 }
