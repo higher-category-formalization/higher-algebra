@@ -1,13 +1,11 @@
 module
 
-public import HigherAlgebra.Quasicategory.HomotopyPullbackFibers
 public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
-public import HigherToposTheory.Chapter1.CofibrantFunctorRepresentation
+public import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.MapsOverPostcomposition
-import HigherAlgebra.Quasicategory.MapsOverHomotopy
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
@@ -32,7 +30,8 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory.SliceClassification (homEdge)
-open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint)
+open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint
+  categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -121,7 +120,7 @@ theorem exists_strictLift_of_categoricalEquivalences {P X Y X' Y' : SSet.{u}} [X
     PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ b
   have : (overMappingSpace (Over.mk b) (Over.mk (pullback.snd p' c))).Quasicategory :=
     PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ b
-  have := ((LeanFormalizations.Quasicategories.categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse Φ).1 eΦ).1
+  have := ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse Φ).1 eΦ).1
   let m : Over.mk b ⟶ Over.mk (pullback.snd p' c) :=
     Over.homMk (pullback.lift a b h) (pullback.lift_snd _ _ _)
   let y := (overMappingSpaceVertexEquiv _ _).symm m
@@ -200,7 +199,8 @@ theorem exists_isJoyalHomotopyPullback_strictLift {P B X Y X' Y' : SSet.{u}} [P.
     ((pullback.lift_snd _ _ _).trans (Category.comp_id _).symm) (pullback.lift_fst _ _ _)
   have hG₀ := (isJoyalHomotopyCartesian_iff_of_fibrantCospan sq (𝟙 X') (𝟙 B)
     (Category.id_comp p') (Category.id_comp (q ≫ c)) hp' (MorphismProperty.id_mem _ _)
-    (MorphismProperty.id_mem _ _)).1 ((isJoyalHomotopyCartesian_iff_isJoyalHomotopyPullback sq).2 hsq)
+    (MorphismProperty.id_mem _ _)).1
+      ((isJoyalHomotopyCartesian_iff_isJoyalHomotopyPullback sq).2 hsq)
   have := (SSet.quasicategory_and_isofibration_of_isPullback
     (IsPullback.of_hasPullback p' (q ≫ c)) hp₁).1
   have hGθ : AreHomotopic (G ≫ θ) (joyalPullbackGap sq (𝟙 X') (𝟙 B) (Category.id_comp p')
