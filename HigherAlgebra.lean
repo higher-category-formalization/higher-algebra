@@ -885,6 +885,7 @@ import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
 import HigherAlgebra.Operad.TensorChoices
 import HigherAlgebra.Operad.TensorCoreCriterion
 import HigherAlgebra.Operad.TensorFunctor
+import HigherAlgebra.Operad.TensorFunctorAssociativity
 import HigherAlgebra.Operad.TensorFunctorComparison
 import HigherAlgebra.Operad.TensorFunctorStability
 import HigherAlgebra.Operad.TensorProductExistence
