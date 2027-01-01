@@ -996,4 +996,98 @@ private theorem markedPreimage (q : Y ⟶ S) {r : Z ⟶ S} (w : k ≫ p = r)
 
 end OnFaces
 
+
+private theorem changeDomain {S X Y Z : SSet.{u}} (q : Y ⟶ S) {p : X ⟶ S} {r : Z ⟶ S}
+    (e : Z ≅ X) (h : e.hom ≫ p = r) : IsIso (sectionSpaceRestrictTo q e.hom h) := by
+  have w : e.inv ≫ r = p := by rw [← h, e.inv_hom_id_assoc]
+  refine ⟨sectionSpaceRestrictTo q e.inv w, ?_, ?_⟩
+  · rw [sectionSpaceRestrictTo_comp]
+    exact (sectionSpaceRestrictTo_congr _ e.inv_hom_id _ (Category.id_comp p)).trans
+      (sectionSpaceRestrictTo_id _ _ _)
+  · rw [sectionSpaceRestrictTo_comp]
+    exact (sectionSpaceRestrictTo_congr _ e.hom_inv_id _ (Category.id_comp r)).trans
+      (sectionSpaceRestrictTo_id _ _ _)
+
+private def meetIso {X : SSet.{u}} (A B : X.Subcomplex) :
+    ((A ⊓ B : X.Subcomplex) : SSet.{u}) ≅ (A.preimage B.ι : SSet.{u}) where
+  hom := { app _ := ↾fun x ↦ ⟨⟨x.val, x.property.2⟩, x.property.1⟩
+           naturality _ _ _ := rfl }
+  inv := { app _ := ↾fun x ↦ ⟨x.val.val, x.property, x.val.property⟩
+           naturality _ _ _ := rfl }
+  hom_inv_id := rfl
+  inv_hom_id := rfl
+
+private theorem restrictTest {S X Y : SSet.{u}} (p : X ⟶ S) (q : Y ⟶ S)
+    (P : (X ⟶ Y) → Prop) (D : X.Subcomplex)
+    (R : (mapsOverSubcomplex p q P : SSet.{u}) ⟶ overMappingSpace (Over.mk (D.ι ≫ p)) (Over.mk q))
+    (hr : R ≫ pullback.fst _ _ = mapsOverInclusion p q P ≫ (pre D.ι).app Y)
+    (ht : trivialKanFibrations R) :
+    trivialKanFibrations ((mapsOverSubcomplex p q P).ι ≫
+      sectionSpaceRestrictTo q D.ι (rfl : D.ι ≫ p = D.ι ≫ p)) := by
+  suffices R = (mapsOverSubcomplex p q P).ι ≫
+      sectionSpaceRestrictTo q D.ι (rfl : D.ι ≫ p = D.ι ≫ p) by rwa [← this]
+  apply pullback.hom_ext
+  · dsimp only [Over.mk_left, Over.mk_hom] at hr ⊢
+    rw [hr, Category.assoc, sectionSpaceRestrictTo_fst]
+    exact (Category.assoc _ _ _)
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+private theorem restrictMeet {S X Y : SSet.{u}} (p : X ⟶ S) (q : Y ⟶ S)
+    (U A : X.Subcomplex) (W : (LeanFormalizations.Quasicategories.sectionSpace q (A.ι ≫ p)).Subcomplex)
+    (ht : trivialKanFibrations (W.ι ≫ sectionSpaceRestrictTo q (U.preimage A.ι).ι
+        (rfl : (U.preimage A.ι).ι ≫ A.ι ≫ p = (U.preimage A.ι).ι ≫ A.ι ≫ p))) :
+    trivialKanFibrations (W.ι ≫ restrict p q (inf_le_right : U ⊓ A ≤ A)) := by
+  let e := meetIso U A
+  have w : e.hom ≫ (U.preimage A.ι).ι ≫ A.ι ≫ p = (U ⊓ A : X.Subcomplex).ι ≫ p := rfl
+  have hi := changeDomain q e w
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at ht ⊢
+  have g := MorphismProperty.comp_mem _ _ (sectionSpaceRestrictTo q e.hom w) ht
+    (MorphismProperty.of_isIso _ _)
+  rw [Category.assoc, sectionSpaceRestrictTo_comp] at g
+  exact g
+
+private theorem faceStep {n : ℕ} {I : Type u} {X Y Z : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I)
+    {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sk : IsPullback k t (p ≫ (chainIso n I).hom) (coneBase n I))
+    (hp : IsCocartesianFibration t)
+    (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q)
+    (A : X.Subcomplex) [A.toSSet.Quasicategory] (h : Subcomplex.range k ≤ A) :
+    let U := fullSubcategory X (away (p ≫ (chainIso n I).hom))
+    let W := mapsOverSubcomplex (k ≫ p) q (Preserves t (q ≫ (chainIso n I).hom))
+    Good W h (inf_le_right : U ⊓ A ≤ A) := by
+  intro U W
+  let D := fullSubcategory A.toSSet (away ((A.ι ≫ p) ≫ (chainIso n I).hom))
+  have sq := cutSquare sk h
+  rw [← Category.assoc] at sq
+  obtain ⟨R, hr, ht⟩ := oppositeRestriction (A.ι ≫ p) q sq hp hq hR
+  have g := restrictTest (A.ι ≫ p) q _ D R hr ht
+  unfold Good zone toCone W
+  erw [markedPreimage]
+  exact restrictMeet p q U A _ g
+
+private theorem faceFamily {n : ℕ} {I : Type u} {X Y Z : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I)
+    {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sk : IsPullback k t (p ≫ (chainIso n I).hom) (coneBase n I))
+    (hp : IsCocartesianFibration t) (hc : categoricalFibrations q)
+    (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q)
+    {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (F : ι → ObjectProperty X.HomotopyCategory)
+    (hf : ∀ i, Subcomplex.range k ≤ fullSubcategory X (F i)) :
+    let U := fullSubcategory X (away (p ≫ (chainIso n I).hom))
+    let W := mapsOverSubcomplex (k ≫ p) q (Preserves t (q ≫ (chainIso n I).hom))
+    ExtendsOn W U (s.sup fun i ↦ fullSubcategory X (F i)) := by
+  intro U W
+  refine faceInduction W U hc s hs (fun A ↦ Subcomplex.range k ≤ A ∧
+    ∃ P, A = fullSubcategory X P) ?_ ?_ _ (fun i _ ↦ ⟨hf i, F i, rfl⟩)
+  · rintro _ _ ⟨h, P, rfl⟩ ⟨g, Q, rfl⟩
+    refine ⟨le_inf h g, fun x ↦ P x ∧ Q x, ?_⟩
+    ext d x
+    change (_ ∧ _) ↔ _
+    rw [mem_fullSubcategory_obj, mem_fullSubcategory_obj, mem_fullSubcategory_obj]
+    exact forall_and.symm
+  · rintro _ ⟨h, P, rfl⟩
+    have := fullSubcategory_quasicategory P
+    exact ⟨_, _, firstUnion W h (faceStep p q sk hp hq hR _ h)⟩
+
 end HABook
