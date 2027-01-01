@@ -1,9 +1,12 @@
 {
   "ref": "B.1.6",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.categoricalPatternLifting",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6188#issuecomment-8251291811",
     "sha256": "628c1b1aeab6a41ffe4ef18854c7894e1e919ddb0faca944fcd12faa4d4105b7"
-  }
+  },
+  "proof": "HABook.categoricalPatternLifting",
+  "implementation": "HigherAlgebra.isLocal_patternAnodyne_iff_hasCocartesianMarking",
+  "mode": "derived"
 }
