@@ -1,9 +1,16 @@
 {
   "ref": "B.4.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.markedCorrespondenceLeftQuillen",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6174#issuecomment-8250458010",
     "sha256": "3d563adc20fdc7b356a5f4ba5dadcbcfce05a0fcacc1d74445535192946ccf00"
+  },
+  "proof": "HABook.markedCorrespondenceLeftQuillen",
+  "implementation": "HigherAlgebra.MarkedOver.CorrespondenceLeftQuillen.isQuillenAdjunction_correspondence",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6390#issuecomment-8274866240",
+    "sha256": "c0842b7b7d3ec701473f3a7d35348919c47fbb3cbe5a05cf6466bdb76ed3a91a"
   }
 }
