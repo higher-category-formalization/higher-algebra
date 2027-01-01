@@ -1,20 +1,18 @@
 module
 
-public import HigherAlgebra.Operad.Generalized.PullbackFibers
+public import HigherAlgebra.Operad.Generalized.Basic
 public import HigherAlgebra.Quasicategory.MapsOverSubcategory
+public import HigherToposTheory.Chapter6.LeftExactLocalizations.BookCospanCoordinates
+-- For the private lemmas on squares in `N(Fin∗)` and on squares of coCartesian edges.
+import all HigherAlgebra.Operad.Generalized.PullbackFibers
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Limits.SquareDiagonal
-import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.FiberProducts
 import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
-import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.MapsOverConeRestriction
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
-import HigherAlgebra.SimplicialCategory.NerveToOrdinary
-import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 import HigherToposTheory.Chapter6.SliceCounitSquares
-import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 /-!
 # Generalized ∞-operads and restriction of coCartesian squares
@@ -34,10 +32,8 @@ there is a quasicategory of such maps on the right and the bottom edge of the sq
 public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsSquareWithSides bookCospanInSquare
-  bookCospanInSquare_first bookCospanInSquare_second horn22LeftConeIsoSquare trivialKanFibrations)
-open HigherToposTheory.LocalMorphismClasses (square_edge_cases)
-open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open HigherToposTheory (IsCocartesianEdge bookCospanInSquare bookCospanInSquare_first
+  bookCospanInSquare_second horn22LeftConeIsoSquare)
 open HigherToposTheory.SliceClassification (exists_square_of_comp_eq)
 open HigherAlgebra.Limits
 open scoped Simplicial
@@ -47,41 +43,6 @@ universe u
 namespace HigherAlgebra
 
 namespace Quasicategory
-
-/-- Two squares in the nerve of a category are equal if their four sides are equal. -/
-theorem nerve_square_ext {C : Type u} [SmallCategory C]
-    {σ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ nerve C}
-    (h : ∀ i : Fin 2, lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ σ =
-      lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ τ)
-    (h' : ∀ i : Fin 2, lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ σ =
-      lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ τ) : σ = τ := by
-  refine nerve_hom_ext_of_edges fun t ↦ ?_
-  obtain ⟨t, rfl⟩ := SSet.yonedaEquiv.surjective t
-  suffices ht : t ≫ σ = t ≫ τ by
-    simpa only [SSet.yonedaEquiv_comp] using congrArg SSet.yonedaEquiv ht
-  rcases square_edge_cases t with ⟨⟨v, w⟩, rfl⟩ | rfl | rfl | rfl | rfl | rfl
-  · obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective w
-    have e : (SSet.const (v, stdSimplex.obj₀Equiv.symm j) : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]) =
-        SSet.const v ≫ lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm j)) := by
-      rw [SSet.const_comp]
-      rfl
-    rw [e, Category.assoc, Category.assoc, h]
-  · exact h 0
-  · exact h 1
-  · exact h' 0
-  · exact h' 1
-  · obtain ⟨a, b, d, e, hσ⟩ := exists_isSquareWithSides σ
-    have hτ : IsSquareWithSides τ a b d e := ⟨hσ.left.trans (h 0), hσ.top.trans (h' 0),
-      hσ.bottom.trans (h' 1), hσ.right.trans (h 1)⟩
-    obtain ⟨c, ⟨s⟩, -, hc⟩ := exists_diagonal_of_isSquareWithSides hσ
-    obtain ⟨c', ⟨s'⟩, -, hc'⟩ := exists_diagonal_of_isSquareWithSides hτ
-    refine hc.symm.trans (Eq.trans ?_ hc')
-    have hv (v : (nerve C) _⦋0⦌) :
-        (𝟙 (nerve C) : nerve C ⟶ nerve C).app (op ⦋0⦌) v = ComposableArrows.mk₀ (v.obj 0) :=
-      ComposableArrows.ext₀ rfl
-    obtain ⟨f, hf⟩ := exists_edgeOver a (hv _) (hv _)
-    obtain ⟨g, hg⟩ := exists_edgeOver d (hv _) (hv _)
-    exact congrArg SSet.yonedaEquiv.symm ((hf.comp s hg).trans (hf.comp s' hg).symm)
 
 /-- The maps to `X` over `b` that send every edge to a coCartesian edge. -/
 @[expose] noncomputable def cocartesianMapsOver {P S X : SSet.{u}} (q : X ⟶ S) (b : P ⟶ S) :
@@ -97,7 +58,7 @@ end Quasicategory
 
 namespace Operad
 
-open FinitePointed (IsInert IsInertPushoutSquare)
+open FinitePointed (IsInertPushoutSquare)
 open Quasicategories (exists_edge_yonedaEquiv_symm)
 open Quasicategory
 
@@ -115,24 +76,11 @@ theorem isCocartesianEdge_comp_square {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X}
     (h' : ∀ i : Fin 2, IsCocartesianEdge q
       (lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ σ))
     (t : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]) : IsCocartesianEdge q (t ≫ σ) := by
-  have : InnerFibration q := (HigherToposTheory.innerFibration_nerve_iff_quasicategory q).2 ‹_›
-  rcases square_edge_cases t with ⟨v, rfl⟩ | rfl | rfl | rfl | rfl | rfl
-  · rw [SSet.const_comp]
-    exact (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
-      (LeanFormalizations.Quasicategories.isCocartesianEdge_const q _)
-  · exact h 0
-  · exact h 1
-  · exact h' 0
-  · exact h' 1
-  · obtain ⟨a, b, d, e, hσ⟩ := exists_isSquareWithSides σ
-    obtain ⟨c, ⟨s⟩, -, hc⟩ := exists_diagonal_of_isSquareWithSides hσ
-    have ha : IsCocartesianEdge q (SSet.yonedaEquiv.symm a.edge) := by
-      rw [hσ.left]
-      exact h 0
-    have hd : IsCocartesianEdge q (SSet.yonedaEquiv.symm d.edge) := by
-      rw [hσ.bottom]
-      exact h' 1
-    exact hc ▸ (isCocartesianEdge_iff_of_compStruct s ha).1 hd
+  obtain ⟨a, b, d, e, hσ⟩ := exists_isSquareWithSides σ
+  exact isCocartesianEdge_square hσ ((congrArg (IsCocartesianEdge q) hσ.left).mpr (h 0))
+    ((congrArg (IsCocartesianEdge q) hσ.top).mpr (h' 0))
+    ((congrArg (IsCocartesianEdge q) hσ.bottom).mpr (h' 1))
+    ((congrArg (IsCocartesianEdge q) hσ.right).mpr (h 1)) t
 
 end
 
@@ -151,13 +99,6 @@ maps over the restriction of `σ`. -/
 
 variable [X.Quasicategory] {M N M' N' : FinitePointed.{u}} {f : M ⟶ N} {g : M ⟶ M'} {h : N ⟶ N'}
   {k : M' ⟶ N'} {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ FinitePointed.nerve.{u}}
-
-private theorem ι₀₂_app_one : horn₂₂.ι₀₂.{u}.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) =
-    horn₂₂.ι₁₂.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) := by
-  have w := horn₂₂.isPushout.{u}.w
-  rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.const_comp] at w
-  exact SSet.yonedaEquiv.symm.injective
-    ((SSet.yonedaEquiv_symm_zero _).trans (w.trans (SSet.yonedaEquiv_symm_zero _).symm))
 
 /-- If two coCartesian edges over the right and the bottom morphism extend to a square, then maps
 from the right and the bottom edge of the square extend strictly. -/
@@ -183,32 +124,12 @@ private theorem HasInertSquareExtensions.exists_extension (hq : HasInertSquareEx
     ((HomotopyCategory.homMk_comp_homMk τ).trans (HomotopyCategory.homMk_comp_homMk τ').symm)
   have hs' : IsSquareOf f g h k (s ≫ q) :=
     (isSquareOf_comp_iff hs).2 ⟨ha.1, hb.1, hd'.1, he'.1⟩
-  refine ⟨s, nerve_square_ext (fun i ↦ ?_) (fun i ↦ ?_),
-    isCocartesianEdge_comp_square (fun i ↦ ?_) (fun i ↦ ?_), horn₂₂.isPushout.hom_ext ?_ ?_⟩
-  · fin_cases i
-    exacts [hs'.1.trans hσ.1.symm, hs'.2.2.2.trans hσ.2.2.2.symm]
-  · fin_cases i
-    exacts [hs'.2.1.trans hσ.2.1.symm, hs'.2.2.1.trans hσ.2.2.1.symm]
-  · fin_cases i
-    exacts [(congrArg (IsCocartesianEdge q) hs.left).mp ha.2,
-      (congrArg (IsCocartesianEdge q) hs.right).mp he'.2]
-  · fin_cases i
-    exacts [(congrArg (IsCocartesianEdge q) hs.top).mp hb.2,
-      (congrArg (IsCocartesianEdge q) hs.bottom).mp hd'.2]
+  refine ⟨s, hs'.eq hσ, isCocartesianEdge_square hs ha.2 hb.2 hd'.2 he'.2,
+    horn₂₂.isPushout.hom_ext ?_ ?_⟩
   · rw [reassoc_of% bookCospanInSquare_first]
     exact hs.bottom.symm.trans hd
   · rw [reassoc_of% bookCospanInSquare_second]
     exact hs.right.symm.trans he
-
-/-- Every commutative square of inert morphisms gives a square in `N(Fin∗)`. -/
-private theorem exists_isSquareOf (H : IsInertPushoutSquare f g h k) :
-    ∃ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ FinitePointed.nerve.{u}, IsSquareOf f g h k σ := by
-  have hq : HasInertLifts (𝟙 FinitePointed.nerve.{u}) := isInfinityOperad_id.1
-  obtain ⟨y, a, ha⟩ := hq _ _ _ H.2.1 (ComposableArrows.mk₀ M) rfl
-  obtain ⟨y', b, hb⟩ := hq _ _ _ H.2.2.1 (ComposableArrows.mk₀ M) rfl
-  obtain ⟨w, d, hd⟩ := hq _ _ _ H.2.2.2.1 y ha.1.target
-  obtain ⟨e, σ, he, hσ⟩ := exists_isCocartesianSquare hq H.1 H.2.2.2.2.1 ha hb hd
-  exact ⟨σ, Category.comp_id σ ▸ (isSquareOf_comp_iff hσ).2 ⟨ha.1, hb.1, hd.1, he.1⟩⟩
 
 /-- If restriction to the right and the bottom edge is a categorical equivalence, then two
 coCartesian edges over the right and the bottom morphism extend to a square. -/
@@ -224,26 +145,11 @@ private theorem HasSquareRestrictionEquivalences.hasInertSquareExtensions
   intro M N M' N' f g h k H y y' w d e hd he
   obtain ⟨σ, hσ⟩ := exists_isSquareOf H
   obtain ⟨θ, hθ, hθ'⟩ := h₂ M N M' N' f g h k H σ hσ
-  let t : (Λ[2, 2] : SSet.{u}) ⟶ X := horn₂₂.isPushout.desc (SSet.yonedaEquiv.symm d.edge)
-    (SSet.yonedaEquiv.symm e.edge) (by rw [d.δ_zero_yonedaEquiv_symm, e.δ_zero_yonedaEquiv_symm])
-  have h₁ : horn₂₂.ι₀₂ ≫ t = SSet.yonedaEquiv.symm d.edge := horn₂₂.isPushout.inl_desc _ _ _
-  have h₂ : horn₂₂.ι₁₂ ≫ t = SSet.yonedaEquiv.symm e.edge := horn₂₂.isPushout.inr_desc _ _ _
-  have h₃ : t ≫ q = bookCospanInSquare ≫ σ := by
-    apply horn₂₂.isPushout.hom_ext
-    · rw [← Category.assoc, h₁, reassoc_of% bookCospanInSquare_first]
-      exact ((symm_edge_comp_eq_nerveEdge_iff d h).2 hd.1).trans hσ.2.2.1.symm
-    · rw [← Category.assoc, h₂, reassoc_of% bookCospanInSquare_second]
-      exact ((symm_edge_comp_eq_nerveEdge_iff e k).2 he.1).trans hσ.2.2.2.symm
-  have h₄ (r : (Δ[1] : SSet.{u}) ⟶ Λ[2, 2]) : IsCocartesianEdge q (r ≫ t) := by
-    rcases horn22_edge_cases r with ⟨v, rfl⟩ | rfl | rfl
-    · rw [SSet.const_comp]
-      exact (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
-        (LeanFormalizations.Quasicategories.isCocartesianEdge_const q _)
-    · exact h₁ ▸ hd.2
-    · exact h₂ ▸ he.2
+  obtain ⟨t, ht, h₁, h₂, ht'⟩ := exists_hornMap hq H hσ hd he
   obtain ⟨s, hs, hs', hst⟩ := exists_extension_of_trivialKanFibrations_mapsOver hθ
     (trivialKanFibrations_mapsOver_of_categoricalEquivalences hq.categoricalFibrations hθ hθ')
-    h₃ h₄
+    (t := t ≫ pullback.fst q σ) (by rw [Category.assoc, pullback.condition, reassoc_of% ht])
+    fun r ↦ (isCocartesianEdge_pullbackSnd_iff hq H hσ (r ≫ t)).1 (ht' r)
   obtain ⟨x, a, b, h₅⟩ := exists_isSquareWithSides_of_cospan (σ := s) (ac := d) (bc := e)
     (by rw [← h₁, ← hst, reassoc_of% bookCospanInSquare_first]; rfl)
     (by rw [← h₂, ← hst, reassoc_of% bookCospanInSquare_second]; rfl)
@@ -275,7 +181,7 @@ theorem hasPullbackFibers_iff_restriction (hq : HasInertLifts q)
   refine ⟨θ, hθ, SSet.categoricalEquivalence_of_rlp_monomorphisms
     (HigherToposTheory.trivialKanFibrations_eq_rlp_monomorphisms.le _ <|
       trivialKanFibrations_mapsOver_of_isRelativeLimitDiagram horn22LeftConeIsoSquare
-      simplicialJoinInr_horn22LeftConeIsoSquare_hom (fun s hs hs' ↦ ?_)
+        simplicialJoinInr_horn22LeftConeIsoSquare_hom (fun s hs hs' ↦ ?_)
         (fun t ht ht' ↦ h₃.exists_extension H hσ ht ht') hθ)⟩
   exact h₂ M N M' N' f g h k H σ s hσ hs (hs' _) (hs' _) (hs' _) (hs' _)
 

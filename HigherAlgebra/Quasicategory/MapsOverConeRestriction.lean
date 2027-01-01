@@ -6,13 +6,13 @@ public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.MapsOverFamilies
-import HigherAlgebra.Quasicategory.MapsOverHomotopy
+-- For the private theorem `restrictionFibration`.
+import all HigherAlgebra.Quasicategory.MapsOverPrecompositionFibers
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
-import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
-import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
+import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
 /-!
 # Restriction of maps over a cone
@@ -208,33 +208,10 @@ theorem trivialKanFibrations_mapsOver_of_categoricalEquivalences [X.Quasicategor
     (h : categoricalEquivalences θ) : trivialKanFibrations θ := by
   have : InnerFibration q := ((quasicategoryIsofibrations_iff q).1
     (categoricalFibrations_le_quasicategoryIsofibrations q hq)).1
-  have inst {L : SSet.{u}} (a : L ⟶ S) :
-      (overMappingSpace (Over.mk a) (Over.mk q)).Quasicategory :=
-    have : InnerFibration (Over.mk q).hom := ‹InnerFibration q›
-    HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ _
-  have := inst b
-  have := inst (i ≫ b)
-  obtain ⟨c, hc, hc'⟩ := exists_overMappingSpace_precomp (p := q) i (a := i ≫ b) (b := b) rfl
-  have e : θ ≫ (mapsOverSubcomplex (i ≫ b) q Q').ι = (mapsOverSubcomplex b q Q).ι ≫ c := by
-    refine overMappingSpace_hom_ext ?_
-    rw [Category.assoc, Category.assoc, hc]
-    exact hθ
-  have hf : categoricalFibrations (θ ≫ (mapsOverSubcomplex (i ≫ b) q Q').ι) := by
-    rw [e]
-    exact SSet.categoricalFibrations_of_quasicategoryIsofibrations (MorphismProperty.comp_mem _ _ _
-      (HigherToposTheory.quasicategoryIsofibrations_fullSubcategory_ι _)
-      (categoricalFibrations_le_quasicategoryIsofibrations c (hc' ‹_› hq)))
-  have hθ' : categoricalFibrations θ := by
-    rw [← HigherToposTheory.SimplicialMap.isCategoricalFibration_iff_categoricalFibrations] at hf ⊢
-    refine fun {_ _} j _ hj ↦ ⟨fun {f g} sq ↦ ?_⟩
-    have := hf j hj
-    have sq' : CommSq f j (θ ≫ (mapsOverSubcomplex (i ≫ b) q Q').ι)
-        (g ≫ (mapsOverSubcomplex (i ≫ b) q Q').ι) :=
-      ⟨by rw [← Category.assoc, sq.w, Category.assoc]⟩
-    exact CommSq.HasLift.mk' ⟨sq'.lift, sq'.fac_left, by
-      rw [← cancel_mono (mapsOverSubcomplex (i ≫ b) q Q').ι, Category.assoc, sq'.fac_right]⟩
+  have := quasicategory_mapsOverSubcomplex (i ≫ b) q Q'
   rw [HigherToposTheory.trivialKanFibrations_eq_rlp_monomorphisms,
     ← categoricalFibrations_inf_categoricalEquivalences]
-  exact ⟨hθ', h⟩
+  exact ⟨categoricalFibrations_of_quasicategoryIsofibrations
+    (restrictionFibration hq i rfl hθ), h⟩
 
 end HigherAlgebra.Quasicategory

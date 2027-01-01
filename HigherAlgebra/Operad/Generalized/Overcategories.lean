@@ -8,6 +8,7 @@ import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.Operad.Generalized.ContractibleZero
 import HigherAlgebra.Operad.Generalized.RightFibrations
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
+import HigherAlgebra.Quasicategory.RelativelyFinal
 import HigherAlgebra.SimplicialCategory.NerveToOrdinary
 import HigherToposTheory.Chapter1.HomotopyGroupoids
 import HigherToposTheory.Chapter2.CartesianOvercategories
@@ -65,21 +66,9 @@ theorem kanComplex_and_isWeaklyContractible_nerveFiber_zero {p : X ⟶ FinitePoi
     (h₀ : ∃ x : X _⦋0⦌, p.app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 0)) :
     (nerveFiber p (FinitePointed.obj 0)).KanComplex ∧
       IsWeaklyContractible (nerveFiber p (FinitePointed.obj 0)) := by
-  refine (kanComplex_and_isWeaklyContractible_iff (stdSimplex.isTerminalObj₀.from _)).2 fun n ↦
-    ⟨fun {f g} _ ↦ ?_⟩
-  cases n with
-  | zero =>
-    obtain ⟨x, hx⟩ := h₀
-    obtain ⟨y, -⟩ := exists_nerveFiber_vertex hx
-    refine ⟨⟨SSet.const y, ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
-    apply SSet.hom_ext
-    intro d
-    apply ConcreteCategory.hom_ext
-    rintro ⟨y, hy⟩
-    rw [boundary_zero] at hy
-    exact hy.elim
-  | succ n =>
-    obtain ⟨l, hl⟩ := h _ (nerveFiber_over _) n (f ≫ nerveFiberι p _) rfl
+  refine (kanComplex_and_isWeaklyContractible_iff (stdSimplex.isTerminalObj₀.from _)).2
+    (hasLiftingProperty_boundary_of_isRelativelyFinal (fun _ n f _ _ _ ↦ ?_) fun _ ↦ ?_)
+  · obtain ⟨l, hl⟩ := h _ (nerveFiber_over _) n (f ≫ nerveFiberι p _) rfl
     have hl' : l ≫ p = stdSimplex.isTerminalObj₀.from _ ≫
         SSet.const (ComposableArrows.mk₀ (FinitePointed.obj 0)) := by
       refine hom_ext_of_zero (fun v ↦ ?_) fun v ↦ rfl
@@ -87,9 +76,12 @@ theorem kanComplex_and_isWeaklyContractible_nerveFiber_zero {p : X ⟶ FinitePoi
         ⟨v, by rw [boundary_obj_eq_univ 0 (n + 1) n.succ_pos]; trivial⟩
       exact (congrArg (p.app (op ⦋0⦌))
         (ConcreteCategory.congr_hom (congr_app hl (op ⦋0⦌)) v')).trans (nerveFiber_over _)
-    refine ⟨⟨pullback.lift l _ hl', ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
+    refine ⟨pullback.lift l _ hl', ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
     exact pullback.hom_ext (by rw [Category.assoc, pullback.lift_fst, hl])
       (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  · obtain ⟨x, hx⟩ := h₀
+    obtain ⟨y, -⟩ := exists_nerveFiber_vertex hx
+    exact ⟨y, SSet.yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _)⟩
 
 section
 

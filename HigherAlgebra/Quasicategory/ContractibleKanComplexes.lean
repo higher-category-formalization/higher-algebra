@@ -5,6 +5,7 @@ public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import LeanFormalizations.Quasicategories.RightMappingSpaces
 import HigherAlgebra.Operad.Generalized.ObjectsOverZero
 import HigherAlgebra.Pointed.ZeroMorphism
+import HigherAlgebra.Quasicategory.RelativelyFinal
 import HigherToposTheory.Chapter3.SharpCategoricalEquivalences
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
@@ -72,19 +73,9 @@ theorem kanComplex_and_isWeaklyContractible_iff_rightMappingSpace :
       have := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex z y
       exact (LeanFormalizations.Quasicategories.isWeaklyContractible_iff_rlp_monomorphisms _).1
         ((HigherToposTheory.isWeaklyContractible_iff_shared _).1 (h z y))
-    refine (kanComplex_and_isWeaklyContractible_iff (stdSimplex.isTerminalObj₀.from K)).2 fun n ↦
-      ⟨fun {f g} _ ↦ ?_⟩
-    cases n with
-    | zero =>
-      refine ⟨⟨SSet.const x, ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
-      apply SSet.hom_ext
-      intro d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨y, hy⟩
-      rw [boundary_zero] at hy
-      exact hy.elim
-    | succ n =>
-      obtain ⟨l, hl⟩ := hf _ n f rfl
-      exact ⟨⟨l, hl, stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
+    exact (kanComplex_and_isWeaklyContractible_iff (stdSimplex.isTerminalObj₀.from K)).2
+      (hasLiftingProperty_boundary_of_isRelativelyFinal (fun y n f _ _ hy ↦
+        (hf y n f hy).imp fun _ hl ↦ ⟨hl, stdSimplex.isTerminalObj₀.hom_ext _ _⟩)
+        fun _ ↦ ⟨x, SSet.yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _)⟩)
 
 end HigherAlgebra.Quasicategory

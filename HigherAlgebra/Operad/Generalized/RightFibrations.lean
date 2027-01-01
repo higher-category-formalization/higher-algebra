@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Operad.Generalized.PullbackFibers
 public import HigherAlgebra.Operad.OperadMap
 public import HigherToposTheory.Chapter2.CartesianFibrations
+import HigherAlgebra.BrownRepresentability.SliceSquares
 import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Operad.OperadMapLifts
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
@@ -11,6 +12,7 @@ import HigherToposTheory.Chapter4.LeftFibrationRelativeColimits
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter5.RightFibrationPresheaves
 import HigherToposTheory.Chapter7.PostnikovDiagonalTower
+import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 /-!
 # Right fibrations over generalized ∞-operads
@@ -29,10 +31,11 @@ public section
 
 open CategoryTheory HigherAlgebra.Quasicategory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory (IsCocartesianEdge IsRightFibration IsWeaklyContractible
-  horn22LeftConeIsoSquare nerveEdge isRightFibration_iff_isCartesianFibration_and_isCartesianEdge
-  simplicialLeftCone)
+  nerveEdge isRightFibration_iff_isCartesianFibration_and_isCartesianEdge simplicialLeftCone)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open HigherAlgebra.BrownRepresentability (exists_edge_of_comp_eq)
 open HigherAlgebra.Quasicategories (exists_edge_yonedaEquiv_symm)
+open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
 open scoped Simplicial
 
 universe u
@@ -64,44 +67,9 @@ private theorem exists_edge_lift (hr : IsRightFibration r) {w : E _⦋0⦌} {x�
   refine ⟨_, c, SSet.yonedaEquiv.symm.injective ?_⟩
   rw [← SSet.yonedaEquiv_symm_comp, hc, hγ]
 
-/-- A commutative triangle in the base of a right fibration lifts if two edges with the same target
-are given. -/
-private theorem exists_compStruct_lift (hr : IsRightFibration r) {x y w : E _⦋0⦌} (d : Edge y w)
-    (c : Edge x w) {x₀ : X _⦋0⦌} {a₀ : Edge x₀ (r.app (op ⦋0⦌) y)}
-    {c₀ : Edge x₀ (r.app (op ⦋0⦌) w)} (τ : Edge.CompStruct a₀ (d.map r) c₀)
-    (hc : r.app (op ⦋1⦌) c.edge = c₀.edge) :
-    ∃ a : Edge x y, r.app (op ⦋1⦌) a.edge = a₀.edge ∧ Nonempty (Edge.CompStruct a d c) := by
-  have hd := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge r).1 hr).2
-    (SSet.yonedaEquiv.symm d.edge)
-  obtain ⟨σ, hσ₀, hσ₁, hσ⟩ := hd.exists_triangle (SSet.yonedaEquiv.symm c.edge)
-    (by rw [Edge.δ_zero_yonedaEquiv_symm, Edge.δ_zero_yonedaEquiv_symm])
-    (SSet.yonedaEquiv.symm τ.simplex)
-    (by rw [Edge.CompStruct.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp]; rfl)
-    (by rw [Edge.CompStruct.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp, hc])
-  have h (i : Fin 3) : E.δ i (SSet.yonedaEquiv σ) = SSet.yonedaEquiv (stdSimplex.δ i ≫ σ) :=
-    (stdSimplex.yonedaEquiv_δ_comp σ i).symm
-  have h₀ : E.δ 0 (SSet.yonedaEquiv σ) = d.edge := by rw [h, hσ₀, Equiv.apply_symm_apply]
-  have h₁ : E.δ 1 (SSet.yonedaEquiv σ) = c.edge := by rw [h, hσ₁, Equiv.apply_symm_apply]
-  let a : Edge x y := Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 2 ≫ σ))
-    (by
-      have w : (stdSimplex.δ 1 : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ stdSimplex.δ (2 : Fin 3) =
-        stdSimplex.δ 1 ≫ stdSimplex.δ 1 := (stdSimplex.δ_comp_δ_self (i := (1 : Fin 2))).symm
-      rw [← stdSimplex.yonedaEquiv_δ_comp, reassoc_of% w, hσ₁, Edge.δ_one_yonedaEquiv_symm,
-        Equiv.apply_symm_apply])
-    (by
-      have w : (stdSimplex.δ 0 : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ stdSimplex.δ (2 : Fin 3) =
-        stdSimplex.δ 1 ≫ stdSimplex.δ 0 :=
-          stdSimplex.δ_comp_δ (i := (0 : Fin 2)) (j := 1) (by decide)
-      rw [← stdSimplex.yonedaEquiv_δ_comp, reassoc_of% w, hσ₀, Edge.δ_one_yonedaEquiv_symm,
-        Equiv.apply_symm_apply])
-  refine ⟨a, ?_, ⟨Edge.CompStruct.mk (SSet.yonedaEquiv σ) (h 2) h₀ h₁⟩⟩
-  change r.app _ (SSet.yonedaEquiv (stdSimplex.δ 2 ≫ σ)) = _
-  rw [← SSet.yonedaEquiv_comp, Category.assoc, hσ, Edge.CompStruct.δ_two_yonedaEquiv_symm,
-    Equiv.apply_symm_apply]
-
 namespace Operad
 
-open FinitePointed (IsInert IsInertPushoutSquare)
+open FinitePointed (IsInert)
 
 variable {q : X ⟶ FinitePointed.nerve.{u}}
 
@@ -154,14 +122,13 @@ theorem IsGeneralizedOperad.comp_of_isRightFibration (hq : IsGeneralizedOperad q
     M N M' N' f g h k H _ _ _ _ _ (hop.isCocartesianLift H.2.2.2.1 hd)
       (hop.isCocartesianLift H.2.2.2.2.1 he)
   obtain ⟨x, c, hc⟩ := exists_edge_lift hr c₀
-  obtain ⟨a, ha, hs⟩ := exists_compStruct_lift hr d c τ hc
-  obtain ⟨b, hb, hs'⟩ := exists_compStruct_lift hr e c τ' hc
-  have key {y₀ : E _⦋0⦌} {a : Edge x y₀} {a₀ : Edge x₀ (r.app (op ⦋0⦌) y₀)}
-      (ha : r.app (op ⦋1⦌) a.edge = a₀.edge) {L L' : FinitePointed.{u}} {m : L ⟶ L'}
-      (h₀ : IsCocartesianLift q a₀ m) : IsCocartesianLift q (a.map r) m :=
-    ⟨(congrArg _ ha).trans h₀.1, (congrArg (fun s ↦ IsCocartesianEdge q (SSet.yonedaEquiv.symm s))
-      ha).mpr h₀.2⟩
-  exact ⟨x, a, b, c, h' _ _ (key ha ha₀), h' _ _ (key hb hb₀), hs, hs'⟩
+  obtain rfl : r.app (op ⦋0⦌) x = x₀ :=
+    ((c.map r).src_eq.symm.trans (congrArg (X.δ 1) hc)).trans c₀.src_eq
+  obtain rfl : c.map r = c₀ := Edge.ext hc
+  obtain ⟨a, rfl, hs⟩ := exists_edge_of_comp_eq hr c d a₀ (HomotopyCategory.homMk_comp_homMk τ)
+  obtain ⟨b, rfl, hs'⟩ := exists_edge_of_comp_eq hr c e b₀ (HomotopyCategory.homMk_comp_homMk τ')
+  exact ⟨x, a, b, c, h' _ _ ha₀, h' _ _ hb₀, compStruct_of_homMk_comp_eq hs,
+    compStruct_of_homMk_comp_eq hs'⟩
 
 end Operad
 
