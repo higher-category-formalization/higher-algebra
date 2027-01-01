@@ -1,9 +1,16 @@
 {
   "ref": "3.4.3.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.monoidalModuleRelativeLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
     "sha256": "cdbb11712c0cec3ec4f667e826a49de597554d02ef33bcd6b6de4eb3a003131d"
+  },
+  "proof": "HABook.monoidalModuleRelativeLimits",
+  "implementation": "HigherAlgebra.Module.operadicModuleRelativeLimits",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6778#issuecomment-8286848241",
+    "sha256": "0ac398a041dcf88d8b215f278e10761099c15baa6293b8fef33690393f3f68d6"
   }
 }
