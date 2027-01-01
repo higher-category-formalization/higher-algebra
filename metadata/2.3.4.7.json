@@ -1,5 +1,9 @@
 {
   "ref": "2.3.4.7",
-  "state": "draft",
-  "spec": "HASpec.WeakEquivalenceOfShapesColimit"
+  "state": "reviewed",
+  "spec": "HASpec.WeakEquivalenceOfShapesColimit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6407#issuecomment-8273942343",
+    "sha256": "1c24750ad3c9ff23ae3f9634fea1824b029100875b1bdd217ce5731ecff3794b"
+  }
 }
