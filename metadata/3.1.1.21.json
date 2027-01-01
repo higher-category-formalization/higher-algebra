@@ -1,0 +1,9 @@
+{
+  "ref": "3.1.1.21",
+  "state": "reviewed",
+  "spec": "HASpec.OperadicKappaColimitCompatibility",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6409#issuecomment-8274475701",
+    "sha256": "7f25d932d32891252abfef97a3c76e7be26fbf9c8b8cd358c93f42eab1b9db47"
+  }
+}
