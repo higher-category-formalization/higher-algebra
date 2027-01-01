@@ -1,9 +1,16 @@
 {
   "ref": "4.1.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.assocMonoidEquivMonoid",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/349#issuecomment-8193912712",
     "sha256": "744af9fd3c959cbcf5b0110721592423cabffa55867c0519eb298ffafd346cfb"
+  },
+  "proof": "HABook.assocMonoidEquivMonoid",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_associative",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6508#issuecomment-8275675919",
+    "sha256": "b475de4a22dfb05c8fa6e8078852a651c702dcfe0d9c918e01bad833efabf5e1"
   }
 }
