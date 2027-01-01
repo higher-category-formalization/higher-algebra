@@ -1,0 +1,9 @@
+{
+  "ref": "3.4.3.7",
+  "state": "reviewed",
+  "spec": "HASpec.relativeModuleRestrictionLimits",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6253#issuecomment-8274054921",
+    "sha256": "8beb1f37f6082677958bdf585e84021799a39a4e05e7fe5fa80157fe50f758c2"
+  }
+}
