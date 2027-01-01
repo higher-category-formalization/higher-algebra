@@ -406,6 +406,7 @@ import HASpec.Ch02.S04.S04.I004
 import HASpec.Ch02.S04.S04.I005
 import HASpec.Ch02.S04.S04.I006
 import HASpec.Ch03.S01.S01.I002
+import HASpec.Ch03.S01.S01.I006
 import HASpec.Ch03.S01.S01.I007
 import HASpec.Ch03.S01.S01.I008
 import HASpec.Ch03.S01.S01.I009
