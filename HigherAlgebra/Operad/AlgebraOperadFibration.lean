@@ -13,7 +13,6 @@ import HigherAlgebra.Quasicategory.CocartesianExponentials
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.ProductEdges
-import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 
 /-!
@@ -48,8 +47,7 @@ open CategoryTheory CartesianMonoidalCategory HigherAlgebra.MarkedOver HigherAlg
 open HomotopicalAlgebra Limits MonoidalCategory Opposite SSet
 open HigherAlgebra.FinitePointed (IsInert smashFunctor)
 open HigherAlgebra.Operad.SmashPattern (POp baseMap)
-open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration MarkedSSet MarkedSSetOver
-  yonedaEquiv_symm_id_edge)
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration MarkedSSet MarkedSSetOver)
 open scoped Simplicial
 
 universe u
@@ -230,12 +228,6 @@ private theorem lift_comp_eq (hE : IsUniversalAlgebraFamily q s f u π E)
     (lift α β ≫ E) ≫ u = lift (α ≫ π) β ≫ f := by
   rw [Category.assoc, hE.comp_eq, lift_whiskerRight_assoc]
 
-/-- Constant edges are inert. -/
-private theorem isInertEdge_const {Z : SSet.{u}} [Z.Quasicategory]
-    (t : Z ⟶ FinitePointed.nerve.{u}) (z : Z _⦋0⦌) : IsInertEdge t (SSet.const z) := by
-  rw [← yonedaEquiv_symm_id_edge]
-  exact isInertEdge_of_invStruct t ⟨Edge.InvStruct.invStructId z⟩
-
 /-- An edge `α` of the base of the universal family is inert if and only if its image in `P` is
 inert and the universal family sends `(α, x)` to an inert edge for every object `x` over `⟨1⟩`. -/
 theorem isInertEdge_iff (hE : IsUniversalAlgebraFamily q s f u π E)
@@ -257,7 +249,7 @@ theorem isInertEdge_iff (hE : IsUniversalAlgebraFamily q s f u π E)
   have hE' := hE.isOperadBifunctor hp hr hs hf hu
   exact (hu.isInertEdge_iff _).2 ⟨hE'.isCocartesianEdge_of_forall_one hu hA.1 hq.1 hs.1 hs.2.1 α
     (fun y hy ↦ ((hu.isInertEdge_iff _).1 (h y hy)).1) x
-    (hu.exists_isCocartesianEdge hs.1 _ hR), hR⟩
+    (hu.exists_isCocartesianEdge_of_isInertEdge hs.1 _ hR), hR⟩
 
 /-! ### CoCartesian fibrations -/
 

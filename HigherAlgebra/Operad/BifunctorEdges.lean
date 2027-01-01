@@ -58,17 +58,24 @@ private theorem smashFunctor_map_ρ (M N : FinitePointed.{u}) (i : ULift.{u} (Fi
       and_false, false_and, Option.bind_some, Option.bind_none, Option.map_some, Option.map_none]
     exact congrArg some (ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _))
 
+/-- A constant edge of an ∞-category over `N(Fin∗)` is inert. -/
+theorem isInertEdge_const {Z : SSet.{u}} [Z.Quasicategory]
+    (t : Z ⟶ FinitePointed.nerve.{u}) (z : Z _⦋0⦌) : IsInertEdge t (SSet.const z) := by
+  rw [← yonedaEquiv_symm_id_edge]
+  exact isInertEdge_of_invStruct t ⟨Edge.InvStruct.invStructId z⟩
+
 variable {P Q X R : SSet.{u}}
 
 variable {p : P ⟶ FinitePointed.nerve.{u}} {q : Q ⟶ FinitePointed.nerve.{u}}
   {s : X ⟶ FinitePointed.nerve.{u}} {r : R ⟶ FinitePointed.nerve.{u}} {E : P ⊗ Q ⟶ X} {u : X ⟶ R}
 
 /-- The value of `E` at a pair of edges lies over the smash product of the morphisms. -/
-private theorem edgeOver_edgePair_map (hE : E ≫ s = (p ⊗ₘ q) ≫ baseMap smashFunctor) {v w : P _⦋0⦌}
+private theorem edgeOver_tensor_map (hE : E ≫ s = (p ⊗ₘ q) ≫ baseMap smashFunctor) {v w : P _⦋0⦌}
     {a : Edge v w} {x y : Q _⦋0⦌} {b : Edge x y} {M M' N N' : FinitePointed.{u}} {f : M ⟶ M'}
     {g : N ⟶ N'} (ha : EdgeOver p a f) (hb : EdgeOver q b g) :
-    EdgeOver s ((edgePair a b).map E) (smashFunctor.map (CategoryTheory.Prod.mkHom f g)) := by
-  have h := ConcreteCategory.congr_hom (congr_app hE (op ⦋1⦌)) (edgePair a b).edge
+    EdgeOver s (Edge.map (X := P ⊗ Q) (a.tensor b) E)
+      (smashFunctor.map (CategoryTheory.Prod.mkHom f g)) := by
+  have h := ConcreteCategory.congr_hom (congr_app hE (op ⦋1⦌)) (a.tensor b).edge
   refine h.trans ?_
   change (baseMap smashFunctor).app (op ⦋1⦌) (p.app _ a.edge, q.app _ b.edge) = _
   rw [show p.app _ a.edge = _ from ha, show q.app _ b.edge = _ from hb]
@@ -103,15 +110,11 @@ theorem IsOperadBifunctor.isCocartesianEdge_of_forall_one
   have key (a : (Δ[1] : SSet.{u}) ⟶ P) (b : (Δ[1] : SSet.{u}) ⟶ Q) (ha : IsInertEdge p a)
       (hb : IsInertEdge q b) : IsCocartesianEdge u (lift a b ≫ E) :=
     ((hu.isInertEdge_iff _).1 (hE.2 _ _ ha hb)).1
-  have hid {Z : SSet.{u}} [Z.Quasicategory] (t : Z ⟶ FinitePointed.nerve.{u}) (z : Z _⦋0⦌) :
-      IsInertEdge t (SSet.const z) := by
-    rw [← yonedaEquiv_symm_id_edge]
-    exact isInertEdge_of_invStruct t ⟨Edge.InvStruct.invStructId z⟩
   obtain ⟨a, ha₀, hau, ha⟩ := hx
   obtain ⟨y', a, rfl⟩ : ∃ (y' : X _⦋0⦌) (d : Edge (E.app (op ⦋0⦌) (v, x)) y'),
       SSet.yonedaEquiv.symm d.edge = a := by
     refine ⟨_, Edge.mk (SSet.yonedaEquiv a) ?_ rfl, SSet.yonedaEquiv.symm_apply_apply a⟩
-    rw [← yonedaEquiv_symm_id_edge, ← symm_edgePair_map, Edge.δ_one_yonedaEquiv_symm] at ha₀
+    rw [← yonedaEquiv_symm_id_edge, ← symm_tensor_map, Edge.δ_one_yonedaEquiv_symm] at ha₀
     rw [← stdSimplex.yonedaEquiv_δ_comp, ha₀, Equiv.apply_symm_apply]
   obtain ⟨M, hM⟩ := ComposableArrows.mk₀_surjective (p.app (op ⦋0⦌) w)
   obtain ⟨N, hN⟩ := ComposableArrows.mk₀_surjective (q.app (op ⦋0⦌) x)
@@ -122,27 +125,29 @@ theorem IsOperadBifunctor.isCocartesianEdge_of_forall_one
   choose d hd using fun i ↦ exists_compStruct α (c i)
   let e : ULift.{u} (Fin (smashFunctor.obj (M, N)).arity) ≃ _ :=
     (smashPair (m := M.arity) (n := N.arity)).symm
-  rw [← yonedaEquiv_symm_id_edge, ← symm_edgePair_map, SSet.yonedaEquiv_symm_comp,
+  rw [← yonedaEquiv_symm_id_edge, ← symm_tensor_map, SSet.yonedaEquiv_symm_comp,
     SSet.yonedaEquiv_symm_comp] at hau
-  rw [← yonedaEquiv_symm_id_edge, ← symm_edgePair_map]
+  rw [← yonedaEquiv_symm_id_edge, ← symm_tensor_map]
   refine (hu.isCocartesianEdge_iff_forall_ρ h₁ h₂ ha (SSet.yonedaEquiv.symm.injective hau)
-    (N := smashFunctor.obj (M, N)) (c := fun k ↦ (edgePair (c (e k).1) (b (e k).2)).map E)
-    (d := fun k ↦ (edgePair (d (e k).1) (b (e k).2)).map E) ?_ (fun k ↦ ⟨?_, ?_⟩)
-    fun k ↦ (compStructPair (hd (e k).1).some (.idComp _)).map E).2 fun k ↦ ?_
-  · exact (edgeOver_edgePair_map hE.1 (EdgeOver.id hM) (EdgeOver.id hN)).source
-  · have := edgeOver_edgePair_map hE.1 (hc (e k).1).1 (hb (e k).2).1
+    (N := smashFunctor.obj (M, N))
+    (c := fun k ↦ Edge.map (X := P ⊗ Q) ((c (e k).1).tensor (b (e k).2)) E)
+    (d := fun k ↦ Edge.map (X := P ⊗ Q) ((d (e k).1).tensor (b (e k).2)) E) ?_
+    (fun k ↦ ⟨?_, ?_⟩) fun k ↦ Edge.CompStruct.map (X := P ⊗ Q)
+      ((hd (e k).1).some.tensor (Edge.CompStruct.idComp _)) E).2 fun k ↦ ?_
+  · exact (edgeOver_tensor_map hE.1 (EdgeOver.id hM) (EdgeOver.id hN)).source
+  · have := edgeOver_tensor_map hE.1 (hc (e k).1).1 (hb (e k).2).1
     rw [smashFunctor_map_ρ] at this
     exact this.trans (congrArg (fun k ↦ ComposableArrows.mk₁ (ρ (smashFunctor.obj (M, N)) k))
       (Equiv.apply_symm_apply smashPair k))
-  · rw [symm_edgePair_map]
+  · rw [symm_tensor_map]
     exact (hE.2 _ _ (hc' _) (hb' _)).2
   · -- The composite is `E(v, x ⟶ x j)` followed by `E(α, x j)` and an inert edge.
-    rw [symm_edgePair_map]
-    refine (isCocartesianEdge_lift_const_iff E _ _ (key _ _ (hid p v) (hb' _))).1 ?_
+    rw [symm_tensor_map]
+    refine (isCocartesianEdge_lift_const_iff E _ _ (key _ _ (isInertEdge_const p v) (hb' _))).1 ?_
     have h := hα _ (hb (e k).2).1.target
-    have h' := key _ _ (hc' (e k).1) (hid q (y (e k).2))
-    rw [← yonedaEquiv_symm_id_edge, ← symm_edgePair_map] at h h' ⊢
-    exact (isCocartesianEdge_iff_of_compStruct
-      ((compStructPair (hd (e k).1).some (.idComp (Edge.id _))).map E) h).1 h'
+    have h' := key _ _ (hc' (e k).1) (isInertEdge_const q (y (e k).2))
+    rw [← yonedaEquiv_symm_id_edge, ← symm_tensor_map] at h h' ⊢
+    exact (isCocartesianEdge_iff_of_compStruct (Edge.CompStruct.map (X := P ⊗ Q)
+      ((hd (e k).1).some.tensor (Edge.CompStruct.idComp (Edge.id _))) E) h).1 h'
 
 end HigherAlgebra.Operad

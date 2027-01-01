@@ -15,7 +15,7 @@ Let `F : X ⟶ Y` be a fibration of ∞-operads and `e : x ⟶ y` an edge of `X`
 `N`. Suppose that the image of `e` in `Y` has some `F`-coCartesian lift with source `x`. Then `e`
 is `F`-coCartesian if and only if its composites with coCartesian lifts of the morphisms `ρ N i`
 are `F`-coCartesian (`IsOperadFibration.isCocartesianEdge_iff_forall_ρ`). Such a lift exists if the
-image of `e` is inert (`IsOperadFibration.exists_isCocartesianEdge`).
+image of `e` is inert (`IsOperadFibration.exists_isCocartesianEdge_of_isInertEdge`).
 
 The edge `e` may lie over any morphism of finite pointed sets. For the proof we factor `e` through
 the given `F`-coCartesian lift. The second factor lies over an identity, and the criterion for
@@ -94,7 +94,7 @@ theorem IsOperadFibration.isCocartesianEdge_iff_forall_ρ (hF : IsOperadFibratio
 
 /-- Let `F` be a fibration of ∞-operads and `d` an edge whose image under `F` is inert. Then the
 image of `d` has an `F`-coCartesian lift with the same source. -/
-theorem IsOperadFibration.exists_isCocartesianEdge (hF : IsOperadFibration p q F)
+theorem IsOperadFibration.exists_isCocartesianEdge_of_isInertEdge (hF : IsOperadFibration p q F)
     (h₁ : HasInertLifts p) (d : (Δ[1] : SSet.{u}) ⟶ X) (hd : IsInertEdge q (d ≫ F)) :
     ∃ a : (Δ[1] : SSet.{u}) ⟶ X, stdSimplex.δ 1 ≫ a = stdSimplex.δ 1 ≫ d ∧ a ≫ F = d ≫ F ∧
       IsCocartesianEdge F a := by
