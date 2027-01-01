@@ -1,6 +1,6 @@
 {
   "ref": "4.7.4.10",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.biCartesianModelStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/351#issuecomment-8194156661",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.biCartesianModelStructure",
   "implementation": "HigherAlgebra.BiCartesian.DoublyMarkedOver.exists_modelCategory",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6389#issuecomment-8271086070",
+    "sha256": "42c02f6d0474453bedb4dc737bf8a4d5d56fbb20c6e9383e19c793f8a86974a4"
+  }
 }
