@@ -1439,4 +1439,70 @@ private theorem coneBoundary {n : ℕ} (hn : 0 < n) (I : Type u) :
   erw [← CategoryTheory.Functor.map_comp]
   exact congrArg simplicialJoinBifunctor.map (Prod.hom_ext (SSet.const_comp _ _) (Category.id_comp _))
 
+
+private theorem ambientBoundary {n : ℕ} {I : Type u} {X Y : SSet.{u}}
+    [Y.Quasicategory] (hn : 0 < n) (p : X ⟶ base n I) (q : Y ⟶ base n I)
+    (hi : innerFibrations p) (hp : IsCocartesianFibration (pullback.snd p (coneIn n I)))
+    (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q)
+    (a : pullback p (coneIn n I) ⟶ pullback p (bd n I))
+    (ha : a ≫ pullback.fst p (bd n I) = pullback.fst p (coneIn n I)) :
+    let j := pullback.fst p (bd n I)
+    let P := Preserves (pullback.snd p (coneIn n I)) (q ≫ (chainIso n I).hom)
+    ∃ r : (mapsOverSubcomplex p q (Keeps p q (coneIn n I)) : SSet.{u}) ⟶
+        (mapsOverSubcomplex (j ≫ p) q (fun f ↦ P (a ≫ f)) : SSet.{u}),
+      r ≫ mapsOverInclusion (j ≫ p) q (fun f ↦ P (a ≫ f)) =
+        mapsOverInclusion p q (Keeps p q (coneIn n I)) ≫ (pre j).app Y ∧ trivialKanFibrations r := by
+  intro j P
+  have : X.Quasicategory := (innerFibration_iff_quasicategory_of_iso_nerve (chainIso n I) p).mp
+    ((innerFibration_iff _).mpr hi)
+  have hc := (categoricalFibrations.cancel_right_of_respectsIso q (chainIso n I).hom).mp
+    (categoricalOverChain _)
+  have : Mono (bd n I) := simplicialJoin_map_mono _ _
+  have : Mono j := inferInstanceAs (Mono (pullback.fst p (bd n I)))
+  obtain ⟨R, h, t⟩ := oppositeRestriction p q (coneSquare p) hp hq hR
+  have hu := restrictTest p q _ _ R h t
+  unfold mapsOverInclusion
+  rw [sourceEq p q]
+  exact cancelBoundary q P p j a ha hc _ (boundaryStep hn p q hp hc hq hR) hu
+
+private theorem liftCone {n : ℕ} {I : Type u} {X : SSet.{u}} (p : X ⟶ base n I)
+    {w : simplicialLeftCone (disc I) ⟶ simplicialJoin (∂Δ[n] : SSet.{u}) (disc I)}
+    (hw : w ≫ bd n I = coneIn n I) :
+    ∃ a : pullback p (coneIn n I) ⟶ pullback p (bd n I),
+      a ≫ pullback.fst p (bd n I) = pullback.fst p (coneIn n I) := by
+  have e : pullback.fst p (coneIn n I) ≫ p = (pullback.snd p (coneIn n I) ≫ w) ≫ bd n I := by
+    rw [Category.assoc, hw, pullback.condition]
+  exact ⟨pullback.lift _ _ e, pullback.lift_fst _ _ _⟩
+
+/-- Higher Algebra 2.4.4.5, corrected by condition (R). The last-cone test computes
+relative right Kan extension off the last vertex, both on the simplex and, by
+finite gluing, on its boundary. The family of cone legs may be empty. -/
+public theorem cocartesianBoundaryRestriction : HASpec.cocartesianBoundaryRestriction.{u} := by
+  intro I _ S L j v leg pt fiber productCondition Fun map Fun₀ mappingCondition
+    n hn B A last l b X Y _ p q hi _ hp hq hR
+  have ht : ProductAt (I := I) (pullback.snd q l) := by
+    obtain ⟨hc, T, hT, h⟩ := hq
+    refine ⟨hc, T, fun s ↦ ?_, h⟩
+    obtain ⟨e, a, h₀, h₁, ha, ha₀, ha₁, H⟩ := hT s
+    obtain ⟨g, rfl⟩ : ∃ g : Edge v (leg s), SSet.yonedaEquiv.symm g.edge = e :=
+      h₀ ▸ h₁ ▸ HigherAlgebra.Quasicategories.exists_edge_eq e
+    exact ⟨g, (β_ _ _).hom ≫ a, ha₀, ha₁, congr((β_ _ _).hom ≫ $ha), H⟩
+  obtain ⟨w, hw⟩ := coneBoundary hn I
+  obtain ⟨a, ha⟩ := liftCone p hw
+  have : Mono b := simplicialJoin_map_mono _ _
+  let P := Preserves (pullback.snd p l) (q ≫ (chainIso n I).hom)
+  have sp := IsPullback.of_hasPullback p b
+  have sq := IsPullback.of_hasPullback q b
+  obtain ⟨e, he⟩ := exists_mapsOverSubcomplex_iso_of_isPullback sq sp.w.symm
+    (Q := Keeps (pullback.snd p b) (pullback.snd q b) w) (Q' := fun f ↦ P (a ≫ f))
+    (boundaryKeeps sp sq hw ha)
+  obtain ⟨r, hr, tr⟩ := ambientBoundary hn p q hi hp.1 ht hR a ha
+  refine ⟨w, hw, r ≫ e.inv, ?_, ?_⟩
+  · change (r ≫ e.inv) ≫ mapsOverInclusion _ _ (Keeps _ _ w) ≫ (ihom _).map _ =
+      mapsOverInclusion p q (Keeps p q l) ≫ (pre (pullback.fst p b)).app Y
+    rw [← he, Category.assoc, e.inv_hom_id_assoc]
+    exact hr
+  · rw [trivialKanFibrations_eq_rlp_monomorphisms] at tr ⊢
+    exact MorphismProperty.comp_mem _ _ _ tr (MorphismProperty.of_isIso _ _)
+
 end HABook
