@@ -1,9 +1,16 @@
 {
   "ref": "2.4.3.16",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.unitalGeneralizedOperadAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
     "sha256": "56637a06c07a7ff92d1972aefba206313260dca8c2bc4242d4cc86e18b2dd260"
+  },
+  "proof": "HABook.unitalGeneralizedOperadAlgebras",
+  "implementation": "HigherAlgebra.Operad.isOperadFamily_iff_isGeneralizedOperad",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6179#issuecomment-8273647494",
+    "sha256": "a34fe3fc44fe61e7be5ae79c3450fe782e2a16438eaddfe75b3876a9c2a4379a"
   }
 }
