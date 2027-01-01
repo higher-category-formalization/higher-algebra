@@ -1156,4 +1156,68 @@ private theorem bdMiss {n : ℕ} {I : Type u} {d : SimplexCategoryᵒᵖ} (x : (
     rw [simplicialJoinInr_naturality, NatTrans.comp_app, ConcreteCategory.comp_apply, rightImage]
     exact fun e ↦ by cases e
 
+
+private theorem omitMap {n : ℕ} (hn : 0 < n) (i : Fin (n+1)) :
+    ∃ r : (Δ[n] : SSet.{u}) ⟶ (∂Δ[n] : SSet.{u}), ∀ x : (Δ[n] : SSet.{u}) _⦋0⦌,
+      stdSimplex.obj₀Equiv x ≠ i → (r ≫ (boundary n).ι).app (op ⦋0⦌) x = x := by
+  let j : Fin (n+1) := ⟨if i.val = 0 then 1 else i.val - 1, by split <;> omega⟩
+  have bj : j.val ≤ i.val + 1 ∧ i.val ≤ j.val + 1 := by
+    simp only [j]; split <;> omega
+  have ji : j ≠ i := by
+    intro h
+    have e := congrArg Fin.val h
+    simp only [j] at e
+    split at e <;> omega
+  let f : Fin (n+1) →o Fin (n+1) :=
+    ⟨fun a ↦ if a = i then j else a, by
+      intro a b hab
+      change (if a = i then j else a) ≤ (if b = i then j else b)
+      by_cases ha : a = i <;> by_cases hb : b = i <;>
+        simp only [ha, hb, ↓reduceIte] <;> omega⟩
+  let g := stdSimplex.{u}.map (SimplexCategory.mkHom f)
+  have h : Subcomplex.range g ≤ boundary n := by
+    rintro ⟨⟨d⟩⟩ _ ⟨x, rfl⟩
+    rw [mem_boundary_iff_notMem_range]
+    refine ⟨i, ?_⟩
+    rintro ⟨a, ha⟩
+    change (if x a = i then j else x a) = i at ha
+    split at ha <;> contradiction
+  refine ⟨Subcomplex.lift g h, fun x hx ↦ ?_⟩
+  rw [Subcomplex.lift_ι]
+  apply stdSimplex.obj₀Equiv.injective
+  change (if stdSimplex.obj₀Equiv x = i then j else stdSimplex.obj₀Equiv x) = _
+  split
+  · contradiction
+  · rfl
+
+private theorem missBd {n : ℕ} {I : Type u} (hn : 0 < n) (i : Fin (n+1)) :
+    fullSubcategory _ (misses (𝟙 (base n I)) i) ≤ Subcomplex.range (bd n I) := by
+  obtain ⟨r, hr⟩ := omitMap.{u} hn i
+  let s := simplicialJoinBifunctor.map (r ×ₘ 𝟙 (disc I))
+  have hs : s ≫ bd n I = simplicialJoinBifunctor.map ((r ≫ (boundary n).ι) ×ₘ 𝟙 (disc I)) := by
+    unfold s bd
+    rw [← CategoryTheory.Functor.map_comp]
+    exact congrArg simplicialJoinBifunctor.map (Prod.hom_ext rfl (Category.id_comp _))
+  rintro ⟨⟨m⟩⟩ x hx
+  let c := SSet.yonedaEquiv.symm x
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  have eq : c ≫ s ≫ bd n I = c := by
+    rw [hs, ← cancel_mono (chainIso n I).hom]
+    apply HigherAlgebra.Pointed.nerve_thin_hom_ext
+    intro v
+    have hv := (mem_fullSubcategory_obj _ x).mp hx (stdSimplex.objEquiv v)
+    rw [← SSet.yonedaEquiv_symm_app] at hv
+    change ((chainIso n I).hom.app (op ⦋0⦌) (c.app _ v)).obj 0 ≠ Join.left ⟨i⟩ at hv
+    simp only [NatTrans.comp_app, ConcreteCategory.comp_apply]
+    apply congrArg
+    rcases simplicialJoin_vertex_mem_range _ _ (c.app _ v) with ⟨a, ha⟩ | ⟨a, ha⟩
+    · rw [← ha] at hv ⊢
+      rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, simplicialJoinInl_naturality,
+        NatTrans.comp_app, ConcreteCategory.comp_apply, hr a ((leftMiss i a).mp hv)]
+    · rw [← ha, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, simplicialJoinInr_naturality,
+        Category.id_comp]
+  exact ⟨SSet.yonedaEquiv (c ≫ s), (SSet.yonedaEquiv_comp _ _).symm.trans
+    ((congrArg SSet.yonedaEquiv ((Category.assoc _ _ _).trans eq)).trans
+      (Equiv.apply_symm_apply _ _))⟩
+
 end HABook
