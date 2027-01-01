@@ -1,9 +1,16 @@
 {
   "ref": "3.2.3.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.siftedColimitsOfCommutativeAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
     "sha256": "50a57173629458f3e6d53cb57fe9862a9a4276fcd61f136e09f5f1020ceb5f2d"
+  },
+  "proof": "HABook.siftedColimitsOfCommutativeAlgebras",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_id",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6458#issuecomment-8273667535",
+    "sha256": "90c33f97e8d73e72ce9218b0243ae7043b6ac7b7545782ca2350f23facc7f151"
   }
 }
