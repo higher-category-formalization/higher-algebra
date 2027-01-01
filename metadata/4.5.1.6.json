@@ -1,6 +1,6 @@
 {
   "ref": "4.5.1.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.commModulesLeftModulesComparison",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.commModulesLeftModulesComparison",
   "implementation": "HigherAlgebra.Quasicategory.exists_isJoyalHomotopyPullback_strictLift",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6743#issuecomment-8282010286",
+    "sha256": "66da44c649bebe45ec9d02a860c43703a93fd9e9bf6a1b623c43ff060a294f53"
+  }
 }
