@@ -1,5 +1,10 @@
 module
 
+import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
+import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
+import HigherToposTheory.Chapter4.SectionSpaceGluing
+import HigherToposTheory.Chapter5.LimitClosedSectionCategories
+import all HigherAlgebra.Quasicategory.MapsOverSubcategory
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
@@ -782,5 +787,113 @@ private theorem oppositeRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
   · rw [trivialKanFibrations_eq_rlp_monomorphisms] at h ⊢
     exact MorphismProperty.comp_mem _ _ _ (MorphismProperty.of_isIso _ _)
       (MorphismProperty.comp_mem _ _ _ h (MorphismProperty.of_isIso _ _))
+
+
+open LeanFormalizations.Quasicategories (sectionSpace functionSpaceDiagramPoint)
+
+section Gluing
+variable {S X Y Z : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
+  {A B C D : X.Subcomplex}
+
+private noncomputable abbrev restrict (p : X ⟶ S) (q : Y ⟶ S) (h : A ≤ B) :=
+  sectionSpaceRestrictTo q (Subcomplex.homOfLE h)
+    (show Subcomplex.homOfLE h ≫ B.ι ≫ p = A.ι ≫ p by rw [← Category.assoc, Subcomplex.homOfLE_ι])
+
+private theorem restrictComp (p : X ⟶ S) (q : Y ⟶ S) (h : A ≤ B) (k : B ≤ C) :
+    restrict p q k ≫ restrict p q h = restrict p q (h.trans k) := by
+  unfold restrict
+  rw [sectionSpaceRestrictTo_comp]
+  exact sectionSpaceRestrictTo_congr _ (Subcomplex.homOfLE_comp h k) _ _
+
+private theorem glue (p : X ⟶ S) (q : Y ⟶ S) (h : A ⊓ B = C) (k : A ⊔ B = D) :
+    IsPullback (restrict p q (show A ≤ D by rw [← k]; exact le_sup_left))
+      (restrict p q (show B ≤ D by rw [← k]; exact le_sup_right))
+      (restrict p q (show C ≤ A by rw [← h]; exact inf_le_left))
+      (restrict p q (show C ≤ B by rw [← h]; exact inf_le_right)) := by
+  subst C D
+  let a := Subcomplex.homOfLE (show A ⊓ B ≤ A from inf_le_left)
+  let b := Subcomplex.homOfLE (show A ⊓ B ≤ B from inf_le_right)
+  have w : CommSq a b A.ι B.ι := ⟨(Subcomplex.homOfLE_ι _).trans (Subcomplex.homOfLE_ι _).symm⟩
+  have u : Subcomplex.range A.ι ⊔ Subcomplex.range B.ι = A ⊔ B := by ext; simp
+  have v : Subcomplex.range A.ι ⊓ Subcomplex.range B.ι = Subcomplex.range (a ≫ A.ι) := by
+    rw [Subcomplex.homOfLE_ι]; ext; simp
+  have po := Subcomplex.isPushout_of_range_sup_inf w u v
+  exact isPullback_sectionSpaceRestrictTo_of_isPushout po q
+    (by rw [← Category.assoc, Subcomplex.lift_ι]) (by rw [← Category.assoc, Subcomplex.lift_ι])
+    (by rw [← Category.assoc, Subcomplex.homOfLE_ι]) (by rw [← Category.assoc, Subcomplex.homOfLE_ι])
+
+private theorem cancelTriv {E F G : SSet.{u}} {r : E ⟶ F} {s : F ⟶ G}
+    (hr : categoricalFibrations r) (hs : trivialKanFibrations s)
+    (h : trivialKanFibrations (r ≫ s)) : trivialKanFibrations r := by
+  rw [trivialKanFibrations_eq_rlp_monomorphisms, ← categoricalFibrations_inf_categoricalEquivalences]
+    at hs h ⊢
+  exact ⟨hr, categoricalEquivalences.of_postcomp _ _ hs.2 h.2⟩
+
+variable {k : Z ⟶ X} (W : (sectionSpace q (k ≫ p)).Subcomplex)
+
+private noncomputable abbrev toCone (q : Y ⟶ S) (p : X ⟶ S) (h : Subcomplex.range k ≤ A) :=
+  sectionSpaceRestrictTo q (Subcomplex.lift k h)
+    (show Subcomplex.lift k h ≫ A.ι ≫ p = k ≫ p by rw [← Category.assoc, Subcomplex.lift_ι])
+
+private noncomputable abbrev zone (h : Subcomplex.range k ≤ A) := W.preimage (toCone q p h)
+
+private theorem zoneEq (h : Subcomplex.range k ≤ A) (i : A ≤ B) :
+    zone W (h.trans i) = (zone W h).preimage (restrict p q i) := by
+  have e : restrict p q i ≫ toCone q p h = toCone q p (h.trans i) := by
+    unfold restrict toCone
+    rw [sectionSpaceRestrictTo_comp]
+    refine sectionSpaceRestrictTo_congr _ ?_ _ _
+    rw [← cancel_mono B.ι, Category.assoc, Subcomplex.homOfLE_ι, Subcomplex.lift_ι, Subcomplex.lift_ι]
+  rw [zone, ← e, Subcomplex.preimage_comp]
+
+private theorem markedSquare (h : Subcomplex.range k ≤ A) (i : A ≤ B) :
+    ∃ r : (zone W (h.trans i) : SSet.{u}) ⟶ (zone W h : SSet.{u}),
+      IsPullback r (zone W (h.trans i)).ι (zone W h).ι (restrict p q i) := by
+  rw [zoneEq W h i]
+  exact ⟨_, Subcomplex.isPullback_fromPreimage _ _⟩
+
+private def Good (h : Subcomplex.range k ≤ A) (i : D ≤ A) : Prop :=
+  trivialKanFibrations ((zone W h).ι ≫ restrict p q i)
+
+
+/-- Adjoining a face to the opposite face. Their intersection is the part of the new
+face away from the last vertex, so the only preservation condition comes from the new face. -/
+private theorem firstUnion (h : Subcomplex.range k ≤ B)
+    (hg : Good W h (show A ⊓ B ≤ B from inf_le_right)) :
+    Good W (h.trans (le_sup_right : B ≤ A ⊔ B)) (le_sup_left : A ≤ A ⊔ B) := by
+  obtain ⟨r, hr⟩ := markedSquare W h (le_sup_right : B ≤ A ⊔ B)
+  have s := (hr.paste_vert (glue p q (A := A) (B := B) rfl rfl).flip)
+  unfold Good at hg ⊢
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hg ⊢
+  exact MorphismProperty.of_isPullback s hg
+
+private theorem attachUnion {U V : X.Subcomplex} (hq : categoricalFibrations q)
+    (ha : Subcomplex.range k ≤ A) (hb : Subcomplex.range k ≤ B) (hu : U ≤ A)
+    (hv : V ≤ A ⊓ B) (ga : Good W ha hu) (gb : Good W hb (hv.trans inf_le_right))
+    (gc : Good W (le_inf ha hb) hv) :
+    Good W (ha.trans (le_sup_left : A ≤ A ⊔ B)) (hu.trans le_sup_left) := by
+  obtain ⟨r, hr⟩ := markedSquare W (le_inf ha hb) (inf_le_right : A ⊓ B ≤ B)
+  have t : trivialKanFibrations r := by
+    refine cancelTriv (categoricalFibrations.of_isPullback hr.flip
+      (categoricalFibrations_sectionSpaceRestrictTo hq _ _)) gc ?_
+    rw [← Category.assoc, hr.w, Category.assoc, restrictComp]
+    exact gb
+  obtain ⟨s, hs⟩ := markedSquare W ha (le_sup_left : A ≤ A ⊔ B)
+  obtain ⟨u, hu'⟩ := markedSquare W hb (le_sup_right : B ≤ A ⊔ B)
+  obtain ⟨v, hv'⟩ := markedSquare W (le_inf ha hb) (inf_le_left : A ⊓ B ≤ A)
+  have sq : IsPullback s u v r := by
+    have w : s ≫ v = u ≫ r := by
+      rw [← cancel_mono (zone W (le_inf ha hb)).ι, Category.assoc, hv'.w, Category.assoc,
+        hr.w, ← Category.assoc, hs.w, Category.assoc, ← Category.assoc u, hu'.w,
+        Category.assoc, restrictComp, restrictComp]
+    refine IsPullback.of_right ?_ w hv'.flip
+    rw [hs.w, hr.w]
+    exact (hu'.paste_vert (glue p q (A := A) (B := B) rfl rfl).flip).flip
+  unfold Good at *
+  rw [← restrictComp p q hu le_sup_left, ← Category.assoc, ← hs.w, Category.assoc]
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at t ga ⊢
+  exact MorphismProperty.comp_mem _ _ _ (MorphismProperty.of_isPullback sq.flip t) ga
+
+end Gluing
 
 end HABook
