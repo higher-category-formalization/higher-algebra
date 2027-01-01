@@ -56,7 +56,7 @@ private theorem globalLimitTest {C : Type u} [SmallCategory C] [Quiver.IsThin C]
     · subst M
       exact h y hy
     exact hEarlier y M f hM hy
-open CartesianMonoidalCategory (lift snd)
+open CartesianMonoidalCategory (lift fst snd)
 open LeanFormalizations.Quasicategories (categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse)
 open HomotopicalAlgebra
 
@@ -657,5 +657,130 @@ private theorem testLast {n : ℕ} {I : Type u} {X Y Z : SSet.{u}}
     rw [Subsingleton.elim g' (legArrow n i)] at hg'
     exact (congrArg (· ≫ p) hd.symm).trans ((SSet.yonedaEquiv_symm_comp _ _).trans
       (congrArg SSet.yonedaEquiv.symm hg'))
+
+
+private def Keeps {L B X Y : SSet.{u}} (p : X ⟶ B) (q : Y ⟶ B) (l : L ⟶ B) (f : X ⟶ Y) :=
+  ∃ r : pullback p l ⟶ pullback q l,
+    r ≫ pullback.fst q l = pullback.fst p l ≫ f ∧
+    r ≫ pullback.snd q l = pullback.snd p l ∧
+    ∀ e, IsCocartesianEdge (pullback.snd p l) e →
+      IsCocartesianEdge (pullback.snd q l) (e ≫ r)
+
+private theorem coneSquare {n : ℕ} {I : Type u} {X : SSet.{u}} (p : X ⟶ base n I) :
+    IsPullback (pullback.fst p (coneIn n I)) (pullback.snd p (coneIn n I))
+      (p ≫ (chainIso n I).hom) (coneBase n I) := by
+  have h : IsPullback (coneIn n I) (𝟙 _) (chainIso n I).hom (coneBase n I) :=
+    IsPullback.of_vert_isIso ⟨(Category.id_comp _).symm⟩
+  have h' := (IsPullback.of_hasPullback p (coneIn n I)).paste_vert h
+  rw [Category.comp_id] at h'
+  exact h'
+
+private theorem keepsIff {n : ℕ} {I : Type u} {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+    (p : X ⟶ base n I) (q : Y ⟶ base n I) (f : X ⟶ Y) (hf : f ≫ q = p) :
+    Keeps p q (coneIn n I) f ↔ ∀ x i a, LastLift (p ≫ (chainIso n I).hom) x i a →
+      IsCocartesianEdge (q ≫ (chainIso n I).hom) (a ≫ f) := by
+  rw [← testLast (coneSquare p) _ f]
+  constructor
+  · rintro ⟨r, hr, -, hc⟩ a ha
+    rw [← hr, ← Category.assoc]
+    exact (coneCocartesian (coneSquare q) _).1 (hc a ha)
+  · intro h
+    have w : (pullback.fst p (coneIn n I) ≫ f) ≫ q = pullback.snd p (coneIn n I) ≫ coneIn n I := by
+      rw [Category.assoc, hf, pullback.condition]
+    refine ⟨pullback.lift _ _ w, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _, fun a ha ↦
+      (coneCocartesian (coneSquare q) _).2 ?_⟩
+    rw [Category.assoc, pullback.lift_fst]
+    exact h a ha
+
+private def ProductAt {I : Type u} {X : SSet.{u}} (p : X ⟶ simplicialLeftCone (disc I)) : Prop :=
+  let v := simplicialLeftConeVertex (disc I)
+  let w (s : I) := (simplicialLeftConeDiagram.app (disc I)).app (op ⦋0⦌) s
+  IsCocartesianFibration p ∧
+    ∃ T : ∀ s, strictFiber p v ⟶ strictFiber p (w s),
+      (∀ s, ∃ g H, IsEdgeTransport p g (T s) H) ∧ categoricalEquivalences (Pi.lift T)
+
+private def Earlier {n : ℕ} {I : Type u} {Y : SSet.{u}} [Y.Quasicategory] (q : Y ⟶ base n I) :=
+  let S := disc I
+  let l := coneIn n I
+  let v := simplicialLeftConeVertex S
+  let leg (s : I) := (simplicialLeftConeDiagram.app S).app (op ⦋0⦌) s
+  ∀ (i : Fin (n + 1)) (y z : Y _⦋0⦌) (t : I → Y _⦋0⦌) (e : ∀ s, Edge z (t s)),
+    i < Fin.last n →
+    q.app (op ⦋0⦌) y =
+      (simplicialJoinInl (Δ[n] : SSet.{u}) S).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i) →
+    q.app (op ⦋0⦌) z = l.app (op ⦋0⦌) v →
+    (∀ s, ∃ a : (Δ[1] : SSet.{u}) ⟶ pullback q l,
+      a ≫ pullback.fst q l = SSet.yonedaEquiv.symm (e s).edge ∧
+      (a ≫ pullback.snd q l).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = v ∧
+      (a ≫ pullback.snd q l).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = leg s ∧
+      IsCocartesianEdge (pullback.snd q l) a) →
+    ∃ φ : LeanFormalizations.Quasicategories.rightMappingSpace y z ⟶
+        ∏ᶜ fun s ↦ LeanFormalizations.Quasicategories.rightMappingSpace y (t s),
+      (∀ s, φ ≫ Pi.π _ s = rightMappingSpacePostcompose y (e s)) ∧
+      HasSimplicialHomotopyInverse φ
+
+private theorem projectedRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I)
+    (hp : IsCocartesianFibration (pullback.snd p (coneIn n I)))
+    (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q) :
+    let P := p ≫ (chainIso n I).hom
+    let Q := q ≫ (chainIso n I).hom
+    let D := fullSubcategory X (away P)
+    ∃ R : (mapsOverSubcomplex P Q (Keeps p q (coneIn n I)) : SSet.{u}) ⟶
+        overMappingSpace (Over.mk (D.ι ≫ P)) (Over.mk Q),
+      R ≫ pullback.fst _ _ = mapsOverInclusion P Q (Keeps p q (coneIn n I)) ≫ (pre D.ι).app Y ∧
+      trivialKanFibrations R := by
+  intro P Q D
+  obtain ⟨-, G, ht, hG⟩ := hq
+  obtain ⟨F, hF, hT⟩ := transportLast (coneSquare q) (fun e ↦ (coneCocartesian (coneSquare q) e).1)
+    (conePointImage n I) (coneLeafImage n) hG ht
+  refine lastRestriction P Q (liftLast (coneSquare p) hp) F hF hT ?_ _ fun f hf ↦
+    keepsIff p q f ((cancel_mono (chainIso n I).hom).1 ((Category.assoc _ _ _).trans hf))
+  intro y z w e M a hM hy hz he
+  have inj := (ConcreteCategory.bijective_of_isIso ((chainIso n I).hom.app (op ⦋0⦌))).1
+  cases M with
+  | right i => exact (Join.false_of_right_to_left a).elim
+  | left j =>
+    have hj : j.down < Fin.last n := lt_of_le_of_ne (Fin.le_last _)
+      fun h ↦ hM (congrArg Join.left (ULift.down_injective h))
+    obtain ⟨φ, hφ, h⟩ := hR j.down y z w e hj (inj (hy.trans (leftImage n I j.down).symm))
+      (inj (hz.trans (conePointImage n I).symm)) (fun i ↦ by
+        obtain ⟨b, h₀, h₁, hb⟩ := coneLeg (I := I) n i
+        have eq : SSet.yonedaEquiv.symm (e i).edge ≫ Q = b ≫ coneBase n I := by
+          rw [SSet.yonedaEquiv_symm_comp, (he i).1, hb]
+          rfl
+        let sq := coneSquare q
+        refine ⟨sq.lift _ _ eq, sq.lift_fst _ _ _, ?_, ?_, (coneCocartesian sq _).2 ?_⟩
+        · rw [sq.lift_snd]; exact h₀
+        · rw [sq.lift_snd]; exact h₁
+        · rw [sq.lift_fst]; exact (he i).2)
+    have eq : φ = Pi.lift (fun i ↦ rightMappingSpacePostcompose y (e i)) :=
+      Pi.hom_ext _ _ fun i ↦ by rw [Pi.lift_comp_π, hφ]
+    rwa [← eq]
+
+private theorem oppositeRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I)
+    (hp : IsCocartesianFibration (pullback.snd p (coneIn n I)))
+    (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q) :
+    let D := fullSubcategory X (away (p ≫ (chainIso n I).hom))
+    ∃ R : (mapsOverSubcomplex p q (Keeps p q (coneIn n I)) : SSet.{u}) ⟶
+        overMappingSpace (Over.mk (D.ι ≫ p)) (Over.mk q),
+      R ≫ pullback.fst _ _ = mapsOverInclusion p q (Keeps p q (coneIn n I)) ≫ (pre D.ι).app Y ∧
+      trivialKanFibrations R := by
+  intro D
+  let b := (chainIso n I).hom
+  have sq : IsPullback (𝟙 Y) q (q ≫ b) b := IsPullback.of_horiz_isIso ⟨Category.id_comp _⟩
+  let K := Keeps p q (coneIn n I)
+  obtain ⟨e, he⟩ := exists_mapsOverSubcomplex_iso_of_isPullback sq (rfl : p ≫ b = p ≫ b)
+    (Q := K) (Q' := K) (fun f _ ↦ by rw [Category.comp_id])
+  obtain ⟨d, hd⟩ := exists_overMappingSpace_iso_of_isPullback sq (Category.assoc D.ι p b)
+  obtain ⟨R, hR', h⟩ := projectedRestriction p q hp hq hR
+  refine ⟨e.hom ≫ R ≫ d.inv, ?_, ?_⟩
+  · rw [CategoryTheory.Functor.map_id, Category.comp_id] at hd he
+    dsimp only [Over.mk_left, Over.mk_hom] at hR' ⊢
+    rw [Category.assoc, Category.assoc, ← hd, Iso.inv_hom_id_assoc, hR', ← Category.assoc, he]
+  · rw [trivialKanFibrations_eq_rlp_monomorphisms] at h ⊢
+    exact MorphismProperty.comp_mem _ _ _ (MorphismProperty.of_isIso _ _)
+      (MorphismProperty.comp_mem _ _ _ h (MorphismProperty.of_isIso _ _))
 
 end HABook
