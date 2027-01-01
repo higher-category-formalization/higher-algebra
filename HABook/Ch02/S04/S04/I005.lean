@@ -1,5 +1,11 @@
 module
 
+import all HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
+import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
+import HigherAlgebra.Quasicategory.CocartesianCommaObject
+import all HigherAlgebra.Quasicategory.RelativeLimitBaseChange
+import all HigherAlgebra.SimplicialSet.LeftConeOnTargets
+import all HigherAlgebra.Pointed.SuspensionPullbacks
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.FiberProducts
 import HigherAlgebra.Quasicategories.SimplexVertices
@@ -148,5 +154,130 @@ private theorem computesLast {C : Type u} [SmallCategory C] [Quiver.IsThin C]
        (e i).δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _), ?_, (he i).2⟩⟩
     rw [hb, SSet.yonedaEquiv_symm_comp, (he i).1]
     rfl
+
+private abbrev ChainLeaves (n : ℕ) (I : Type u) :=
+  Join (ULift.{u} (Fin (n + 1))) (Discrete I)
+
+private abbrev lastObj (n : ℕ) (I : Type u) : ChainLeaves n I :=
+  Join.left ⟨Fin.last n⟩
+
+private abbrev leaf (n : ℕ) {I : Type u} (i : I) : ChainLeaves n I :=
+  Join.right ⟨i⟩
+
+private def legArrow (n : ℕ) {I : Type u} (i : I) : lastObj n I ⟶ leaf n i :=
+  PUnit.unit
+
+private theorem afterLast {n : ℕ} {I : Type u} {b : ChainLeaves n I}
+    (f : lastObj n I ⟶ b) (h : b ≠ lastObj n I) : ∃ i, b = leaf n i := by
+  cases b with
+  | left a =>
+    exact (h (congrArg Join.left (ULift.down_injective
+      (le_antisymm (Fin.le_last _) f.down.le)))).elim
+  | right a => exact ⟨a.as, rfl⟩
+
+private theorem afterLeaf {n : ℕ} {I : Type u} {b : ChainLeaves n I} {i : I}
+    (f : leaf n i ⟶ b) : b = leaf n i := by
+  cases b with
+  | left a => exact (Join.false_of_right_to_left f).elim
+  | right a => exact congrArg Join.right (Discrete.ext (Discrete.eq_of_hom f.down).symm)
+
+private theorem fromZero {C : Type u} [SmallCategory C] {m : ℕ}
+    (d : (Δ[m] : SSet.{u}) ⟶ nerve C) (x : (Δ[m] : SSet.{u}) _⦋0⦌) :
+    Nonempty (((d.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)).obj 0) ⟶
+      (d.app (op ⦋0⦌) x).obj 0) := by
+  obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective x
+  have h (j : Fin (m+1)) : (d.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j)).obj 0 =
+      (SSet.yonedaEquiv d).obj j := by
+    exact congrArg (fun F : (nerve C) _⦋0⦌ ↦ F.obj 0)
+      (ConcreteCategory.congr_hom (d.naturality (SimplexCategory.const ⦋0⦌ ⦋m⦌ j).op)
+        (stdSimplex.objEquiv.symm (𝟙 ⦋m⦌)))
+  rw [h, h]
+  exact ⟨(SSet.yonedaEquiv d).map (homOfLE (Fin.zero_le i))⟩
+
+private theorem coneArrow {C : Type u} [SmallCategory C] {K : SSet.{u}}
+    (d : simplicialLeftCone K ⟶ nerve C) {N : C}
+    (h : simplicialLeftConePoint.app _ ≫ d = SSet.const (nerveVertex N)) (x : K _⦋0⦌) :
+    Nonempty (N ⟶ ((simplicialLeftConeDiagram.app K ≫ d).app (op ⦋0⦌) x).obj 0) := by
+  let J : simplicialLeftCone (Δ[0] : SSet.{u}) ≅ Δ[1] := LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0
+  have J₁ : stdSimplex.δ 1 ≫ J.inv = simplicialLeftConePoint.app _ :=
+    (Iso.comp_inv_eq _).2 (((LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl 0 0).trans
+      (congrArg stdSimplex.map (by decide))).symm)
+  have J₀ : stdSimplex.δ 0 ≫ J.inv = simplicialLeftConeDiagram.app (Δ[0] : SSet.{u}) :=
+    (Iso.comp_inv_eq _).2 (((LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr 0 0).trans
+      (congrArg stdSimplex.map (by decide))).symm)
+  let e := J.inv ≫ simplicialLeftConeFunctor.map (SSet.const x : Δ[0] ⟶ K) ≫ d
+  have h₁ : stdSimplex.δ 1 ≫ e = SSet.const (nerveVertex N) := by
+    unfold e
+    rw [← Category.assoc, J₁, ← simplicialLeftConePoint.naturality_assoc, h]
+    exact Category.id_comp _
+  have h₀ : stdSimplex.δ 0 ≫ e =
+      SSet.const ((simplicialLeftConeDiagram.app K ≫ d).app (op ⦋0⦌) x) := by
+    unfold e
+    rw [← Category.assoc, J₀, ← simplicialLeftConeDiagram.naturality_assoc, Functor.id_map, SSet.const_comp]
+  rw [stdSimplex.δ_one_eq_const, SSet.const_comp] at h₁
+  rw [stdSimplex.δ_zero_eq_const, SSet.const_comp] at h₀
+  have a := fromZero e (stdSimplex.obj₀Equiv.symm 1)
+  rw [const_vertex_injective h₁, const_vertex_injective h₀] at a
+  exact a
+
+/-- From the last vertex a simplex in the opposite face join must be constant at a leaf. -/
+private theorem uniqueLeaf {n m : ℕ} {I : Type u}
+    (d : simplicialLeftCone Δ[m] ⟶ nerve (ChainLeaves n I))
+    (h : simplicialLeftConePoint.app _ ≫ d = SSet.const (nerveVertex (lastObj n I)))
+    (hout : ∀ x : (Δ[m] : SSet.{u}) _⦋0⦌,
+      ((simplicialLeftConeDiagram.app _ ≫ d).app (op ⦋0⦌) x).obj 0 ≠ lastObj n I) :
+    ∃! i, d = edgeCone (nerveEdge (legArrow n i)) Δ[m] := by
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  let b := simplicialLeftConeDiagram.app _ ≫ d
+  let v : (Δ[m] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
+  obtain ⟨i, hi⟩ := afterLast (coneArrow d h v).some (hout v)
+  have hb : b = SSet.const (nerveVertex (leaf n i)) := by
+    apply HigherAlgebra.Pointed.nerve_thin_hom_ext
+    intro x
+    have a := fromZero b x
+    change (b.app (op ⦋0⦌) v).obj 0 = leaf n i at hi
+    change Nonempty ((b.app (op ⦋0⦌) v).obj 0 ⟶ _) at a
+    rw [hi] at a
+    exact ComposableArrows.ext₀ (afterLeaf a.some)
+  refine ⟨i, ?_, fun j hj ↦ ?_⟩
+  · apply HigherAlgebra.Pointed.nerve_thin_hom_ext
+    intro z
+    rcases simplicialJoin_vertex_mem_range _ _ z with ⟨x, rfl⟩ | ⟨x, rfl⟩
+    · exact ConcreteCategory.congr_hom (congr_app (h.trans
+        ((point_comp_edgeCone _ _).trans (δ_one_nerveEdge (legArrow n i))).symm) _) x
+    · exact ConcreteCategory.congr_hom (congr_app (hb.trans
+        ((diagram_comp_edgeCone (nerveEdge (legArrow n i)) Δ[m]).trans (by rw [δ_zero_nerveEdge, SSet.comp_const])).symm) _) x
+  · have a := hb
+    unfold b at a
+    rw [hj, diagram_comp_edgeCone, δ_zero_nerveEdge, SSet.comp_const] at a
+    have eq : leaf n j = leaf n i := congrArg (fun t ↦ t.obj 0)
+      (ConcreteCategory.congr_hom (congr_app a _) v)
+    exact Discrete.mk.inj (Join.right.inj eq)
+
+private def away {X : SSet.{u}} {n : ℕ} {I : Type u} (p : X ⟶ nerve (ChainLeaves n I)) :
+    ObjectProperty X.HomotopyCategory :=
+  fun x ↦ (p.app (op ⦋0⦌) (HomotopyCategory.objEquiv x)).obj 0 ≠ lastObj n I
+
+private theorem lastFamily {X : SSet.{u}} {n : ℕ} {I : Type u}
+    {p : X ⟶ nerve (ChainLeaves n I)} (x : OutsideVertex (away p))
+    (a : I → ((Δ[1] : SSet.{u}) ⟶ X))
+    (hs : ∀ i, stdSimplex.δ 1 ≫ a i = SSet.const x.val)
+    (hp : ∀ i, a i ≫ p = nerveEdge (legArrow n i))
+    (hc : ∀ i, IsCocartesianEdge p (a i)) :
+    IsLeftAnodyneFamily (away p) x.val a := by
+  have hx : p.app (op ⦋0⦌) x.val = nerveVertex (lastObj n I) :=
+    ComposableArrows.ext₀ (Classical.byContradiction fun h ↦ x.property (by rwa [vertexAt_zero]))
+  refine isLeftAnodyneFamily_of_isCocartesianEdge hs hc (fun i b hb ↦ ?_)
+    fun m f g hf hg ↦ ?_
+  · rw [hp, δ_zero_nerveEdge] at hb
+    change (p.app _ b).obj 0 ≠ _
+    rw [const_vertex_injective hb]
+    exact fun h ↦ by cases h
+  · simp only [hp]
+    apply uniqueLeaf
+    · rw [← Category.assoc, hf, SSet.const_comp, hx]
+    · rw [← Category.assoc, hg]
+      intro z
+      exact (mem_fullSubcategory_obj_zero (away p) _).1 (g.app (op ⦋0⦌) z).property
 
 end HABook
