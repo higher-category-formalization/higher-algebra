@@ -1,0 +1,9 @@
+{
+  "ref": "4.2.2.10",
+  "state": "reviewed",
+  "spec": "HASpec.AInfLeftModulesOverWeakEnrichment",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6421#issuecomment-8275278511",
+    "sha256": "26be0a425509cf9ea8c4a1a8fdfb6f265acc7f824356d844a3ab2c9227131586"
+  }
+}

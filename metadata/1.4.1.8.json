@@ -1,0 +1,9 @@
+{
+  "ref": "1.4.1.8",
+  "state": "reviewed",
+  "spec": "HASpec.cohomologyTheoryLongExactSequence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6104#issuecomment-8275341037",
+    "sha256": "198a27ef2b419f08e3ecf9c86276cac904b591cab4410af6a06636810e0594fe"
+  }
+}

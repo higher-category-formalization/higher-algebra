@@ -677,6 +677,7 @@ import HigherAlgebra.ModelCategory.UnderlyingPresentable
 import HigherAlgebra.Module.AbsoluteColimits
 import HigherAlgebra.Module.FixedAlgebraFibration
 import HigherAlgebra.Module.ForgetfulFibration
+import HigherAlgebra.Module.FreeLeftModuleActiveSlices
 import HigherAlgebra.Module.LeftCoherent
 import HigherAlgebra.Module.LeftModuleDecomposition
 import HigherAlgebra.Module.LeftModuleFactorization

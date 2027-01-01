@@ -1,0 +1,9 @@
+{
+  "ref": "B.3.1",
+  "state": "reviewed",
+  "spec": "HASpec.FlatOverTwoSimplexCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6419#issuecomment-8275255833",
+    "sha256": "d06d6d9c50b93c03352fe2c5312006422395ca26a7488f6a83e3ea68c63222f5"
+  }
+}
