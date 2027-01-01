@@ -1,6 +1,6 @@
 {
   "ref": "4.5.1.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.commModulesHomotopyPullback",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.commModulesHomotopyPullback",
   "implementation": "HigherToposTheory.isJoyalHomotopyCartesian_iff_isJoyalHomotopyPullback",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6129#issuecomment-8280298741",
+    "sha256": "925ac313735d314d33d870bca57f02ca09752429e69565d754c1bd40faffce7a"
+  }
 }
