@@ -1,6 +1,6 @@
 {
   "ref": "2.3.3.19",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.approximationIffZeroSlices",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/895#issuecomment-8267959339",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.approximationIffZeroSlices",
   "implementation": "HigherAlgebra.Operad.isInfinityOperad_overcategory",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6434#issuecomment-8272362714",
+    "sha256": "4f3335dbdeb9efd76095ecfd3dd18fbebae1ad1ae142b4a1a785337e6882eed6"
+  }
 }
