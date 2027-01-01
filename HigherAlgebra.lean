@@ -697,6 +697,7 @@ import HigherAlgebra.Module.LeftModuleOperad
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Module.LimitClosedModules
 import HigherAlgebra.Module.ModuleColimits
+import HigherAlgebra.Module.ModuleInertEdges
 import HigherAlgebra.Module.ModuleSectionEvaluation
 import HigherAlgebra.Module.ModuleSections
 import HigherAlgebra.Module.NullArrowEvaluation
