@@ -699,6 +699,7 @@ import HigherAlgebra.Module.LimitClosedModules
 import HigherAlgebra.Module.ModuleColimits
 import HigherAlgebra.Module.ModuleSectionEvaluation
 import HigherAlgebra.Module.ModuleSections
+import HigherAlgebra.Module.NullArrowEvaluation
 import HigherAlgebra.Module.NullArrowRestriction
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.CommaFibers
