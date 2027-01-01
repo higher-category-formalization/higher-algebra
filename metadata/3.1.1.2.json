@@ -1,9 +1,12 @@
 {
   "ref": "3.1.1.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadicColimitDiagram",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/336#issuecomment-8192485023",
     "sha256": "9a94a0018e40caa6a892b25965b3c0e59ed70189ad98fa7ef771da0a01c79223"
-  }
+  },
+  "proof": "HABook.operadicColimitDiagram",
+  "implementation": "HigherAlgebra.Operad.StrictConcatenation.exists_isConcat",
+  "mode": "derived"
 }
