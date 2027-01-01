@@ -1,9 +1,16 @@
 {
   "ref": "3.2.2.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.relativeAlgebraEquivalenceIffUnary",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6200#issuecomment-8275770226",
     "sha256": "33f0971254678b219bad7cf23de711e6933830687b17b5a0d15691937a8fe42f"
+  },
+  "proof": "HABook.relativeAlgebraEquivalenceIffUnary",
+  "implementation": "HigherAlgebra.Quasicategory.isIso_homMk_mapsOverSubcomplex",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6635#issuecomment-8277108688",
+    "sha256": "00b3dbe1ebcc31286d932f82b232d40ad955c63e6902dce97f3956a759a21777"
   }
 }
