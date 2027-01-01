@@ -1220,4 +1220,74 @@ private theorem missBd {n : ℕ} {I : Type u} (hn : 0 < n) (i : Fin (n+1)) :
     ((congrArg SSet.yonedaEquiv ((Category.assoc _ _ _).trans eq)).trans
       (Equiv.apply_symm_apply _ _))⟩
 
+
+private theorem bdUnion {n : ℕ} {I : Type u} {X : SSet.{u}} (hn : 0 < n) (p : X ⟶ base n I) :
+    Subcomplex.range (pullback.fst p (bd n I)) =
+      fullSubcategory X (away (p ≫ (chainIso n I).hom)) ⊔
+        Finset.univ.sup (fun i : Fin n ↦ fullSubcategory X (misses p i.castSucc)) := by
+  rw [Finset.sup_univ_eq_iSup]
+  ext d x
+  have e (i : Fin (n+1)) : x ∈ (fullSubcategory X (misses p i)).obj d ↔
+      p.app d x ∈ (fullSubcategory _ (misses (𝟙 (base n I)) i)).obj d := by
+    rw [mem_fullSubcategory_obj, mem_fullSubcategory_obj]
+    apply forall_congr'
+    intro v
+    have w := ConcreteCategory.congr_hom (p.naturality v.op) x
+    simp only [ConcreteCategory.comp_apply] at w
+    change ((chainIso n I).hom.app _ (p.app _ (X.map v.op x))).obj 0 ≠ Join.left ⟨i⟩ ↔
+      ((chainIso n I).hom.app _ ((base n I).map v.op (p.app _ x))).obj 0 ≠ Join.left ⟨i⟩
+    rw [w]
+  change _ ↔ x ∈ (fullSubcategory X (misses p (Fin.last n))).obj d ∨
+    x ∈ (⨆ i : Fin n, fullSubcategory X (misses p i.castSucc)).obj d
+  rw [Subfunctor.iSup_obj, Set.mem_iUnion]
+  constructor
+  · rintro ⟨y, rfl⟩
+    obtain ⟨i, hi⟩ := bdMiss (p.app d ((pullback.fst p (bd n I)).app d y))
+      ⟨(pullback.snd p (bd n I)).app d y, ConcreteCategory.congr_hom
+        (congr_app (IsPullback.of_hasPullback p (bd n I)).w.symm d) y⟩
+    revert hi
+    refine Fin.lastCases ?_ ?_ i
+    · exact fun h ↦ Or.inl ((e _).mpr h)
+    · exact fun j h ↦ Or.inr ⟨j, (e _).mpr h⟩
+  · intro h
+    obtain ⟨i, hi⟩ : ∃ i, x ∈ (fullSubcategory X (misses p i)).obj d := by
+      rcases h with h | ⟨i, h⟩
+      · exact ⟨_, h⟩
+      · exact ⟨_, h⟩
+    obtain ⟨y, hy⟩ := missBd hn i d ((e i).mp hi)
+    obtain ⟨z, hz, -⟩ := Types.exists_of_isPullback
+      ((IsPullback.of_hasPullback p (bd n I)).map ((evaluation _ _).obj d)) x y hy.symm
+    exact ⟨z, hz⟩
+
+private theorem containsLast {n : ℕ} {I : Type u} {X : SSet.{u}} (p : X ⟶ base n I)
+    (i : Fin n) : Subcomplex.range (pullback.fst p (coneIn n I)) ≤
+      fullSubcategory X (misses p i.castSucc) := by
+  apply range_le_fullSubcategory_of_vertices
+  intro x
+  change (((p ≫ (chainIso n I).hom).app (op ⦋0⦌))
+    ((pullback.fst p (coneIn n I)).app _ x)).obj 0 ≠ Join.left ⟨i.castSucc⟩
+  rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, (coneSquare p).w,
+    NatTrans.comp_app, ConcreteCategory.comp_apply]
+  rcases coneCases ((pullback.snd p (coneIn n I)).app (op ⦋0⦌) x) with h | ⟨j, h⟩
+  · rw [h, conePointImage]
+    change (Join.left ⟨Fin.last n⟩ : ChainLeaves n I) ≠ Join.left ⟨i.castSucc⟩
+    simpa using (Fin.castSucc_ne_last i).symm
+  · rw [h, coneLeafImage]
+    exact fun e ↦ by cases e
+
+private theorem boundaryStep {n : ℕ} {I : Type u} {X Y : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (hn : 0 < n) (p : X ⟶ base n I) (q : Y ⟶ base n I)
+    (hp : IsCocartesianFibration (pullback.snd p (coneIn n I))) (hc : categoricalFibrations q)
+    (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q) :
+    let U := fullSubcategory X (away (p ≫ (chainIso n I).hom))
+    let k := pullback.fst p (coneIn n I)
+    let W := mapsOverSubcomplex (k ≫ p) q
+      (Preserves (pullback.snd p (coneIn n I)) (q ≫ (chainIso n I).hom))
+    Covers W U (Subcomplex.range (pullback.fst p (bd n I))) := by
+  intro U k W
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  rw [bdUnion hn]
+  exact faceFamily p q (coneSquare p) hp hc hq hR Finset.univ Finset.univ_nonempty
+    (fun i : Fin n ↦ misses p i.castSucc) (containsLast p)
+
 end HABook
