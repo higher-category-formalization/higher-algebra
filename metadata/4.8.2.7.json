@@ -1,9 +1,16 @@
 {
   "ref": "4.8.2.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.idempotentLocalizationSymmetricMonoidal",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
     "sha256": "4627062ae104d3b680e48c8f6892247ab10ff9cc0e613d2a2c32ebc12945fe6a"
+  },
+  "proof": "HABook.idempotentLocalizationSymmetricMonoidal",
+  "implementation": "HigherAlgebra.Operad.isCompatibleFamily_id_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6225#issuecomment-8275031231",
+    "sha256": "0d8e09bf68004095e7a6fd6a4e2c1f31789787907d64f87f4aa2a6890edfd5e2"
   }
 }
