@@ -4,6 +4,7 @@ public import HASpec.Ch01.S04.S01.I008
 import all HigherAlgebra.BrownRepresentability.CohomologyRepresentability
 import HigherAlgebra.Pointed.SuspensionColimits
 import HigherAlgebra.Pointed.TriangleRotation
+import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 import Mathlib.Algebra.Group.Ext
 import Mathlib.Algebra.Group.MinimalAxioms
 import Mathlib.GroupTheory.EckmannHilton
@@ -226,7 +227,7 @@ private theorem exact_at_cofiber {C : SSet.{v}} (F : C.HomotopyCategoryᵒᵖ �
     (G : ∀ X : C _⦋0⦌, AddCommGroup (F.obj (op (mk X))))
     (hZero : ∀ X (a : F.obj (op (mk X))), IsZeroElement F a ↔ a = (G X).zero)
     (hExact : ExactOnCofiber F) {Y Z S : C _⦋0⦌} {g : mk Y ⟶ mk Z} {b : mk Z ⟶ mk S}
-    {q : (ihom ((Δ[1] : SSet.{v}) ⊗ Δ[1])).obj C _⦋0⦌}
+    {q : ((ihom ((Δ[1] : SSet.{v}) ⊗ Δ[1])).obj C) _⦋0⦌}
     {W : C _⦋0⦌} {c : mk S ⟶ mk W} (t : IsDistinguishedTriangle q g b c)
     {D : Type w} (e : D ≃ F.obj (op (mk S))) :
     letI := G Y
@@ -238,5 +239,117 @@ private theorem exact_at_cofiber {C : SSet.{v}} (F : C.HomotopyCategoryᵒᵖ �
     exact ⟨e.symm z, (congrArg (F.map b.op) (e.apply_symm_apply z)).trans hz⟩
   · rintro ⟨x, hx⟩
     exact ⟨e x, hx⟩
+
+private theorem exact_at_source {C : SSet.{v}} [C.Quasicategory]
+    {s : C ⟶ (ihom ((Δ[1] : SSet.{v}) ⊗ Δ[1])).obj C} (hs : IsSuspensionSection s)
+    (H : ℤ → C.HomotopyCategoryᵒᵖ ⥤ Type w)
+    (δ : ∀ n : ℤ, H n ≅ (SSet.mapHomotopyCategory (suspension s)).op ⋙ H (n + 1))
+    (G : ∀ n (X : C _⦋0⦌), AddCommGroup ((H n).obj (op (mk X))))
+    (n : ℤ) (hExact : ExactOnCofiber (H (n + 1)))
+    (hZero : ∀ X (a : (H (n + 1)).obj (op (mk X))),
+      IsZeroElement (H (n + 1)) a ↔ a = (G (n + 1) X).zero)
+    {X Y Z : C _⦋0⦌} {f : mk X ⟶ mk Y}
+    {b : mk Z ⟶ mk ((suspension s).app (op ⦋0⦌) X)}
+    (hSwap : ∀ a : (H (n + 1)).obj (op (mk ((suspension s).app (op ⦋0⦌) Y))),
+      (H (n + 1)).map (suspensionSwap hs Y).op a =
+        (G (n + 1) ((suspension s).app (op ⦋0⦌) Y)).neg a)
+    {A : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C}
+    (hA : RepresentsCofiberSequence A b
+      ((SSet.mapHomotopyCategory (suspension s)).map f ≫ suspensionSwap hs Y)) :
+    letI := G (n + 1) Z
+    Function.Exact ((H n).map f.op) (fun x ↦ (H (n + 1)).map b.op (suspensionEquiv H δ n X x)) := by
+  intro x
+  let S := fun Y ↦ (suspension s).app (op ⦋0⦌) Y
+  let E (Y : C _⦋0⦌) : (H n).obj (op (mk Y)) ≃ (H (n + 1)).obj (op (mk (S Y))) :=
+    suspensionEquiv H δ n Y
+  let τ : mk (S X) ⟶ mk (S Y) := (SSet.mapHomotopyCategory (suspension s)).map f
+  let := G (n + 1) (S Y)
+  have hNat (y : (H n).obj (op (mk Y))) :
+      E X ((H n).map f.op y) = (H (n + 1)).map τ.op (E Y y) :=
+    suspensionEquiv_naturality H δ n f y
+  have hSigned (a : (H (n + 1)).obj (op (mk (S Y)))) :
+      (H (n + 1)).map (τ ≫ suspensionSwap hs Y).op a = (H (n + 1)).map τ.op (-a) := by
+    rw [op_comp, Functor.map_comp_apply, hSwap]
+  have he := exact_middle (H (n + 1)) (G (n + 1)) hZero hExact hA (E X x)
+  refine he.trans ⟨?_, ?_⟩
+  · rintro ⟨a, ha⟩
+    change (H (n + 1)).map (τ ≫ suspensionSwap hs Y).op a = E X x at ha
+    refine ⟨(E Y).symm (-a), (E X).injective ?_⟩
+    change E X ((H n).map f.op ((E Y).symm (-a))) = E X x
+    rw [hNat, (E Y).apply_symm_apply]
+    exact (hSigned a).symm.trans ha
+  · rintro ⟨y, rfl⟩
+    refine ⟨-(E Y y), ?_⟩
+    change (H (n + 1)).map (τ ≫ suspensionSwap hs Y).op (-(E Y y)) =
+      E X ((H n).map f.op y)
+    rw [hSigned, neg_neg]
+    exact (hNat y).symm
+
+set_option maxHeartbeats 600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Higher Algebra, Remark 1.4.1.8. A cohomology theory gives a long exact sequence of
+abelian groups on any cofiber sequence. -/
+public theorem cohomologyTheoryLongExactSequence :
+    HASpec.cohomologyTheoryLongExactSequence.{u, v, w} := by
+  unfold HASpec.cohomologyTheoryLongExactSequence
+  intro K coneLeg mkEdge1 squareEdge eTop eRight Squares square SuspensionSection suspension
+    C _ hPt hColim PreservesCoproducts IsZeroElement ExactOnCofiber Represents
+    RepresentsCofiberSequence IsBoundaryMap s hSection H δ hH Value IsAdditive Exact
+  have hs : IsSuspensionSection s := isSuspensionSection_iff.2 hSection
+  have hPush : AdmitsPushouts C := by
+    let : FunctorToTypes.Small.{u} (Λ[2, 0] : SSet.{max u v}) := LocalMorphismClasses.small_horn20
+    exact fun p ↦ hColim p
+  have hCofiber := HigherAlgebra.Pointed.hasCofiber_of_admitsPushouts hPt hPush
+  have hCoprod (n : ℤ) (I : Type u)
+      (c : simplicialRightCone (nerve (Discrete (ULift.{v} I))) ⟶ C) (hc : IsColimitDiagram c) :
+      Function.Bijective (fun x : (H n).obj (op (mk (colimitConeApex c))) ↦
+        fun i : I ↦ (H n).map (homMk (colimitConeLeg c (discreteVertex (ULift.up i)))).op x) := by
+    have hLeg (i : I) : (coneLeg I i).map c =
+        colimitConeLeg (K := K I) c (discreteVertex (ULift.up i)) := by
+      apply Edge.ext
+      let a := (simplicialJoinStdIso.{max v u} 0 0).inv
+      let j := simplicialRightConeFunctor.{max v u}.map (discreteNerveVertex (ULift.{v} I) (ULift.up i))
+      change c.app (op ⦋1⦌) (SSet.yonedaEquiv (a ≫ j)) = _
+      exact (SSet.yonedaEquiv_comp (a ≫ j) c).symm.trans
+        ((congrArg SSet.yonedaEquiv (Category.assoc a j c)).trans
+          (colimitConeLeg_edge c (discreteVertex (ULift.up i))).symm)
+    have he : (fun x : Value n (colimitConeApex c) ↦
+        fun i : I ↦ (H n).map (homMk ((coneLeg I i).map c)).op x) =
+        (fun x : Value n (colimitConeApex c) ↦
+          fun i : I ↦ (H n).map (homMk (colimitConeLeg c (discreteVertex (ULift.up i)))).op x) := by
+      funext x i
+      exact congrArg (fun l ↦ (H n).map (homMk l).op x) (hLeg i)
+    rw [← he]
+    exact (hH n).1 I c hc
+  have hTop : SSet.yonedaEquiv.symm eTop.edge = squareTopEdge (𝟙 _) := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    apply Prod.ext <;> apply stdSimplex.objEquiv.injective <;> ext k <;> fin_cases k <;> rfl
+  have hRight : SSet.yonedaEquiv.symm eRight.edge = squareRightEdge (𝟙 _) := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    apply Prod.ext <;> apply stdSimplex.objEquiv.injective <;> ext k <;> fin_cases k <;> rfl
+  have hExact (n : ℤ) : HigherAlgebra.BrownRepresentability.ExactOnCofiber (H n) :=
+    exactOnCofiber_of_edges (H n) eTop eRight hTop hRight
+      (fun A hA ↦ (hH n).2 A hA.1 hA.2)
+  obtain ⟨G, hZero, hAdd, hδ, hSwap⟩ := cohomologyGroups hPt hColim hs H δ hCoprod
+  refine ⟨G, hZero, hAdd, ?_⟩
+  intro X Y Z f g A hA IsConnectingMap
+  have hA' : HigherAlgebra.Pointed.RepresentsCofiberSequence A f g := ⟨hA.1, hA.2.1, hA.2.2⟩
+  refine ⟨hA'.existsUnique_isBoundaryMap (hs.isSuspensionSquare X).toIsZeroSquare, ?_⟩
+  intro b hb n boundary
+  have t : IsDistinguishedTriangle (s.app (op ⦋0⦌) X) f g b := ⟨A, hA', hb⟩
+  have t' := rotate_cohomology_triangle hCofiber hs t
+  have t'' := rotate_cohomology_triangle hCofiber hs t'
+  refine ⟨?_, exact_middle (H n) (G n) (hZero n) (hExact n) hA', ?_, ?_⟩
+  · intro a a'
+    change (H (n + 1)).map b.op ((δ n).hom.app (op (mk X)) ((G n X).add a a')) =
+      (G (n + 1) Z).add (boundary a) (boundary a')
+    exact (congrArg (fun z ↦ (H (n + 1)).map b.op z) (hδ n X a a')).trans
+      (hAdd (n + 1) b _ _)
+  · obtain ⟨D, hD, _⟩ := t''
+    exact exact_at_source hs H δ G n (hExact (n + 1)) (hZero (n + 1)) (hSwap n Y) hD
+  · exact exact_at_cofiber (H (n + 1)) (G (n + 1)) (hZero (n + 1)) (hExact (n + 1)) t'
+      (suspensionEquiv H δ n X)
 
 end HABook
