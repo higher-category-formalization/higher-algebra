@@ -1,4 +1,8 @@
 module
+
+import HigherAlgebra.Quasicategory.NerveCommaObject
+import HigherAlgebra.Quasicategory.FiberProducts
+import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.TransportMappingSpaces
 import HigherAlgebra.Quasicategory.CocartesianFamilies
 import LeanFormalizations.Quasicategories.JoyalEquivalenceCriterion
@@ -89,4 +93,60 @@ private theorem limitOfLastCylinders {C : Type u} [SmallCategory C] [Quiver.IsTh
   exact (isMappingSpaceProduct_iff_of_isThin (f := 𝟙 N) hy hN (fun i ↦ (hr i).1)).1
     (m.of_isCocartesianLift (fun i ↦ ⟨edgeOver_of_cylinder (hp i) (hd i), by
       rw [hd]; exact hco i b⟩) hr)
+
+/-- A family of last-cone transports, viewed in the total space over the nerve. -/
+private theorem computesLast {C : Type u} [SmallCategory C] [Quiver.IsThin C]
+    {X Y : SSet.{u}} [Y.Quasicategory] {p : X ⟶ nerve C} {q : Y ⟶ nerve C} {I : Type u}
+    {N : C} {R : I → C} (r : ∀ i, N ⟶ R i)
+    {T : ObjectProperty X.HomotopyCategory}
+    (a : OutsideVertex T → I → ((Δ[1] : SSet.{u}) ⟶ X))
+    (ha : ∀ x, IsLeftAnodyneFamily T x.val (a x))
+    (hx : ∀ x : OutsideVertex T, p.app (op ⦋0⦌) x.val = ComposableArrows.mk₀ N)
+    (hb : ∀ x i, a x i ≫ p = nerveEdge (r i))
+    (F : nerveFiber q N ⟶ ∏ᶜ fun i ↦ nerveFiber q (R i))
+    (hF : categoricalEquivalences F)
+    (ht : ∀ i, IsFiberTransport q (r i) (F ≫ Pi.π _ i))
+    (hR : ∀ (y z : Y _⦋0⦌) (w : I → Y _⦋0⦌) (e : ∀ i, Edge z (w i))
+      (M : C), (M ⟶ N) → M ≠ N → q.app (op ⦋0⦌) y = ComposableArrows.mk₀ M →
+      q.app (op ⦋0⦌) z = ComposableArrows.mk₀ N → (∀ i, IsCocartesianLift q (e i) (r i)) →
+      HasSimplicialHomotopyInverse (Pi.lift fun i ↦ rightMappingSpacePostcompose y (e i))) :
+    ComputesRightKanExtensions T q p q (I := fun _ ↦ I) a := by
+  refine ⟨ha, ?_, ?_⟩
+  · intro x c hpoint hlegs hco
+    obtain ⟨z, hz⟩ : ∃ z, simplicialLeftConePoint.app _ ≫ c = SSet.const z :=
+      ⟨SSet.yonedaEquiv _, by rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]⟩
+    rw [hz, SSet.const_comp, hx] at hpoint
+    have hN := const_vertex_injective hpoint
+    have leg (i : I) : ∃ w, ∃ d : Edge z w,
+        SSet.yonedaEquiv.symm d.edge = discreteConeLeg i ≫ c := by
+      have h : stdSimplex.δ 1 ≫ discreteConeLeg i ≫ c = SSet.const z := by
+        rw [← Category.assoc, δ_one_discreteConeLeg, hz]
+      rw [stdSimplex.δ_one_eq_const, SSet.const_comp] at h
+      obtain rfl := const_vertex_injective h
+      exact ⟨_, HigherAlgebra.Quasicategories.exists_edge_eq _⟩
+    choose w e he using leg
+    have hr (i : I) : IsCocartesianLift q (e i) (r i) := by
+      refine ⟨?_, by rw [he]; exact hco i⟩
+      apply SSet.yonedaEquiv.symm.injective
+      rw [← SSet.yonedaEquiv_symm_comp, he, hlegs, hb]
+      rfl
+    choose H h₀ h₁ hp hc using ht
+    exact limitOfLastCylinders (IsPullback.of_hasPullback q _)
+      (fun i ↦ IsPullback.of_hasPullback q _) F H h₀ h₁ hp hc hF hz
+      (fun i ↦ (he i).symm) hr hN (fun y M f h hy ↦ hR y z w e M f h hy hN hr)
+  · intro x z hz
+    have : (∏ᶜ fun i ↦ nerveFiber q (R i)).Quasicategory :=
+      quasicategory_pi_of_factors fun _ ↦ inferInstance
+    obtain ⟨w, e, hw, he⟩ := (essSurj_mapHomotopyCategory_iff_of_isFiberTransport ht).1
+      ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse F).1 hF).1 z
+      fun i ↦ by
+        have h := hz i
+        rw [hb, δ_zero_nerveEdge, SSet.const_comp] at h
+        exact const_vertex_injective h
+    refine ⟨w, fun i ↦ SSet.yonedaEquiv.symm (e i).edge, hw.trans (hx x).symm, fun i ↦
+      ⟨(e i).δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _),
+       (e i).δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _), ?_, (he i).2⟩⟩
+    rw [hb, SSet.yonedaEquiv_symm_comp, (he i).1]
+    rfl
+
 end HABook
