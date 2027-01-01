@@ -1,6 +1,6 @@
 {
   "ref": "4.2.1.33",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.presentableEnrichedAndCotensored",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.presentableEnrichedAndCotensored",
   "implementation": "HigherAlgebra.Operad.HasInertLifts.isOperadFibration_of_isCocartesianFibration",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6202#issuecomment-8277795237",
+    "sha256": "f3ee4fcc1e0e8cedb58153c060a3c56b5df415f17556151484b53cc77d1527c3"
+  }
 }
