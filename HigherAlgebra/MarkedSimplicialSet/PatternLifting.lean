@@ -6,9 +6,9 @@ import HigherAlgebra.Fibrations.CocartesianTwoOfSix
 import HigherAlgebra.Fibrations.OuterHornFace
 import HigherAlgebra.Quasicategory.RelativeLimitBoundary
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
+import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
 import HigherToposTheory.Chapter3.MarkedStraighteningProductEdgeCases
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
-import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
 
 /-!
 # Objects with the extension property for pattern-anodyne maps
@@ -42,6 +42,8 @@ open HigherAlgebra.Quasicategory
 open HigherAlgebra.SimplicialCategory (IsLocal)
 open HigherToposTheory
 open HigherToposTheory.MarkedSSet
+open HigherToposTheory.FiniteEquivalenceDetector (shape quotient edge faceOne_quotient
+  faceTwo_quotient faceTwo_quotient_assoc isIso_homMk_iff_extends)
 open LeanFormalizations.Quasicategories (boundaryLastVertex)
 open scoped Simplicial
 
@@ -762,52 +764,33 @@ private theorem isLocallyCocartesianEdge (H : HasPatternLifts MS T p X)
 
 end HasPatternLifts
 
-/-- The quotient of a tetrahedron that glues the vertices 0 and 2, and the vertices 1 and 3, in the
-walking isomorphism. -/
-private noncomputable def toCoherentIso : (Δ[3] : SSet.{u}) ⟶ coherentIso :=
-  (coherentIso.homEquivVertices _).symm fun x ↦
-    if (stdSimplex.obj₀Equiv x).val % 2 = 0 then WalkingIso.zero else WalkingIso.one
-
-private theorem edge₃_toCoherentIso (a b : Fin 4) (h : a ≤ b) (f : (Δ[1] : SSet.{u}) ⟶ coherentIso)
-    (h₀ : coherentIso.homEquivVertices _ f (stdSimplex.obj₀Equiv.symm 0) =
-      if a.val % 2 = 0 then WalkingIso.zero else WalkingIso.one)
-    (h₁ : coherentIso.homEquivVertices _ f (stdSimplex.obj₀Equiv.symm 1) =
-      if b.val % 2 = 0 then WalkingIso.zero else WalkingIso.one) :
-    edge₃ a b h ≫ toCoherentIso = f := by
-  apply (coherentIso.homEquivVertices _).injective
-  funext x
-  obtain ⟨x, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective x
-  rw [coherentIso.homEquivVertices_comp_apply, toCoherentIso, Equiv.apply_symm_apply]
-  fin_cases x
-  · exact Eq.trans (by rfl) h₀.symm
-  · exact Eq.trans (by rfl) h₁.symm
-
-/-- Every map from the walking isomorphism gives a map from `collapsedTetrahedron` which takes some
-edge to the forward edge. -/
-private theorem exists_collapsedTetrahedron {P : SSet.{u}} (g : coherentIso ⟶ P) :
-    ∃ (φ : collapsedTetrahedron ⟶ P) (e : Δ[1] ⟶ collapsedTetrahedron),
-      e ≫ φ = SSet.yonedaEquiv.symm coherentIso.hom.edge ≫ g := by
-  have hc (y : coherentIso.{u} _⦋0⦌) :
-      (stdSimplex.σ 0 : (Δ[1] : SSet.{u}) ⟶ Δ[0]) ≫ SSet.yonedaEquiv.symm y = SSet.const y := by
-    rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
-  have h₀₂ : SSet.yonedaEquiv.symm (stdSimplex.edge 3 0 2 (by decide)) ≫ toCoherentIso.{u} =
-      stdSimplex.σ 0 ≫ SSet.yonedaEquiv.symm coherentIso.x₀ :=
-    edge₃_toCoherentIso _ _ (by decide) _ (by rw [hc]; rfl) (by rw [hc]; rfl)
-  have h₁₃ : SSet.yonedaEquiv.symm (stdSimplex.edge 3 1 3 (by decide)) ≫ toCoherentIso.{u} =
-      stdSimplex.σ 0 ≫ SSet.yonedaEquiv.symm coherentIso.x₁ :=
-    edge₃_toCoherentIso _ _ (by decide) _ (by rw [hc]; rfl) (by rw [hc]; rfl)
-  have h₀₁ : edge₃ 0 1 (by decide) ≫ toCoherentIso.{u} =
-      SSet.yonedaEquiv.symm coherentIso.hom.edge :=
-    edge₃_toCoherentIso _ _ _ _ (by rfl) (by rfl)
-  let φ : collapsedTetrahedron.{u} ⟶ coherentIso := pushout.desc
-    (pushout.desc (SSet.yonedaEquiv.symm coherentIso.x₀) toCoherentIso h₀₂.symm)
-    (SSet.yonedaEquiv.symm coherentIso.x₁) (by
+/-- Every equivalence in a quasicategory is the image of an edge of `collapsedTetrahedron`. -/
+private theorem exists_collapsedTetrahedron {P : SSet.{u}} [P.Quasicategory]
+    (f : (Δ[1] : SSet.{u}) ⟶ P) (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv f)).InvStruct) :
+    ∃ (φ : collapsedTetrahedron ⟶ P) (e : Δ[1] ⟶ collapsedTetrahedron), e ≫ φ = f := by
+  obtain ⟨g, rfl⟩ := (isIso_homMk_iff_extends f).1 ((isIso_homMk_iff_nonempty_invStruct _).2 hf)
+  have i₁ : stdSimplex.δ 2 ≫ stdSimplex.σ 0 = stdSimplex.σ 0 ≫ (stdSimplex.δ 1 : Δ[0] ⟶ Δ[1]) :=
+    stdSimplex_comp_eq (by decide)
+  have i₂ : stdSimplex.δ 0 ≫ stdSimplex.σ 1 = stdSimplex.σ 0 ≫ (stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]) :=
+    stdSimplex_comp_eq (by decide)
+  have h₀₂ : SSet.yonedaEquiv.symm (stdSimplex.edge 3 0 2 (by decide)) ≫ quotient.{u} =
+      stdSimplex.σ 0 ≫ stdSimplex.δ 1 ≫ edge :=
+    (congrArg (· ≫ quotient) (δ_comp_δ_eq_edge₃ 2 1 0 2 (by decide) rfl rfl)).symm.trans <| by
+      rw [Category.assoc, faceOne_quotient, reassoc_of% i₁]
+  have h₁₃ : SSet.yonedaEquiv.symm (stdSimplex.edge 3 1 3 (by decide)) ≫ quotient.{u} =
+      stdSimplex.σ 0 ≫ stdSimplex.δ 0 ≫ edge :=
+    (congrArg (· ≫ quotient) (δ_comp_δ_eq_edge₃ 0 2 1 3 (by decide) rfl rfl)).symm.trans <| by
+      rw [Category.assoc, faceTwo_quotient, reassoc_of% i₂]
+  let φ : collapsedTetrahedron.{u} ⟶ shape := pushout.desc
+    (pushout.desc (stdSimplex.δ 1 ≫ edge) quotient h₀₂.symm) (stdSimplex.δ 0 ≫ edge) (by
       rw [Category.assoc, pushout.inr_desc]
       exact h₁₃)
-  have hφ : toCollapsed ≫ φ = toCoherentIso := by
+  have hφ : toCollapsed ≫ φ = quotient := by
     rw [toCollapsed, Category.assoc, pushout.inl_desc, pushout.inr_desc]
-  refine ⟨φ ≫ g, edge₃ 0 1 (by decide) ≫ toCollapsed, ?_⟩
-  rw [Category.assoc, reassoc_of% hφ, reassoc_of% h₀₁]
+  have i₃ : stdSimplex.δ 2 ≫ stdSimplex.σ 1 = 𝟙 (Δ[1] : SSet.{u}) :=
+    stdSimplex_comp_eq_id (by decide)
+  exact ⟨φ ≫ g, stdSimplex.δ 2 ≫ stdSimplex.δ 2 ≫ toCollapsed, by
+    rw [Category.assoc, Category.assoc, reassoc_of% hφ, faceTwo_quotient_assoc, reassoc_of% i₃]⟩
 
 namespace HasPatternLifts
 
@@ -828,10 +811,8 @@ private theorem mem_marked_of_comp_eq (H : HasPatternLifts MS T p X)
   have : (Δ[0] : SSet.{u}).KanComplex := (HigherToposTheory.kanComplex_iff_hornFilling _).2
     fun _ _ _ ↦ ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
   obtain ⟨_, he⟩ := IsCocartesianEdgeOver.of_isLocallyCocartesianEdge hq hy he
-  obtain ⟨g, hg⟩ :=
-    (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension _).1
-      ((isCocartesianEdge_iff_invStruct_of_kanBase q _).1 he)
-  obtain ⟨φ, k, hk⟩ := exists_collapsedTetrahedron g
+  obtain ⟨φ, k, hk⟩ := exists_collapsedTetrahedron _
+    ((isCocartesianEdge_iff_invStruct_of_kanBase q _).1 he)
   have hφ : (φ ≫ pullback.fst X.hom.hom y) ≫ X.hom.hom = (φ ≫ q) ≫ y := by
     rw [Category.assoc, pullback.condition, Category.assoc]
   have h := H.tetrahedron (φ ≫ pullback.fst X.hom.hom y) (fun j ↦ by
@@ -841,7 +822,7 @@ private theorem mem_marked_of_comp_eq (H : HasPatternLifts MS T p X)
       rw [hφ, ← Category.assoc, show τ ≫ φ ≫ q = stdSimplex.σ 0 ≫ stdSimplex.σ 0 from
         stdSimplex.isTerminalObj₀.hom_ext _ _, Category.assoc]
       exact comp_mem_of_edge hT _ _) k
-  rwa [← Category.assoc, hk, hg, pullback.lift_fst] at h
+  rwa [← Category.assoc, hk, pullback.lift_fst] at h
 
 /-- An object with the lifting properties of the pattern has a coCartesian marking. -/
 private theorem hasCocartesianMarking (H : HasPatternLifts MS T p X)
