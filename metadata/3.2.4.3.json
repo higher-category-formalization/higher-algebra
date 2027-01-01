@@ -1,6 +1,6 @@
 {
   "ref": "3.2.4.3",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.algebraOperadFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/330#issuecomment-8192148655",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.algebraOperadFibration",
   "implementation": "HigherAlgebra.Operad.IsUniversalAlgebraFamily.exists_isOperadFibration",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6384#issuecomment-8269197645",
+    "sha256": "d5ada4f02e48e58eb27098ee1f609aa3e4d053d93dcd9a9d5ad90ca057642999"
+  }
 }
