@@ -135,4 +135,70 @@ private theorem cohomologyGroups {C : SSet.{max u v}} [C.Quasicategory]
     change (rawAddGroup (R n X)).neg a = (G₀ (n + 1) (S X)).neg a
     rw [hSame n X]
 
+open HigherAlgebra.Quasicategories (Represents edge_app_zero edge_app_one)
+open HigherToposTheory.StronglySaturatedClasses (squareTopEdge squareRightEdge)
+
+-- The axiom is stated on the literal edges of the simplicial square.
+private theorem exactOnCofiber_of_edges {C : SSet.{v}}
+    (F : C.HomotopyCategoryᵒᵖ ⥤ Type w)
+    (eTop : Edge (squareShapeVertex.{v} 0 0) (squareShapeVertex 1 0))
+    (eRight : Edge (squareShapeVertex.{v} 1 0) (squareShapeVertex 1 1))
+    (hTop : SSet.yonedaEquiv.symm eTop.edge = squareTopEdge (𝟙 _))
+    (hRight : SSet.yonedaEquiv.symm eRight.edge = squareRightEdge (𝟙 _))
+    (h : ∀ A : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C,
+      IsCofiberSequence A →
+      ∀ a : F.obj (op (mk (A.app (op ⦋0⦌) (squareShapeVertex 1 0)))),
+        IsZeroElement F (F.map (homMk (eTop.map A)).op a) →
+        ∃ b : F.obj (op (mk (A.app (op ⦋0⦌) (squareShapeVertex 1 1)))),
+          F.map (homMk (eRight.map A)).op b = a) :
+    ExactOnCofiber F := by
+  intro A X Y Z f g hA
+  have mapped {x y : ((Δ[1] : SSet.{v}) ⊗ Δ[1]) _⦋0⦌} (e : Edge x y) :
+      SSet.yonedaEquiv.symm (e.map A).edge = SSet.yonedaEquiv.symm e.edge ≫ A := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, Edge.map_edge, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  have top : SSet.yonedaEquiv.symm (eTop.map A).edge = squareTopEdge A := by
+    rw [mapped, hTop]
+    unfold squareTopEdge
+    rw [Category.comp_id]
+  have right : SSet.yonedaEquiv.symm (eRight.map A).edge = squareRightEdge A := by
+    rw [mapped, hRight]
+    unfold squareRightEdge
+    rw [Category.comp_id]
+  have hx : A.app (op ⦋0⦌) (squareShapeVertex 0 0) = X :=
+    (edge_app_zero (eTop.map A)).symm.trans
+      ((congrArg (fun a : (Δ[1] : SSet.{v}) ⟶ C ↦
+        a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) top).trans hA.top.app_zero)
+  have hy : A.app (op ⦋0⦌) (squareShapeVertex 1 0) = Y :=
+    (edge_app_one (eTop.map A)).symm.trans
+      ((congrArg (fun a : (Δ[1] : SSet.{v}) ⟶ C ↦
+        a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) top).trans hA.top.app_one)
+  have hz : A.app (op ⦋0⦌) (squareShapeVertex 1 1) = Z :=
+    (edge_app_one (eRight.map A)).symm.trans
+      ((congrArg (fun a : (Δ[1] : SSet.{v}) ⟶ C ↦
+        a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) right).trans hA.right.app_one)
+  subst X Y Z
+  have hf := hA.top.unique ⟨eTop.map A, top, rfl⟩
+  have hg := hA.right.unique ⟨eRight.map A, right, rfl⟩
+  subst f g
+  exact h A hA.isCofiberSequence
+
+-- Exactness at the middle term is the lifting axiom in one direction and
+-- the factorization through the zero corner in the other direction.
+private theorem exact_middle {C : SSet.{v}} (F : C.HomotopyCategoryᵒᵖ ⥤ Type w)
+    (G : ∀ X : C _⦋0⦌, AddCommGroup (F.obj (op (mk X))))
+    (hZero : ∀ X (a : F.obj (op (mk X))), IsZeroElement F a ↔ a = (G X).zero)
+    (hExact : ExactOnCofiber F) {X Y Z : C _⦋0⦌} {f : mk X ⟶ mk Y} {g : mk Y ⟶ mk Z}
+    {A : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ C} (hA : RepresentsCofiberSequence A f g) :
+    letI := G X
+    Function.Exact (F.map g.op) (F.map f.op) := by
+  intro a
+  change F.map f.op a = (G X).zero ↔ a ∈ Set.range (F.map g.op)
+  rw [← hZero X]
+  refine ⟨hExact A hA a, ?_⟩
+  rintro ⟨b, rfl⟩
+  obtain ⟨O, hO, t, q, htq⟩ := representsCofiberSequence_comp_factors_zero hA
+  refine ⟨O, hO, t, F.map q.op b, ?_⟩
+  rw [← Functor.map_comp_apply, ← op_comp, ← htq, op_comp, Functor.map_comp_apply]
+
 end HABook
