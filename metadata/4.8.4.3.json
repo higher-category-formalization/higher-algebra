@@ -1,9 +1,5 @@
 {
   "ref": "4.8.4.3",
-  "state": "reviewed",
-  "spec": "HASpec.relativeTensorUniversalProperty",
-  "review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5720#issuecomment-8231220230",
-    "sha256": "21037ea79b8addb32266d6f7ad1b069436879633bcd9ce7a99a2d178bb9b291d"
-  }
+  "state": "draft",
+  "spec": "HASpec.relativeTensorUniversalProperty"
 }

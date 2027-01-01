@@ -2,6 +2,7 @@ module
 
 public import HASpec.Ch04.S08.S04.I010
 public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
+public import HigherToposTheory.Chapter5.PresentableRightLimitSections
 public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter5.FactorizationHelpers
@@ -1200,79 +1201,46 @@ noncomputable def funBarTargetSubcomplex (𝒦 : ObjectProperty SSet.{u})
 
 /-! ### `Bar^∅_𝒞(ℳ, 𝒩)_• → Bar^𝒦_𝒞(ℳ, 𝒩)_•`, colimit `ℳ ⊗_𝒞 𝒩`, and `μ` -/
 
-/-- Canonical edge `Δ[1] ⟶ catInfinity` obtained by evaluating a homotopy `θ : S ⊗ Δ[1] ⟶ catInfinity`
-at a vertex `s : S _⦋0⦌`. -/
-noncomputable def homotopyVertexEdge {S : SSet.{u + 1}} {f g : S ⟶ catInfinity.{u}}
-    (θ : SSet.Homotopy f g) (s : S _⦋0⦌) : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u} :=
-  lift (SSet.const s) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ θ.h
-
-/-- Canonical cone edge `Δ[1] ⟶ simplicialRightCone S` from a vertex `s : S _⦋0⦌` to the cone point. -/
-noncomputable def rightConeLegEdge {S : SSet.{u + 1}} (s : S _⦋0⦌) :
-    (Δ[1] : SSet.{u + 1}) ⟶ simplicialRightCone S :=
-  lift (𝟙 (Δ[1] : SSet.{u + 1})) (SSet.const s) ≫ coneCylinderCollapse S
-
-/-- Lifted vertex `[n]` of `ulift(N(Δ)^op)`. -/
-noncomputable abbrev uliftDeltaOpVertex (n : ℕ) :
-    ((SSet.uliftFunctor.{u + 1, u}).obj deltaOpNerve.{u}) _⦋0⦌ :=
-  ULift.up (deltaOpVertex n)
-
-/-- Bundled data for the Bar comparison `θ : Bar^∅_𝒞(ℳ, 𝒩)_• → Bar^𝒦_𝒞(ℳ, 𝒩)_•`, the colimit
-`ℳ ⊗_𝒞 𝒩` in `Cat_∞(𝒦)`, and the induced universal functor `μ : ℳ^⊛ ×_{𝒞^⊛} 𝒩^⊛ ⟶ ℳ ⊗_𝒞 𝒩`. -/
+/-- The bar diagram and its colimit in `Cat_∞(𝒦)`, presented by a coCartesian fibration
+over the right cone. The comparison `Θ` acts on the bar total space, and `μ` lands in the
+strict fiber over the cone vertex. -/
 structure BarComparisonDatum (𝒦 : ObjectProperty SSet.{u})
     {C_tens M_tens N_tens : SSet.{u}} {p_C : C_tens ⟶ assocNerve.{u}}
     (q_M : M_tens ⟶ rmNerve.{u}) (π_M : pullback q_M inclAssocRM ⟶ C_tens)
     (hπ_M : π_M ≫ p_C = pullback.snd q_M inclAssocRM)
     (q_N : N_tens ⟶ lmNerve.{u}) (π_N : pullback q_N inclAssocLM ⟶ C_tens)
     (hπ_N : π_N ≫ p_C = pullback.snd q_N inclAssocLM) where
-  /-- Classifier `χ = Bar^∅_𝒞(ℳ, 𝒩)_• : N(Δ)^op ⟶ Cat_∞` of `q : ℳ^⊛ ×_{𝒞^⊛} 𝒩^⊛ → N(Δ)^op`. -/
-  chi : (SSet.uliftFunctor.{u + 1, u}).obj deltaOpNerve.{u} ⟶ catInfinity.{u}
   /-- Simplicial object `Bar^𝒦_𝒞(ℳ, 𝒩)_• : N(Δ)^op ⟶ Cat_∞(𝒦)`. -/
   barK : (SSet.uliftFunctor.{u + 1, u}).obj deltaOpNerve.{u} ⟶ catInfinityColimit.{u} 𝒦
-  /-- Natural transformation `θ : Bar^∅_𝒞(ℳ, 𝒩)_• ⟶ Bar^𝒦_𝒞(ℳ, 𝒩)_•` in `Cat_∞`. -/
-  theta : SSet.Homotopy chi (barK ≫ catInfinityColimitToCatInfinity 𝒦)
   /-- Colimit cocone for `Bar^𝒦_𝒞(ℳ, 𝒩)_•` in `Cat_∞(𝒦)`, whose cone point is `ℳ ⊗_𝒞 𝒩`. -/
   colimBarK : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj deltaOpNerve.{u}) ⟶
     catInfinityColimit.{u} 𝒦
-  /-- Homotopy of cocones composing `θ` with `colimBarK ≫ ι_𝒦`. -/
-  coneHomotopy : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj deltaOpNerve.{u}) ⊗
-    (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}
-  /-- CoCartesian fibration over `N(Δ)^op ⋆ Δ⁰` classifying the composite cocone on `χ`. -/
-  X_cone : SSet.{u}
-  [qcat_X_cone : X_cone.Quasicategory]
-  q_cone : X_cone ⟶ simplicialRightCone deltaOpNerve.{u}
-  /-- Identification of `ℳ^⊛ ×_{𝒞^⊛} 𝒩^⊛` with the base restriction of `X_cone`. -/
-  e_X : barTotal q_M π_M hπ_M q_N π_N hπ_N ⟶
-    pullback q_cone (simplicialRightConeDiagram.app deltaOpNerve.{u})
-  /-- Identification of the cone point `ℳ ⊗_𝒞 𝒩` with the cone-point fiber of `X_cone`. -/
-  e_T : (catInfinity.vertexEquiv ((catInfinityColimitToCatInfinity 𝒦).app (op ⦋0⦌)
-      (colimBarK.app (op ⦋0⦌) (simplicialRightConeVertex _)))).1 ⟶
-    strictFiber q_cone (simplicialRightConeVertex deltaOpNerve.{u})
-  /-- Fiber classification equivalences `q⁻¹{[n]} ≃ Bar^∅_n`. -/
-  fiberEquiv : ∀ n : ℕ,
-    strictFiber (barProj q_M π_M hπ_M q_N π_N hπ_N) (deltaOpVertex n) ⟶
-      (catInfinityEdgeSource (homotopyVertexEdge theta (uliftDeltaOpVertex n))).1
-  /-- The induced universal map `μ : ℳ^⊛ ×_{𝒞^⊛} 𝒩^⊛ ⟶ ℳ ⊗_𝒞 𝒩`. -/
+  /-- Total space of the coCartesian fibration classified by the underlying colimit cocone. -/
+  Y_cone : SSet.{u}
+  [qcat_Y_cone : Y_cone.Quasicategory]
+  q_cone : Y_cone ⟶ simplicialRightCone deltaOpNerve.{u}
+  /-- Map over the base inclusion realizing `Bar^∅_𝒞(ℳ, 𝒩)_• → Bar^𝒦_𝒞(ℳ, 𝒩)_•`. -/
+  Θ : barTotal q_M π_M hπ_M q_N π_N hπ_N ⟶ Y_cone
+  /-- The universal map to the strict fiber over the cone vertex. -/
   mu : barTotal q_M π_M hπ_M q_N π_N hπ_N ⟶
-    (catInfinity.vertexEquiv ((catInfinityColimitToCatInfinity 𝒦).app (op ⦋0⦌)
-      (colimBarK.app (op ⦋0⦌) (simplicialRightConeVertex _)))).1
-  /-- CoCartesian pushforward cylinder realizing `μ` inside `X_cone`. -/
-  pushforward : (Δ[1] : SSet.{u}) ⊗ barTotal q_M π_M hπ_M q_N π_N hπ_N ⟶ X_cone
+    strictFiber q_cone (simplicialRightConeVertex deltaOpNerve.{u})
+  /-- CoCartesian pushforward cylinder from the comparison to the universal map. -/
+  pushforward : (Δ[1] : SSet.{u}) ⊗ barTotal q_M π_M hπ_M q_N π_N hπ_N ⟶ Y_cone
 
-/-- The relative tensor product `ℳ ⊗_𝒞 𝒩` (as a small quasicategory) extracted from a
-`BarComparisonDatum`. -/
+/-- The relative tensor product `ℳ ⊗_𝒞 𝒩`, realized as the strict fiber over the cone vertex. -/
 noncomputable abbrev BarComparisonDatum.tensorObj {𝒦 : ObjectProperty SSet.{u}}
     {C_tens M_tens N_tens : SSet.{u}} {p_C : C_tens ⟶ assocNerve.{u}}
     {q_M : M_tens ⟶ rmNerve.{u}} {π_M : pullback q_M inclAssocRM ⟶ C_tens}
     {hπ_M : π_M ≫ p_C = pullback.snd q_M inclAssocRM}
     {q_N : N_tens ⟶ lmNerve.{u}} {π_N : pullback q_N inclAssocLM ⟶ C_tens}
     {hπ_N : π_N ≫ p_C = pullback.snd q_N inclAssocLM}
-    (D : BarComparisonDatum 𝒦 q_M π_M hπ_M q_N π_N hπ_N) : SmallQuasicategory.{u} :=
-  catInfinity.vertexEquiv ((catInfinityColimitToCatInfinity 𝒦).app (op ⦋0⦌)
-    (D.colimBarK.app (op ⦋0⦌) (simplicialRightConeVertex _)))
+    (D : BarComparisonDatum 𝒦 q_M π_M hπ_M q_N π_N hπ_N) : SSet.{u} :=
+  strictFiber D.q_cone (simplicialRightConeVertex deltaOpNerve.{u})
 
-/-- Predicate asserting that a `BarComparisonDatum` faithfully realizes `Bar^∅ → Bar^𝒦`
-(satisfying universal property `(*)` of HA p. 733), its colimit `ℳ ⊗_𝒞 𝒩` in `Cat_∞(𝒦)`, and the
-induced functor `μ : ℳ^⊛ ×_{𝒞^⊛} 𝒩^⊛ ⟶ ℳ ⊗_𝒞 𝒩`. -/
+/-- The comparison `Θ` realizes `Bar^∅ → Bar^𝒦` on the coCartesian fibrations and satisfies
+the universal property `(*)` of HA p. 733 on their strict fibers. The universal map `μ`
+is pushforward along the cone legs. The pullback map on each fiber is determined by `Θ`
+and is independent of the proof that its square commutes. -/
 def IsBarComparisonDatum (𝒦 : ObjectProperty SSet.{u})
     {C_tens M_tens N_tens : SSet.{u}} {p_C : C_tens ⟶ assocNerve.{u}}
     (q_M : M_tens ⟶ rmNerve.{u}) (π_M : pullback q_M inclAssocRM ⟶ C_tens)
@@ -1283,18 +1251,21 @@ def IsBarComparisonDatum (𝒦 : ObjectProperty SSet.{u})
   let X := barTotal q_M π_M hπ_M q_N π_N hπ_N
   let q := barProj q_M π_M hπ_M q_N π_N hπ_N
   let S_up := (SSet.uliftFunctor.{u + 1, u}).obj deltaOpNerve.{u}
-  let coneZero : simplicialRightCone S_up ⟶ catInfinity.{u} :=
-    lift (𝟙 (simplicialRightCone S_up)) (SSet.const deltaOneVertex0) ≫ D.coneHomotopy
-  let coneOne : simplicialRightCone S_up ⟶ catInfinity.{u} :=
-    lift (𝟙 (simplicialRightCone S_up)) (SSet.const deltaOneVertex1) ≫ D.coneHomotopy
-  -- 1. `χ` classifies `q : ℳ^⊛ ×_{𝒞^⊛} 𝒩^⊛ ⟶ N(Δ)^op`.
-  ClassifiesCocartesianFibration q D.chi ∧
+  let i := simplicialRightConeDiagram.app deltaOpNerve.{u}
+  -- 1. The underlying colimit cocone classifies `q_cone`.
+  ClassifiesCocartesianFibration D.q_cone
+    ((uliftRightConeIso.{u, u + 1} deltaOpNerve.{u}).hom ≫
+      D.colimBarK ≫ catInfinityColimitToCatInfinity 𝒦) ∧
   -- 2. `colimBarK` is a colimit diagram extending `Bar^𝒦` in `Cat_∞(𝒦)`.
   simplicialRightConeDiagram.app S_up ≫ D.colimBarK = D.barK ∧
   IsColimitDiagram D.colimBarK ∧
-  -- 3. `θ` satisfies universal property `(*)` (HA p. 733) at every degree `n ≥ 0`.
-  (∀ n : ℕ, IsCategoricalEquivalence (D.fiberEquiv n)) ∧
-  (∀ (n : ℕ)
+  -- 3. `Θ` lies over the base inclusion and preserves coCartesian edges.
+  D.Θ ≫ D.q_cone = q ≫ i ∧
+  (∀ e : (Δ[1] : SSet.{u}) ⟶ X,
+    HigherToposTheory.IsCocartesianEdge q e →
+      HigherToposTheory.IsCocartesianEdge D.q_cone (e ≫ D.Θ)) ∧
+  -- 4. The map induced by `Θ` on each strict fiber satisfies `(*)`.
+  (∀ (hΘ : D.Θ ≫ D.q_cone = q ≫ i) (n : ℕ)
     (e_n : (∏ᶜ barFactors
       (strictFiber q_M (ComposableArrows.mk₀ RMOperators.modObj))
       (strictFiber p_C (ComposableArrows.mk₀ (AssocOperators.of (FinitePointed.obj 1))))
@@ -1302,44 +1273,20 @@ def IsBarComparisonDatum (𝒦 : ObjectProperty SSet.{u})
       strictFiber q (deltaOpVertex n)),
     IsBarFiberDecomposition q_M π_M hπ_M q_N π_N hπ_N n e_n →
     ∀ (E : SSet.{u}) [E.Quasicategory], AdmitsColimitsIndexedBy 𝒦 E →
-      let θn := catInfinityEdgeFunctor (homotopyVertexEdge D.theta (uliftDeltaOpVertex n))
-      ∃ φ : (funColimSubcomplex 𝒦 _ E : SSet.{u}) ⟶
-          (funSepColimSubcomplex 𝒦 (e_n ≫ D.fiberEquiv n) E : SSet.{u}),
-        φ ≫ (funSepColimSubcomplex 𝒦 (e_n ≫ D.fiberEquiv n) E).ι =
-          (funColimSubcomplex 𝒦 _ E).ι ≫ precompFun θn E ∧
+      let Y_n := strictFiber D.q_cone (i.app (op ⦋0⦌) (deltaOpVertex n))
+      let Θ_n := CartesianSections.fiberMap q hΘ (deltaOpVertex n)
+      ∃ φ : (funColimSubcomplex 𝒦 Y_n E : SSet.{u}) ⟶
+          (funSepColimSubcomplex 𝒦 e_n E : SSet.{u}),
+        φ ≫ (funSepColimSubcomplex 𝒦 e_n E).ι =
+          (funColimSubcomplex 𝒦 Y_n E).ι ≫ precompFun Θ_n E ∧
         IsCategoricalEquivalence φ) ∧
-  -- 4. `coneHomotopy` composes `θ` with `colimBarK ≫ ι_𝒦` keeping the cone point constant.
-  (simplicialRightConeDiagram.app S_up ▷ (Δ[1] : SSet.{u + 1})) ≫ D.coneHomotopy = D.theta.h ∧
-  coneOne = D.colimBarK ≫ catInfinityColimitToCatInfinity 𝒦 ∧
-  (simplicialRightConePoint.app S_up ▷ (Δ[1] : SSet.{u + 1})) ≫ D.coneHomotopy =
-    SSet.const ((catInfinityColimitToCatInfinity 𝒦).app (op ⦋0⦌)
-      (D.colimBarK.app (op ⦋0⦌) (simplicialRightConeVertex S_up))) ∧
-  -- 5. `q_cone` is classified by `coneZero` and `pushforward` realizes `μ : X ⟶ ℳ ⊗_𝒞 𝒩`.
-  ClassifiesCocartesianFibration D.q_cone
-    ((uliftRightConeIso.{u, u + 1} deltaOpNerve.{u}).hom ≫ coneZero) ∧
-  D.e_X ≫ pullback.snd D.q_cone (simplicialRightConeDiagram.app deltaOpNerve.{u}) = q ∧
-  IsCategoricalEquivalence D.e_X ∧
-  IsCategoricalEquivalence D.e_T ∧
+  -- 5. CoCartesian pushforward along the collapse cylinder realizes `μ`.
   D.pushforward ≫ D.q_cone = (𝟙 (Δ[1] : SSet.{u}) ⊗ₘ q) ≫ coneCylinderCollapse deltaOpNerve.{u} ∧
-  lift (SSet.const deltaOneVertex0) (𝟙 X) ≫ D.pushforward = D.e_X ≫ pullback.fst _ _ ∧
-  lift (SSet.const deltaOneVertex1) (𝟙 X) ≫ D.pushforward = D.mu ≫ D.e_T ≫ pullback.fst _ _ ∧
+  lift (SSet.const deltaOneVertex0) (𝟙 X) ≫ D.pushforward = D.Θ ∧
+  lift (SSet.const deltaOneVertex1) (𝟙 X) ≫ D.pushforward = D.mu ≫ pullback.fst _ _ ∧
   (∀ x : X _⦋0⦌,
     HigherToposTheory.IsCocartesianEdge D.q_cone
-      (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ D.pushforward)) ∧
-  -- 6. Compatibility of `fiberEquiv n` with `θ_n`, `colimBarK`, and `μ`.
-  (∀ n : ℕ,
-    let leg : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u} :=
-      rightConeLegEdge (uliftDeltaOpVertex n) ≫ D.colimBarK ≫ catInfinityColimitToCatInfinity 𝒦
-    let θe : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u} :=
-      homotopyVertexEdge D.theta (uliftDeltaOpVertex n)
-    ∃ (hmid : catInfinityEdgeTarget θe = catInfinityEdgeSource leg)
-      (htgt : catInfinityEdgeTarget leg = D.tensorObj),
-      AreHomotopic
-        (D.fiberEquiv n ≫ catInfinityEdgeFunctor θe ≫
-          eqToHom (congrArg (fun C : SmallQuasicategory.{u} ↦ C.1) hmid) ≫
-          catInfinityEdgeFunctor leg ≫
-          eqToHom (congrArg (fun C : SmallQuasicategory.{u} ↦ C.1) htgt))
-        (pullback.fst q _ ≫ D.mu))
+      (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ D.pushforward))
 
 end Ch04S08S04I003Helpers
 
@@ -1433,10 +1380,10 @@ def relativeTensorUniversalProperty : Prop :=
                 IsBarComparisonDatum 𝒦 q_M π_M hπ_M q_N π_N hπ_N D →
                 ∀ (E : SSet.{u}) [E.Quasicategory],
                   AdmitsColimitsIndexedBy 𝒦 E →
-                  ∃ θ_E : (funColimSubcomplex 𝒦 D.tensorObj.1 E : SSet.{u}) ⟶
+                  ∃ θ_E : (funColimSubcomplex 𝒦 D.tensorObj E : SSet.{u}) ⟶
                       (funBarTargetSubcomplex 𝒦 q_M π_M hπ_M q_N π_N hπ_N E : SSet.{u}),
                     θ_E ≫ (funBarTargetSubcomplex 𝒦 q_M π_M hπ_M q_N π_N hπ_N E).ι =
-                      (funColimSubcomplex 𝒦 D.tensorObj.1 E).ι ≫ precompFun D.mu E ∧
+                      (funColimSubcomplex 𝒦 D.tensorObj E).ι ≫ precompFun D.mu E ∧
                     IsCategoricalEquivalence θ_E)
 
 end HASpec
