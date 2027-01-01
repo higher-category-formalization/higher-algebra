@@ -1,9 +1,16 @@
 {
   "ref": "B.1.13",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.SharpLeftAnodynePatternAnodyne",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6410#issuecomment-8274507499",
     "sha256": "11ad4ac4764a6da6a91fc917dde20c4d17b366a6a3ca6bdf78c4ece1f583948b"
+  },
+  "proof": "HABook.sharpLeftAnodynePatternAnodyne",
+  "implementation": "HigherAlgebra.patternAnodyneGenerators_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6613#issuecomment-8276503536",
+    "sha256": "84c37c92fcbef6873be00427b4df4b0323eddaeaad7ec02a8d948746a5bef456"
   }
 }
