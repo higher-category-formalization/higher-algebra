@@ -1,9 +1,16 @@
 {
   "ref": "3.1.1.21",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.OperadicKappaColimitCompatibility",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6409#issuecomment-8274475701",
     "sha256": "7f25d932d32891252abfef97a3c76e7be26fbf9c8b8cd358c93f42eab1b9db47"
+  },
+  "proof": "HABook.operadicKappaColimitCompatibility",
+  "implementation": "HigherToposTheory.IsColimitDiagram.areHomotopic",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6655#issuecomment-8280920537",
+    "sha256": "447be13247bd20c90f91a67b264fc32ce68dc53e221d6c6b139be86dc43797c3"
   }
 }
