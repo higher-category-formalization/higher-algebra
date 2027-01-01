@@ -1,6 +1,6 @@
 {
   "ref": "2.3.3.17",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.approximationIffActiveRightFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/883#issuecomment-8266588784",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.approximationIffActiveRightFibration",
   "implementation": "HigherAlgebra.Operad.Tuples.iff_of_equivalence",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6427#issuecomment-8272153763",
+    "sha256": "a0eb30e4f1a81b1023d19f0830c189a97d83115725d28c0f8bde8fe48913fa56"
+  }
 }
