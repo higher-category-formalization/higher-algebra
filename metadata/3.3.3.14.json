@@ -1,9 +1,16 @@
 {
   "ref": "3.3.3.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicModuleRestrictionCategoricalFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6234#issuecomment-8274043348",
     "sha256": "846e051d23e83a4e11ec0dfd5b096e9debc1b5d23d978159f589efcd1bf1998c"
+  },
+  "proof": "HABook.operadicModuleRestrictionCategoricalFibration",
+  "implementation": "HigherAlgebra.Module.categoricalFibrations_nullArrowRestriction",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6663#issuecomment-8277647664",
+    "sha256": "1d446f8ab89a4a27b09c2bdec7e7ef08737d8b0aac9562f8f86357fa54bb4b63"
   }
 }

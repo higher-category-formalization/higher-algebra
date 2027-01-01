@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.23",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.weakApproximationAlgebraEquivalence",
+  "proof": "HABook.weakApproximationAlgebraEquivalence",
+  "implementation": "HigherAlgebra.Quasicategory.isCategoricalEquivalence_toEssentialImage_sectionSpaceRestrictTo",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/311#issuecomment-8252998064",
     "sha256": "7f008ad99d9ca2846f4dc7111b974464ffc2f7ae63725fba4c2b738900f02e61"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6459#issuecomment-8278016171",
+    "sha256": "37e82af25529feb0f8be3794259a02708c88ca077deaf00faa8187e66fe732c6"
   }
 }

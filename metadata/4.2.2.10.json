@@ -1,9 +1,16 @@
 {
   "ref": "4.2.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.AInfLeftModulesOverWeakEnrichment",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6421#issuecomment-8275278511",
     "sha256": "26be0a425509cf9ea8c4a1a8fdfb6f265acc7f824356d844a3ab2c9227131586"
+  },
+  "proof": "HABook.aInfLeftModulesOverWeakEnrichment",
+  "implementation": "HigherToposTheory.categoricalFibrations_sectionSpaceRestrictTo",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6647#issuecomment-8277773606",
+    "sha256": "5cf9609b2135daaf2602a1dfa3cb87c46af5343fb43c6c9b88069444d508dffd"
   }
 }
