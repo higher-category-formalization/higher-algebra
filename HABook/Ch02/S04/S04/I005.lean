@@ -1,5 +1,7 @@
 module
 
+import HigherAlgebra.Quasicategory.CocartesianLifts
+import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.NerveJoin
 import HigherAlgebra.Fibrations.HornExtensions
@@ -559,5 +561,101 @@ private theorem coneCocartesian {n : ℕ} {I : Type u} {X Z : SSet.{u}}
   exact (isCocartesianEdge_iff_shared _ _).2
     (LeanFormalizations.Quasicategories.isCocartesianEdge_of_isPullback h e
       ((isCocartesianEdge_iff_shared _ _).1 (by rwa [Category.comp_id])))
+
+private theorem coneLeg (n : ℕ) {I : Type u} (i : I) :
+    ∃ a : (Δ[1] : SSet.{u}) ⟶ simplicialLeftCone (disc I),
+      a.app _ (stdSimplex.obj₀Equiv.symm 0) = simplicialLeftConeVertex (disc I) ∧
+      a.app _ (stdSimplex.obj₀Equiv.symm 1) = (simplicialLeftConeDiagram.app (disc I)).app _ i ∧
+      a ≫ coneBase n I = nerveEdge (legArrow n i) := by
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  obtain ⟨a, h₀, h₁, -⟩ := HigherAlgebra.SimplicialSet.exists_universal_edges I
+  refine ⟨a i, h₀ i, h₁ i, ?_⟩
+  obtain ⟨g, hg⟩ := HigherAlgebra.Quasicategories.exists_edge_eq (a i)
+  obtain ⟨f, hf⟩ := exists_edgeOver (p := coneBase n I) g
+    ((congrArg ((coneBase n I).app _) (h₀ i)).trans (conePointImage n I))
+    ((congrArg ((coneBase n I).app _) (h₁ i)).trans (coneLeafImage n i))
+  rw [Subsingleton.elim f (legArrow n i)] at hf
+  exact (congrArg (· ≫ coneBase n I) hg.symm).trans ((SSet.yonedaEquiv_symm_comp _ _).trans
+    (congrArg SSet.yonedaEquiv.symm hf))
+
+private theorem liftLast {n : ℕ} {I : Type u} {X Z : SSet.{u}}
+    {p : X ⟶ nerve (ChainLeaves n I)} {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sq : IsPullback k t p (coneBase n I)) (ht : IsCocartesianFibration t)
+    (x : OutsideVertex (away p)) (i : I) : ∃ e, LastLift p x i e := by
+  obtain ⟨b, h₀, -, hb⟩ := coneLeg n i
+  have hx : p.app (op ⦋0⦌) x.val = nerveVertex (lastObj n I) :=
+    ComposableArrows.ext₀ (Classical.byContradiction fun h ↦ x.property (by rwa [vertexAt_zero]))
+  have w : SSet.const x.val ≫ p = (stdSimplex.δ 1 ≫ b) ≫ coneBase n I := by
+    rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.const_comp, h₀, SSet.const_comp,
+      conePointImage, hx]
+  obtain ⟨a, ha, ha', hca⟩ := ((isCocartesianFibration_iff_exists_isCocartesianEdge t).1 ht).2
+    b (sq.lift _ _ w) (sq.lift_snd _ _ _)
+  refine ⟨a ≫ k, ?_, ?_, (coneCocartesian sq _).1 hca⟩
+  · rw [← Category.assoc, ha, sq.lift_fst]
+  · rw [Category.assoc, sq.w, ← Category.assoc, ha', hb]
+
+private theorem overIdentity {C : Type u} [SmallCategory C] [Quiver.IsThin C]
+    {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+    {p : X ⟶ nerve C} (q : Y ⟶ nerve C) (f : X ⟶ Y) {x y : X _⦋0⦌} (e : Edge x y)
+    (hc : IsCocartesianEdge p (SSet.yonedaEquiv.symm e.edge))
+    (h : (p.app (op ⦋0⦌) x).obj 0 = (p.app (op ⦋0⦌) y).obj 0) :
+    IsCocartesianEdge q (SSet.yonedaEquiv.symm e.edge ≫ f) := by
+  have : InnerFibration p := (innerFibration_nerve_iff_quasicategory p).2 ‹_›
+  have : InnerFibration q := (innerFibration_nerve_iff_quasicategory q).2 ‹_›
+  let M := (p.app (op ⦋0⦌) x).obj 0
+  obtain ⟨g, hg⟩ := exists_edgeOver (p := p) e (M := M) (N := M)
+    (ComposableArrows.ext₀ rfl) (ComposableArrows.ext₀ h.symm)
+  rw [Subsingleton.elim g (𝟙 M)] at hg
+  obtain ⟨inv⟩ := nonempty_invStruct_of_isCocartesianEdge e hc
+    ⟨(Edge.InvStruct.invStructId (X := nerve C) (ComposableArrows.mk₀ M : (nerve C) _⦋0⦌)).ofEq
+      ((nerve.σ₀_mk₀_eq M).trans hg.symm)⟩
+  rw [SSet.yonedaEquiv_symm_comp]
+  exact (isCocartesianEdge_iff_shared _ _).2
+    (LeanFormalizations.Quasicategories.isCocartesianEdge_of_invStruct q _
+      ⟨(inv.map f).ofEq (Equiv.apply_symm_apply SSet.yonedaEquiv _).symm⟩)
+
+private theorem testLast {n : ℕ} {I : Type u} {X Y Z : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory]
+    {p : X ⟶ nerve (ChainLeaves n I)} {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sq : IsPullback k t p (coneBase n I)) (q : Y ⟶ nerve (ChainLeaves n I)) (f : X ⟶ Y) :
+    (∀ a : (Δ[1] : SSet.{u}) ⟶ Z, IsCocartesianEdge t a → IsCocartesianEdge q (a ≫ k ≫ f)) ↔
+      ∀ x i a, LastLift p x i a → IsCocartesianEdge q (a ≫ f) := by
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  constructor
+  · intro H x i a ha
+    obtain ⟨b, -, -, hb⟩ := coneLeg n i
+    let w := ha.2.1.trans hb.symm
+    have h := H (sq.lift _ _ w) ((coneCocartesian sq _).2 (by rw [sq.lift_fst]; exact ha.2.2))
+    rwa [← Category.assoc, sq.lift_fst] at h
+  · intro H a ha
+    have h := (coneCocartesian sq _).1 ha
+    rw [← Category.assoc]
+    obtain ⟨d, hd⟩ := HigherAlgebra.Quasicategories.exists_edge_eq (a ≫ k)
+    let x := (a ≫ k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
+    let y := (a ≫ k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)
+    let M := (p.app (op ⦋0⦌) x).obj 0
+    let N := (p.app (op ⦋0⦌) y).obj 0
+    obtain ⟨g, hg⟩ := exists_edgeOver (p := p) d (M := M) (N := N)
+      (ComposableArrows.ext₀ rfl) (ComposableArrows.ext₀ rfl)
+    by_cases eq : M = N
+    · exact hd ▸ overIdentity q f d (hd.symm ▸ h) eq
+    have hx : M = lastObj n I := by
+      let z := (a ≫ t).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
+      have hz : p.app (op ⦋0⦌) x = (coneBase n I).app (op ⦋0⦌) z :=
+        ConcreteCategory.congr_hom (congr_app sq.w _) (a.app _ (stdSimplex.obj₀Equiv.symm 0))
+      rcases coneCases z with h₀ | ⟨i, hi⟩
+      · rw [h₀, conePointImage] at hz
+        exact congrArg (fun u ↦ u.obj 0) hz
+      · rw [hi, coneLeafImage] at hz
+        have hm : M = leaf n i := congrArg (fun u ↦ u.obj 0) hz
+        exact (eq (hm.trans (afterLeaf (eqToHom hm.symm ≫ g)).symm)).elim
+    obtain ⟨i, hi⟩ := afterLast (eqToHom hx.symm ≫ g) (fun e ↦ eq (hx.trans e.symm))
+    let v : OutsideVertex (away p) := ⟨x, by rw [vertexAt_zero]; exact fun h ↦ h hx⟩
+    refine H v i _ ⟨by rw [stdSimplex.δ_one_eq_const, SSet.const_comp], ?_, h⟩
+    obtain ⟨g', hg'⟩ := exists_edgeOver (p := p) d (M := lastObj n I) (N := leaf n i)
+      (ComposableArrows.ext₀ hx) (ComposableArrows.ext₀ hi)
+    rw [Subsingleton.elim g' (legArrow n i)] at hg'
+    exact (congrArg (· ≫ p) hd.symm).trans ((SSet.yonedaEquiv_symm_comp _ _).trans
+      (congrArg SSet.yonedaEquiv.symm hg'))
 
 end HABook
