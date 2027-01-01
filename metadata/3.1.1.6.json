@@ -1,5 +1,9 @@
 {
   "ref": "3.1.1.6",
-  "state": "draft",
-  "spec": "HASpec.operadicColimitPointCone"
+  "state": "reviewed",
+  "spec": "HASpec.operadicColimitPointCone",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6466#issuecomment-8273821040",
+    "sha256": "97c8f7ae8cc6c57d050957eb627c6603688c42dda60aaf7083cd34a8da873f5b"
+  }
 }
