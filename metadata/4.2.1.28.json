@@ -1,9 +1,12 @@
 {
   "ref": "4.2.1.28",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.enrichedAndCotensored",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
     "sha256": "2256cd0ddd571f15685cb69b7759831ce8dd111a86bedb25d328e9eb13978cfb"
-  }
+  },
+  "proof": "HABook.enrichedAndCotensored",
+  "implementation": "HigherAlgebra.Quasicategory.isCocartesianEdge_iff_of_compStruct",
+  "mode": "derived"
 }
