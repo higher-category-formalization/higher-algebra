@@ -1,6 +1,6 @@
 {
   "ref": "3.4.1.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.LeftCofinalOfFiberwiseLeftCofinal",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6413#issuecomment-8275033432",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftCofinalOfFiberwiseLeftCofinal",
   "implementation": "HigherToposTheory.isCofinal_iff_isWeaklyContractible_pullback",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6643#issuecomment-8277764223",
+    "sha256": "d289edbb7b5046550c7cb62f3a36fdc110c964fbfa54b12326ccfd7698345f51"
+  }
 }
