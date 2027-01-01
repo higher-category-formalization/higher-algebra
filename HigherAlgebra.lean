@@ -685,6 +685,7 @@ import HigherAlgebra.ModelCategory.SimplicialResolutions
 import HigherAlgebra.ModelCategory.SliceBaseChange
 import HigherAlgebra.ModelCategory.UnderlyingPresentable
 import HigherAlgebra.Module.AbsoluteColimits
+import HigherAlgebra.Module.CommSourceFibration
 import HigherAlgebra.Module.FixedAlgebraFibration
 import HigherAlgebra.Module.ForgetfulFibration
 import HigherAlgebra.Module.FreeLeftModuleActiveSlices
@@ -1570,6 +1571,7 @@ import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Stable.TruncationSequence
 import HigherAlgebra.Stable.UniverseLift
+import HigherAlgebra.Topology.ConfigurationConnectivity
 import HigherAlgebra.Topology.ConfigurationSpace
 import HigherAlgebra.Topology.RectilinearEmbeddings
 import HigherAlgebra.Topology.SortedTuples
