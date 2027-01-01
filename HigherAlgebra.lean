@@ -704,7 +704,9 @@ import HigherAlgebra.Module.ModuleInertEdges
 import HigherAlgebra.Module.ModuleSectionEvaluation
 import HigherAlgebra.Module.ModuleSections
 import HigherAlgebra.Module.NullArrowEvaluation
+import HigherAlgebra.Module.NullArrowReflection
 import HigherAlgebra.Module.NullArrowRestriction
+import HigherAlgebra.Module.OperadicModuleLimits
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.CommaFibers
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.InertPullbackLimits
@@ -715,6 +717,7 @@ import HigherAlgebra.Module.OperadicModuleTildeAlgebras.SemiInertHelpers
 import HigherAlgebra.Module.OrderedInputs
 import HigherAlgebra.Module.PushforwardRestriction
 import HigherAlgebra.Module.RelativeLimits
+import HigherAlgebra.Module.TrivialAlgebraModules
 import HigherAlgebra.Monoidal.FinalUnit
 import HigherAlgebra.Monoidal.InternalHomComposition
 import HigherAlgebra.Monoidal.IteratedMultiplication
@@ -949,6 +952,7 @@ import HigherAlgebra.Operad.TrivialOperad
 import HigherAlgebra.Operad.TrivialOperadAlgebras
 import HigherAlgebra.Operad.TrivialOperadFiber
 import HigherAlgebra.Operad.TrivialOperadSlice
+import HigherAlgebra.Operad.TruncatedTargetRestriction
 import HigherAlgebra.Operad.TruncationCompatibility
 import HigherAlgebra.Operad.TupleCounterexample
 import HigherAlgebra.Operad.TupleFibers
@@ -1254,6 +1258,7 @@ import HigherAlgebra.Quasicategory.RelativeLimitFinality
 import HigherAlgebra.Quasicategory.RelativeLimitHomotopies
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherAlgebra.Quasicategory.RelativeLimitProductCones
+import HigherAlgebra.Quasicategory.RelativeLimitPushforwardReflection
 import HigherAlgebra.Quasicategory.RelativeLimitReflection
 import HigherAlgebra.Quasicategory.RelativeLimitRestriction
 import HigherAlgebra.Quasicategory.RelativeNerveCylinder

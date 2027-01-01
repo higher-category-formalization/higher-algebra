@@ -1,9 +1,16 @@
 {
   "ref": "4.7.3.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.barrBeckLurie",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
     "sha256": "e68ff595c3a32d7ccb49f3d96ecdeb7a9c7b5f6953fc3eef20fc9158435c8d14"
+  },
+  "proof": "HABook.barrBeckLurie",
+  "implementation": "HigherAlgebra.Adjunction.isCategoricalEquivalence_iff_of_fullyFaithfulLeftAdjoint",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6789#issuecomment-8287348497",
+    "sha256": "1f5fb8d161c54f62eba84e771aefab35baa1029b7a8cbc681a33e2c804fa802d"
   }
 }

@@ -439,7 +439,13 @@ import HABook.Ch03.S04.S01.I003
 import HABook.Ch03.S04.S01.I005
 import HABook.Ch03.S04.S01.I007
 import HABook.Ch03.S04.S01.I011
+import HABook.Ch03.S04.S02.I001
 import HABook.Ch03.S04.S02.I002
+import HABook.Ch03.S04.S03.I001
+import HABook.Ch03.S04.S03.I002
+import HABook.Ch03.S04.S03.I003
+import HABook.Ch03.S04.S03.I005
+import HABook.Ch03.S04.S03.I006
 import HABook.Ch03.S04.S04.I001
 import HABook.Ch04.S01.S01.I003
 import HABook.Ch04.S01.S01.I006
@@ -490,6 +496,9 @@ import HABook.Ch04.S07.S02.I004
 import HABook.Ch04.S07.S02.I011
 import HABook.Ch04.S07.S03.I001
 import HABook.Ch04.S07.S03.I002
+import HABook.Ch04.S07.S03.I003
+import HABook.Ch04.S07.S03.I004
+import HABook.Ch04.S07.S03.I005
 import HABook.Ch04.S07.S03.I007
 import HABook.Ch04.S07.S03.I012
 import HABook.Ch04.S07.S03.I013
@@ -509,6 +518,7 @@ import HABook.Ch04.S08.S03.I001
 import HABook.Ch05.S01.S01.I002
 import HABook.Ch05.S01.S01.I003
 import HABook.Ch05.S01.S01.I004
+import HABook.Ch05.S01.S01.I007
 import HABook.Ch05.S01.S02.I001
 import HABook.Ch05.S02.S01.I001
 import HABook.Ch05.S02.S01.I003

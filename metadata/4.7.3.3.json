@@ -1,9 +1,16 @@
 {
   "ref": "4.7.3.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.existsEndomorphismMonad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
     "sha256": "152333ad6dcf698f4800c33ef85ae41b8eba3a8a6a4a3a626e8e4ed8259aefa2"
+  },
+  "proof": "HABook.existsEndomorphismMonad",
+  "implementation": "HigherToposTheory.isUniversalArrowTo_iff_isFinal",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6706#issuecomment-8286731720",
+    "sha256": "6a06ed174f5867ec084d2399c3600b8b27671e1cc2ae797011e93afdfd2f6d3d"
   }
 }

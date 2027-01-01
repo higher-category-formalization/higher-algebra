@@ -77,8 +77,15 @@ over a pair of monoidal ∞-categories `C⊗₋` and `C⊗₊`, encoded by a coC
 ∞-operads `q : O ⟶ BM⊗`. Let `B ∈ Alg(C₊)` be an algebra whose unit map `1 ⟶ B` is an
 equivalence in `C₊` (equivalently, `B(⟨0⟩ → ⟨1⟩)` is `q`-coCartesian in `O`). Then:
 1. The forgetful functor `BMod(M) ×_{Alg(C₊)} {B} ⟶ LMod(M)` is an equivalence of ∞-categories.
-2. In particular, for every `A ∈ Alg(C₋)`, the forgetful functor
-   `_A BMod_B(M) ⟶ LMod_A(M)` is an equivalence of ∞-categories. -/
+2. In particular, for every `A ∈ Alg(C₋)` with `A(⟨0⟩) = B(⟨0⟩)`, the forgetful functor
+   `_A BMod_B(M) ⟶ LMod_A(M)` is an equivalence of ∞-categories.
+
+Convention: `_A BMod_B(M)` is the strict fiber of `BMod(M)` over `A` and `B`. The two inclusions
+of `Assoc⊗` in `BM⊗` agree at `⟨0⟩`, so the two algebras of a bimodule have the same value there,
+as an equality of vertices of `O`. For other pairs `(A, B)` the strict fiber is empty, and it need
+not be equivalent to `LMod_A(M)`. Hence clause 2 assumes that the two values are equal. The fiber
+of `O` over `⟨0⟩` is a contractible Kan complex, so every `A` is equivalent to an algebra with the
+required value. The version for arbitrary `A` and `B`, with homotopy fibers, is not stated here. -/
 def bimodulesOverTrivialRightAlgebra : Prop :=
   ∀ (O : SSet.{u}) [O.Quasicategory] (q : O ⟶ BM.{u}),
     isOperadCocartesianFibration bmMap q →
@@ -93,6 +100,8 @@ def bimodulesOverTrivialRightAlgebra : Prop :=
           ψ' ≫ (LModBM q).ι = pullback.fst _ _ ≫ bmodToLModFun q ↔ ψ' = ψ) ∧
         IsCategoricalEquivalence ψ) ∧
       (∀ (A : (AlgCMinus q : SSet.{u}) _⦋0⦌),
+        (overMap ((AlgCMinus q).ι.app (op ⦋0⦌) A)).app (op ⦋0⦌) (nerveEquiv.symm objZeroA) =
+          (overMap ((AlgCPlus q).ι.app (op ⦋0⦌) B)).app (op ⦋0⦌) (nerveEquiv.symm objZeroA) →
         let BModAB : SSet.{u} :=
           pullback (pullback.fst _ _ ≫ bmodToAlgMinusFun q :
               BModRight ⟶ FunOver assocMinusInclBM.{u} q)

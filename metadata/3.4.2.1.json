@@ -1,9 +1,16 @@
 {
   "ref": "3.4.2.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicModulesOverTrivialAlgebra",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/354#issuecomment-8194295496",
     "sha256": "b0d96ed243944c410c63249672f515b0b5cbcd68b73c805e18d145219fb759c3"
+  },
+  "proof": "HABook.operadicModulesOverTrivialAlgebra",
+  "implementation": "HigherAlgebra.Module.exists_algebraByNullSection",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6705#issuecomment-8286453307",
+    "sha256": "28a9e66487c9c005fb11ee95295912f91ce5619f9750a658518a6aae8642ca4b"
   }
 }
