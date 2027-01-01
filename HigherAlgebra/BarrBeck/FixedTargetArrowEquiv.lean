@@ -2,6 +2,8 @@ module
 
 public import HigherAlgebra.BarrBeck.SimplicialMonoidAction
 public import HigherToposTheory.Chapter4.FixedTargetSliceComparison
+import HigherAlgebra.MarkedSimplicialSet.CorrespondenceLeftQuillen.FlatRecognition
+import HigherToposTheory.Chapter6.ToposSectionProperties
 import HigherAlgebra.Quasicategory.MappingSpacePullback
 import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
@@ -81,7 +83,7 @@ theorem kanComplex_of_forall_isFinal {K : SSet.{u}} [K.Quasicategory]
 
 /-- If every vertex of a quasicategory `K` is final, then any point `SSet.const x : Δ[0] ⟶ K`
 is a categorical equivalence. -/
-theorem categoricalEquivalences_const_of_forall_isFinal {K : SSet.{u}} [K.Quasicategory]
+private theorem categoricalEquivalences_const_of_forall_isFinal {K : SSet.{u}} [K.Quasicategory]
     (h : ∀ x : K _⦋0⦌, IsFinal K x) (x : K _⦋0⦌) :
     SSet.categoricalEquivalences (SSet.const x : (Δ[0] : SSet.{u}) ⟶ K) := by
   have : (Δ[0] : SSet.{u}).Quasicategory := inferInstance
@@ -218,7 +220,7 @@ theorem isRightFibration_fixedTargetSource {M : SSet.{u}} [M.Quasicategory] (G :
 theorem quasicategory_fixedTargetArrowFiber {M : SSet.{u}} [M.Quasicategory] (G : M _⦋0⦌) :
     (fixedTargetArrowFiber (SSet.const G : (Δ[0] : SSet.{u}) ⟶ M)).Quasicategory := by
   have := HigherToposTheory.quasicategory_fatOvercategory (SSet.const G : (Δ[0] : SSet.{u}) ⟶ M)
-  exact quasicategory_of_iso (fatOvercategoryFixedTargetIso (SSet.const G : (Δ[0] : SSet.{u}) ⟶ M)).symm
+  exact HigherToposTheory.quasicategory_of_iso (fatOvercategoryFixedTargetIso (SSet.const G : (Δ[0] : SSet.{u}) ⟶ M)).symm
 
 /-- The maximum map `Δ[1] ⊗ Δ[1] ⟶ Δ[1]` sending `(i, j)` to `i ⊔ j`. -/
 def maxSquare : (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) where
@@ -729,7 +731,7 @@ theorem isFinal_fixedTargetArrowEq {M : SSet.{u}} [M.Quasicategory] (G : M _⦋0
     (x : (fixedTargetArrowEq G : SSet.{u}) _⦋0⦌) :
     IsFinal (fixedTargetArrowEq G : SSet.{u}) x := by
   have := quasicategory_fixedTargetArrowFiber G
-  refine isFinal_fullSubcategory_of_isFinal _ x ?_
+  refine MarkedOver.CorrespondenceLeftQuillen.isFinal_fullSubcategory_of_isFinal _ ?_ x.2
   have hx : IsEquivalenceEdge (fixedTargetArrowEdge G x.1) :=
     (HigherToposTheory.mem_fullSubcategory_obj_zero _ x.1).1 x.2
   exact (isFinal_fixedTargetArrowFiber_iff G x.1).2 hx

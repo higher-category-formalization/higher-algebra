@@ -2,6 +2,12 @@ module
 
 public import HigherAlgebra.BarrBeck.PlanarStrings
 public import HigherToposTheory.Chapter3.CocartesianSliceExponentials
+import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
+import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+import HigherAlgebra.Module.OperadicModuleTildeAlgebras.LeftKanCylinder
+import HigherAlgebra.Operads.CocartesianLifts
+import HigherAlgebra.Quasicategory.FullSubcategory
+import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Operad.NerveCriterion
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.NerveFiberIso
@@ -52,6 +58,7 @@ open HigherToposTheory.PresentableFibrations (strictFiber)
 open LeanFormalizations.Quasicategories
   (HasSimplicialHomotopyInverse IsFinal boundaryLastVertex rightMappingSpace
    rightMappingSpaceMap rightMappingSpacePostcompose rightMappingSpaceVertexEquiv)
+open HigherToposTheory.WeakExponentialLimit (nerveMap_comp_nerveMap)
 open scoped Simplicial
 
 universe u
@@ -299,16 +306,11 @@ theorem str0Lift_q_0 {K : SSet.{u}} (k : K ⟶ nerve DeltaOp.{u})
     A.str0Lift k g hg ≫ A.q_0 = k :=
   pullback.lift_snd _ _ _
 
-theorem nerveMap_comp_eq {C₁ C₂ C₃ : Type u} [SmallCategory C₁] [SmallCategory C₂]
-    [SmallCategory C₃] (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃) :
-    nerveMap F ≫ nerveMap G = nerveMap (F ⋙ G) := by
-  apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
-
 def po0ToPoPullback {K : SSet.{u}} (k : K ⟶ nerve DeltaOp.{u}) :
     pullback (nerveMap πPo0.{u}) k ⟶ pullback (nerveMap πPo.{u}) k :=
   pullback.lift (pullback.fst _ _ ≫ nerveMap inclPo0.{u}) (pullback.snd _ _)
     (by
-      rw [Category.assoc, nerveMap_comp_eq, inclPo0_comp_πPo]
+      rw [Category.assoc, nerveMap_comp_nerveMap, inclPo0_comp_πPo]
       exact pullback.condition)
 
 def restAll : A.StrM_all ⟶ A.StrM_0 :=
@@ -318,7 +320,7 @@ def restAll : A.StrM_all ⟶ A.StrM_0 :=
     A.strAllTranspose (𝟙 A.StrM_all)) (by
     rw [Category.assoc, Category.assoc, A.strAllTranspose_over (𝟙 A.StrM_all),
       ← Category.assoc (pullback.map _ _ _ _ _ _ _ _ _), pullback.lift_fst, Category.comp_id,
-      ← Category.assoc, po0ToPoPullback, pullback.lift_fst, Category.assoc, nerveMap_comp_eq])
+      ← Category.assoc, po0ToPoPullback, pullback.lift_fst, Category.assoc, nerveMap_comp_nerveMap])
 
 theorem restAll_comp_q_0 : A.restAll ≫ A.q_0 = A.q_all :=
   A.str0Lift_q_0 _ _ _
@@ -615,21 +617,7 @@ theorem nerveTriangle_comp_nerveMap {C D : Type u} [SmallCategory C] [SmallCateg
       change F.map ((ComposableArrows.mk₂ f g).map' 1 2) = eqToHom _ ≫ F.map g ≫ eqToHom _
       erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)
 
-theorem nerveEdge_comp_nerveMap_eq {C D : Type u} [SmallCategory C] [SmallCategory D]
-    (F : C ⥤ D) {a b : C} (f : a ⟶ b) :
-    nerveEdge f ≫ nerveMap F = nerveEdge (F.map f) := by
-  apply SSet.yonedaEquiv.injective
-  rw [SSet.yonedaEquiv_comp]
-  have h1 : SSet.yonedaEquiv (nerveEdge f) = ComposableArrows.mk₁ f :=
-    SSet.yonedaEquiv.apply_symm_apply _
-  have h2 : SSet.yonedaEquiv (nerveEdge (F.map f)) = ComposableArrows.mk₁ (F.map f) :=
-    SSet.yonedaEquiv.apply_symm_apply _
-  rw [h1, h2]
-  exact ComposableArrows.ext₁ rfl rfl (by
-    change F.map ((ComposableArrows.mk₁ f).map' 0 1) = eqToHom _ ≫ F.map f ≫ eqToHom _
-    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)
-
-theorem isCocartesianEdge_last_iff_long {X Y : SSet.{u}} [Y.Quasicategory]
+private theorem isCocartesianEdge_last_iff_long {X Y : SSet.{u}} [Y.Quasicategory]
     (q : X ⟶ Y) [InnerFibration q] (σ : (Δ[2] : SSet.{u}) ⟶ X)
     (h : IsCocartesianEdge q (stdSimplex.δ (2 : Fin 3) ≫ σ)) :
     IsCocartesianEdge q (stdSimplex.δ (0 : Fin 3) ≫ σ) ↔
@@ -638,7 +626,7 @@ theorem isCocartesianEdge_last_iff_long {X Y : SSet.{u}} [Y.Quasicategory]
   exact LeanFormalizations.Quasicategories.isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first
     q σ h
 
-theorem isCocartesianEdge_of_comp {X Y Z : SSet.{u}} (q : X ⟶ Y) [InnerFibration q]
+private theorem isCocartesianEdge_of_comp {X Y Z : SSet.{u}} (q : X ⟶ Y) [InnerFibration q]
     (r : Y ⟶ Z) {e : (Δ[1] : SSet.{u}) ⟶ X}
     (h : IsCocartesianEdge (q ≫ r) e) (h' : IsCocartesianEdge r (e ≫ q)) :
     IsCocartesianEdge q e := by
@@ -650,56 +638,6 @@ theorem isCocartesianEdge_of_comp {X Y Z : SSet.{u}} (q : X ⟶ Y) [InnerFibrati
   · rwa [← LeanFormalizations.Quasicategories.opEdgeMap_comp]
   · rwa [← Functor.map_comp]
 
-theorem isCocartesianEdge_fullSubcategory_ι {X : SSet.{u}}
-    (P : ObjectProperty X.HomotopyCategory)
-    (e : (Δ[1] : SSet.{u}) ⟶ (fullSubcategory X P : SSet.{u})) :
-    IsCocartesianEdge (fullSubcategory X P).ι e := by
-  refine (HigherToposTheory.isCocartesianEdge_iff_hasLift_firstOuterHorn _ _).2 fun n d c sq _ ↦ ?_
-  have hc : Subcomplex.range c ≤ fullSubcategory X P := by
-    refine HigherToposTheory.range_le_fullSubcategory_of_vertices P c fun v ↦ ?_
-    let v' : (Λ[0 + n + 2, 0] : SSet.{u}) _⦋0⦌ := ⟨v, by rw [horn_obj_zero]; trivial⟩
-    have hv : (d.app (op ⦋0⦌) v').val = c.app (op ⦋0⦌) v :=
-      (ConcreteCategory.congr_hom (congr_app sq.w (op ⦋0⦌)) v' :)
-    exact hv ▸ (HigherToposTheory.mem_fullSubcategory_obj_zero P _).1 (d.app (op ⦋0⦌) v').property
-  exact CommSq.HasLift.mk' ⟨Subcomplex.lift c hc,
-    by rw [← cancel_mono (fullSubcategory X P).ι, Category.assoc, Subcomplex.lift_ι, sq.w],
-    Subcomplex.lift_ι _ _⟩
-
-theorem isCocartesianEdge_of_isEquivalenceEdge {X Y : SSet.{u}} [X.Quasicategory]
-    [Y.Quasicategory] (q : X ⟶ Y) [InnerFibration q] {e : (Δ[1] : SSet.{u}) ⟶ X}
-    (h : HigherToposTheory.IsEquivalenceEdge e) : IsCocartesianEdge q e :=
-  (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
-    (LeanFormalizations.Quasicategories.isCocartesianEdge_of_invStruct q e
-      ((HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).1 h))
-
-theorem isCocartesianEdge_comp {X Y Z : SSet.{u}} (q : X ⟶ Y) (r : Y ⟶ Z)
-    {e : (Δ[1] : SSet.{u}) ⟶ X} (hq : IsCocartesianEdge q e) (hr : IsCocartesianEdge r (e ≫ q)) :
-    IsCocartesianEdge (q ≫ r) e := by
-  change HigherToposTheory.IsCartesianEdge (opFunctor.map (q ≫ r)) _
-  rw [Functor.map_comp]
-  exact HigherToposTheory.isCartesianEdge_comp (opFunctor.map q) (opFunctor.map r) _ hq
-    (by rwa [← LeanFormalizations.Quasicategories.opEdgeMap_comp])
-
-theorem categoricalFibrations_of_op {X Y : SSet.{u}} {p : X ⟶ Y}
-    (hp : SSet.categoricalFibrations (opFunctor.map p)) : SSet.categoricalFibrations p := by
-  intro A B i hi
-  have : Mono i := hi.1
-  have : Mono (opFunctor.map i) := inferInstanceAs (Mono (opEquivalence.functor.map i))
-  have h1 : HasLiftingProperty (opFunctor.map i) (opFunctor.map p) :=
-    hp _ ⟨inferInstance, (SSet.categoricalEquivalences_op_iff i).2 hi.2⟩
-  refine ⟨fun {f g} sq ↦ ?_⟩
-  have sq' : CommSq (opFunctor.map f) (opFunctor.map i) (opFunctor.map p) (opFunctor.map g) :=
-    ⟨by rw [← Functor.map_comp, ← Functor.map_comp, sq.w]⟩
-  let l : B ⟶ X := opEquivalence.fullyFaithfulFunctor.preimage sq'.lift
-  have hl : opFunctor.map l = sq'.lift := opEquivalence.fullyFaithfulFunctor.map_preimage _
-  refine CommSq.HasLift.mk' ⟨l, ?_, ?_⟩
-  · apply opEquivalence.functor.map_injective
-    change opFunctor.map (i ≫ l) = opFunctor.map f
-    rw [Functor.map_comp, hl, sq'.fac_left]
-  · apply opEquivalence.functor.map_injective
-    change opFunctor.map (l ≫ p) = opFunctor.map g
-    rw [Functor.map_comp, hl, sq'.fac_right]
-
 theorem firstOuterHornInitialEdge_zero :
     (LeanFormalizations.Quasicategories.firstOuterHornInitialEdge 0 :
       (Δ[1] : SSet.{u}) ⟶ (Λ[0 + 0 + 2, 0] : SSet.{u})) = horn₂₀.ι₀₁ := by
@@ -707,7 +645,7 @@ theorem firstOuterHornInitialEdge_zero :
     LeanFormalizations.Quasicategories.firstOuterHornInitialEdge_ι]
   decide
 
-theorem exists_triangle_of_isCocartesianEdge {C D : SSet.{u}} (p : C ⟶ D)
+private theorem exists_triangle_of_isCocartesianEdge {C D : SSet.{u}} (p : C ⟶ D)
     {e h : (Δ[1] : SSet.{u}) ⟶ C} (he : IsCocartesianEdge p e)
     (hs : stdSimplex.δ (1 : Fin 2) ≫ e = stdSimplex.δ (1 : Fin 2) ≫ h)
     (τ : (Δ[2] : SSet.{u}) ⟶ D) (h₂ : stdSimplex.δ (2 : Fin 3) ≫ τ = e ≫ p)
@@ -731,7 +669,7 @@ theorem exists_triangle_of_isCocartesianEdge {C D : SSet.{u}} (p : C ⟶ D)
   · rw [← horn.ι_ι (0 : Fin 3) 2 (by decide), Category.assoc, hσ₀]; exact d₂
   · rw [← horn.ι_ι (0 : Fin 3) 1 (by decide), Category.assoc, hσ₀]; exact d₁
 
-theorem exists_triangle_of_innerFibration {X Y : SSet.{u}} (q : X ⟶ Y) [InnerFibration q]
+private theorem exists_triangle_of_innerFibration {X Y : SSet.{u}} (q : X ⟶ Y) [InnerFibration q]
     {f g : (Δ[1] : SSet.{u}) ⟶ X} (h : stdSimplex.δ (0 : Fin 2) ≫ f = stdSimplex.δ (1 : Fin 2) ≫ g)
     (s : (Δ[2] : SSet.{u}) ⟶ Y) (h₂ : stdSimplex.δ (2 : Fin 3) ≫ s = f ≫ q)
     (h₀ : stdSimplex.δ (0 : Fin 3) ≫ s = g ≫ q) :
@@ -951,7 +889,7 @@ theorem isClosedUnderIsomorphisms_enriched [A.E.Quasicategory] [A.M.Quasicategor
     rw [hf]; exact Iso.isIso_hom e
   have hEq : HigherToposTheory.IsEquivalenceEdge ef :=
     HigherToposTheory.isIso_homMk_of_edge_eq f _ (Equiv.apply_symm_apply _ _).symm hIso
-  have hCocart : IsCocartesianEdge A.q_all ef := isCocartesianEdge_of_isEquivalenceEdge A.q_all hEq
+  have hCocart : IsCocartesianEdge A.q_all ef := Module.OperadicModuleTildeAlgebras.isCocartesianEdge_of_isEquivalenceEdge (q := A.q_all) hEq
   have h0 : stdSimplex.δ (1 : Fin 2) ≫ ef = SSet.const x := by
     rw [f.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]; rfl
   have h1 : stdSimplex.δ (0 : Fin 2) ≫ ef = SSet.const y := by
@@ -996,8 +934,8 @@ theorem exists_isCocartesianLift_q_en [A.E.Quasicategory] [A.M.Quasicategory]
   have hl'ι : l' ≫ A.StrM_en.ι = l := Subcomplex.lift_ι l hle
   refine ⟨l', ?_, by rw [← Category.assoc, hl'ι, hlp], ?_, hl'ι.symm ▸ hlCocart⟩
   · rw [← cancel_mono A.StrM_en.ι, Category.assoc, hl'ι, hl0]
-  · exact isCocartesianEdge_comp A.StrM_en.ι A.q_all
-      (isCocartesianEdge_fullSubcategory_ι _ l') (hl'ι.symm ▸ hlCocart)
+  · exact Operads.isCocartesianEdge_comp A.StrM_en.ι A.q_all _
+      (Quasicategory.isCocartesianEdge_fullSubcategory_ι l') (hl'ι.symm ▸ hlCocart)
 
 /-- `q_en : StrM_en ⟶ nerve DeltaOp` is a coCartesian fibration. -/
 theorem isCocartesianFibration_q_en [A.E.Quasicategory] [A.M.Quasicategory] :
@@ -1044,7 +982,7 @@ theorem isCocartesianEdge_comp_restAll [A.E.Quasicategory] [A.M.Quasicategory]
         pullback.fst _ _ = (a ≫ pullback.fst _ _) ≫ nerveMap inclPo0.{u} := by
       simp [po0ToPoPullback]
     rw [heq, ← hf, show HigherToposTheory.NerveSimplices.edge f = nerveEdge f from rfl,
-      nerveEdge_comp_nerveMap_eq]
+      nerveEdge_comp_nerveMap]
     have hstrong : πPo.IsStronglyCartesian (πPo.map (inclPo0.map f)) (inclPo0.map f) := by
       have aux : ∀ (m n : DeltaOp.{u}) (py : Fin (n.len.down + 1)) (α : m ⟶ n)
           (px : Fin (m.len.down + 1)) (hα : α.down py = px),
@@ -1064,7 +1002,7 @@ theorem categoricalFibrations_restAll [A.E.Quasicategory] [A.M.Quasicategory] :
   let _ := HigherToposTheory.joyalModelCategory.{u}
   have : (nerve DeltaOp.{u}).op.Quasicategory := HigherToposTheory.quasicategory_op
   have hp0 : SSet.categoricalFibrations A.p0 :=
-    categoricalFibrations_of_op A.isCocartesianFibration_p0.categoricalFibrations
+    A.isCocartesianFibration_p0.categoricalFibrations
   rw [← HigherToposTheory.joyalModelCategory_classes.2.2,
     ← HomotopicalAlgebra.trivialCofibrations_rlp]
   intro K L i hiTriv
@@ -1165,7 +1103,7 @@ theorem categoricalFibrations_restAll [A.E.Quasicategory] [A.M.Quasicategory] :
         have h1 : (s.snd ≫ pullback.fst (nerveMap πPo0.{u}) b) ≫ nerveMap πPo0.{u} =
             (s.fst ≫ pullback.fst (nerveMap πPo.{u}) (u ≫ A.q_all)) ≫ nerveMap πPo.{u} := by
           have hcomp0 : nerveMap πPo0.{u} = nerveMap inclPo0.{u} ≫ nerveMap πPo.{u} :=
-            (nerveMap_comp_eq inclPo0.{u} πPo.{u}).symm
+            (nerveMap_comp_nerveMap inclPo0.{u} πPo.{u}).symm
           calc
             (s.snd ≫ pullback.fst (nerveMap πPo0.{u}) b) ≫ nerveMap πPo0.{u} =
                 (s.snd ≫ pullback.fst (nerveMap πPo0.{u}) b) ≫
@@ -1390,7 +1328,7 @@ theorem categoricalFibrations_restAll [A.E.Quasicategory] [A.M.Quasicategory] :
     · rw [← Category.assoc, hpoU.inr_desc, A.str0Transpose_over v,
         ← Category.assoc, Subcomplex.lift_ι]
       dsimp only [j₂, po0ToPoPullback]
-      rw [pullback.lift_fst_assoc, Category.assoc, nerveMap_comp_eq]
+      rw [pullback.lift_fst_assoc, Category.assoc, nerveMap_comp_nerveMap]
   have hUιTriv : HomotopicalAlgebra.trivialCofibrations SSet.{u} U.ι := by
     rw [HomotopicalAlgebra.mem_trivialCofibrations_iff, HomotopicalAlgebra.cofibration_iff,
       HomotopicalAlgebra.weakEquivalence_iff, HigherToposTheory.joyalModelCategory_classes.1,
@@ -1520,7 +1458,7 @@ theorem isCocartesianEdge_comp_constStr0 [A.E.Quasicategory] [A.M.Quasicategory]
     rw [A.str0Transpose_precomp e (A.constStr0 G₀ hG₀), hc0, ← Category.assoc, ← Category.assoc,
       SSet.comp_const]
   rw [htr]
-  refine isCocartesianEdge_of_isEquivalenceEdge A.p0 ?_
+  refine Module.OperadicModuleTildeAlgebras.isCocartesianEdge_of_isEquivalenceEdge (q := A.p0) ?_
   have hconst : (SSet.const G₀ : (Δ[1] : SSet.{u}) ⟶ A.M0) =
       SSet.yonedaEquiv.symm (SSet.Edge.id G₀).edge := by
     apply SSet.yonedaEquiv.injective
@@ -1630,7 +1568,7 @@ theorem isCocartesianFibration_q_G [A.E.Quasicategory] [A.M.Quasicategory]
     rw [Category.assoc, hτp, hσ1]
   have he_en_cocart_qen : IsCocartesianEdge A.q_en e_en :=
     (isCocartesianEdge_last_iff_long A.q_en τ (hτ2.symm ▸ he'Cocart)).1
-      (hτ0.symm ▸ isCocartesianEdge_of_isEquivalenceEdge A.q_en
+      (hτ0.symm ▸ Module.OperadicModuleTildeAlgebras.isCocartesianEdge_of_isEquivalenceEdge (q := A.q_en)
         ((HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).2 huInv))
   have he_en_cocart_rest : IsCocartesianEdge A.restEn e_en := by
     refine isCocartesianEdge_of_comp A.restEn A.q_0 ?_ (he_en_rest ▸ hc2)

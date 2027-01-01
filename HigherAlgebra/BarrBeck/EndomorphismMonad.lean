@@ -1,4 +1,7 @@
 module
+import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+import HigherAlgebra.Quasicategory.NerveCommaObject
+import HigherToposTheory.Chapter6.ToposSectionProperties
 import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 import HigherAlgebra.Operad.Approximation
 import HigherAlgebra.Quasicategory.CategoricalFibrationNerve
@@ -81,6 +84,7 @@ open HigherToposTheory
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open HigherToposTheory.ZeroToposDisjointCoproducts (isFinal_iff_of_categoricalEquivalences)
 open LeanFormalizations.Quasicategories (IsFinal leftJoinExtensionsProjection)
+open HigherToposTheory.WeakExponentialLimit (nerveMap_comp_nerveMap)
 open scoped Simplicial
 
 universe u
@@ -247,7 +251,7 @@ theorem isFinal_strictFiber_q_G_one_iff (G₀ : A.M0 _⦋0⦌)
       (IsFinal _ w ↔ IsUniversalArrowTo g s) := by
   intro G z pair g s hs
   have := A.quasicategory_actionPullback G
-  have := quasicategory_of_iso (A.degreeOneIso G₀ hG₀)
+  have := HigherToposTheory.quasicategory_of_iso (A.degreeOneIso G₀ hG₀)
   refine (isFinal_iff_of_categoricalEquivalences
     (SSet.categoricalEquivalences.of_isIso (A.degreeOneIso G₀ hG₀).hom) w).trans ?_
   exact A.isFinal_actionPullback_iff G pair.2 s z rfl hs
@@ -350,7 +354,7 @@ private theorem lm_relativeProduct {J : Type u} [Nonempty J] {X : LMObj.{u}} {Y 
   obtain ⟨c, ⟨hc, hleg⟩, -⟩ := existsUnique_discreteCone x d hs
   have he (j : J) : d j ≫ relativeNerveProjection A.functor ≫ lmMap =
       nerveEdge (lmForget.map (φ j)) := by
-    rw [← Category.assoc, hp, lmMap, nerveEdge_comp_nerveMap_eq]
+    rw [← Category.assoc, hp, lmMap, nerveEdge_comp_nerveMap]
   have hx : (relativeNerveProjection A.functor ≫ lmMap).app (op ⦋0⦌) x =
       ComposableArrows.mk₀ X.base := by
     obtain ⟨j⟩ := ‹Nonempty J›
@@ -488,10 +492,10 @@ private theorem isRelativeLimitDiagram_cutSquare {a b c d : DeltaOp.{u}}
         ((isCocartesianEdge_iff_isEquivalenceInTarget A.quasicategory_F0 e).1 hc))
   have hr₀ : squareBottomEdge σ' ≫ π = nerveEdge (cutTrue.map r) := by
     rw [show squareBottomEdge σ' = squareBottomEdge σ ≫ m from (Category.assoc _ _ _).symm,
-      Category.assoc, sq.w, ← Category.assoc, hr', nerveEdge_comp_nerveMap_eq]
+      Category.assoc, sq.w, ← Category.assoc, hr', nerveEdge_comp_nerveMap]
   have ht₀ : squareTopEdge σ' ≫ π = nerveEdge (cutTrue.map t) := by
     rw [show squareTopEdge σ' = squareTopEdge σ ≫ m from (Category.assoc _ _ _).symm,
-      Category.assoc, sq.w, ← Category.assoc, ht', nerveEdge_comp_nerveMap_eq]
+      Category.assoc, sq.w, ← Category.assoc, ht', nerveEdge_comp_nerveMap]
   have hb' : IsCocartesianEdge π (squareBottomEdge σ') := by
     rw [show squareBottomEdge σ' = squareBottomEdge σ ≫ m from (Category.assoc _ _ _).symm]
     exact he hb
@@ -673,9 +677,9 @@ theorem isRelativeLimitDiagram_intervalSquare {n : DeltaOp.{u}} (F : nerve (PoFi
         change i'.val + k.val - i.val = k.val + 1
         omega) (𝟙 (p.obj W)) hW (fun _ ↦ rfl)
     rwa [CategoryTheory.Functor.map_id, Category.id_comp] at h
-  · rw [hw, Category.assoc, hF, nerveEdge_comp_nerveMap_eq]
-  · rw [hu, Category.assoc, hF, nerveEdge_comp_nerveMap_eq]
-  · rw [hv, Category.assoc, hF, nerveEdge_comp_nerveMap_eq]
+  · rw [hw, Category.assoc, hF, nerveEdge_comp_nerveMap]
+  · rw [hu, Category.assoc, hF, nerveEdge_comp_nerveMap]
+  · rw [hv, Category.assoc, hF, nerveEdge_comp_nerveMap]
   · rw [hw, Category.assoc]
     exact hen.2 i i j' j (le_refl _) (le_trans hi hij') hj
   · rw [hu]
@@ -1244,7 +1248,7 @@ theorem adjacentIntervals_comp :
 theorem adjacentIntervals_projection :
     nerveMap (adjacentIntervals w hw).monotone.functor ≫ nerveMap (jPoFiber n) =
       nerveMap (jPoFiber (deltaObj.{u} 1)) := by
-  rw [nerveMap_comp_eq, adjacentIntervals_comp]
+  rw [nerveMap_comp_nerveMap, adjacentIntervals_comp]
 
 private theorem adjacentIntervals_enriched
     (F : nerve (PoFiber n) ⟶ A.M0) (hp : F ≫ A.p0 = nerveMap (jPoFiber n))
@@ -1253,7 +1257,7 @@ private theorem adjacentIntervals_enriched
       (nerveMap (adjacentIntervals w hw).monotone.functor ≫ F) := by
   refine (A.isEnrichedFiberDiagram_one_iff _ (by
     rw [Category.assoc, hp, adjacentIntervals_projection])).2 ?_
-  rw [← Category.assoc, nerveEdge_comp_nerveMap_eq]
+  rw [← Category.assoc, nerveEdge_comp_nerveMap]
   exact hen.1 (adjacentIndex w hw 0) (adjacentIndex w hw 1) (adjacentIndex w hw 1)
     (Nat.add_le_add_left (by decide : 0 ≤ 1) _) le_rfl
 

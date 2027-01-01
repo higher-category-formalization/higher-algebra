@@ -8,6 +8,7 @@ public import HigherAlgebra.Quasicategory.RelativeNerveCylinder
 public import HigherAlgebra.Quasicategory.RelativelyFinal
 public import HigherToposTheory.Chapter3.RelativeNerveFibrations
 public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+import HigherToposTheory.Chapter6.ToposSectionProperties
 import HigherAlgebra.Operad.NerveCriterion
 import HigherAlgebra.Quasicategory.NerveFiberIso
 import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
@@ -21,12 +22,12 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.CategoryTheory.Functor.OfSequence
 
 /-!
-# Endomorphism monads and strict simplicial monoid actions
+# Strict simplicial monoid actions
 
-This module establishes the operadic coCartesian fibration properties of strict simplicial
-monoid actions over `Assoc⊗` and `LM⊗`, the quasicategory properties of the resulting
-categories of algebras, modules, and fibers, and the finality of an endomorphism monad
-in the fiber `LMod(M) ×_M {G}` (Higher Algebra, Definition 4.7.3.2).
+A strict simplicial monoid that acts on a simplicial set gives functors from the operator
+categories of `Assoc⊗` and `LM⊗` to simplicial sets. This module shows that their relative nerves
+are coCartesian fibrations of ∞-operads when the monoid and the object are quasicategories. It also
+shows that relatively final values give final objects of simplicial sets of sections.
 -/
 
 open CategoryTheory HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory
@@ -49,11 +50,6 @@ universe u
 namespace HigherAlgebra.BarrBeck
 
 noncomputable section
-
-theorem quasicategory_of_iso {X Y : SSet.{u}} [Y.Quasicategory] (e : X ≅ Y) :
-    X.Quasicategory := by
-  have : InnerFibration e.hom := (innerFibration_iff _).2 (MorphismProperty.of_isIso _ _)
-  exact quasicategory_of_innerFibration e.hom
 
 /-! ### Section finality from relative finality -/
 
@@ -233,40 +229,6 @@ theorem isFinal_sectionSpace_of_isRelativelyFinal {B Y : SSet.{u}} {q : Y ⟶ B}
   rw [hnat, Equiv.apply_symm_apply]
   change (B ◁ (boundary (m + 1)).ι) ≫ L = F
   rw [← heS_ι, Category.assoc, hLF, Iso.inv_hom_id_assoc]
-
-/-- A final object of `X` that lies in a full subcomplex `fullSubcategory X P` is also final in
-`fullSubcategory X P`. -/
-theorem isFinal_fullSubcategory_of_isFinal {X : SSet.{u}} (P : ObjectProperty X.HomotopyCategory)
-    (y : (fullSubcategory X P : SSet.{u}) _⦋0⦌) (hy : IsFinal X y.1) :
-    IsFinal (fullSubcategory X P : SSet.{u}) y := by
-  intro n a ha
-  obtain ⟨l, hl⟩ := hy n (a ≫ (fullSubcategory X P).ι) (congrArg Subtype.val ha)
-  have hmem : ∀ (d : SimplexCategoryᵒᵖ) (s : (Δ[n + 1] : SSet.{u}).obj d),
-      l.app d s ∈ (fullSubcategory X P).obj d := by
-    intro d s
-    rw [HigherToposTheory.mem_fullSubcategory_obj]
-    intro v
-    let w0 : (Δ[n + 1] : SSet.{u}) _⦋0⦌ := (Δ[n + 1] : SSet.{u}).map v.op s
-    have hw0 : w0 ∈ (∂Δ[n + 1] : (Δ[n + 1] : SSet.{u}).Subcomplex).obj (op ⦋0⦌) := by
-      rw [mem_boundary_iff_notMem_range]
-      by_contra hall
-      push Not at hall
-      have hle := Fintype.card_le_of_surjective _ hall
-      simp at hle
-    have heq : X.map v.op (l.app d s) = (a.app (op ⦋0⦌) ⟨w0, hw0⟩).1 := by
-      have hn : l.app (op ⦋0⦌) ((Δ[n + 1] : SSet.{u}).map v.op s) = X.map v.op (l.app d s) :=
-        ConcreteCategory.congr_hom (l.naturality v.op) s
-      have hhl : l.app (op ⦋0⦌) w0 = (a.app (op ⦋0⦌) ⟨w0, hw0⟩).1 :=
-        ConcreteCategory.congr_hom (congr_app hl (op ⦋0⦌)) ⟨w0, hw0⟩
-      exact hn.symm.trans hhl
-    rw [heq]
-    exact (HigherToposTheory.mem_fullSubcategory_obj_zero P _).1 (a.app (op ⦋0⦌) ⟨w0, hw0⟩).2
-  have hle : Subcomplex.range l ≤ fullSubcategory X P := by
-    rintro d _ ⟨s, rfl⟩
-    exact hmem d s
-  refine ⟨SSet.Subcomplex.lift l hle, ?_⟩
-  apply (cancel_mono (fullSubcategory X P).ι).1
-  rw [Category.assoc, SSet.Subcomplex.lift_ι, hl]
 
 /-- In a coCartesian fibration `p : X ⟶ Y` of quasicategories, an object that is final in its
 strict fiber is final relative to `p`. -/
@@ -1003,13 +965,13 @@ theorem quasicategory_fiberObj [A.E.Quasicategory] [A.M.Quasicategory] (X : LMOb
     cases hb : X.isModule i with
     | false =>
       have : (if false = true then A.M else A.E).Quasicategory := ‹A.E.Quasicategory›
-      exact quasicategory_of_iso (A.colorIso false)
+      exact HigherToposTheory.quasicategory_of_iso (A.colorIso false)
     | true =>
       have : (if true = true then A.M else A.E).Quasicategory := ‹A.M.Quasicategory›
-      exact quasicategory_of_iso (A.colorIso true)
+      exact HigherToposTheory.quasicategory_of_iso (A.colorIso true)
   have : (∏ᶜ fun i ↦ A.functor.obj (objColor (X.isModule i))).Quasicategory :=
     HigherToposTheory.quasicategory_pi_of_factors hfactor
-  exact quasicategory_of_iso (@asIso _ _ _ _ _ hiso)
+  exact HigherToposTheory.quasicategory_of_iso (@asIso _ _ _ _ _ hiso)
 
 /-- If `E` is a quasicategory, then every fiber `(A.assocFunctor).obj X` is a quasicategory
 (without assuming `M` is a quasicategory). -/
@@ -1020,10 +982,10 @@ theorem quasicategory_assocFiberObj [A.E.Quasicategory] (X : AssocObj.{u}) :
   have hfactor : ∀ i : ULift.{u} (Fin X.base.arity),
       (A.functor.obj (objColor false)).Quasicategory := fun _ ↦ by
     have : (if false = true then A.M else A.E).Quasicategory := ‹A.E.Quasicategory›
-    exact quasicategory_of_iso (A.colorIso false)
+    exact HigherToposTheory.quasicategory_of_iso (A.colorIso false)
   have : (∏ᶜ fun i : ULift.{u} (Fin X.base.arity) ↦ A.functor.obj (objColor false)).Quasicategory :=
     HigherToposTheory.quasicategory_pi_of_factors hfactor
-  exact quasicategory_of_iso (@asIso _ _ _ _ _ hiso)
+  exact HigherToposTheory.quasicategory_of_iso (@asIso _ _ _ _ _ hiso)
 
 /-- For a strict simplicial monoid action on quasicategories, `relativeNerve A.functor ⟶ LM`
 is a coCartesian fibration of ∞-operads. -/

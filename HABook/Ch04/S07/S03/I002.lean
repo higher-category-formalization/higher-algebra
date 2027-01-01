@@ -1,4 +1,7 @@
 module
+import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+import HigherAlgebra.Quasicategory.NerveCommaObject
+import HigherToposTheory.Chapter6.ToposSectionProperties
 import HABook.Ch02.S03.S03.I023
 import HigherAlgebra.Operad.Approximation
 import HigherAlgebra.FinitePointed.UnaryFiber
@@ -63,7 +66,9 @@ modules, including the fiber over a fixed functor.
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open HigherAlgebra (FinitePointed)
 open HigherAlgebra.BarrBeck (SimplicialMonoidAction)
+open HigherAlgebra.Quasicategory (nerveEdge_comp_nerveMap)
 open HASpec.BarrBeck
+open HigherToposTheory.WeakExponentialLimit (nerveMap_comp_nerveMap)
 open scoped Simplicial
 
 universe u
@@ -228,7 +233,7 @@ theorem reindex_operad {A B : Type u} [SmallCategory A] [SmallCategory B]
       relativeNerveProjection (Q ⋙ F) ≫ nerveMap Q ≫ r := by
     exact (Category.assoc E.hom _ r).symm.trans
       ((congrArg (· ≫ r) pb.w).trans (Category.assoc _ _ _))
-  have := HigherAlgebra.BarrBeck.quasicategory_of_iso E
+  have := HigherToposTheory.quasicategory_of_iso E
   refine ⟨inferInstance, isCocartesianFibration_of_isPullback pb hp, ?_, ?_⟩
   · exact MonoidalEnvelope.isInfinityOperad_of_iso E.symm ((Iso.inv_comp_eq E).2 hE.symm) ho
   · have hR : R.inv ≫ nerveMap Q ≫ r = r := R.inv_hom_id_assoc r
@@ -362,7 +367,8 @@ private theorem innerFibration_forget
   let t := (isPullback_relativeNerveFiber F objM).isoPullback
   have heq : forgetModule @act @h₁ @h₂ @h₃ =
       k ≫ e.hom ≫ t.inv ≫ projM @act @h₁ @h₂ @h₃ := by
-    rw [← Category.assoc k, ← Category.assoc, forgetModule]
+    rw [← Category.assoc k, ← Category.assoc]
+    delta forgetModule
     refine congrArg (· ≫ projM @act @h₁ @h₂ @h₃) ?_
     apply (isPullback_relativeNerveFiber F objM).hom_ext
     · have ht : t.inv ≫ relativeNerveFiberInclusion F objM = pullback.fst Q i :=
@@ -604,7 +610,7 @@ section Planar
 open HigherAlgebra.BarrBeck (DeltaOp cutTrue cutFalse cutDropMod LMPlanar cutLM
   PoFiber jPoFiber poFiberHom PoOp jPo πPo sPo)
 open HigherAlgebra.BarrBeck.SimplicialMonoidAction (nerveTriangle
-  δ_comp_nerveTriangle nerveEdge_comp_nerveMap_eq)
+  δ_comp_nerveTriangle)
 open HigherAlgebra (isEquivalenceEdge_iff_nonempty_invStruct)
 open HigherToposTheory.RelativeNerve
 
@@ -742,7 +748,7 @@ private theorem planarSection_edge {a b : DeltaOp.{u}} (f : a ⟶ b) :
     (nerveEdge f ≫ planarSection A s hs) ≫ relativeNerveReindex cutTrue A.functor =
       nerveEdge (cutTrue.map f) ≫ s := by
   rw [Category.assoc, planarSection, IsPullback.lift_fst, ← Category.assoc,
-    nerveEdge_comp_nerveMap_eq]
+    nerveEdge_comp_nerveMap]
 
 include hi in
 private theorem planarSection_enriched (n : DeltaOp.{u}) :
@@ -755,7 +761,7 @@ private theorem planarSection_enriched (n : DeltaOp.{u}) :
     have ht (l) : (t.down l).val = i'.val - i.val + l.val := by
       change i'.val + l.val - i.val = i'.val - i.val + l.val
       omega
-    rw [← Category.assoc, nerveEdge_comp_nerveMap_eq]
+    rw [← Category.assoc, nerveEdge_comp_nerveMap]
     apply isCocartesianEdge_of_isEquivalenceInTarget A.quasicategory_F0
     apply (isEquivalenceInTarget_reindex_iff cutTrue _).1
     rw [planarSection_edge]
@@ -774,7 +780,7 @@ private theorem planarSection_enriched (n : DeltaOp.{u}) :
     let f := cutTrue.map t
     let g := cutDropMod.app b
     let τ := nerveTriangle f g
-    rw [← Category.assoc, ← Category.assoc, nerveEdge_comp_nerveMap_eq]
+    rw [← Category.assoc, ← Category.assoc, nerveEdge_comp_nerveMap]
     refine cocartesian_drop A t _ (by rw [Category.assoc, planarSection_over, Category.comp_id])
       (τ ≫ s) (by rw [Category.assoc, hs, Category.comp_id]) ?_ ?_ ?_
     · rw [← Category.assoc, show stdSimplex.δ 2 ≫ τ = _ from (δ_comp_nerveTriangle f g).1,
@@ -876,8 +882,7 @@ section IntervalSections
 
 open HigherAlgebra.BarrBeck (DeltaOp PoFiber jPoFiber poFiberHom PoOp jPo πPo sPo inclPo0 πPo0
   jPo0 jPo0_obj)
-open HigherAlgebra.BarrBeck.SimplicialMonoidAction (nerveEdge_comp_nerveMap_eq nerveMap_comp_eq
-  po0ToPoPullback)
+open HigherAlgebra.BarrBeck.SimplicialMonoidAction (po0ToPoPullback)
 open HigherToposTheory.CocartesianSliceExponentials (transposeEquiv transposeEquiv_precompose)
 open CartesianMonoidalCategory (comp_lift lift_fst lift_snd)
 
@@ -886,7 +891,7 @@ variable (A : SimplicialMonoidAction.{u}) {K : SSet.{u}}
 /-- The length of a degenerate interval is constantly zero. -/
 private theorem length_zero :
     nerveMap inclPo0.{u} ≫ nerveMap jPo = SSet.const (nerveVertex (deltaObj 0)) := by
-  rw [SimplicialMonoidAction.nerveMap_comp_eq]
+  rw [nerveMap_comp_nerveMap]
   apply SSet.hom_ext
   intro d
   apply ConcreteCategory.hom_ext
@@ -977,7 +982,7 @@ private theorem stringFamily_enriched {F : nerve DeltaOp.{u} ⊗ K ⟶ A.M0}
         nerveEdge (homOfLE (⟨hi, hj⟩ : (⟨i,j,hi.trans (hij'.trans hj)⟩ : PoFiber n) ≤
           ⟨i',j',hij'⟩)) ≫ nerveMap (jPoFiber n) ≫ lift (𝟙 _) (SSet.const v.2) ≫ F := by
     rw [stringFamily_edge A hF, ← Category.assoc, ← Category.assoc
-      (nerveEdge (homOfLE _)), nerveEdge_comp_nerveMap_eq, nerveEdge_comp_nerveMap_eq]
+      (nerveEdge (homOfLE _)), nerveEdge_comp_nerveMap, nerveEdge_comp_nerveMap]
     rfl
   constructor
   · intro i i' j hi hj
@@ -1031,7 +1036,7 @@ private theorem exists_intervalSections {F : nerve DeltaOp.{u} ⊗ K ⟶ A.M0}
 
 private theorem length_whole :
     nerveMap sPo.{u} ≫ nerveMap jPo = 𝟙 _ := by
-  rw [SimplicialMonoidAction.nerveMap_comp_eq]
+  rw [nerveMap_comp_nerveMap]
   have h : sPo.{u} ⋙ jPo = 𝟭 _ := by
     refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
     intro m n f
@@ -1239,7 +1244,7 @@ private theorem allDiagram_stringFamily {F : nerve DeltaOp.{u} ⊗ K ⟶ A.M0}
     rw [comp_lift, comp_lift]
     simp only [j, Category.assoc, pullback.map, pullback.lift_fst_assoc, pullback.lift_snd_assoc,
       Category.comp_id, SSet.const_comp, SSet.comp_const,
-      SimplicialMonoidAction.nerveMap_comp_eq]
+      nerveMap_comp_nerveMap]
     rfl
 
 /-- In a family of enriched planar modules over a boundary, a final
@@ -1492,7 +1497,7 @@ private theorem degreeOne_coordinates
     exact congrArg (U.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
   · have h := enriched_edge A G₀ hG₀ x
     dsimp only at h
-    rw [hy, ← Category.assoc, SimplicialMonoidAction.nerveEdge_comp_nerveMap_eq,
+    rw [hy, ← Category.assoc, nerveEdge_comp_nerveMap,
       jPoFiber_po1_u1] at h
     exact h
 
@@ -1500,7 +1505,6 @@ end OneInterval
 
 section ConcreteAction
 open HigherAlgebra.BarrBeck (DeltaOp cutTrue deltaFace1)
-open HigherAlgebra.BarrBeck.SimplicialMonoidAction (nerveEdge_comp_nerveMap_eq)
 open HigherToposTheory.RelativeNerve
 
 private theorem cutOne : cutTrue.{u}.obj (deltaObj 1) = operators.obj objAM := rfl
@@ -1516,7 +1520,7 @@ private theorem cutZero : cutTrue.{u}.obj (deltaObj 0) = operators.obj objM := b
 private theorem cutFace :
     nerveEdge (cutTrue.{u}.map deltaFace1) = nerveEdge actMor ≫ operatorIso.hom := by
   change _ = _ ≫ nerveMap operators
-  rw [nerveEdge_comp_nerveMap_eq]
+  rw [nerveEdge_comp_nerveMap]
   unfold nerveEdge
   apply congrArg SSet.yonedaEquiv.symm
   refine ComposableArrows.ext ?_ ?_
@@ -1920,7 +1924,7 @@ set_option maxHeartbeats 450000 in
 private theorem moduleMap_zero :
     moduleMap C D ≫ evalAtVertex (nerveEquiv.symm objM) (ActFun C D) =
       forgetFun C D ≫ moduleIn (action C D) ≫ cutTotal C D := by
-  rw [forgetFun, forgetModule]
+  delta forgetFun forgetModule
   rw [Category.assoc (IsPullback.lift _ _ _ _)]
   erw [← cutTotal_zero (C := C) (D := D)]
   erw [IsPullback.lift_fst, comp_evalAtVertex]
@@ -1985,7 +1989,8 @@ private theorem overMap_eq {S P X : SSet.{u}} {a : P ⟶ S} {p : X ⟶ S}
   rw [Equiv.symm_apply_apply] at h
   change (sectionSpaceHomEquiv p a Δ[0] (SSet.yonedaEquiv.symm v)).val =
     fst P Δ[0] ≫ _ at h
-  rw [overMap, h, CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
+  delta overMap
+  rw [h, CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
 
 include hr in
 private theorem restriction_vertex (x : (LModFun C D : SSet.{u}) _⦋0⦌) :
@@ -2172,7 +2177,6 @@ open HigherAlgebra.BarrBeck (DeltaOp deltaObj cutTrue)
 
 open HigherAlgebra.BarrBeck (LMPlanar LMPlanarHom inclTrue cutLM
   composableArrows_map_eq_of_eq)
-open HigherAlgebra.BarrBeck.SimplicialMonoidAction (nerveMap_comp_eq nerveEdge_comp_nerveMap_eq)
 
 private def planarBase : LMPlanar.{u} ⥤ DeltaOp.{u} where
   obj x := x.simplex
@@ -2298,7 +2302,7 @@ private theorem cutAll_vertical {C D : SSet.{u}} [C.Quasicategory]
       (LeanFormalizations.Quasicategories.isCocartesianEdge_const _ _)
   · apply isCocartesianEdge_of_isPullback pb
     rw [Category.assoc, fullCut, Category.assoc, Category.assoc, ← Category.assoc (nerveEdge _),
-      nerveEdge_comp_nerveMap_eq]
+      nerveEdge_comp_nerveMap]
     apply moduleSection_inert x
     have hh := cut_drop_inert (𝟙 a) 0 (fun i ↦ (Nat.zero_add i.val).symm)
     rw [CategoryTheory.Functor.map_id, Category.id_comp] at hh
@@ -2320,7 +2324,7 @@ private theorem cutAll_vertex (x : (LModFun C D : SSet.{u}) _⦋0⦌) :
   rfl
 
 private theorem inclTrue_fullCut : nerveMap inclTrue.{u} ≫ fullCut = cutBase := by
-  rw [fullCut, ← Category.assoc, SimplicialMonoidAction.nerveMap_comp_eq]
+  rw [fullCut, ← Category.assoc, nerveMap_comp_nerveMap]
 
 private theorem trueSide_ff [C.Quasicategory]
     (h : SimplicialMap.IsFullyFaithful (cutAll C D)) :

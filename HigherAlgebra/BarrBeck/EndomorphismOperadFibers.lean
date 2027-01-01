@@ -2,6 +2,9 @@ module
 
 public import HigherAlgebra.BarrBeck.EnrichedStringFibration
 public import HigherAlgebra.BarrBeck.FixedTargetArrowEquiv
+import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+import HigherAlgebra.Module.OperadicModuleTildeAlgebras.LeftKanCylinder
+import HigherToposTheory.Chapter6.ToposSectionProperties
 import all HigherAlgebra.BarrBeck.FixedTargetArrowEquiv
 public import HigherAlgebra.Quasicategory.MapsOverSubcategory
 public import HigherToposTheory.Chapter4.FixedTargetSliceComparison
@@ -23,7 +26,9 @@ import LeanFormalizations.Quasicategories.RightMappingSpaceFinality
 For a strict simplicial monoid action `A` with quasicategory fibers `A.E` and `A.M`,
 this module identifies the strict fibers of `q_G : EndOpG A G₀ hG₀ ⟶ nerve DeltaOp`
 over `n : DeltaOp` as pullbacks of `mapsOverSubcomplex` on the interval poset `PoFiber n`,
-and establishes the fiber equivalences and finality criteria over `[0]` and `[1]`.
+shows that every object over `[0]` is final, and identifies the fiber over `[1]` with arrows into
+the fixed object. The criterion for final objects over `[1]` is in
+`HigherAlgebra.BarrBeck.EndomorphismMonad`.
 -/
 
 open CategoryTheory HigherAlgebra HigherAlgebra.Quasicategory
@@ -44,6 +49,7 @@ open LeanFormalizations.Quasicategories
   (HasSimplicialHomotopyInverse IsFinal arrowEndpoint curry_arrowEndpoint functionSpaceDiagramPoint
    isFinal_iff_rlp_monomorphisms_rightMappingSpace leftCylinderEndpoint
    rightMappingSpace rightMappingSpaceMap rightMappingSpace_kanComplex)
+open HigherToposTheory.WeakExponentialLimit (nerveMap_comp_nerveMap)
 open scoped Simplicial
 
 universe u
@@ -54,7 +60,7 @@ namespace HigherAlgebra.BarrBeck
 
 noncomputable section
 
-/-! ### Part 3: Fiber posets `PoFiber n`, `Po0Fiber n`, and strict fiber identifications -/
+/-! ### Fiber posets `PoFiber n`, `Po0Fiber n`, and strict fiber identifications -/
 
 private theorem composableArrows_map_eq_of_eq {C : Type u} [Category C] {m : ℕ}
     {c₁ c₂ : ComposableArrows C m} (h : c₁ = c₂) {i j : Fin (m + 1)} (hij : i ≤ j) :
@@ -538,7 +544,7 @@ def strictFiberQAllIso (n : DeltaOp.{u}) :
         rw [Category.assoc, Category.assoc, A.strAllTranspose_over,
           ← Category.assoc (pullback.map _ _ _ _ _ _ _ _ _), pullback.lift_fst, Category.comp_id,
           ← Category.assoc, nervePoFiberTensorIso, pullback.lift_fst, Category.assoc,
-          nerveMap_comp_eq]⟩
+          nerveMap_comp_nerveMap]⟩
   let gO : pullback (nerveMap πPo.{u}) (SSet.const (nerveVertex n) : O ⟶ nerve DeltaOp.{u}) ⟶ A.M0 :=
     (nervePoFiberTensorIso n O).inv ≫
       (overMappingSpaceHomEquiv (Over.mk (nerveMap (jPoFiber n))) (Over.mk A.p0) O (𝟙 O)).val
@@ -554,7 +560,7 @@ def strictFiberQAllIso (n : DeltaOp.{u}) :
           pullback.fst (nerveMap πPo.{u}) (SSet.const (nerveVertex n) : O ⟶ nerve DeltaOp.{u}) ≫
             nerveMap jPo.{u} := by
       dsimp only [nervePoFiberTensorIso]
-      rw [← Category.assoc, pullback.lift_fst, Category.assoc, nerveMap_comp_eq]
+      rw [← Category.assoc, pullback.lift_fst, Category.assoc, nerveMap_comp_nerveMap]
     rw [h1, Iso.inv_hom_id_assoc]
   let invMap : O ⟶ S :=
     pullback.lift (A.strAllLift (SSet.const (nerveVertex n)) gO hgO)
@@ -708,7 +714,7 @@ def strictFiberQ0Iso (n : DeltaOp.{u}) :
         rw [Category.assoc, Category.assoc, A.str0Transpose_over,
           ← Category.assoc (pullback.map _ _ _ _ _ _ _ _ _), pullback.lift_fst, Category.comp_id,
           ← Category.assoc, nervePo0FiberTensorIso, pullback.lift_fst, Category.assoc,
-          nerveMap_comp_eq]
+          nerveMap_comp_nerveMap]
         change fst _ _ ≫ nerveMap (po0FiberToPo0 n ⋙ inclPo0 ⋙ jPo) = _
         rw [← Functor.assoc, po0FiberToPo0_comp_inclPo0]; rfl⟩
   let gO : pullback (nerveMap πPo0.{u}) (SSet.const (nerveVertex n) : O ⟶ nerve DeltaOp.{u}) ⟶ A.M0 :=
@@ -726,7 +732,7 @@ def strictFiberQ0Iso (n : DeltaOp.{u}) :
           pullback.fst (nerveMap πPo0.{u}) (SSet.const (nerveVertex n) : O ⟶ nerve DeltaOp.{u}) ≫
             nerveMap jPo0.{u} := by
       dsimp only [nervePo0FiberTensorIso]
-      rw [← Category.assoc, pullback.lift_fst, Category.assoc, nerveMap_comp_eq]
+      rw [← Category.assoc, pullback.lift_fst, Category.assoc, nerveMap_comp_nerveMap]
       change fst _ _ ≫ nerveMap ((inclPo0Fiber n ⋙ poFiberToPo n) ⋙ jPo) =
         fst _ _ ≫ nerveMap ((po0FiberToPo0 n ⋙ inclPo0) ⋙ jPo)
       rw [po0FiberToPo0_comp_inclPo0]
@@ -1046,7 +1052,7 @@ def strictFiberQGIso (G₀ : A.M0 _⦋0⦌)
     simp only [← Category.assoc]
     congr 1
     apply pullback.hom_ext
-    · simp [nervePoFiberTensorIso, nervePo0FiberTensorIso, po0ToPoPullback, nerveMap_comp_eq,
+    · simp [nervePoFiberTensorIso, nervePo0FiberTensorIso, po0ToPoPullback, nerveMap_comp_nerveMap,
         po0FiberToPo0_comp_inclPo0]
     · simp [nervePoFiberTensorIso, nervePo0FiberTensorIso, po0ToPoPullback]
   have hconst0 : (pullback.lift (SSet.const (nerveVertex n) ≫ A.constStr0 G₀ hG₀) (𝟙 Δ[0])
@@ -1254,7 +1260,7 @@ def strictFiberQGIso (G₀ : A.M0 _⦋0⦌)
       rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     · exact stdSimplex.isTerminalObj₀.hom_ext _ _
 
-/-! ### Part 4: Case `n = 0` — the strict fiber over `[0]` is isomorphic to `Δ[0]` -/
+/-! ### The case `n = 0`: the strict fiber over `[0]` is isomorphic to `Δ[0]` -/
 
 /-- Over `[0]`, `inclPo0Fiber (deltaObj 0)` is an isomorphism of categories. -/
 def inclPo0FiberZeroIso : Po0Fiber (deltaObj 0) ≌ PoFiber (deltaObj 0) where
@@ -1278,14 +1284,14 @@ theorem isIso_nerveMap_inclPo0Fiber_zero :
     { obj := fun _ ↦ Discrete.mk ⟨(0 : Fin 1)⟩
       map := fun _ ↦ 𝟙 _ }
   refine ⟨nerveMap invF, ?_, ?_⟩
-  · rw [nerveMap_comp_eq]
+  · rw [nerveMap_comp_nerveMap]
     have h : inclPo0Fiber (deltaObj 0) ⋙ invF = 𝟭 _ := by
       refine CategoryTheory.Functor.ext (fun x ↦ by
         rcases x with ⟨⟨⟨k, hk⟩⟩⟩
         have h0 : k = 0 := Nat.lt_one_iff.1 hk
         subst h0; rfl) (fun _ _ _ ↦ Subsingleton.elim _ _)
     rw [h]; rfl
-  · rw [nerveMap_comp_eq]
+  · rw [nerveMap_comp_nerveMap]
     have h : invF ⋙ inclPo0Fiber (deltaObj 0) = 𝟭 _ := by
       refine CategoryTheory.Functor.ext (fun x ↦ by
         rcases x with ⟨⟨a, ha⟩, ⟨b, hb⟩, le⟩
@@ -1308,7 +1314,7 @@ def enrichedStringFiberZeroIso [A.E.Quasicategory] [A.M.Quasicategory]
     inv (nerveMap (inclPo0Fiber (deltaObj 0))) ≫ A.constFiber0Map G₀ (deltaObj 0)
   have hF0_over : F0 ≫ A.p0 = nerveMap (jPoFiber (deltaObj 0)) := by
     dsimp only [F0]
-    rw [Category.assoc, A.constFiber0Map_over G₀ hG₀, ← nerveMap_comp_eq, IsIso.inv_hom_id_assoc]
+    rw [Category.assoc, A.constFiber0Map_over G₀ hG₀, ← nerveMap_comp_nerveMap, IsIso.inv_hom_id_assoc]
   have hF0_en : A.IsEnrichedFiberDiagram (deltaObj 0) F0 := by
     have := A.quasicategory_M0
     have := A.quasicategory_ME
@@ -1319,7 +1325,7 @@ def enrichedStringFiberZeroIso [A.E.Quasicategory] [A.M.Quasicategory]
     constructor
     · intro i i' j hi hj
       rw [hconst, SSet.comp_const]
-      refine isCocartesianEdge_of_isEquivalenceEdge A.p0 ?_
+      refine Module.OperadicModuleTildeAlgebras.isCocartesianEdge_of_isEquivalenceEdge (q := A.p0) ?_
       have hc : (SSet.const G₀ : (Δ[1] : SSet.{u}) ⟶ A.M0) =
           SSet.yonedaEquiv.symm (SSet.Edge.id G₀).edge := by
         apply SSet.yonedaEquiv.injective
@@ -1330,7 +1336,7 @@ def enrichedStringFiberZeroIso [A.E.Quasicategory] [A.M.Quasicategory]
         (Equiv.apply_symm_apply _ _).symm (by rw [SSet.HomotopyCategory.homMk_id]; infer_instance)
     · intro i i' j' j hi hij' hj
       rw [hconst, SSet.const_comp, SSet.comp_const]
-      refine isCocartesianEdge_of_isEquivalenceEdge A.pE ?_
+      refine Module.OperadicModuleTildeAlgebras.isCocartesianEdge_of_isEquivalenceEdge (q := A.pE) ?_
       have hc : (SSet.const (A.L_E.app (op ⦋0⦌) G₀) : (Δ[1] : SSet.{u}) ⟶ A.ME) =
           SSet.yonedaEquiv.symm (SSet.Edge.id (A.L_E.app (op ⦋0⦌) G₀)).edge := by
         apply SSet.yonedaEquiv.injective
@@ -1398,7 +1404,7 @@ theorem isFinal_strictFiber_q_G_zero [A.E.Quasicategory] [A.M.Quasicategory]
   let e : strictFiber (A.q_G G₀ hG₀) (nerveVertex (deltaObj 0)) ≅ (Δ[0] : SSet.{u}) :=
     (A.strictFiberQGIso G₀ hG₀ (deltaObj 0)).trans (A.enrichedStringFiberZeroIso G₀ hG₀)
   have : (strictFiber (A.q_G G₀ hG₀) (nerveVertex (deltaObj 0))).Quasicategory :=
-    quasicategory_of_iso e
+    HigherToposTheory.quasicategory_of_iso e
   have h0 : IsFinal (Δ[0] : SSet.{u}) (e.hom.app (op ⦋0⦌) v) := by
     have hv : e.hom.app (op ⦋0⦌) v = stdSimplex.obj₀Equiv.symm (0 : Fin 1) :=
       stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
@@ -1414,7 +1420,7 @@ theorem isFinal_strictFiber_q_G_zero [A.E.Quasicategory] [A.M.Quasicategory]
 
 end SimplicialMonoidAction
 
-/-! ### Part 5: Case `n = 1` — identification with fixed-target arrows and universal arrow finality -/
+/-! ### The case `n = 1`: identification with arrows into a fixed object -/
 
 /-- The face map `d₁ : [1] ⟶ [0]` in `DeltaOp` (corresponding to `0 ↦ 0 : [0] ⟶ [1]` in `Δ`). -/
 def deltaFace1 : deltaObj.{u} 1 ⟶ deltaObj.{u} 0 :=
@@ -1922,7 +1928,7 @@ theorem isEnrichedFiberDiagram_one_iff [A.E.Quasicategory] [A.M.Quasicategory]
   · intro h0
     have hid_p0 : ∀ (x : PoFiber (deltaObj.{u} 1)),
         IsCocartesianEdge A.p0 (nerveEdge (𝟙 x) ≫ F) := fun x ↦ by
-      refine isCocartesianEdge_of_isEquivalenceEdge A.p0 ?_
+      refine Module.OperadicModuleTildeAlgebras.isCocartesianEdge_of_isEquivalenceEdge (q := A.p0) ?_
       let eId : (nerve (PoFiber (deltaObj.{u} 1))) _⦋1⦌ := ComposableArrows.mk₁ (𝟙 x)
       have hσ : eId =
           (nerve (PoFiber (deltaObj.{u} 1))).map (SimplexCategory.σ (0 : Fin 1)).op (nerveVertex x) := by
