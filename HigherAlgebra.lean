@@ -30,6 +30,7 @@ import HigherAlgebra.AdjointableDiagrams.CylinderComma
 import HigherAlgebra.AdjointableDiagrams.CylinderEdges
 import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
 import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
+import HigherAlgebra.AdjointableDiagrams.CylinderRightKan
 import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 import HigherAlgebra.AdjointableDiagrams.IntervalFibrations
 import HigherAlgebra.AdjointableDiagrams.MarkedDiagramNerves
@@ -49,6 +50,10 @@ import HigherAlgebra.Adjunction.UniversalArrowCancellation
 import HigherAlgebra.Adjunction.UniversalArrowColimits
 import HigherAlgebra.Adjunction.UniversalArrowRestriction
 import HigherAlgebra.Adjunction.UniversalEquivalences
+import HigherAlgebra.BiCartesian.Bifibered
+import HigherAlgebra.BiCartesian.DoublyMarked
+import HigherAlgebra.BiCartesian.ModelStructure
+import HigherAlgebra.BiCartesian.SimplicialStructure
 import HigherAlgebra.BrownRepresentability.Detection
 import HigherAlgebra.BrownRepresentability.Diagonals
 import HigherAlgebra.BrownRepresentability.Differences

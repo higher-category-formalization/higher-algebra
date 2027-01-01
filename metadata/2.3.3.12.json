@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.generalizedOperadFibrationHasInertLifts",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/894#issuecomment-8267603539",
     "sha256": "3907fd1b11542c1b045cb9bb8b74cbaab722bd2e582faae45444f80efb7eae18"
+  },
+  "proof": "HABook.generalizedOperadFibrationHasInertLifts",
+  "implementation": "HigherAlgebra.Operad.isInertEdge_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6426#issuecomment-8271851022",
+    "sha256": "5b48ca184bfd5805bd38811894e6038b0e6051d89bd2a1b9c4da698803a16d79"
   }
 }

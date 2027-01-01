@@ -1,9 +1,16 @@
 {
   "ref": "4.8.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.idempotentObjectLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/348#issuecomment-8193912678",
     "sha256": "2173c4d0aa6a4874e76ad49949d12e1fced8b8c97f0dbebc7178e315ee0dc57c"
+  },
+  "proof": "HABook.idempotentObjectLocalization",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.of_isPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6082#issuecomment-8271605430",
+    "sha256": "9a1918789a5ab37dc3d0b548e0a8594d648263b06c5d040f0aad913a32f3c4ea"
   }
 }
