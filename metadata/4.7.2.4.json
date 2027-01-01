@@ -1,9 +1,16 @@
 {
   "ref": "4.7.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.splitSimplicialRealizations",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6365#issuecomment-8267046124",
     "sha256": "482c52dc4c391f4dd831730f1459e59200449d2c57107fa1fd142bc4f2e16a1b"
+  },
+  "proof": "HABook.splitSimplicialRealizations",
+  "implementation": "HigherAlgebra.Limits.exists_absoluteColimit_of_reversedEndpointExtension",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6430#issuecomment-8272071633",
+    "sha256": "88fe6a45d9f41edaa3288e216b72b3f9c2f370b245b5ff2f20fb87587e5afeb4"
   }
 }
