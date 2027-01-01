@@ -716,6 +716,7 @@ import HigherAlgebra.Nerve.SmallKanExtensions
 import HigherAlgebra.Nerve.SmallNerve
 import HigherAlgebra.Nerve.SmallNerveProducts
 import HigherAlgebra.Nerve.StructuredArrowCones
+import HigherAlgebra.Operad.ActiveNullaryProjectionCylinder
 import HigherAlgebra.Operad.AlgebraCategory
 import HigherAlgebra.Operad.AlgebraColocalization
 import HigherAlgebra.Operad.AlgebraCore
@@ -840,6 +841,7 @@ import HigherAlgebra.Operad.OperadFibration
 import HigherAlgebra.Operad.OperadFibrationCriterion
 import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Operad.OperadMapLifts
+import HigherAlgebra.Operad.OrderedBinaryBlockComparison
 import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedOperadArrow
 import HigherAlgebra.Operad.PointedOperadTensorSquare
