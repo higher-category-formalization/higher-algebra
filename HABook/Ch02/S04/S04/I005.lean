@@ -896,4 +896,51 @@ private theorem attachUnion {U V : X.Subcomplex} (hq : categoricalFibrations q)
 
 end Gluing
 
+
+section Faces
+variable {S X Y Z : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S}
+  {k : Z ⟶ X} (W : (LeanFormalizations.Quasicategories.sectionSpace q (k ≫ p)).Subcomplex)
+  (U : X.Subcomplex)
+
+private def Covers (A : X.Subcomplex) : Prop :=
+  ∃ (h : Subcomplex.range k ≤ A) (i : U ≤ A), Good W h i
+
+private def ExtendsOn (A : X.Subcomplex) : Prop := Covers W U (U ⊔ A)
+
+private theorem faceDist {ι : Type*} (s : Finset ι) (K : ι → X.Subcomplex)
+    (R : X.Subcomplex) : s.sup (fun j ↦ K j ⊓ R) = s.sup K ⊓ R := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert j t _ ht => rw [Finset.sup_insert, Finset.sup_insert, ht]; ext; simp; tauto
+
+/-- Attach the maximal faces one at a time. The overlap with the faces already attached
+is a union of their intersections with the new face, so the same induction handles it. -/
+private theorem faceInduction {ι : Type*} (hq : categoricalFibrations q) (s : Finset ι)
+    (hs : s.Nonempty) (P : X.Subcomplex → Prop)
+    (meet : ∀ A B, P A → P B → P (A ⊓ B)) (one : ∀ A, P A → ExtendsOn W U A)
+    (K : ι → X.Subcomplex) (hK : ∀ i ∈ s, P (K i)) : ExtendsOn W U (s.sup K) := by
+  classical
+  induction s using Finset.induction_on generalizing K with
+  | empty => exact (Finset.not_nonempty_empty hs).elim
+  | @insert i s hi ih =>
+    rw [Finset.sup_insert, sup_comm]
+    have hp := hK i (Finset.mem_insert_self _ _)
+    have hk (j) (hj : j ∈ s) := hK j (Finset.mem_insert_of_mem hj)
+    by_cases h : s.Nonempty
+    · obtain ⟨a, ua, ga⟩ := ih h K hk
+      obtain ⟨b, ub, gb⟩ := one _ hp
+      have hc := ih h (fun j ↦ K j ⊓ K i) (fun j hj ↦ meet _ _ (hk j hj) hp)
+      unfold ExtendsOn at hc ⊢
+      rw [faceDist, ← show (U ⊔ s.sup K) ⊓ (U ⊔ K i) = U ⊔ (s.sup K ⊓ K i) by
+        ext; simp; tauto] at hc
+      obtain ⟨_, uc, gc⟩ := hc
+      rw [show U ⊔ (s.sup K ⊔ K i) = (U ⊔ s.sup K) ⊔ (U ⊔ K i) by
+        ext; simp; tauto]
+      exact ⟨_, _, attachUnion W hq a b ua uc ga gb gc⟩
+    · rw [Finset.not_nonempty_iff_eq_empty.mp h, Finset.sup_empty, bot_sup_eq]
+      exact one _ hp
+
+end Faces
+
 end HABook
