@@ -1,9 +1,16 @@
 {
   "ref": "2.3.4.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.WeakEquivalenceOfShapesColimit",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6407#issuecomment-8273942343",
     "sha256": "1c24750ad3c9ff23ae3f9634fea1824b029100875b1bdd217ce5731ecff3794b"
+  },
+  "proof": "HABook.weakEquivalenceOfShapesColimit",
+  "implementation": "HigherToposTheory.IsCofinal.isColimitDiagram_reindex_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6583#issuecomment-8276207377",
+    "sha256": "e5331624a31e6b78ba70d7950b5a98f783e8bdbfe98494680d2c8b7ff187daa2"
   }
 }
