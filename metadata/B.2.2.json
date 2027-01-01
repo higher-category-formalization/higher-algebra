@@ -1,9 +1,12 @@
 {
   "ref": "B.2.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.patternAnodyneIsEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6569#issuecomment-8274869359",
     "sha256": "3166e7151e2433d37a622879d7018152dbafb5630247653bad93e4cd199d2086"
-  }
+  },
+  "proof": "HABook.patternAnodyneIsEquivalence",
+  "implementation": "HigherAlgebra.patternAnodyne_le_cofibrations",
+  "mode": "derived"
 }
