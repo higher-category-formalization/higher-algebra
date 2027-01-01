@@ -1,6 +1,6 @@
 {
   "ref": "4.3.2.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.bimodulesOverTrivialRightAlgebra",
   "proof": "HABook.bimodulesOverTrivialRightAlgebra",
   "implementation": "HigherAlgebra.Fibrations.trivialKanFibrations_of_coreflection",
@@ -8,5 +8,9 @@
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6762#issuecomment-8284169617",
     "sha256": "b81b719717d7370eae9758b7f9077fe2a09a865cd6754168531f2f0499f7ca7e"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6747#issuecomment-8287799196",
+    "sha256": "a44fd1df9c0556ec62980f05b63f8b0b545020e5616e0edf989c746ecf9d5193"
   }
 }
