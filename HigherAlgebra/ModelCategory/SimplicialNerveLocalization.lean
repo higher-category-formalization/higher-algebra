@@ -1,28 +1,33 @@
 module
 
 public import HigherAlgebra.ModelCategory.SimplicialResolutionMaps
+public import HigherToposTheory.Chapter1.DiscreteSpaces
 public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 public import HigherToposTheory.Chapter5.ReflectiveBousfieldLocalizations
 import HigherAlgebra.ModelCategory.CofibrantSimplicialCovers
+import HigherAlgebra.Localization.Composition
 import HigherAlgebra.Localization.InvertingEdgeClasses
 import HigherAlgebra.SimplicialCategory.NerveEquivalences
 import HigherAlgebra.SimplicialCategory.NerveLocalizationCovers
+import HigherToposTheory.Chapter1.InjectiveDiagramModel
 import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathObject
 import HigherToposTheory.Chapter5.SimplicialModelUniverseTransport
 import HigherToposTheory.Chapter6.ToposSectionProperties
 -- The image of an edge in the simplicial nerve is computed in a private theorem there.
 import all HigherAlgebra.ModelCategory.SimplicialResolutionLocalization
--- The identity `T.pointHomEquiv_apply` is private there.
+-- The identities `T.pointHomEquiv_apply` and `T.pointHomEquiv_naturality_right` are private there.
 import all HigherToposTheory.Chapter1.SimplicialModelCriterion
+-- The computation of the comparison of nerves after a universe lift is private there.
+import all HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 -- The fact that cotensors preserve fibrations is private there.
 import all HigherToposTheory.Chapter1.SimplicialHomotopyColimitRealization
 
 /-!
 # The underlying `∞`-category of a simplicial model category as a localization
 
-Let `A` be a combinatorial simplicial model category. We show that the simplicial nerve of the
-category of bifibrant objects is a localization of the ordinary nerve of this category at the weak
-equivalences (`exists_isLocalizationAt_bifibrantNerve`).
+Let `A` be a combinatorial simplicial model category. We show that the canonical functor from the
+ordinary nerve of the category of bifibrant objects to its simplicial nerve is the localization at
+the weak equivalences (`isLocalizationAt_bifibrantNerve`).
 
 Let `y` be a bifibrant object. The cotensors of `y` with the standard simplices form a simplicial
 object, and the maps from `x` to it form the mapping space from `x` to `y`. The cotensors are
@@ -38,7 +43,8 @@ public section
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory Limits MorphismProperty
 open HomotopicalAlgebra Opposite HigherToposTheory
 open HigherToposTheory.SimplicialHomotopyColimitRealization
-open LeanFormalizations.Quasicategories (kanComplex_ulift_iff)
+open LeanFormalizations.Quasicategories (kanComplex_ulift_iff enrichedFunctorTransportEquiv
+  fullyFaithfulSSetULift)
 open HigherAlgebra.SimplicialResolution (edge_comp_toSimplicialNerve)
 open scoped Simplicial
 
@@ -106,7 +112,9 @@ theorem exists_bifibrantCover (hA : IsSimplicialModelCategory.{w} A) [IsLocallyP
   let Y : SimplicialObject A := (cotensorSimplexFunctor T).obj y
   obtain ⟨Z, p, hZ, hp⟩ := exists_cofibrantCover.{v} G hG Y
   have hp' (n) : Fibration (p.app n) ∧ WeakEquivalence (p.app n) :=
-    (mem_trivialFibrations_iff _).1 (trivialFibrations_app_of_rlp hp n)
+    have := hasColimitsOfSizeShrink.{0, 0} A
+    (mem_trivialFibrations_iff _).1
+      (injectiveCofibrations_rlp_le_objectwiseTrivialFibrations SimplexCategoryᵒᵖ A p hp n)
   have hp₁ (n) : Fibration (p.app n) := (hp' n).1
   have hp₂ (n) : WeakEquivalence (p.app n) := (hp' n).2
   have hY (n) : IsFibrant (Y.obj n) := by
@@ -146,9 +154,40 @@ end Cover
 
 section Localization
 
-open HigherToposTheory.SplitUniverseQuillen (ordinaryEquiv whiskerRight_map)
+open HigherToposTheory.SplitUniverseQuillen (ordinaryEquiv ordinaryEquiv_homTo whiskerRight_map)
 
 variable {A : Type (w + 1)} [Category.{w} A] [SimplicialCategory A] [ModelCategory A]
+
+/-- The simplicial nerve does not change when the mapping spaces are lifted to the larger universe.
+This comparison is compatible with the functors from the ordinary nerve. -/
+private theorem simplicialNerveEnrichmentULiftIso_ordinaryChainSimplex {C : Type (w + 1)}
+    [Category.{w} C] [SimplicialCategory C] {n : SimplexCategoryᵒᵖ}
+    (c : ComposableArrows C n.unop.len) :
+    (simplicialNerveEnrichmentULiftIso.{w, w + 1} C).hom.app n
+      (ordinaryChainSimplex
+        (C := ForgetEnrichment SSet.{w + 1} (simplicialEnrichmentULift.{w, w + 1} C))
+        (c ⋙ ForgetEnrichment.equivInverse SSet.{w} C ⋙ (ordinaryEquiv.{w, w + 1} C).functor)) =
+      ordinaryChainSimplex c := by
+  let L := SSet.uliftFunctor.{w + 1, w}
+  apply (enrichedFunctorTransportEquiv L fullyFaithfulSSetULift
+    (C := SimplicialThickening (ULift.{w} (Fin (n.unop.len + 1)))) (D := C)).injective
+  refine (nerveSimplexEquiv_transport C n _).trans ?_
+  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) fun x y ↦ ?_
+  change SimplicialThickening (ULift.{w} (Fin (n.unop.len + 1))) at x y
+  by_cases h : x.as.down ≤ y.as.down
+  · refine (Category.comp_id _).trans ((congrArg (_ ≫ ·) (ordinaryChainSimplex_map
+      (C := ForgetEnrichment SSet.{w + 1} (simplicialEnrichmentULift.{w, w + 1} C))
+      _ ⟨⟨x.as.down⟩⟩ ⟨⟨y.as.down⟩⟩ h)).trans ?_)
+    refine Eq.trans ?_ ((congrArg L.map (ordinaryChainSimplex_map c x y h)).trans
+      (L.map_comp _ _)).symm
+    refine (Category.assoc _ _ _).symm.trans ((congrArg (_ ≫ ·) (ordinaryEquiv_homTo C _)).trans ?_)
+    refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) ?_)
+    ext
+    rfl
+  · ext d z
+    have hz : x.as ≤ y.as :=
+      SimplicialThickening.Path.le (show SimplicialThickening.Path x.as y.as from z.down.obj 0)
+    exact (h hz).elim
 
 variable (A) in
 /-- The simplicial category of bifibrant objects with mapping spaces in the larger universe. -/
@@ -261,26 +300,44 @@ private theorem isLocalizationAt_toLifted (hA : IsCombinatorialModelCategory.{w}
       · exact congrArg ULift.up (Category.comp_id _)
       · exact (mk₁_mem_smallWeakEquivalences_iff _).2 (hu' n)
 
-/-- Let `A` be a combinatorial simplicial model category. The underlying `∞`-category of `A`, which
-is the simplicial nerve of the category of bifibrant objects, is a localization of the nerve of the
-category of bifibrant objects at the weak equivalences. -/
-theorem exists_isLocalizationAt_bifibrantNerve (hA : IsCombinatorialModelCategory.{w} A)
+/-- The nerve of the small copy of the category of bifibrant objects. -/
+private def nerveDownIso :
+    nerve (AsSmall.{w + 1} (BifibrantObject A)) ≅ nerve (BifibrantObject A) :=
+  NatIso.ofComponents (fun n ↦ Equiv.toIso
+    { toFun c := (AsSmall.down.mapComposableArrows n.unop.len).obj c
+      invFun c := (AsSmall.up.mapComposableArrows n.unop.len).obj c
+      left_inv _ := rfl
+      right_inv _ := rfl }) fun _ ↦ rfl
+
+/-- Let `A` be a combinatorial simplicial model category. The underlying `∞`-category of `A` is the
+simplicial nerve of the category of bifibrant objects. The canonical functor to it from the ordinary
+nerve of this category is the localization at the weak equivalences. -/
+theorem isLocalizationAt_bifibrantNerve (hA : IsCombinatorialModelCategory.{w} A)
     (hS : IsSimplicialModelCategory.{w} A) :
-    have := BifibrantNerve.quasicategory hS;
-    ∃ L : nerve (AsSmall.{w + 1} (BifibrantObject A)) ⟶ bifibrantNerve A,
-      IsLocalizationAt (fun _ _ e ↦ WeakEquivalence ((AsSmall.down (C := BifibrantObject A)).map
-        (ComposableArrows.hom (C := AsSmall.{w + 1} (BifibrantObject A)) (n := 1) e.edge))) L := by
-  intro
+    have := BifibrantNerve.quasicategory hS
+    IsLocalizationAt (fun _ _ e ↦ WeakEquivalence
+      (ComposableArrows.hom (C := BifibrantObject A) (n := 1) e.edge))
+        (ordinaryToSimplicialNerve (BifibrantObject A)) := by
+  have := BifibrantNerve.quasicategory hS
   let i : SimplicialNerve (LiftedBifibrant A) ≅ bifibrantNerve A :=
     simplicialNerveEnrichmentULiftIso.{w, w + 1} (BifibrantObject A)
   have : (SimplicialNerve (LiftedBifibrant A)).Quasicategory := quasicategory_of_iso i
   have h := Localization.isLocalizationAt_comp_of_categoricalEquivalences
     (isLocalizationAt_toLifted hA hS) (SSet.categoricalEquivalences.of_isIso i.hom)
-  have he : (fun x y (e : SSet.Edge x y) ↦ SSet.yonedaEquiv.symm e.edge ∈
-      smallWeakEquivalences A) = fun x y (e : SSet.Edge x y) ↦ WeakEquivalence (AsSmall.down.map
-        (ComposableArrows.hom (C := AsSmall.{w + 1} (BifibrantObject A)) (n := 1) e.edge)) :=
-    funext₃ fun _ _ e ↦ propext (mem_smallWeakEquivalences_iff e.edge)
-  exact ⟨_, he ▸ h⟩
+  have hL : SimplicialCategory.toSimplicialNerve (toLifted A) ≫ i.hom =
+      (nerveDownIso (A := A)).hom ≫ ordinaryToSimplicialNerve (BifibrantObject A) := by
+    ext n c
+    exact simplicialNerveEnrichmentULiftIso_ordinaryChainSimplex
+      ((AsSmall.down.mapComposableArrows n.unop.len).obj c)
+  let W : Set ((Δ[1] : SSet.{w + 1}) ⟶ nerve (BifibrantObject A)) :=
+    {e | WeakEquivalence (ComposableArrows.hom (C := BifibrantObject A) (n := 1)
+      (SSet.yonedaEquiv e))}
+  have h' := Localization.isLocalizationAt_of_isIso_comp (W := W) (i := (nerveDownIso (A := A)).hom)
+    (g := ordinaryToSimplicialNerve (BifibrantObject A)) (hL ▸ h)
+  refine cast (congrArg (IsLocalizationAt · _) (funext₃ fun _ _ e ↦ ?_)) h'
+  change WeakEquivalence (ComposableArrows.hom (C := BifibrantObject A) (n := 1)
+    (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge))) = _
+  rw [Equiv.apply_symm_apply]
 
 end Localization
 

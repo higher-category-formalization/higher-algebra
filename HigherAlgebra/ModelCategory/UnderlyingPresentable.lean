@@ -15,6 +15,7 @@ import HigherAlgebra.Presentable.UniverseLift
 import HigherToposTheory.Chapter2.SimplicialPresheafChangeOfBaseEquivalence
 import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
 import HigherToposTheory.Chapter5.CombinatorialModelPresentability
+import HigherToposTheory.Chapter5.PresheafDiagramComparison
 import HigherToposTheory.Chapter6.AccessibleBousfieldLocalizationsUnconditional
 -- The criterion for a Quillen adjunction by its right adjoint is private there.
 import all HigherToposTheory.Chapter5.EnrichedPresheafRealizationQuillen
@@ -163,12 +164,9 @@ private theorem isCofibrant_isFibrant_iff
     (IsCofibrant (AsSmall.up.{v, u, t}.obj a) ↔ IsCofibrant a) ∧
       (IsFibrant (AsSmall.up.{v, u, t}.obj a) ↔ IsFibrant a) := by
   let e : AsSmall.{t} A ≌ A := AsSmall.equiv.symm
-  obtain ⟨q, -⟩ := exists_isQuillenAdjunction e hW hF
-  obtain ⟨q', -⟩ := exists_isQuillenAdjunction e.symm
-    (ext _ _ fun _ _ f ↦ (iff_inverse_map e hW f).symm)
-    (ext _ _ fun _ _ f ↦ (iff_inverse_map e hF f).symm)
-  exact ⟨⟨fun _ ↦ q.isCofibrant_obj (AsSmall.up.obj a), fun _ ↦ q'.isCofibrant_obj a⟩,
-    ⟨fun _ ↦ q'.isFibrant_obj (AsSmall.up.obj a), fun _ ↦ q.isFibrant_obj a⟩⟩
+  exact ⟨PresheafModels.isCofibrant_iff_of_equivalence e (fun _ _ _ ↦ by
+      rw [trivialFibrations, hW, hF]; rfl) _,
+    PresheafModels.isFibrant_iff_of_equivalence e (fun _ _ _ ↦ by rw [hF]; rfl) _⟩
 
 /-- Let the small copy of a model category have the transported model structure. The localization of
 the nerve of the category of its cofibrant objects is the universe lift of the one for the given
@@ -225,46 +223,33 @@ private theorem isPresentableQuasicategory_asSmall (hN : IsCombinatorialModelCat
       (ComposableArrows.hom (C := CofibrantObject (AsSmall.{t} N)) (n := 1) e.edge)) L) :
     IsPresentableQuasicategory.{w} Y := by
   have := BifibrantNerve.quasicategory hS
-  let S := AsSmall.{w + 1} (BifibrantObject N)
-  let := smallWeakEquivalences.{w + 1} (BifibrantObject N)
-  let := smallWeakEquivalences.{t} S
-  have : (weakEquivalences S).ContainsIdentities :=
+  let := smallWeakEquivalences.{t} (BifibrantObject N)
+  have : (weakEquivalences (AsSmall.{t} (BifibrantObject N))).ContainsIdentities :=
     inferInstanceAs ((weakEquivalences (BifibrantObject N)).inverseImage _).ContainsIdentities
-  have : (weakEquivalences S).IsStableUnderComposition :=
+  have : (weakEquivalences (AsSmall.{t} (BifibrantObject N))).IsStableUnderComposition :=
     inferInstanceAs ((weakEquivalences (BifibrantObject N)).inverseImage _).IsStableUnderComposition
-  have : (weakEquivalences (AsSmall.{t} S)).ContainsIdentities :=
-    inferInstanceAs ((weakEquivalences S).inverseImage _).ContainsIdentities
-  have : (weakEquivalences (AsSmall.{t} S)).IsStableUnderComposition :=
-    inferInstanceAs ((weakEquivalences S).inverseImage _).IsStableUnderComposition
   have : ((SSet.uliftFunctor.{t, w + 1}).obj (bifibrantNerve N)).Quasicategory :=
     (quasicategory_ulift_iff _).2 inferInstance
-  have : (AsSmall.down : S ⥤ _).IsEquivalence :=
-    (AsSmall.equiv : BifibrantObject N ≌ S).isEquivalence_inverse
-  have : (AsSmall.down : AsSmall.{t} S ⥤ _).IsEquivalence :=
-    (AsSmall.equiv : S ≌ AsSmall.{t} S).isEquivalence_inverse
+  have : (AsSmall.down : AsSmall.{t} (BifibrantObject N) ⥤ _).IsEquivalence :=
+    (AsSmall.equiv : BifibrantObject N ≌ AsSmall.{t} (BifibrantObject N)).isEquivalence_inverse
   have : (AsSmall.up : N ⥤ AsSmall.{t} N).IsEquivalence :=
     (AsSmall.equiv : N ≌ AsSmall.{t} N).isEquivalence_functor
-  obtain ⟨L₀, hL₀⟩ := exists_isLocalizationAt_bifibrantNerve hN hS
-  have hL₁ : IsLocalizationAt
-      (fun _ _ e ↦ WeakEquivalence (ComposableArrows.hom (C := S) (n := 1) e.edge)) L₀ := by
-    refine cast (congrArg (IsLocalizationAt · _) (funext₃ fun _ _ e ↦ ?_)) hL₀
-    rw [weakEquivalence_iff, weakEquivalence_iff]
-    rfl
   obtain ⟨Z, _, M, hM⟩ := Localization.exists_isLocalizationAt
     (nerve (BifibrantObject (AsSmall.{t} N))) fun _ _ e ↦ WeakEquivalence
       (ComposableArrows.hom (C := BifibrantObject (AsSmall.{t} N)) (n := 1) e.edge)
   obtain ⟨k, hk⟩ := exists_categoricalEquivalences_lift (bifibrantObjects (AsSmall.{t} N))
-    (AsSmall.down ⋙ AsSmall.down ⋙ BifibrantObject.ι ⋙ AsSmall.up)
+    (AsSmall.down ⋙ BifibrantObject.ι ⋙ AsSmall.up)
     (fun x y f ↦ by
-      rw [weakEquivalence_iff, hW, weakEquivalence_iff]
-      exact (weakEquivalence_iff _).symm.trans ((weakEquivalence_iff_of_objectProperty N
-        (AsSmall.down.map (AsSmall.down.map f))).symm.trans (weakEquivalence_iff _)))
-    (fun x ↦ ⟨(isCofibrant_isFibrant_iff hW hF _).1.2 (AsSmall.down.obj (AsSmall.down.obj x)).2.1,
-      (isCofibrant_isFibrant_iff hW hF _).2.2 (AsSmall.down.obj (AsSmall.down.obj x)).2.2⟩)
-    (fun b hb ↦ ⟨AsSmall.up.obj (AsSmall.up.obj ⟨AsSmall.down.obj b,
+      rw [weakEquivalence_iff, hW]
+      exact ((weakEquivalence_iff _).symm.trans (weakEquivalence_iff_of_objectProperty N
+        (AsSmall.down.map f)).symm).trans
+          ((weakEquivalence_iff _).trans (weakEquivalence_iff f).symm))
+    (fun x ↦ ⟨(isCofibrant_isFibrant_iff hW hF _).1.2 (AsSmall.down.obj x).2.1,
+      (isCofibrant_isFibrant_iff hW hF _).2.2 (AsSmall.down.obj x).2.2⟩)
+    (fun b hb ↦ ⟨AsSmall.up.obj ⟨AsSmall.down.obj b,
       (isCofibrant_isFibrant_iff hW hF (AsSmall.down.obj b)).1.1 hb.1,
-      (isCofibrant_isFibrant_iff hW hF (AsSmall.down.obj b)).2.1 hb.2⟩), ⟨Iso.refl _⟩⟩)
-    (isLocalizationAt_asSmall.{t} hL₁) hM
+      (isCofibrant_isFibrant_iff hW hF (AsSmall.down.obj b)).2.1 hb.2⟩, ⟨Iso.refl _⟩⟩)
+    (isLocalizationAt_asSmall.{t} (isLocalizationAt_bifibrantNerve hN hS)) hM
   obtain ⟨l, hl⟩ := exists_categoricalEquivalences_of_isLocalizationAt
     (equivalentReplacementNerves_of_combinatorial _ hN').2.2.2.1 hM hL
   exact ((Presentable.isPresentableQuasicategory_uliftFunctor_obj.{w, t, w + 1}

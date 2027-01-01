@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.ModelCategory.SimplicialResolutionMaps
 import HigherAlgebra.SimplicialCategory.SimplicialObjectTensor
 import HigherToposTheory.Chapter1.SmallObjectPreservation
-import Mathlib.CategoryTheory.Adjunction.Evaluation
 import Mathlib.CategoryTheory.Presentable.Presheaf
 
 /-!
@@ -14,10 +13,9 @@ Every simplicial object `Y` of `A` receives a map `p` from a simplicial object o
 such that `p` has the right lifting property against all maps that are cofibrations in every degree
 (`exists_cofibrantCover`). The proof is the small object argument for diagrams.
 
-Such a map `p` is a trivial fibration in every degree (`trivialFibrations_app_of_rlp`). For a
-cofibrant object `x`, it also gives a trivial Kan fibration on the simplicial sets of maps from `x`
-(`trivialKanFibrations_mapsToMap_app`). To lift against a boundary inclusion, we form the
-coproducts of copies of `x` over the simplices. This gives a map of simplicial objects that is a
+For a cofibrant object `x`, such a map `p` gives a trivial Kan fibration on the simplicial sets of
+maps from `x` (`trivialKanFibrations_mapsToMap_app`). To lift against a boundary inclusion, we form
+the coproducts of copies of `x` over the simplices. This gives a map of simplicial objects that is a
 cofibration in every degree.
 -/
 
@@ -82,22 +80,6 @@ variable {Z Y : SimplicialObject A} {p : Z ⟶ Y}
   (hp : ((cofibrations A).functorCategory SimplexCategoryᵒᵖ).rlp p)
 
 include hp
-
-/-- A map with the right lifting property against all maps that are cofibrations in every degree is
-a trivial fibration in every degree. -/
-theorem trivialFibrations_app_of_rlp (n : SimplexCategoryᵒᵖ) :
-    trivialFibrations A (p.app n) := by
-  rw [← cofibrations_rlp]
-  intro a b i hi
-  have (c d : SimplexCategoryᵒᵖ) : HasCoproductsOfShape (c ⟶ d) A :=
-    have : Finite (c ⟶ d) := Finite.of_injective (fun f ↦ (f.unop.toOrderHom : _ → _))
-      fun _ _ h ↦ Quiver.Hom.unop_inj (SimplexCategory.Hom.ext _ _ (DFunLike.coe_injective h))
-    hasColimitsOfShape_discrete A _
-  refine ((evaluationAdjunctionRight A n).hasLiftingProperty_iff i p).1 (hp _ fun m ↦ ?_)
-  have h : ((evaluationLeftAdjoint A n).map i).app m =
-      colimMap (Discrete.natTrans fun _ : Discrete (n ⟶ m) ↦ i) :=
-    Sigma.hom_ext _ _ fun h ↦ by simp [evaluationLeftAdjoint]
-  exact h ▸ (cofibrations A).colimMap _ fun _ ↦ hi
 
 omit hp in
 /-- The map between the coproducts of copies of a cofibrant object that belongs to an injective map
