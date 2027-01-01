@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.4.5",
+  "state": "reviewed",
+  "spec": "HASpec.assemblyApproximationCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/341#issuecomment-8193349000",
+    "sha256": "91a31a2ef31d3485e054fd3c5d6794a4e86dcf57b1baeb58c10e7ab9374cfbd1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.4.2",
+  "state": "reviewed",
+  "spec": "HASpec.reducedOperadFamily",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/341#issuecomment-8193349000",
+    "sha256": "5dcbc0c23a826eaed3bb351b92863008f47d931823fe61d1d7df9778926b2a7a"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.4.9",
+  "state": "reviewed",
+  "spec": "HASpec.familyFreeAlgebras",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/341#issuecomment-8193349000",
+    "sha256": "cfdbb3230e6c3bb592d569773a81be557d47bb9dc831fe06d102c2e9fb7c0c35"
+  }
+}
