@@ -52,6 +52,8 @@ import HigherAlgebra.Adjunction.UniversalArrowCancellation
 import HigherAlgebra.Adjunction.UniversalArrowColimits
 import HigherAlgebra.Adjunction.UniversalArrowRestriction
 import HigherAlgebra.Adjunction.UniversalEquivalences
+import HigherAlgebra.BarrBeck.ComparisonLeftAdjoint.FreeResolution
+import HigherAlgebra.BarrBeck.ComparisonLeftAdjoint.FullyFaithfulAdjoint
 import HigherAlgebra.BiCartesian.Bifibered
 import HigherAlgebra.BiCartesian.DoublyMarked
 import HigherAlgebra.BiCartesian.ModelStructure
@@ -315,6 +317,7 @@ import HigherAlgebra.Fibrations.DeformationEquivalences
 import HigherAlgebra.Fibrations.DeformationExtension
 import HigherAlgebra.Fibrations.EdgeHomotopies
 import HigherAlgebra.Fibrations.FiberInclusion
+import HigherAlgebra.Fibrations.FlatCategoricalFibrations
 import HigherAlgebra.Fibrations.HomotopyEdges
 import HigherAlgebra.Fibrations.HornExtensions
 import HigherAlgebra.Fibrations.InnerHornPreimages
