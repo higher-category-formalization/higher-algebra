@@ -1,9 +1,16 @@
 {
   "ref": "4.2.4.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.modulesOverTrivialAlgebra",
+  "proof": "HABook.modulesOverTrivialAlgebra",
+  "implementation": "HigherAlgebra.Quasicategory.trivialKanFibrations_mapsOver_of_leftAnodyneExtensions",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
     "sha256": "1b675aba6dfdfcde4d55727092ae0574f51a92dba07a1373184cfdb03da7c32e"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6744#issuecomment-8282573828",
+    "sha256": "548271b945bbf4ccd0c793eaa3f9c7421dd863860506e70480074b7d291a6f64"
   }
 }
