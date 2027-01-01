@@ -1,5 +1,9 @@
 {
   "ref": "A.9.3",
-  "state": "draft",
-  "spec": "HASpec.exitPathConstructibleSheaves"
+  "state": "reviewed",
+  "spec": "HASpec.exitPathConstructibleSheaves",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6170#issuecomment-8275776691",
+    "sha256": "0d9c8e3f171c52a5d9bc871947d3091e740df48bd5de21c07c62df1c5158527a"
+  }
 }
