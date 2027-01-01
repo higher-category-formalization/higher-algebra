@@ -1,5 +1,6 @@
 module
 
+import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.NerveJoin
 import HigherAlgebra.Fibrations.HornExtensions
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
@@ -481,5 +482,82 @@ private theorem coneLeafImage (n : ℕ) {I : Type u} (i : I) :
         (Category.id_comp _)
   exact (congrArg ((chainIso n I).hom.app (op ⦋0⦌)) (ConcreteCategory.congr_hom
     (congr_app h _) i)).trans (rightImage n i)
+
+private theorem coneCases {I : Type u} (x : (simplicialLeftCone (disc I)) _⦋0⦌) :
+    x = simplicialLeftConeVertex (disc I) ∨
+    ∃ i : I, x = (simplicialLeftConeDiagram.app (disc I)).app (op ⦋0⦌) i := by
+  rcases simplicialJoin_vertex_mem_range _ _ x with ⟨a, rfl⟩ | ⟨i, rfl⟩
+  · left
+    have h : SSet.const a = (𝟙 (Δ[0] : SSet.{u})) := stdSimplex.isTerminalObj₀.hom_ext _ _
+    have w := SSet.const_comp (X := (Δ[0] : SSet.{u})) a (simplicialLeftConePoint.app (disc I))
+    rw [h, Category.id_comp] at w
+    exact (congrArg SSet.yonedaEquiv w |>.trans (SSet.yonedaEquiv_const _)).symm
+  · exact Or.inr ⟨i, rfl⟩
+
+private theorem coneRetract (n : ℕ) (I : Type u) :
+    ∃ r, coneBase n I ≫ r = 𝟙 _ := by
+  let a := stdSimplex.isTerminalObj₀.from (Δ[n] : SSet.{u})
+  let b : (Δ[0] : SSet.{u}) ⟶ Δ[n] := SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last n))
+  refine ⟨(chainIso n I).inv ≫ simplicialJoinBifunctor.map (a ×ₘ 𝟙 (disc I)), ?_⟩
+  rw [coneBase, Category.assoc]
+  refine (congrArg (coneIn n I ≫ ·) ((chainIso n I).hom_inv_id_assoc (simplicialJoinBifunctor.map (a ×ₘ 𝟙 (disc I))))).trans ?_
+  exact (simplicialJoinBifunctor.map_comp (b ×ₘ 𝟙 (disc I)) (a ×ₘ 𝟙 (disc I))).symm.trans
+    ((congrArg simplicialJoinBifunctor.map
+      (show (b ×ₘ 𝟙 (disc I)) ≫ (a ×ₘ 𝟙 (disc I)) = 𝟙 _ from
+        Prod.hom_ext (stdSimplex.isTerminalObj₀.hom_ext _ _) (Category.id_comp _))).trans
+      (simplicialJoinBifunctor.map_id _))
+
+private theorem coneClosed {n m : ℕ} {I : Type u} (c : (Δ[m] : SSet.{u}) ⟶ nerve (ChainLeaves n I))
+    (z : (simplicialLeftCone (disc I)) _⦋0⦌)
+    (hz : c.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = (coneBase n I).app _ z) :
+    SSet.yonedaEquiv c ∈ (Subcomplex.range (coneBase n I)).obj (op ⦋m⦌) := by
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  obtain ⟨r, hr⟩ := coneRetract n I
+  have hc : c ≫ r ≫ coneBase n I = c := by
+    apply HigherAlgebra.Pointed.nerve_thin_hom_ext
+    intro x
+    have a := fromZero c x
+    rw [hz] at a
+    obtain ⟨v, hv⟩ : ∃ v, (coneBase n I).app (op ⦋0⦌) v = c.app (op ⦋0⦌) x := by
+      have leafCase (i : I) (h : (c.app (op ⦋0⦌) x).obj 0 = leaf n i) :
+          ∃ v, (coneBase n I).app (op ⦋0⦌) v = c.app (op ⦋0⦌) x :=
+        ⟨_, (coneLeafImage n i).trans (ComposableArrows.ext₀ h.symm)⟩
+      rcases coneCases z with rfl | ⟨i, rfl⟩
+      · rw [conePointImage] at a
+        by_cases h : (c.app (op ⦋0⦌) x).obj 0 = lastObj n I
+        · exact ⟨_, (conePointImage n I).trans (ComposableArrows.ext₀ h.symm)⟩
+        obtain ⟨i, hi⟩ := afterLast a.some h
+        exact leafCase i hi
+      · rw [coneLeafImage] at a
+        exact leafCase i (afterLeaf a.some)
+    have e := ConcreteCategory.congr_hom (congr_app
+      ((Category.assoc _ _ (coneBase n I)).symm.trans
+        ((congrArg (· ≫ coneBase n I) hr).trans (Category.id_comp _))) (op ⦋0⦌)) v
+    rw [NatTrans.comp_app, ConcreteCategory.comp_apply, ← hv]
+    exact e
+  exact ⟨SSet.yonedaEquiv (c ≫ r), (SSet.yonedaEquiv_comp _ _).symm.trans
+    (congrArg SSet.yonedaEquiv ((Category.assoc _ _ _).trans hc))⟩
+
+private theorem coneCocartesian {n : ℕ} {I : Type u} {X Z : SSet.{u}}
+    {p : X ⟶ nerve (ChainLeaves n I)} {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sq : IsPullback k t p (coneBase n I)) (e : (Δ[1] : SSet.{u}) ⟶ Z) :
+    IsCocartesianEdge t e ↔ IsCocartesianEdge p (e ≫ k) := by
+  refine ⟨fun he ↦ ?_, fun he ↦ (isCocartesianEdge_iff_shared _ _).2
+    (LeanFormalizations.Quasicategories.isCocartesianEdge_of_isPullback sq e
+      ((isCocartesianEdge_iff_shared _ _).1 he))⟩
+  obtain ⟨r, hr⟩ := coneRetract n I
+  have : Mono (coneBase n I) := mono_of_mono_fac hr
+  let j := Subcomplex.toRange (coneBase n I)
+  have : IsIso j := inferInstanceAs (IsIso (Subcomplex.toRange (coneBase n I)))
+  have s : IsPullback (coneBase n I) j (𝟙 _) (Subcomplex.range (coneBase n I)).ι :=
+    IsPullback.of_vert_isIso ⟨(Category.comp_id _).trans (Subcomplex.toRange_ι _).symm⟩
+  have sq' := sq.paste_vert s
+  rw [Category.comp_id] at sq'
+  have h : IsPullback (𝟙 Z) (t ≫ j) t (inv j) := IsPullback.of_horiz_isIso ⟨by simp⟩
+  refine HigherAlgebra.Fibrations.isCocartesianEdge_comp_of_isPullback sq' ?_
+    fun m c hc ↦ coneClosed c _ hc
+  exact (isCocartesianEdge_iff_shared _ _).2
+    (LeanFormalizations.Quasicategories.isCocartesianEdge_of_isPullback h e
+      ((isCocartesianEdge_iff_shared _ _).1 (by rwa [Category.comp_id])))
 
 end HABook
