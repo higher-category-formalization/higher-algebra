@@ -1,6 +1,6 @@
 {
   "ref": "3.4.1.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadicModuleAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/354#issuecomment-8194295496",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadicModuleAlgebras",
   "implementation": "HigherAlgebra.Module.categoricalEquivalences_nullArrowAlgebraComparison",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6656#issuecomment-8279932130",
+    "sha256": "47c89b126674d0986b21238b36b634f10392fc9108fa327188ecc21e2549b90d"
+  }
 }
