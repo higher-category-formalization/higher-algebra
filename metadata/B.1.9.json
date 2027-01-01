@@ -1,6 +1,6 @@
 {
   "ref": "B.1.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.PatternPushoutProductAnodyne",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6417#issuecomment-8273894918",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.patternPushoutProductAnodyne",
   "implementation": "HigherAlgebra.patternAnodyneGenerators_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6552#issuecomment-8276585118",
+    "sha256": "9b2e88a35151b68eb101b5d7213ccbead9826957d7a0b9a063dd4b7707132b69"
+  }
 }
