@@ -1,5 +1,6 @@
 module
 
+import HigherAlgebra.Quasicategory.FunctorSubcategories
 import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import HigherToposTheory.Chapter4.SectionSpaceGluing
@@ -724,23 +725,28 @@ private def Earlier {n : ℕ} {I : Type u} {Y : SSet.{u}} [Y.Quasicategory] (q :
       (∀ s, φ ≫ Pi.π _ s = rightMappingSpacePostcompose y (e s)) ∧
       HasSimplicialHomotopyInverse φ
 
+private def Preserves {Z L Y B : SSet.{u}} (t : Z ⟶ L) (q : Y ⟶ B) (f : Z ⟶ Y) :=
+  ∀ a : (Δ[1] : SSet.{u}) ⟶ Z, IsCocartesianEdge t a → IsCocartesianEdge q (a ≫ f)
+
 private theorem projectedRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
     [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I)
-    (hp : IsCocartesianFibration (pullback.snd p (coneIn n I)))
+    {Z : SSet.{u}} {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sk : IsPullback k t (p ≫ (chainIso n I).hom) (coneBase n I))
+    (hp : IsCocartesianFibration t)
     (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q) :
     let P := p ≫ (chainIso n I).hom
     let Q := q ≫ (chainIso n I).hom
     let D := fullSubcategory X (away P)
-    ∃ R : (mapsOverSubcomplex P Q (Keeps p q (coneIn n I)) : SSet.{u}) ⟶
+    ∃ R : (mapsOverSubcomplex P Q (fun f ↦ Preserves t (q ≫ (chainIso n I).hom) (k ≫ f)) : SSet.{u}) ⟶
         overMappingSpace (Over.mk (D.ι ≫ P)) (Over.mk Q),
-      R ≫ pullback.fst _ _ = mapsOverInclusion P Q (Keeps p q (coneIn n I)) ≫ (pre D.ι).app Y ∧
+      R ≫ pullback.fst _ _ = mapsOverInclusion P Q (fun f ↦ Preserves t (q ≫ (chainIso n I).hom) (k ≫ f)) ≫ (pre D.ι).app Y ∧
       trivialKanFibrations R := by
   intro P Q D
   obtain ⟨-, G, ht, hG⟩ := hq
   obtain ⟨F, hF, hT⟩ := transportLast (coneSquare q) (fun e ↦ (coneCocartesian (coneSquare q) e).1)
     (conePointImage n I) (coneLeafImage n) hG ht
-  refine lastRestriction P Q (liftLast (coneSquare p) hp) F hF hT ?_ _ fun f hf ↦
-    keepsIff p q f ((cancel_mono (chainIso n I).hom).1 ((Category.assoc _ _ _).trans hf))
+  refine lastRestriction P Q (liftLast sk hp) F hF hT ?_ _ fun f _ ↦
+    testLast sk _ f
   intro y z w e M a hM hy hz he
   have inj := (ConcreteCategory.bijective_of_isIso ((chainIso n I).hom.app (op ⦋0⦌))).1
   cases M with
@@ -765,21 +771,23 @@ private theorem projectedRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
 
 private theorem oppositeRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
     [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I)
-    (hp : IsCocartesianFibration (pullback.snd p (coneIn n I)))
+    {Z : SSet.{u}} {t : Z ⟶ simplicialLeftCone (disc I)} {k : Z ⟶ X}
+    (sk : IsPullback k t (p ≫ (chainIso n I).hom) (coneBase n I))
+    (hp : IsCocartesianFibration t)
     (hq : ProductAt (pullback.snd q (coneIn n I))) (hR : Earlier q) :
     let D := fullSubcategory X (away (p ≫ (chainIso n I).hom))
-    ∃ R : (mapsOverSubcomplex p q (Keeps p q (coneIn n I)) : SSet.{u}) ⟶
+    ∃ R : (mapsOverSubcomplex p q (fun f ↦ Preserves t (q ≫ (chainIso n I).hom) (k ≫ f)) : SSet.{u}) ⟶
         overMappingSpace (Over.mk (D.ι ≫ p)) (Over.mk q),
-      R ≫ pullback.fst _ _ = mapsOverInclusion p q (Keeps p q (coneIn n I)) ≫ (pre D.ι).app Y ∧
+      R ≫ pullback.fst _ _ = mapsOverInclusion p q (fun f ↦ Preserves t (q ≫ (chainIso n I).hom) (k ≫ f)) ≫ (pre D.ι).app Y ∧
       trivialKanFibrations R := by
   intro D
   let b := (chainIso n I).hom
   have sq : IsPullback (𝟙 Y) q (q ≫ b) b := IsPullback.of_horiz_isIso ⟨Category.id_comp _⟩
-  let K := Keeps p q (coneIn n I)
+  let K := fun (f : X ⟶ Y) ↦ Preserves t (q ≫ (chainIso n I).hom) (k ≫ f)
   obtain ⟨e, he⟩ := exists_mapsOverSubcomplex_iso_of_isPullback sq (rfl : p ≫ b = p ≫ b)
     (Q := K) (Q' := K) (fun f _ ↦ by rw [Category.comp_id])
   obtain ⟨d, hd⟩ := exists_overMappingSpace_iso_of_isPullback sq (Category.assoc D.ι p b)
-  obtain ⟨R, hR', h⟩ := projectedRestriction p q hp hq hR
+  obtain ⟨R, hR', h⟩ := projectedRestriction p q sk hp hq hR
   refine ⟨e.hom ≫ R ≫ d.inv, ?_, ?_⟩
   · rw [CategoryTheory.Functor.map_id, Category.comp_id] at hd he
     dsimp only [Over.mk_left, Over.mk_hom] at hR' ⊢
@@ -942,5 +950,50 @@ private theorem faceInduction {ι : Type*} (hq : categoricalFibrations q) (s : F
       exact one _ hp
 
 end Faces
+
+
+section OnFaces
+variable {S X Y Z L : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S} {k : Z ⟶ X}
+
+private theorem cutSquare {l : L ⟶ S} {t : Z ⟶ L} (sq : IsPullback k t p l)
+    {A : X.Subcomplex} (h : Subcomplex.range k ≤ A) :
+    IsPullback (Subcomplex.lift k h) t (A.ι ≫ p) l := by
+  have w : Subcomplex.lift k h ≫ A.ι ≫ p = t ≫ l := by
+    rw [← Category.assoc, Subcomplex.lift_ι, sq.w]
+  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk w
+    (fun s ↦ sq.lift (s.fst ≫ A.ι) s.snd (by rw [Category.assoc, s.condition])) ?_ ?_ ?_)
+  · intro s
+    rw [← cancel_mono A.ι, Category.assoc, Subcomplex.lift_ι, sq.lift_fst]
+  · intro s; rw [sq.lift_snd]
+  · intro s m hm ht
+    apply sq.hom_ext
+    · rw [sq.lift_fst, ← hm, Category.assoc, Subcomplex.lift_ι]
+    · rw [sq.lift_snd, ht]
+
+private theorem markedPreimage (q : Y ⟶ S) {r : Z ⟶ S} (w : k ≫ p = r)
+    (P : (Z ⟶ Y) → Prop) :
+    (mapsOverSubcomplex r q P).preimage (sectionSpaceRestrictTo q k w) =
+      mapsOverSubcomplex p q (fun f ↦ P (k ≫ f)) := by
+  let R := sectionSpaceRestrictTo q k w
+  ext d x
+  change R.app d x ∈ (mapsOverSubcomplex r q P).obj d ↔ _
+  unfold mapsOverSubcomplex
+  rw [mem_fullSubcategory_obj, mem_fullSubcategory_obj]
+  apply forall_congr'
+  intro v
+  have e := ConcreteCategory.congr_hom (R.naturality v.op) x
+  simp only [ConcreteCategory.comp_apply] at e
+  change P ((overMappingSpaceVertexEquiv (Over.mk r) (Over.mk q))
+    (((LeanFormalizations.Quasicategories.sectionSpace q r).map v.op) (R.app (op (unop d)) x))).left ↔
+    P (k ≫ ((overMappingSpaceVertexEquiv (Over.mk p) (Over.mk q))
+      (((LeanFormalizations.Quasicategories.sectionSpace q p).map v.op) x)).left)
+  rw [← e]
+  rw [← functionSpaceVertexEquiv_symm_fst, ← functionSpaceVertexEquiv_symm_fst,
+    ← ConcreteCategory.comp_apply, ← NatTrans.comp_app]
+  unfold R
+  rw [sectionSpaceRestrictTo_fst, NatTrans.comp_app, ConcreteCategory.comp_apply,
+    functionSpaceVertexEquiv_symm_pre]
+
+end OnFaces
 
 end HABook
