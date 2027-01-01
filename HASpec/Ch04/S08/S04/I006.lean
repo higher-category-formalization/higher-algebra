@@ -2236,11 +2236,11 @@ def relativeTensorWithRightModules : Prop :=
             (rModAProj p_C A) (rModAPiA p_C A) (rModAPiA_comp p_C A) D →
           ∀ C : RightModTensorMapDatum q_M A,
             IsRightModTensorMapDatum q_M A C →
-            (∃ Φ : D.tensorObj.1 ⟶ (rModMSubcomplex q_M A : SSet.{u}),
+            (∃ Φ : D.tensorObj ⟶ (rModMSubcomplex q_M A : SSet.{u}),
               PreservesColimitsIndexedBy 𝒦 Φ ∧
               AreHomotopic (D.mu ≫ Φ ≫ rModMToAInf q_M A) C.psi ∧
               IsCategoricalEquivalence Φ) ∧
-            (∀ Φ : D.tensorObj.1 ⟶ (rModMSubcomplex q_M A : SSet.{u}),
+            (∀ Φ : D.tensorObj ⟶ (rModMSubcomplex q_M A : SSet.{u}),
               PreservesColimitsIndexedBy 𝒦 Φ →
               AreHomotopic (D.mu ≫ Φ ≫ rModMToAInf q_M A) C.psi →
               IsCategoricalEquivalence Φ))
