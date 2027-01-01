@@ -1,9 +1,12 @@
 {
   "ref": "3.1.1.18",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.OperadicColimitCompatibilityCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6412#issuecomment-8275015495",
     "sha256": "62bb0ca927570333dff2ef6c0fe7a72ddde14e418d5011f0c2c6bd3b48704b24"
-  }
+  },
+  "proof": "HABook.operadicColimitCompatibilityCriterion",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.areHomotopic_of_isTensorFunctor",
+  "mode": "derived"
 }
