@@ -1,9 +1,12 @@
 {
   "ref": "4.2.1.26",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.leftTensoredCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
     "sha256": "e51f9ff3ee00f559f779cce383c82fb4e183b98ac49ab96541fb95436369c174"
-  }
+  },
+  "proof": "HABook.leftTensoredCriterion",
+  "implementation": "HigherAlgebra.Quasicategory.isCocartesianEdge_iff_of_compStruct",
+  "mode": "derived"
 }
