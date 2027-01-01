@@ -1,6 +1,6 @@
 {
   "ref": "B.2.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.categoricalPatternProductLeftQuillen",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6233#issuecomment-8274028979",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.categoricalPatternProductLeftQuillen",
   "implementation": "HigherToposTheory.isLeftQuillenProductBifunctor_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6740#issuecomment-8281481307",
+    "sha256": "8feb8dda8f6f09b281dbae80fff499a28052e50c3e99f5f101f0863e4318695c"
+  }
 }
