@@ -1,9 +1,16 @@
 {
   "ref": "B.3.16",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.FlatCategoricalFibrationComp",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6415#issuecomment-8275119171",
     "sha256": "c7959bd9f97abb06e5959b98eb41a82ceb9ec42ec0fe2a4bd1ef49371d14f8af"
+  },
+  "proof": "HABook.flatCategoricalFibrationComp",
+  "implementation": "HigherAlgebra.FlatFibration.isFlat_comp",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6661#issuecomment-8277340269",
+    "sha256": "6dd6219b5c93eb8608f83ee3097f9c47156facd1b06b1bb732e10b4531a0e6b3"
   }
 }

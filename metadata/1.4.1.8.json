@@ -1,9 +1,16 @@
 {
   "ref": "1.4.1.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cohomologyTheoryLongExactSequence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6104#issuecomment-8275341037",
     "sha256": "198a27ef2b419f08e3ecf9c86276cac904b591cab4410af6a06636810e0594fe"
+  },
+  "proof": "HABook.cohomologyTheoryLongExactSequence",
+  "implementation": "HigherAlgebra.Pointed.RepresentsCofiberSequence.existsUnique_isBoundaryMap",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6639#issuecomment-8277651901",
+    "sha256": "5ee5aaf875eb854797b7c0ad533d501eac9cc0f656bd66ac072eb80ec1644072"
   }
 }
