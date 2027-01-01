@@ -1,9 +1,12 @@
 {
   "ref": "3.2.3.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.siftedColimitsOfAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
     "sha256": "90ec363efd8ee94815382507ce5d68fe090f3b7665cc6a5f611d781228906330"
-  }
+  },
+  "proof": "HABook.siftedColimitsOfAlgebras",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isInertEdge_comp_iff",
+  "mode": "derived"
 }
