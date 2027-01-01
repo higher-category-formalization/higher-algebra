@@ -1,5 +1,9 @@
 {
   "ref": "B.1.14",
-  "state": "draft",
-  "spec": "HASpec.categoricalPatternMappingFibration"
+  "state": "reviewed",
+  "spec": "HASpec.categoricalPatternMappingFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6568#issuecomment-8274819258",
+    "sha256": "60f073e729b5acb1c2c55de3d2e3c3aa0d3cb969ccbe7805fdae366167fab45e"
+  }
 }
