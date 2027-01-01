@@ -54,6 +54,7 @@ import HigherAlgebra.BiCartesian.Bifibered
 import HigherAlgebra.BiCartesian.DoublyMarked
 import HigherAlgebra.BiCartesian.ModelStructure
 import HigherAlgebra.BiCartesian.SimplicialStructure
+import HigherAlgebra.BrownRepresentability.CohomologyRepresentability
 import HigherAlgebra.BrownRepresentability.Detection
 import HigherAlgebra.BrownRepresentability.Diagonals
 import HigherAlgebra.BrownRepresentability.Differences
@@ -728,6 +729,7 @@ import HigherAlgebra.Operad.AlgebraLimits.Restriction
 import HigherAlgebra.Operad.AlgebraLimits.VertexExtension
 import HigherAlgebra.Operad.AlgebraOperadFibration
 import HigherAlgebra.Operad.Approximation
+import HigherAlgebra.Operad.ApproximationCancellation
 import HigherAlgebra.Operad.ApproximationCofinality
 import HigherAlgebra.Operad.ApproximationMonoidEquivalence
 import HigherAlgebra.Operad.ApproximationMonoidReplacement
@@ -793,10 +795,12 @@ import HigherAlgebra.Operad.Generalized.Basic
 import HigherAlgebra.Operad.Generalized.ContractibleZero
 import HigherAlgebra.Operad.Generalized.Criterion
 import HigherAlgebra.Operad.Generalized.Families
+import HigherAlgebra.Operad.Generalized.FamilyAlgebraFibrations
 import HigherAlgebra.Operad.Generalized.FamilyAlgebras
 import HigherAlgebra.Operad.Generalized.FamilyCriterion
 import HigherAlgebra.Operad.Generalized.FamilyEdges
 import HigherAlgebra.Operad.Generalized.FamilyFibers
+import HigherAlgebra.Operad.Generalized.FamilyFreeAlgebras
 import HigherAlgebra.Operad.Generalized.InertProducts
 import HigherAlgebra.Operad.Generalized.ObjectsOverZero
 import HigherAlgebra.Operad.Generalized.Overcategories
