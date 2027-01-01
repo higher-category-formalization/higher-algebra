@@ -1,6 +1,6 @@
 {
   "ref": "4.7.3.12",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftModuleSplitColimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6348#issuecomment-8266086104",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftModuleSplitColimits",
   "implementation": "HigherAlgebra.exists_isColimitDiagram_leftModulesOver_of_absolute",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6492#issuecomment-8274345182",
+    "sha256": "4549be94975d70a26012c2ee54c84bc713d8bc1f56cc090fee64ada22ef9ff18"
+  }
 }
