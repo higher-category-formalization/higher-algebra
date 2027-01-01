@@ -1,9 +1,16 @@
 {
   "ref": "1.3.4.21",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftQuillenEquivalenceCofibrantMarkedNerve",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6256#issuecomment-8274105327",
     "sha256": "ddc65af7c3719347c8de0242cf48281994a758b2addd87a7f27dd93eeed56306"
+  },
+  "proof": "HABook.leftQuillenEquivalenceCofibrantMarkedNerve",
+  "implementation": "HigherAlgebra.ModelCategory.absoluteCartesianEquivalences_cofibrantMarkedNerveMap",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6638#issuecomment-8277104174",
+    "sha256": "b1879dca9abf66052c1b64a70808efd00f9251cea487f6831196ebb25acb4254"
   }
 }
