@@ -2,6 +2,9 @@ module
 
 public import HASpec.Ch03.S02.S02.I006
 import HigherAlgebra.Operad.RelativeAlgebras
+import HigherAlgebra.Quasicategory.EdgeTransport
+import HigherAlgebra.Quasicategory.FiberEquivalences
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import HigherAlgebra.Quasicategory.MapsOverColocalization
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
@@ -65,5 +68,102 @@ private theorem unary_components {F G : O ⟶ C} (hr : IsInfinityOperad r)
   have := hu (z i) (hc i).1.target
   exact (isCocartesianEdge_iff_of_compStruct σ (liftMap hF i).2).1
     (isCocartesianEdge_of_isIso_homMk q (homEdge H _))
+
+
+omit [O.Quasicategory] [C.Quasicategory] in
+private theorem evaluation_over {p : C ⟶ O} {Q : (O ⟶ C) → Prop}
+    (γ : (Δ[1] : SSet.{u}) ⟶ (mapsOverSubcomplex (𝟙 O) p Q : SSet.{u})) (x : O _⦋0⦌) :
+    (γ ≫ mapsOverEvaluation (𝟙 O) p Q x) ≫ p = SSet.const x := by
+  obtain ⟨θ, hθ⟩ := exists_comp_fst_eq_mapsOverEvaluation
+    (a := 𝟙 O) (p := p) (Q := Q) (v := x) (T := x) rfl
+  rw [← hθ, Category.assoc, Category.assoc, pullback.condition, SSet.comp_const, SSet.comp_const, SSet.comp_const]
+
+private theorem all_components {p : C ⟶ O} (hr : IsInfinityOperad r)
+    (hq : IsInfinityOperad (p ≫ r))
+    {a b : (mapsOverSubcomplex (𝟙 O) p (IsOperadMap (𝟙 O ≫ r) (p ≫ r)) : SSet.{u}) _⦋0⦌} (e : Edge a b)
+    (hu : ∀ x, r.app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 1) →
+      IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge ≫
+        mapsOverEvaluation (𝟙 O) p (IsOperadMap (𝟙 O ≫ r) (p ≫ r)) x)) (x : O _⦋0⦌) :
+    IsIso (homMk (e.map (mapsOverEvaluation (𝟙 O) p (IsOperadMap (𝟙 O ≫ r) (p ≫ r)) x))) := by
+  let Q := IsOperadMap (𝟙 O ≫ r) (p ≫ r)
+  let j := mapsOverInclusion (𝟙 O) p Q
+  let F := (functionSpaceVertexEquiv O C).symm (j.app (op ⦋0⦌) a)
+  let G := (functionSpaceVertexEquiv O C).symm (j.app (op ⦋0⦌) b)
+  have hF : IsOperadMap r (p ≫ r) F := by
+    have h : IsOperadMap (𝟙 O ≫ r) (p ≫ r) F := prop_of_mapsOverSubcomplex (Q := Q) a
+    rwa [Category.id_comp] at h
+  have hG : IsOperadMap r (p ≫ r) G := by
+    have h : IsOperadMap (𝟙 O ≫ r) (p ≫ r) G := prop_of_mapsOverSubcomplex (Q := Q) b
+    rwa [Category.id_comp] at h
+  let H := HigherToposTheory.functorSimplicialSetEdgeEquiv F G (Edge.mk (e.map j).edge
+    (by
+      rw [HigherToposTheory.functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+        show functionSpaceVertexEquiv O C F = _ from Equiv.apply_symm_apply _ _]
+      exact (e.map j).src_eq)
+    (by
+      rw [HigherToposTheory.functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+        show functionSpaceVertexEquiv O C G = _ from Equiv.apply_symm_apply _ _]
+      exact (e.map j).tgt_eq))
+  have component (y : O _⦋0⦌) : SSet.yonedaEquiv.symm (homEdge H y).edge =
+      SSet.yonedaEquiv.symm e.edge ≫ mapsOverEvaluation (𝟙 O) p Q y := by
+    refine (homEdge_yoneda H y).trans ?_
+    refine Eq.trans ?_ (Category.assoc (SSet.yonedaEquiv.symm e.edge) j (evalAtVertex y C))
+    rw [HigherToposTheory.comp_evalAtVertex y (SSet.yonedaEquiv.symm e.edge ≫ j),
+      SSet.yonedaEquiv_symm_comp]
+    rfl
+  apply (isEquivalenceEdge_edge_iff _).1
+  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, ← component]
+  refine (isEquivalenceEdge_edge_iff _).2 (unary_components hr hq hF hG H ?_ ?_ x)
+  · intro y
+    rw [component, ← Category.assoc (SSet.yonedaEquiv.symm e.edge ≫ _) p r,
+      evaluation_over, SSet.const_comp]
+  · intro y hy
+    apply (isEquivalenceEdge_edge_iff _).1
+    rw [component]
+    exact hu y hy
+
+/-- Higher Algebra, Lemma 3.2.2.6. Evaluation at the colors detects
+equivalences of algebras relative to a fibration of ∞-operads. -/
+public theorem relativeAlgebraEquivalenceIffUnary : HASpec.relativeAlgebraEquivalenceIffUnary.{u} := by
+  unfold HASpec.relativeAlgebraEquivalenceIffUnary
+  intro inert ρ isInfinityOperad inertEdge isOperadMap isOperadFibration Fun map Alg one
+    O C _ _ r p (hr : IsInfinityOperad r) (hq : IsInfinityOperad (p ≫ r))
+    (hp : IsOperadFibration (p ≫ r) r p) A color γ
+  let Q := IsOperadMap (𝟙 O ≫ r) (p ≫ r)
+  let ev := mapsOverEvaluation (𝟙 O) p Q
+  change (Δ[1] : SSet.{u}) ⟶ (mapsOverSubcomplex (𝟙 O) p Q : SSet.{u}) at γ
+  have : InnerFibration p := HigherToposTheory.SimplicialMap.IsCategoricalFibration.innerFibration hp.2
+  have : (mapsOverSubcomplex (𝟙 O) p Q : SSet.{u}).Quasicategory :=
+    quasicategory_mapsOverSubcomplex _ _ _
+  change IsEquivalenceEdge γ ↔ ∀ x, r.app (op ⦋0⦌) x = one →
+    ∃ e : (Δ[1] : SSet.{u}) ⟶ pullback (p ≫ r) color,
+      e ≫ pullback.fst _ _ = γ ≫ ev x ∧ IsEquivalenceEdge e
+  constructor
+  · intro h x hx
+    have w : (γ ≫ ev x) ≫ p ≫ r = stdSimplex.isTerminalObj₀.from _ ≫ color := by
+      rw [← Category.assoc (γ ≫ ev x), evaluation_over (Q := Q), SSet.const_comp, hx]
+      exact (SSet.comp_const _ _).symm
+    let e := pullback.lift _ _ w
+    have he : e ≫ pullback.fst _ _ = γ ≫ ev x := pullback.lift_fst _ _ _
+    refine ⟨e, he, ?_⟩
+    have : InnerFibration (p ≫ r) :=
+      (HigherToposTheory.innerFibration_nerve_iff_quasicategory _).2 ‹_›
+    have : (pullback (p ≫ r) color).Quasicategory := quasicategory_strictFiber (p := p ≫ r) one
+    let d := Edge.mk' (SSet.yonedaEquiv e)
+    have : IsIso (homMk (d.map (pullback.fst (p ≫ r) color))) := by
+      apply (isEquivalenceEdge_edge_iff _).1
+      rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, show d.edge = SSet.yonedaEquiv e from rfl,
+        Equiv.symm_apply_apply, he]
+      exact HigherToposTheory.UniversalToposSheafMorphisms.IsEquivalenceEdge.comp_functor h _
+    exact isIso_homMk_of_isPullback_point (IsPullback.of_hasPullback (p ≫ r) color) d
+  · intro hu
+    let d := Edge.mk' (SSet.yonedaEquiv γ)
+    refine isIso_homMk_mapsOverSubcomplex (a := 𝟙 O) (p := p) (Q := Q) d
+      (all_components hr hq d ?_)
+    intro x hx
+    obtain ⟨e, he, h⟩ := hu x hx
+    change IsEquivalenceEdge (SSet.yonedaEquiv.symm (SSet.yonedaEquiv γ) ≫ ev x)
+    rw [Equiv.symm_apply_apply, ← he]
+    exact HigherToposTheory.UniversalToposSheafMorphisms.IsEquivalenceEdge.comp_functor h _
 
 end HABook
