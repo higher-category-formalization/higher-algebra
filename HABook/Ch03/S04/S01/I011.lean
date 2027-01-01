@@ -1,6 +1,7 @@
 module
 
 public import HASpec.Ch03.S04.S01.I011
+import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -204,5 +205,150 @@ private theorem commaProjection_isCartesianFibration (w : F ≫ q = p) (d : Δ[0
     exact hδ
 
 #print axioms commaProjection_isCartesianFibration
+
+open FiberwiseKanMap
+
+private def cosliceIdentity {base : (Δ[0] : SSet.{u}) ⟶ E}
+    {s : E _⦋0⦌} (h : base = point s) : Δ[0] ⟶ simplicialUndercategory base :=
+  (simplicialUndercategoryHomEquiv base Δ[0]).symm
+    ⟨SSet.const s, (SSet.comp_const _ _).trans h.symm⟩
+
+private theorem cosliceIdentity_probe {base : (Δ[0] : SSet.{u}) ⟶ E}
+    {s : E _⦋0⦌} (h : base = point s) {T : SSet.{u}} (a : T ⟶ Δ[0]) :
+    (simplicialUndercategoryHomEquiv base T (a ≫ cosliceIdentity h)).val = SSet.const s := by
+  rw [simplicialUndercategoryHomEquiv_naturality]
+  unfold cosliceIdentity
+  rw [Equiv.apply_symm_apply, SSet.comp_const]
+
+private def fiberCommaIn (w : F ≫ q = p) (s : E _⦋0⦌) (y : Δ[0] ⟶ Fiber q s) :
+    comma (fiberMap w s) y ⟶ comma F (y ≫ fiberIn q s) :=
+  pullback.lift (pullback.fst _ _ ≫ fiberIn p s)
+    (pullback.snd _ _ ≫ simplicialUndercategoryPostcomp y (fiberIn q s)) (by
+      rw [Category.assoc, Category.assoc, simplicialUndercategoryChange_projection,
+        ← pullback.condition_assoc, fiberMap_fst])
+
+private theorem fiberCommaIn_fst (w : F ≫ q = p) (s : E _⦋0⦌) (y : Δ[0] ⟶ Fiber q s) :
+    fiberCommaIn w s y ≫ pullback.fst F (simplicialUndercategoryProjection (y ≫ fiberIn q s)) =
+      pullback.fst (fiberMap w s) (simplicialUndercategoryProjection y) ≫ fiberIn p s :=
+  pullback.lift_fst _ _ _
+
+private theorem fiberCommaIn_snd (w : F ≫ q = p) (s : E _⦋0⦌) (y : Δ[0] ⟶ Fiber q s) :
+    fiberCommaIn w s y ≫ pullback.snd F (simplicialUndercategoryProjection (y ≫ fiberIn q s)) =
+      pullback.snd (fiberMap w s) (simplicialUndercategoryProjection y) ≫
+        simplicialUndercategoryPostcomp y (fiberIn q s) :=
+  pullback.lift_snd _ _ _
+
+private theorem fiberCommaIn_base (w : F ≫ q = p) (s : E _⦋0⦌) (y : Δ[0] ⟶ Fiber q s) :
+    fiberCommaIn w s y ≫ commaProjection F q (y ≫ fiberIn q s) =
+      stdSimplex.isTerminalObj₀.from _ ≫ cosliceIdentity (fiberPoint_base s y) := by
+  apply (simplicialUndercategoryHomEquiv _ _).injective
+  apply Subtype.ext
+  rw [cosliceIdentity_probe, commaProjection, ← Category.assoc (fiberCommaIn w s y),
+    fiberCommaIn_snd, simplicialUndercategoryHomEquiv_postcomp,
+    simplicialUndercategoryHomEquiv_postcomp, Category.assoc _ (fiberIn q s) q,
+    pullback.condition, SSet.comp_const, SSet.comp_const]
+
+/-- The comma object of the strict fiber map is the strict fiber over the identity of the coslice. -/
+private theorem fiberComma_isPullback (w : F ≫ q = p) (s : E _⦋0⦌) (y : Δ[0] ⟶ Fiber q s) :
+    IsPullback (fiberCommaIn w s y) (stdSimplex.isTerminalObj₀.from _)
+      (commaProjection F q (y ≫ fiberIn q s)) (cosliceIdentity (fiberPoint_base s y)) := by
+  let d := y ≫ fiberIn q s
+  let j := fiberMap w s
+  let φ := commaProjection F q d
+  let k := cosliceIdentity (fiberPoint_base s y)
+  let : Mono (point s) := stdSimplex.isTerminalObj₀.mono_from _
+  let : Mono (fiberIn q s) := inferInstanceAs (Mono (pullback.fst q (point s)))
+  let : Mono (fiberIn p s) := inferInstanceAs (Mono (pullback.fst p (point s)))
+  let lift (c : PullbackCone φ k) : c.pt ⟶ comma j y := by
+    let a := c.fst ≫ pullback.fst F (simplicialUndercategoryProjection d)
+    let b := c.fst ≫ pullback.snd F (simplicialUndercategoryProjection d)
+    let β := (simplicialUndercategoryHomEquiv d c.pt b).val
+    have hβ : β ≫ q = SSet.const s := by
+      have hb : b ≫ simplicialUndercategoryPostcomp d q = c.fst ≫ φ :=
+        Category.assoc _ _ _
+      rw [← simplicialUndercategoryHomEquiv_postcomp, hb, c.condition, cosliceIdentity_probe]
+    let β₀ : simplicialJoin (Δ[0] : SSet.{u}) c.pt ⟶ Fiber q s :=
+      pullback.lift β (stdSimplex.isTerminalObj₀.from _) (hβ.trans (SSet.comp_const _ _).symm)
+    have hβ₀ : simplicialJoinInl Δ[0] c.pt ≫ β₀ = y := by
+      apply (cancel_mono (fiberIn q s)).1
+      rw [Category.assoc, pullback.lift_fst]
+      exact (simplicialUndercategoryHomEquiv d c.pt b).property
+    have hβ₁ : (simplicialJoinInr Δ[0] c.pt ≫ β₀) ≫ fiberIn q s = a ≫ F := by
+      rw [Category.assoc (simplicialJoinInr Δ[0] c.pt) β₀, pullback.lift_fst]
+      change simplicialJoinInr Δ[0] c.pt ≫
+        (simplicialUndercategoryHomEquiv d c.pt b).val = _
+      rw [← simplicialUndercategoryProjection_homEquiv]
+      change (c.fst ≫ pullback.snd _ _) ≫ _ = (c.fst ≫ pullback.fst _ _) ≫ F
+      rw [Category.assoc c.fst, ← pullback.condition, ← Category.assoc c.fst]
+    have ha : a ≫ p = stdSimplex.isTerminalObj₀.from _ ≫ point s := by
+      calc
+        a ≫ p = (a ≫ F) ≫ q := by rw [Category.assoc a F q, w]
+        _ = ((simplicialJoinInr Δ[0] c.pt ≫ β₀) ≫ fiberIn q s) ≫ q :=
+          congrArg (· ≫ q) hβ₁.symm
+        _ = _ := by
+          rw [Category.assoc (simplicialJoinInr Δ[0] c.pt) β₀, pullback.lift_fst,
+            Category.assoc (simplicialJoinInr Δ[0] c.pt) β q, hβ,
+            SSet.comp_const, SSet.comp_const]
+    let a₀ : c.pt ⟶ Fiber p s := pullback.lift a (stdSimplex.isTerminalObj₀.from _) ha
+    refine pullback.lift a₀ ((simplicialUndercategoryHomEquiv y c.pt).symm ⟨β₀, hβ₀⟩) ?_
+    rw [simplicialUndercategoryProjection_homEquiv, Equiv.apply_symm_apply]
+    apply (cancel_mono (fiberIn q s)).1
+    rw [hβ₁, Category.assoc a₀ j, show j ≫ fiberIn q s = _ from fiberMap_fst w s,
+      pullback.lift_fst_assoc]
+  have hLift (c : PullbackCone φ k) : lift c ≫ fiberCommaIn w s y = c.fst := by
+    apply pullback.hom_ext
+    · rw [Category.assoc (lift c) (fiberCommaIn w s y), fiberCommaIn_fst,
+        ← Category.assoc (lift c) (pullback.fst j (simplicialUndercategoryProjection y))]
+      dsimp only [lift]
+      rw [pullback.lift_fst, pullback.lift_fst]
+    · rw [Category.assoc (lift c) (fiberCommaIn w s y), fiberCommaIn_snd,
+        ← Category.assoc (lift c) (pullback.snd j (simplicialUndercategoryProjection y))]
+      apply (simplicialUndercategoryHomEquiv d c.pt).injective
+      apply Subtype.ext
+      rw [simplicialUndercategoryHomEquiv_postcomp]
+      dsimp only [lift]
+      rw [pullback.lift_snd, Equiv.apply_symm_apply, pullback.lift_fst]
+  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (fiberCommaIn_base w s y)
+    lift hLift (fun _ ↦ stdSimplex.isTerminalObj₀.hom_ext _ _) ?_)
+  intro c a ha _
+  have h : a ≫ fiberCommaIn w s y = lift c ≫ fiberCommaIn w s y := ha.trans (hLift c).symm
+  apply pullback.hom_ext
+  · apply (cancel_mono (fiberIn p s)).1
+    have h' := congrArg (· ≫ pullback.fst F (simplicialUndercategoryProjection d)) h
+    rw [Category.assoc a (fiberCommaIn w s y), Category.assoc (lift c) (fiberCommaIn w s y),
+      fiberCommaIn_fst, ← Category.assoc a (pullback.fst j (simplicialUndercategoryProjection y)),
+      ← Category.assoc (lift c) (pullback.fst j (simplicialUndercategoryProjection y))] at h'
+    exact h'
+  · apply (simplicialUndercategoryHomEquiv y c.pt).injective
+    apply Subtype.ext
+    apply (cancel_mono (fiberIn q s)).1
+    rw [← simplicialUndercategoryHomEquiv_postcomp, ← simplicialUndercategoryHomEquiv_postcomp,
+      Category.assoc a (pullback.snd j (simplicialUndercategoryProjection y)),
+      Category.assoc (lift c) (pullback.snd j (simplicialUndercategoryProjection y))]
+    have h' := congrArg (· ≫ pullback.snd F (simplicialUndercategoryProjection d)) h
+    rw [Category.assoc a (fiberCommaIn w s y), Category.assoc (lift c) (fiberCommaIn w s y),
+      fiberCommaIn_snd] at h'
+    exact congrArg (fun f ↦ (simplicialUndercategoryHomEquiv d c.pt f).val) h'
+
+private def identityFiberIso (w : F ≫ q = p) (s : E _⦋0⦌) (y : Δ[0] ⟶ Fiber q s) :
+    comma (fiberMap w s) y ≅
+      pullback (commaProjection F q (y ≫ fiberIn q s)) (cosliceIdentity (fiberPoint_base s y)) :=
+  (fiberComma_isPullback w s y).isoPullback
+
+private theorem identityFiber_isWeaklyContractible (w : F ≫ q = p) (s : E _⦋0⦌)
+    [Quasicategory (Fiber q s)] (y : Δ[0] ⟶ Fiber q s) (h : IsCofinal (fiberMap w s)) :
+    IsWeaklyContractible
+      (pullback (commaProjection F q (y ≫ fiberIn q s)) (cosliceIdentity (fiberPoint_base s y))) := by
+  have hy : SSet.const (SSet.yonedaEquiv y) = y := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_const]
+  have hComma := (isCofinal_iff_isWeaklyContractible_pullback (fiberMap w s)).1 h
+    (SSet.yonedaEquiv y)
+  rw [hy] at hComma
+  exact (isWeaklyContractible_iff_of_iso (identityFiberIso w s y)).1 hComma
+
+#print axioms identityFiber_isWeaklyContractible
+#print axioms fiberComma_isPullback
+#print axioms identityFiberIso
 
 end HABook
