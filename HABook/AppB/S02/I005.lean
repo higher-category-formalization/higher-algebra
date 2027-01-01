@@ -82,8 +82,9 @@ private theorem cofibrations_corner
         (tensorHom_id f.hom.left.hom _) }
   exact SSet.mono_pushoutProduct Q
 
-/-- A colimit-preserving functor between marked slices is left Quillen if it preserves cofibrations
-and pattern-anodyne maps. Its right adjoint then preserves fibered objects. -/
+/-- A left adjoint between marked slices preserves trivial cofibrations if it preserves cofibrations
+and pattern-anodyne maps and sends trivial fibrations to weak equivalences. Its right adjoint then
+preserves the local objects, which are the fibrant ones. -/
 private theorem map_trivialCofibrations {U V : SSet.{u}}
     {N : Set ((Δ[1] : SSet.{u}) ⟶ U)} {R : Set ((Δ[2] : SSet.{u}) ⟶ U)}
     {C : Type u} {D : C → SSet.{u}} {r : ∀ γ, simplicialLeftCone (D γ) ⟶ U}
@@ -112,8 +113,8 @@ private theorem map_trivialCofibrations {U V : SSet.{u}}
     refine ⟨⟨⟨adj.homEquiv _ _ sq.lift, ?_, terminal.hom_ext _ _⟩⟩⟩
     rw [← adj.homEquiv_naturality_left, sq.fac_left, Equiv.apply_symm_apply]
 
-/-- A map with the right lifting property for the cofibrations keeps it after a product with a
-fixed marked simplicial set, because the product is a base change. -/
+/-- The right lifting property for the cofibrations passes to a map over another base whose
+underlying marked map is a base change. -/
 private theorem rlp_of_isPullback {N : Set ((Δ[1] : SSet.{u}) ⟶ S)}
     {N' : Set ((Δ[1] : SSet.{u}) ⟶ S')}
     {X Y : MarkedOver N} (i : X ⟶ Y) {X' Y' : MarkedOver N'} (i' : X' ⟶ Y')
