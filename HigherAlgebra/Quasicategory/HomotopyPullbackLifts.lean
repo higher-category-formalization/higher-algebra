@@ -39,21 +39,18 @@ universe u
 
 namespace HigherAlgebra.Quasicategory
 
-/-- Let `R` be the pullback of a categorical fibration `p : X ⟶ Y` along `t`. Two maps to `R` with
+/-- Let `R` be the pullback of an inner fibration `p : X ⟶ Y` along `t`. Two maps to `R` with
 the same projection to `T` are homotopic if their projections to `X` are related by a homotopy over
 `Y` whose components are equivalences. -/
 theorem areHomotopic_of_isPullback {K R X T Y : SSet.{u}} [X.Quasicategory] [T.Quasicategory]
     [Y.Quasicategory] {k : R ⟶ X} {v : R ⟶ T} {p : X ⟶ Y} {t : T ⟶ Y} (s : IsPullback k v p t)
-    (hp : categoricalFibrations p) {f g : K ⟶ R} (hv : f ≫ v = g ≫ v)
+    [InnerFibration p] {f g : K ⟶ R} (hv : f ≫ v = g ≫ v)
     {f' g' : K ⟶ X} (hf : f ≫ k = f') (hg : g ≫ k = g') (H : SSet.Homotopy f' g')
     (hH : H.h ≫ p = fst K Δ[1] ≫ f' ≫ p)
     (hi : ∀ x, IsIso (homMk (homEdge H x))) : AreHomotopic f g := by
   subst hf hg
-  obtain ⟨_, hv'⟩ := SSet.quasicategory_and_isofibration_of_isPullback
-    s ((categoricalFibrations_iff_quasicategoryIsofibrations p).1 hp)
-  have : InnerFibration p := ((quasicategoryIsofibrations_iff p).1
-    ((categoricalFibrations_iff_quasicategoryIsofibrations p).1 hp)).1
-  have : InnerFibration v := ((quasicategoryIsofibrations_iff v).1 hv').1
+  have : InnerFibration v := ⟨innerFibrations.of_isPullback s (mem_innerFibrations p)⟩
+  have : R.Quasicategory := quasicategory_of_innerFibration v
   have w : H.h ≫ p = (fst K Δ[1] ≫ f ≫ v) ≫ t := by
     rw [hH, Category.assoc, Category.assoc, Category.assoc, s.w]
   let G : SSet.Homotopy f g :=
@@ -89,7 +86,7 @@ equivalence from `X` to `X'` over an equivalence `c` from `Y` to `Y'`. Then a ma
 map `b : P ⟶ Y` over `Y'` come from one map `F : P ⟶ X` over `Y`, up to a homotopy over `Y'` from
 `F ≫ l` to `a`. -/
 theorem exists_strictLift_of_categoricalEquivalences {P X Y X' Y' : SSet.{u}} [X.Quasicategory]
-    [Y.Quasicategory] [X'.Quasicategory] [Y'.Quasicategory] {p : X ⟶ Y} {p' : X' ⟶ Y'}
+    [Y.Quasicategory] [Y'.Quasicategory] {p : X ⟶ Y} {p' : X' ⟶ Y'}
     {l : X ⟶ X'} {c : Y ⟶ Y'} (w : l ≫ p' = p ≫ c) (hp : categoricalFibrations p)
     (hp' : categoricalFibrations p') (hl : categoricalEquivalences l)
     (hc : categoricalEquivalences c) {a : P ⟶ X'} {b : P ⟶ Y} (h : a ≫ p' = b ≫ c) :
@@ -166,9 +163,10 @@ theorem exists_strictLift_of_categoricalEquivalences {P X Y X' Y' : SSet.{u}} [X
 
 /-- Let the square of `a`, `b`, `p'` and `q ≫ c` be a homotopy pullback. Let `p` be a categorical
 fibration that is equivalent to `p'` by `l` and `c`. Then there is a homotopy pullback square of
-`F`, `b`, `p` and `q` such that `F ≫ l` is homotopic to `a`. On the base changes along a map
-`t : T ⟶ B`, the map induced by `F`, followed by the map induced by `l`, is homotopic to the map
-induced by `a`. -/
+`F`, `b`, `p` and `q` such that `F ≫ l` is homotopic to `a`. Let `R` and `R'` be
+the base changes of `p` and `p'` along a map `t : T ⟶ Y`. If a simplicial set `L` over `P` has maps
+to `R` and `R'` that are induced by `F` and `a` and agree on `T`, then the first map, followed by the
+map `R ⟶ R'` induced by `l`, is homotopic to the second map. -/
 theorem exists_isJoyalHomotopyPullback_strictLift {P B X Y X' Y' : SSet.{u}} [P.Quasicategory]
     [B.Quasicategory] [X.Quasicategory] [Y.Quasicategory] [X'.Quasicategory] [Y'.Quasicategory]
     {p : X ⟶ Y} {p' : X' ⟶ Y'} {l : X ⟶ X'} {c : Y ⟶ Y'} (w : l ≫ p' = p ≫ c)
@@ -177,16 +175,17 @@ theorem exists_isJoyalHomotopyPullback_strictLift {P B X Y X' Y' : SSet.{u}} [P.
     {a : P ⟶ X'} {b : P ⟶ B} {q : B ⟶ Y} {sq : CommSq a b p' (q ≫ c)}
     (hsq : IsJoyalHomotopyPullback sq) :
     ∃ (F : P ⟶ X) (sq' : CommSq F b p q), IsJoyalHomotopyPullback sq' ∧ AreHomotopic (F ≫ l) a ∧
-      ∀ {T L R R' : SSet.{u}} [T.Quasicategory] {t : T ⟶ B} {t₁ : T ⟶ Y} {t₂ : T ⟶ Y'}
-        (_ : t ≫ q = t₁) (_ : t₁ ≫ c = t₂) {j : L ⟶ P} {k : R ⟶ X} {v : R ⟶ T} {k' : R' ⟶ X'}
-        {v' : R' ⟶ T} (_ : IsPullback k v p t₁) (_ : IsPullback k' v' p' t₂) {m : L ⟶ R}
+      ∀ {T L R R' : SSet.{u}} [T.Quasicategory] {t : T ⟶ Y} {t' : T ⟶ Y'}
+        (_ : t ≫ c = t') {j : L ⟶ P} {k : R ⟶ X} {v : R ⟶ T} {k' : R' ⟶ X'}
+        {v' : R' ⟶ T} (_ : IsPullback k v p t) (_ : IsPullback k' v' p' t') {m : L ⟶ R}
         {n : R ⟶ R'} {m' : L ⟶ R'} (_ : m ≫ k = j ≫ F) (_ : n ≫ k' = k ≫ l) (_ : n ≫ v' = v)
-        (_ : m' ≫ k' = j ≫ a) (_ : m' ≫ v' = m ≫ v) (_ : (m ≫ v) ≫ t = j ≫ b),
+        (_ : m' ≫ k' = j ≫ a) (_ : m' ≫ v' = m ≫ v),
         AreHomotopic (m ≫ n) m' := by
   have hsq' : a ≫ p' = (b ≫ q) ≫ c := by rw [sq.w, Category.assoc]
   obtain ⟨F, hF, H, hH, hi⟩ := exists_strictLift_of_categoricalEquivalences w hp hp' hl hc hsq'
   have hp₀ := (categoricalFibrations_iff_quasicategoryIsofibrations p).1 hp
   have hp₁ := (categoricalFibrations_iff_quasicategoryIsofibrations p').1 hp'
+  have : InnerFibration p' := ((quasicategoryIsofibrations_iff p').1 hp₁).1
   have sq' : CommSq F b p q := ⟨hF⟩
   let G : P ⟶ pullback p q := pullback.lift F b hF
   let θ : pullback p q ⟶ pullback p' (q ≫ c) :=
@@ -205,7 +204,7 @@ theorem exists_isJoyalHomotopyPullback_strictLift {P B X Y X' Y' : SSet.{u}} [P.
     (IsPullback.of_hasPullback p' (q ≫ c)) hp₁).1
   have hGθ : AreHomotopic (G ≫ θ) (joyalPullbackGap sq (𝟙 X') (𝟙 B) (Category.id_comp p')
       (Category.id_comp (q ≫ c))) := by
-    refine areHomotopic_of_isPullback (IsPullback.of_hasPullback p' (q ≫ c)) hp' ?_ ?_ ?_ H ?_ hi
+    refine areHomotopic_of_isPullback (IsPullback.of_hasPullback p' (q ≫ c)) ?_ ?_ ?_ H ?_ hi
     · rw [joyalPullbackGap_snd, Category.assoc, pullback.lift_snd, pullback.lift_snd,
         Category.comp_id]
     · rw [Category.assoc, pullback.lift_fst, ← Category.assoc, pullback.lift_fst]
@@ -219,8 +218,8 @@ theorem exists_isJoyalHomotopyPullback_strictLift {P B X Y X' Y' : SSet.{u}} [P.
         (Category.id_comp q) hp (MorphismProperty.id_mem _ _) (MorphismProperty.id_mem _ _)).2 ?_)
     convert hG using 1
     exact pullback.hom_ext (by simp [G]) (by simp [G])
-  · intro T L R R' _ t t₁ t₂ ht ht' j k v k' v' s s' m n m' hm hn hnv hm' hv hb
-    refine areHomotopic_of_isPullback s' hp' ?_ ?_ hm'
+  · intro T L R R' _ t t' ht j k v k' v' s s' m n m' hm hn hnv hm' hv
+    refine areHomotopic_of_isPullback s' ?_ ?_ hm'
       (SliceClassification.homotopyPrecomp j H) ?_ fun x ↦ ?_
     · rw [hv, Category.assoc, hnv]
     · rw [Category.assoc, hn, ← Category.assoc, hm, Category.assoc]

@@ -290,13 +290,11 @@ public theorem HABook.commModulesLeftModulesComparison :
         (t' := SSet.const ((calgToAlg p).app (op ⦋0⦌) A)) (SSet.const_comp _ _)
         (commModulesOver_isPullback p A) (strictPullback_isPullback _ _)
         (m := commModToLModOver p Ψ sq' A) rfl (stdSimplex.isTerminalObj₀.hom_ext _ _))
-  · exact hfib (T := Δ[0]) (t := SSet.const A) (t₁ := SSet.const ((calgToAlg p).app (op ⦋0⦌) A))
-      (t₂ := SSet.const ((algToAlgAInf p).app (op ⦋0⦌) ((calgToAlg p).app (op ⦋0⦌) A)))
-      (SSet.const_comp _ _) (SSet.const_comp _ _) (j := commModulesOverToCommModules p A)
+  · exact hfib (T := Δ[0]) (t := SSet.const ((calgToAlg p).app (op ⦋0⦌) A))
+      (t' := SSet.const ((algToAlgAInf p).app (op ⦋0⦌) ((calgToAlg p).app (op ⦋0⦌) A)))
+      (SSet.const_comp _ _) (j := commModulesOverToCommModules p A)
       (strictPullback_isPullback _ _) (strictPullback_isPullback _ _)
       (m := commModToLModOver p Ψ sq' A)
       (n := lmodToLModAInfOver p ((calgToAlg p).app (op ⦋0⦌) A))
       (m' := commModToLModAInfOver p A) rfl rfl (stdSimplex.isTerminalObj₀.hom_ext _ _) rfl
       (stdSimplex.isTerminalObj₀.hom_ext _ _)
-      ((congrArg (· ≫ SSet.const A) (stdSimplex.isTerminalObj₀.hom_ext _ _)).trans
-        (commModulesOver_isPullback p A).w.symm)
