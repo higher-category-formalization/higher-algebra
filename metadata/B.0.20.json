@@ -1,6 +1,6 @@
 {
   "ref": "B.0.20",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.categoricalPatternModelStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.categoricalPatternModelStructure",
   "implementation": "HigherToposTheory.exists_bousfieldLocalization",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6171#issuecomment-8278655286",
+    "sha256": "5ac7b46f371f0cd2dca6802b5da9fd4863243b63256db26b680904a4b9b77a25"
+  }
 }
