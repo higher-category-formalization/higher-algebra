@@ -292,6 +292,7 @@ import HigherAlgebra.Fibrations.CartesianPostcomposition
 import HigherAlgebra.Fibrations.ClassifierBaseChange
 import HigherAlgebra.Fibrations.CocartesianArrows
 import HigherAlgebra.Fibrations.CocartesianEdgesOver
+import HigherAlgebra.Fibrations.CocartesianEdgesOverComposite
 import HigherAlgebra.Fibrations.CocartesianSections
 import HigherAlgebra.Fibrations.CocartesianTwoOfSix
 import HigherAlgebra.Fibrations.ConeRestriction
@@ -309,6 +310,7 @@ import HigherAlgebra.Fibrations.InnerHornPreimages
 import HigherAlgebra.Fibrations.IntervalExtension
 import HigherAlgebra.Fibrations.LimitClassifiers
 import HigherAlgebra.Fibrations.LimitClosedSections
+import HigherAlgebra.Fibrations.LocallyCocartesianComposition
 import HigherAlgebra.Fibrations.LocallyCocartesianEdges
 import HigherAlgebra.Fibrations.LocallyCocartesianFiberwise
 import HigherAlgebra.Fibrations.OuterHornFace
@@ -615,7 +617,10 @@ import HigherAlgebra.MarkedSimplicialSet.NaturalMarking
 import HigherAlgebra.MarkedSimplicialSet.PatternAnodyne
 import HigherAlgebra.MarkedSimplicialSet.PatternBaseChange
 import HigherAlgebra.MarkedSimplicialSet.PatternEquivalences
+import HigherAlgebra.MarkedSimplicialSet.PatternFibrations
+import HigherAlgebra.MarkedSimplicialSet.PatternHomotopies
 import HigherAlgebra.MarkedSimplicialSet.PatternLifting
+import HigherAlgebra.MarkedSimplicialSet.PatternModelFibrations
 import HigherAlgebra.MarkedSimplicialSet.ProductPattern
 import HigherAlgebra.MarkedSimplicialSet.RestrictedMarking
 import HigherAlgebra.MarkedSimplicialSet.SimplexMarking
@@ -625,11 +630,13 @@ import HigherAlgebra.MarkedSimplicialSet.TensorCotensor
 import HigherAlgebra.MarkedSimplicialSet.TensorEnrichment
 import HigherAlgebra.MarkedSimplicialSet.TensorStrength
 import HigherAlgebra.ModelCategory.BifibrantNerve
+import HigherAlgebra.ModelCategory.CofibrantSimplicialCovers
 import HigherAlgebra.ModelCategory.DerivedAdjunction
 import HigherAlgebra.ModelCategory.DerivedImage
 import HigherAlgebra.ModelCategory.DerivedLocalization
 import HigherAlgebra.ModelCategory.EquivalenceHomotopyColimits
 import HigherAlgebra.ModelCategory.FibrantComparisons
+import HigherAlgebra.ModelCategory.FibrantExtensions
 import HigherAlgebra.ModelCategory.HomotopyColimitRecognition
 import HigherAlgebra.ModelCategory.HomotopyPullbackSymmetry
 import HigherAlgebra.ModelCategory.MappingDiagramFibrancy
@@ -637,7 +644,9 @@ import HigherAlgebra.ModelCategory.QuillenCofibrantNerve
 import HigherAlgebra.ModelCategory.QuillenFibrantTest
 import HigherAlgebra.ModelCategory.Recognition
 import HigherAlgebra.ModelCategory.RelativeNerveComparison
+import HigherAlgebra.ModelCategory.RelativeNerveLocalization
 import HigherAlgebra.ModelCategory.ReplacementNerves
+import HigherAlgebra.ModelCategory.SimplicialNerveLocalization
 import HigherAlgebra.ModelCategory.SimplicialResolutionDetection
 import HigherAlgebra.ModelCategory.SimplicialResolutionFibrations
 import HigherAlgebra.ModelCategory.SimplicialResolutionHomotopyColimits
@@ -645,6 +654,7 @@ import HigherAlgebra.ModelCategory.SimplicialResolutionLocalization
 import HigherAlgebra.ModelCategory.SimplicialResolutionMaps
 import HigherAlgebra.ModelCategory.SimplicialResolutions
 import HigherAlgebra.ModelCategory.SliceBaseChange
+import HigherAlgebra.ModelCategory.UnderlyingPresentable
 import HigherAlgebra.Module.AbsoluteColimits
 import HigherAlgebra.Module.FixedAlgebraFibration
 import HigherAlgebra.Module.ForgetfulFibration
@@ -793,6 +803,7 @@ import HigherAlgebra.Operad.Generalized.SquareExtensions
 import HigherAlgebra.Operad.HomotopySymmetricMonoidal
 import HigherAlgebra.Operad.HomotopyTensorProduct
 import HigherAlgebra.Operad.InertActiveFactorization
+import HigherAlgebra.Operad.InertCommaProjection
 import HigherAlgebra.Operad.InertCones
 import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Operad.InertFactorizations
@@ -878,6 +889,7 @@ import HigherAlgebra.Operad.TupleFibers
 import HigherAlgebra.Operad.TupleReplacement
 import HigherAlgebra.Operad.Tuples
 import HigherAlgebra.Operad.UnaryComma
+import HigherAlgebra.Operad.UnaryCommaComparison
 import HigherAlgebra.Operad.UnaryInertComponents
 import HigherAlgebra.Operad.UnderlyingCategory
 import HigherAlgebra.Operad.UnderlyingCategoryAdjoint
@@ -972,6 +984,7 @@ import HigherAlgebra.Presentable.StableEnvelopeExistence
 import HigherAlgebra.Presentable.StableEnvelopeInvariance
 import HigherAlgebra.Presentable.StableEnvelopeUniqueness
 import HigherAlgebra.Presentable.StableFamilies
+import HigherAlgebra.Presentable.UniverseLift
 import HigherAlgebra.Projective.ProjectiveRestriction
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.AdjointComposition
@@ -1167,6 +1180,7 @@ import HigherAlgebra.Quasicategory.RelativeLimitExtension
 import HigherAlgebra.Quasicategory.RelativeLimitFamilies
 import HigherAlgebra.Quasicategory.RelativeLimitFiber
 import HigherAlgebra.Quasicategory.RelativeLimitFinality
+import HigherAlgebra.Quasicategory.RelativeLimitHomotopies
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherAlgebra.Quasicategory.RelativeLimitProductCones
 import HigherAlgebra.Quasicategory.RelativeLimitReflection
@@ -1250,6 +1264,7 @@ import HigherAlgebra.SimplicialCategory.NerveCoconeColimits
 import HigherAlgebra.SimplicialCategory.NerveEquivalences
 import HigherAlgebra.SimplicialCategory.NerveInjective
 import HigherAlgebra.SimplicialCategory.NerveLocalization
+import HigherAlgebra.SimplicialCategory.NerveLocalizationCovers
 import HigherAlgebra.SimplicialCategory.NerveLowSimplices
 import HigherAlgebra.SimplicialCategory.NerveMappingSpaceProduct
 import HigherAlgebra.SimplicialCategory.NerveMappingSpaces
