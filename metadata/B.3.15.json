@@ -1,0 +1,9 @@
+{
+  "ref": "B.3.15",
+  "state": "reviewed",
+  "spec": "HASpec.PullbackEquivalenceAlongFlatCategoricalFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6416#issuecomment-8275116035",
+    "sha256": "5b4b0857d43ee0b19a738ba5ad9446064635bbdd5382c5b81249bd58b2e018b9"
+  }
+}
