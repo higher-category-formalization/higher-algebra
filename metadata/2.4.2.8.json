@@ -1,9 +1,16 @@
 {
   "ref": "2.4.2.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.approximationMonoidCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6354#issuecomment-8266425025",
     "sha256": "77672277785ef49c15655591be3223beac7898246e76d5893746796321d118ee"
+  },
+  "proof": "HABook.approximationMonoidCriterion",
+  "implementation": "HigherAlgebra.Quasicategory.existsUnique_discreteCone",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6367#issuecomment-8267234874",
+    "sha256": "d1f4c83c6914d8091c99744cb0192605ddb49f8e8d977b6bf6774641491ea951"
   }
 }

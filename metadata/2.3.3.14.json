@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.weakApproximationIffTupleEquivalences",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/838#issuecomment-8263203465",
     "sha256": "b635fcf6bf1ffe1d92ed70c7a445c12cae7ce11e95e411c9d7ee3e77a7c09a21"
+  },
+  "proof": "HABook.weakApproximationIffTupleEquivalences",
+  "implementation": "HigherAlgebra.Operad.Tuples.iff_of_equivalence",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/886#issuecomment-8266921417",
+    "sha256": "fa87edc1e941c2915a964932e17c0c2c8d9806ecdffc28503eb8114c7aff2474"
   }
 }

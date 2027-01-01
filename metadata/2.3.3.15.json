@@ -1,9 +1,16 @@
 {
   "ref": "2.3.3.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.tupleComparisonKan",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/872#issuecomment-8265907683",
     "sha256": "c1e3cdd27c6b9eeea33bd42c1085eee723082bf28671eeefdea493b807d8e8ed"
+  },
+  "proof": "HABook.tupleComparisonKan",
+  "implementation": "HigherAlgebra.Operad.Tuples.kanComplex_target",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/886#issuecomment-8266921417",
+    "sha256": "ab4cfc93d063e212b5397160b0e42490f9c80d2ef1a0c524ffbff2e39170ff59"
   }
 }

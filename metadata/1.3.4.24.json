@@ -1,9 +1,16 @@
 {
   "ref": "1.3.4.24",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.modelHomotopyColimitRecognition",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6198#issuecomment-8252226661",
     "sha256": "71b4fad6e5f6afcc9591aeb706bbef455c0c78707765b8d402172de0dce0a8e6"
+  },
+  "proof": "HABook.modelHomotopyColimitRecognition",
+  "implementation": "HigherAlgebra.isHomotopyColimit_iff_isColimitDiagram",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6381#issuecomment-8270127873",
+    "sha256": "695bf6c0b6b5922dcba6cda8170623a8b4dc9a145c531c2b5b62dab4f0372d74"
   }
 }
