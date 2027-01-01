@@ -1,5 +1,9 @@
 {
   "ref": "4.8.4.6",
-  "state": "draft",
-  "spec": "HASpec.relativeTensorWithRightModules"
+  "state": "reviewed",
+  "spec": "HASpec.relativeTensorWithRightModules",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6660#issuecomment-8278183143",
+    "sha256": "78f34e4bf932593125c58c4d15ea5c6dd17fff66924b75f8eb896f1cf03c4da1"
+  }
 }
