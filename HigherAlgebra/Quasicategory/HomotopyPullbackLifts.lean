@@ -163,10 +163,12 @@ theorem exists_strictLift_of_categoricalEquivalences {P X Y X' Y' : SSet.{u}} [X
 
 /-- Let the square of `a`, `b`, `p'` and `q ≫ c` be a homotopy pullback. Let `p` be a categorical
 fibration that is equivalent to `p'` by `l` and `c`. Then there is a homotopy pullback square of
-`F`, `b`, `p` and `q` such that `F ≫ l` is homotopic to `a`. Let `R` and `R'` be
-the base changes of `p` and `p'` along a map `t : T ⟶ Y`. If a simplicial set `L` over `P` has maps
-to `R` and `R'` that are induced by `F` and `a` and agree on `T`, then the first map, followed by the
-map `R ⟶ R'` induced by `l`, is homotopic to the second map. -/
+`F`, `b`, `p` and `q` such that `F ≫ l` is homotopic to `a`.
+
+Let `R` and `R'` be the base changes of `p` and `p'` along a map `t : T ⟶ Y`. Suppose that a
+simplicial set `L` over `P` has maps to `R` and `R'` that are induced by `F` and `a` and agree on
+`T`. Then the first map, followed by the map `R ⟶ R'` induced by `l`, is homotopic to the second
+map. -/
 theorem exists_isJoyalHomotopyPullback_strictLift {P B X Y X' Y' : SSet.{u}} [P.Quasicategory]
     [B.Quasicategory] [X.Quasicategory] [Y.Quasicategory] [X'.Quasicategory] [Y'.Quasicategory]
     {p : X ⟶ Y} {p' : X' ⟶ Y'} {l : X ⟶ X'} {c : Y ⟶ Y'} (w : l ≫ p' = p ≫ c)

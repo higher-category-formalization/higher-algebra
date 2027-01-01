@@ -47,7 +47,8 @@ public theorem commModulesFiberEquivAInfLeftModules :
   have hb := (isCategoricalFibration_iff_categoricalFibrations _).1 h.1
   have hq := (isCategoricalFibration_iff_categoricalFibrations _).1 h.2.1
   have key := HigherAlgebra.Quasicategory.categoricalEquivalences_of_joyalHomotopyPullback
-    (commModulesHomotopyPullback C p hp) hb hq (T := Δ[0]) (t := SSet.const A) (t' := SSet.const ((calgToAlgAInf p).app (op ⦋0⦌) A))
+    (commModulesHomotopyPullback C p hp) hb hq (T := Δ[0]) (t := SSet.const A)
+    (t' := SSet.const ((calgToAlgAInf p).app (op ⦋0⦌) A))
     (SSet.const_comp _ _) (commModulesOver_isPullback p A) (strictPullback_isPullback _ _)
     (m := commModToLModAInfOver p A) rfl (stdSimplex.isTerminalObj₀.hom_ext _ _)
   exact (isCategoricalEquivalence_iff_categoricalEquivalences _).2 key
