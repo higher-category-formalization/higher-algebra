@@ -1,6 +1,6 @@
 {
   "ref": "7.3.1.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.tangentBundlePresentable",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/459#issuecomment-8222412264",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.tangentBundlePresentable",
   "implementation": "HigherAlgebra.Excision.isStronglyReflective_excisive",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6238#issuecomment-8271207419",
+    "sha256": "d8e1ed112d8f5a363e54c8ed61932114ba3a154efaf9d8170ec03f69e10a2504"
+  }
 }
