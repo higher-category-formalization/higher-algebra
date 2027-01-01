@@ -1,6 +1,6 @@
 {
   "ref": "4.2.1.26",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftTensoredCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/350#issuecomment-8194091346",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftTensoredCriterion",
   "implementation": "HigherAlgebra.Quasicategory.isCocartesianEdge_iff_of_compStruct",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6160#issuecomment-8271698166",
+    "sha256": "ac106b3d4bd0b6a27194490654e0d464c6db78bf468b6d30663c4a51159d926b"
+  }
 }
