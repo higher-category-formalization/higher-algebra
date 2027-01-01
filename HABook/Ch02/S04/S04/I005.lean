@@ -1356,4 +1356,87 @@ private theorem cancelBoundary (p : X ⟶ S) (j : T ⟶ X) [Mono j]
 
 end Cancel
 
+
+section Compare
+variable {n : ℕ} {I : Type u} {X Y Z T A B C : SSet.{u}}
+
+private theorem compareTest {p : X ⟶ nerve (ChainLeaves n I)}
+    {j : A ⟶ X} [Mono j] {a : Z ⟶ A} {a' : T ⟶ A}
+    {t : Z ⟶ simplicialLeftCone (disc I)} {t' : T ⟶ simplicialLeftCone (disc I)}
+    (s : IsPullback (a ≫ j) t p (coneBase n I))
+    (s' : IsPullback (a' ≫ j) t' p (coneBase n I))
+    (q : Y ⟶ B) (f : A ⟶ Y) (h : Preserves t q (a ≫ f)) :
+    Preserves t' q (a' ≫ f) := by
+  intro e he
+  let m := s.lift _ _ s'.w
+  have hm : m ≫ a = a' := by rw [← cancel_mono j, Category.assoc, s.lift_fst]
+  have hc : IsCocartesianEdge t (e ≫ m) := by
+    rw [coneCocartesian s, Category.assoc, show m ≫ a ≫ j = a' ≫ j from s.lift_fst _ _ _]
+    exact (coneCocartesian s' e).mp he
+  have hg := h _ hc
+  rwa [Category.assoc, ← Category.assoc m, hm] at hg
+
+private theorem pasting {p : X ⟶ base n I} {j : A ⟶ X} {r : A ⟶ B} {b : B ⟶ base n I}
+    (s : IsPullback j r p b) {w : simplicialLeftCone (disc I) ⟶ B} (hw : w ≫ b = coneIn n I) :
+    IsPullback (pullback.fst r w ≫ j) (pullback.snd r w) (p ≫ (chainIso n I).hom) (coneBase n I) := by
+  have t := (IsPullback.of_hasPullback r w).paste_horiz s
+  rw [hw] at t
+  have h : IsPullback (coneIn n I) (𝟙 _) (chainIso n I).hom (coneBase n I) :=
+    IsPullback.of_vert_isIso ⟨(Category.id_comp _).symm⟩
+  have u := t.paste_vert h
+  rwa [Category.comp_id] at u
+
+private theorem boundaryKeeps {p : X ⟶ base n I} {q : Y ⟶ base n I}
+    {j : A ⟶ X} [Mono j] {r : A ⟶ B} {b : B ⟶ base n I} {d : C ⟶ Y} {v : C ⟶ B}
+    (s : IsPullback j r p b) (u : IsPullback d v q b)
+    {w : simplicialLeftCone (disc I) ⟶ B} (hw : w ≫ b = coneIn n I)
+    {a : pullback p (coneIn n I) ⟶ A} (ha : a ≫ j = pullback.fst p (coneIn n I))
+    (f : A ⟶ C) (hf : f ≫ v = r) :
+    Keeps r v w f ↔ Preserves (pullback.snd p (coneIn n I)) (q ≫ (chainIso n I).hom)
+      (a ≫ f ≫ d) := by
+  have sk := coneSquare p
+  rw [← ha] at sk
+  have sa := pasting s hw
+  have sd := pasting u hw
+  constructor
+  · rintro ⟨g, hg, -, hc⟩
+    apply compareTest sa sk
+    intro e he
+    have h := (coneCocartesian sd _).mp (hc _ he)
+    rwa [Category.assoc, ← Category.assoc g, hg, Category.assoc] at h
+  · intro h
+    have h' := compareTest sk sa _ _ h
+    have e : (pullback.fst r w ≫ f) ≫ v = pullback.snd r w ≫ w := by
+      rw [Category.assoc, hf, pullback.condition]
+    refine ⟨pullback.lift _ _ e, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _, fun z hz ↦
+      (coneCocartesian sd _).mpr ?_⟩
+    rw [Category.assoc, ← Category.assoc (pullback.lift _ _ e), pullback.lift_fst, Category.assoc]
+    exact h' _ hz
+
+end Compare
+
+private theorem sourceEq {n : ℕ} {I : Type u} {X Y : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ base n I) (q : Y ⟶ base n I) :
+    mapsOverSubcomplex p q (Keeps p q (coneIn n I)) =
+      mapsOverSubcomplex p q (fun f ↦ Preserves (pullback.snd p (coneIn n I))
+        (q ≫ (chainIso n I).hom) (pullback.fst p (coneIn n I) ≫ f)) := by
+  ext d x
+  unfold mapsOverSubcomplex
+  rw [mem_fullSubcategory_obj, mem_fullSubcategory_obj]
+  apply forall_congr'
+  intro v
+  let f := overMappingSpaceVertexEquiv (Over.mk p) (Over.mk q)
+    ((overMappingSpace (Over.mk p) (Over.mk q)).map v.op x)
+  exact (keepsIff p q f.left (Over.w f)).trans (testLast (coneSquare p) (q ≫ (chainIso n I).hom) f.left).symm
+
+private theorem coneBoundary {n : ℕ} (hn : 0 < n) (I : Type u) :
+    ∃ w : simplicialLeftCone (disc I) ⟶ (simplicialJoin (∂Δ[n] : SSet.{u}) (disc I)),
+      w ≫ bd n I = coneIn n I := by
+  let x : (Δ[n] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm (Fin.last n)
+  let z : (∂Δ[n] : SSet.{u}) _⦋0⦌ := ⟨x, by rw [boundary_obj_eq_univ _ _ hn]; trivial⟩
+  refine ⟨simplicialJoinBifunctor.map ((SSet.const z : Δ[0] ⟶ _) ×ₘ 𝟙 (disc I)), ?_⟩
+  unfold bd coneIn
+  erw [← CategoryTheory.Functor.map_comp]
+  exact congrArg simplicialJoinBifunctor.map (Prod.hom_ext (SSet.const_comp _ _) (Category.id_comp _))
+
 end HABook
