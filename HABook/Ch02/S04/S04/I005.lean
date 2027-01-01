@@ -1,5 +1,6 @@
 module
 
+import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import all HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherAlgebra.Quasicategory.CocartesianCommaObject
@@ -279,5 +280,97 @@ private theorem lastFamily {X : SSet.{u}} {n : ℕ} {I : Type u}
     · rw [← Category.assoc, hg]
       intro z
       exact (mem_fullSubcategory_obj_zero (away p) _).1 (g.app (op ⦋0⦌) z).property
+
+private theorem constAt {X Y : SSet.{u}} (y : Y _⦋0⦌) (x : X _⦋0⦌) :
+    (SSet.const (X := X) y).app (op ⦋0⦌) x = y := by
+  have h := congrArg SSet.yonedaEquiv (SSet.comp_const (SSet.yonedaEquiv.symm x) y)
+  rwa [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const] at h
+
+private theorem categoricalOverChain {Y : SSet.{u}} [Y.Quasicategory] {n : ℕ} {I : Type u}
+    (q : Y ⟶ nerve (ChainLeaves n I)) : categoricalFibrations q := by
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  have sk : Skeletal (ChainLeaves n I) :=
+    skeletal_join (fun _ _ h ↦ le_antisymm h.some.hom.le h.some.inv.le)
+      (fun _ _ h ↦ Discrete.ext (Discrete.eq_of_hom h.some.hom))
+  refine (categoricalFibrations_iff_innerFibration_and_liftsEquivalenceEdges q).2
+    ⟨(innerFibration_nerve_iff_quasicategory q).2 ‹_›, ?_⟩
+  intro a e ha he
+  obtain ⟨d, hd⟩ := HigherAlgebra.Quasicategories.exists_edge_eq e
+  have inv : Nonempty d.InvStruct := by
+    obtain ⟨i⟩ := he
+    exact ⟨i.ofEq ((congrArg SSet.yonedaEquiv hd.symm).trans (Equiv.apply_symm_apply _ _))⟩
+  have arrow {x y : (nerve (ChainLeaves n I)) _⦋0⦌} (g : Edge x y) : Nonempty (x.obj 0 ⟶ y.obj 0) :=
+    ⟨(exists_edgeOver (p := 𝟙 _) g (ComposableArrows.ext₀ rfl)
+      (ComposableArrows.ext₀ rfl)).choose⟩
+  have eq : e.app _ (stdSimplex.obj₀Equiv.symm 0) = e.app _ (stdSimplex.obj₀Equiv.symm 1) :=
+    ComposableArrows.ext₀ (sk ⟨⟨(arrow d).some, (arrow inv.some.inv).some,
+      Subsingleton.elim _ _, Subsingleton.elim _ _⟩⟩)
+  refine ⟨stdSimplex.isTerminalObj₀.from _ ≫ a, ?_, ?_, ?_⟩
+  · rw [← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.δ 1 ≫ _) (𝟙 _),
+      Category.id_comp]
+  · rw [Category.assoc, ha, stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.comp_const]
+    apply HigherAlgebra.Pointed.nerve_thin_hom_ext
+    intro z
+    rw [constAt]
+    obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective z
+    fin_cases j
+    · rfl
+    · exact eq
+  · refine ⟨(Edge.InvStruct.invStructId (SSet.yonedaEquiv a)).ofEq ?_⟩
+    rw [Edge.mk'_edge, stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from _)
+      (stdSimplex.map (SimplexCategory.σ (0 : Fin 1))), ← SSet.yonedaEquiv_naturality]
+    rfl
+
+private def LastLift {X : SSet.{u}} {n : ℕ} {I : Type u}
+    (p : X ⟶ nerve (ChainLeaves n I)) (x : OutsideVertex (away p)) (i : I)
+    (a : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
+  stdSimplex.δ 1 ≫ a = SSet.const x.val ∧ a ≫ p = nerveEdge (legArrow n i) ∧ IsCocartesianEdge p a
+
+/-- Right Kan restriction to the complement of the last vertex. The reverse implication
+tests every possible family of lifts, so the predicate concerns all the specified edges. -/
+private theorem lastRestriction {n : ℕ} {I : Type u} {X Y : SSet.{u}}
+    [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ nerve (ChainLeaves n I))
+    (q : Y ⟶ nerve (ChainLeaves n I))
+    (hl : ∀ x i, ∃ a, LastLift p x i a)
+    (F : nerveFiber q (lastObj n I) ⟶ ∏ᶜ fun i : I ↦ nerveFiber q (leaf n i))
+    (hF : categoricalEquivalences F)
+    (ht : ∀ i, IsFiberTransport q (legArrow n i) (F ≫ Pi.π _ i))
+    (hR : ∀ (y z : Y _⦋0⦌) (w : I → Y _⦋0⦌) (e : ∀ i, Edge z (w i))
+      (M : ChainLeaves n I), (M ⟶ lastObj n I) → M ≠ lastObj n I →
+      q.app (op ⦋0⦌) y = ComposableArrows.mk₀ M →
+      q.app (op ⦋0⦌) z = ComposableArrows.mk₀ (lastObj n I) →
+      (∀ i, IsCocartesianLift q (e i) (legArrow n i)) →
+      HasSimplicialHomotopyInverse (Pi.lift fun i ↦ rightMappingSpacePostcompose y (e i)))
+    (Q : (X ⟶ Y) → Prop) (hQ : ∀ f, f ≫ q = p →
+      (Q f ↔ ∀ x i a, LastLift p x i a → IsCocartesianEdge q (a ≫ f))) :
+    ∃ R : (mapsOverSubcomplex p q Q : SSet.{u}) ⟶
+        overMappingSpace (Over.mk ((fullSubcategory X (away p)).ι ≫ p)) (Over.mk q),
+      R ≫ pullback.fst _ _ = mapsOverInclusion p q Q ≫ (pre (fullSubcategory X (away p)).ι).app Y ∧
+      trivialKanFibrations R := by
+  classical
+  have : Quiver.IsThin (ChainLeaves n I) := isThin_join _ _
+  have : InnerFibration q := (innerFibration_nerve_iff_quasicategory q).2 ‹_›
+  have hq := categoricalOverChain q
+  have h (a : OutsideVertex (away p) → I → ((Δ[1] : SSet.{u}) ⟶ X))
+      (ha : ∀ x i, LastLift p x i (a x i)) :
+      ComputesRightKanExtensions (away p) q p q (I := fun _ ↦ I) a :=
+    computesLast (legArrow n) a
+      (fun x ↦ lastFamily x _ (fun i ↦ (ha x i).1) (fun i ↦ (ha x i).2.1)
+        (fun i ↦ (ha x i).2.2))
+      (fun x ↦ ComposableArrows.ext₀ (Classical.byContradiction fun hn ↦
+        x.property (by rwa [vertexAt_zero])))
+      (fun x i ↦ (ha x i).2.1) F hF ht hR
+  choose a ha using hl
+  refine (h a ha).exists_trivialKanFibrations hq fun f hf ↦ (hQ f hf).trans
+    ⟨fun H x i ↦ H x i _ (ha x i), fun H x i e he ↦ ?_⟩
+  have hK := ((h a ha).isPointwiseRelativeRightKanExtension_iff hq hf).2 H
+  let b := fun y j ↦ if y = x ∧ j = i then e else a y j
+  have hb (y j) : LastLift p y j (b y j) := by
+    unfold b
+    split
+    · next hxy => obtain ⟨rfl, rfl⟩ := hxy; exact he
+    · exact ha y j
+  simpa [b] using
+    (((h b hb).isPointwiseRelativeRightKanExtension_iff hq hf).1 hK x i)
 
 end HABook
