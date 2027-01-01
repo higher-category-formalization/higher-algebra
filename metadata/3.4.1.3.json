@@ -1,9 +1,16 @@
 {
   "ref": "3.4.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicModuleTildeAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/354#issuecomment-8194295496",
     "sha256": "1a17400c5d6345b99616eb6df76a63b5d4a772e687fbf0495e4d8c61b0f2fdda"
+  },
+  "proof": "HABook.operadicModuleTildeAlgebras",
+  "implementation": "HigherAlgebra.Module.OperadicModuleTildeAlgebras.trivialKanFibrations_res\u2081",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6391#issuecomment-8274614961",
+    "sha256": "8d555c8d382f250aa66fdc94ce64adb1916d10f4be79f79acd49614d7af903ca"
   }
 }
