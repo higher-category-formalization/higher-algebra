@@ -1,6 +1,6 @@
 {
   "ref": "4.5.1.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.commutativeAlgebraModules",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.commutativeAlgebraModules",
   "implementation": "HigherAlgebra.Module.moduleOperadFamily",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6229#issuecomment-8282984588",
+    "sha256": "c1b2f2f4741119aed15a267ccf312de3c73d0850fe50034be0a76c2eb9e4c8d4"
+  }
 }
