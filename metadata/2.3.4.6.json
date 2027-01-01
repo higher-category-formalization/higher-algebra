@@ -1,0 +1,9 @@
+{
+  "ref": "2.3.4.6",
+  "state": "reviewed",
+  "spec": "HASpec.LeftCofinalIntoKanOfWeakEquivalence",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6418#issuecomment-8273911275",
+    "sha256": "b92d0a20a3ea74d01ac49e6d462d00b7dfc0711fc31c7d74fa4911dcf729ec4b"
+  }
+}
