@@ -411,6 +411,7 @@ import HASpec.Ch03.S01.S01.I007
 import HASpec.Ch03.S01.S01.I008
 import HASpec.Ch03.S01.S01.I009
 import HASpec.Ch03.S01.S01.I010
+import HASpec.Ch03.S01.S01.I012
 import HASpec.Ch03.S01.S01.I015
 import HASpec.Ch03.S01.S01.I016
 import HASpec.Ch03.S01.S02.I001
