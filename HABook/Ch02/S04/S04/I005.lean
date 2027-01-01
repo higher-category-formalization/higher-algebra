@@ -1090,4 +1090,70 @@ private theorem faceFamily {n : ℕ} {I : Type u} {X Y Z : SSet.{u}}
     have := fullSubcategory_quasicategory P
     exact ⟨_, _, firstUnion W h (faceStep p q sk hp hq hR _ h)⟩
 
+
+private noncomputable abbrev bd (n : ℕ) (I : Type u) :=
+  simplicialJoinBifunctor.map ((boundary.{u} n).ι ×ₘ 𝟙 (disc I))
+
+private def misses {n : ℕ} {I : Type u} {X : SSet.{u}} (p : X ⟶ base n I)
+    (i : Fin (n+1)) : ObjectProperty X.HomotopyCategory :=
+  fun x ↦ (((p ≫ (chainIso n I).hom).app (op ⦋0⦌) (HomotopyCategory.objEquiv x)).obj 0) ≠
+    Join.left (ULift.up i)
+
+private theorem faceBlock {n : ℕ} (a : AugmentedSimplexCategory)
+    (x : (LeanFormalizations.Quasicategories.terminalAugmentation.obj (Δ[n] : SSet.{u})).obj (op a))
+    (hx : x ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map (boundary n).ι).app (op a))) :
+    ∃ i : Fin (n+1), x ∈ Set.range
+      ((LeanFormalizations.Quasicategories.terminalAugmentation.map (stdSimplex.face {i}ᶜ).ι).app (op a)) := by
+  cases a with
+  | star => exact ⟨0, PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩
+  | of a =>
+    obtain ⟨y, rfl⟩ := hx
+    change ↥((boundary n : (Δ[n] : SSet.{u}).Subcomplex).obj (op a)) at y
+    obtain ⟨y, h⟩ := y
+    rw [boundary_eq_iSup, Subfunctor.iSup_obj, Set.mem_iUnion] at h
+    obtain ⟨i, hi⟩ := h
+    exact ⟨i, ⟨y, hi⟩, rfl⟩
+
+private theorem bdFace {n : ℕ} {I : Type u} {d : SimplexCategoryᵒᵖ} (x : (base n I).obj d)
+    (hx : x ∈ (Subcomplex.range (bd n I)).obj d) :
+    ∃ i : Fin (n+1), x ∈ (Subcomplex.range
+      (simplicialJoinBifunctor.map ((stdSimplex.face {i}ᶜ).ι ×ₘ 𝟙 (disc I)))).obj d := by
+  obtain ⟨⟨k, p⟩, rfl⟩ := (LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv _ _ d).surjective x
+  obtain ⟨a, b⟩ := (LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff (boundary n).ι (𝟙 (disc I)) d k p).mp hx
+  obtain ⟨i, hi⟩ := faceBlock _ _ a
+  exact ⟨i, (LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff _ _ d k p).mpr ⟨hi, b⟩⟩
+
+private theorem leftMiss {n : ℕ} {I : Type u} (i : Fin (n+1))
+    (x : (Δ[n] : SSet.{u}) _⦋0⦌) :
+    ((chainIso n I).hom.app (op ⦋0⦌)
+      ((simplicialJoinInl (Δ[n] : SSet.{u}) (disc I)).app _ x)).obj 0 ≠ Join.left ⟨i⟩ ↔
+      stdSimplex.obj₀Equiv x ≠ i := by
+  obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective x
+  rw [leftImage, Equiv.apply_symm_apply]
+  change (Join.left ⟨j⟩ : ChainLeaves n I) ≠ Join.left ⟨i⟩ ↔ _
+  simp
+
+private theorem bdMiss {n : ℕ} {I : Type u} {d : SimplexCategoryᵒᵖ} (x : (base n I).obj d)
+    (hx : x ∈ (Subcomplex.range (bd n I)).obj d) :
+    ∃ i : Fin (n+1), x ∈ (fullSubcategory _ (misses (𝟙 (base n I)) i)).obj d := by
+  obtain ⟨i, hi⟩ := bdFace x hx
+  refine ⟨i, range_le_fullSubcategory_of_vertices _ _ ?_ d hi⟩
+  intro z
+  let f := (stdSimplex.face.{u} {i}ᶜ).ι
+  let g := simplicialJoinBifunctor.map (f ×ₘ 𝟙 (disc I))
+  change ((chainIso n I).hom.app (op ⦋0⦌) (g.app _ z)).obj 0 ≠ Join.left ⟨i⟩
+  rcases simplicialJoin_vertex_mem_range _ _ z with ⟨a, rfl⟩ | ⟨a, rfl⟩
+  · rw [← ConcreteCategory.comp_apply _ (g.app _), ← NatTrans.comp_app]
+    unfold g
+    rw [simplicialJoinInl_naturality, NatTrans.comp_app, ConcreteCategory.comp_apply, leftMiss]
+    obtain ⟨a, h⟩ := a
+    rw [stdSimplex.face_obj] at h
+    intro e
+    exact Finset.mem_compl.mp (h (Finset.mem_image.mpr ⟨0, by simp, rfl⟩))
+      (Finset.mem_singleton.mpr e)
+  · rw [← ConcreteCategory.comp_apply _ (g.app _), ← NatTrans.comp_app]
+    unfold g
+    rw [simplicialJoinInr_naturality, NatTrans.comp_app, ConcreteCategory.comp_apply, rightImage]
+    exact fun e ↦ by cases e
+
 end HABook
