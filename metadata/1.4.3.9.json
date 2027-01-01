@@ -1,9 +1,12 @@
 {
   "ref": "1.4.3.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.omegaInfinityPreservesSiftedColimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/298#issuecomment-8241866835",
     "sha256": "85fe77e8c2101854d9d1590ee1745debdebb7112f6deac3a0716279a735e6867"
-  }
+  },
+  "proof": "HABook.omegaInfinityPreservesSiftedColimits",
+  "implementation": "HigherAlgebra.Spectra.spectrumObjects_pointedLoopTower",
+  "mode": "derived"
 }
