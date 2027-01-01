@@ -1,9 +1,16 @@
 {
   "ref": "5.1.1.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.littleCubesMapConnective",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
     "sha256": "5d277323b3a1750c023966baec8e8931b06da18ac2a5fafca2267a7e23ee78a0"
+  },
+  "proof": "HABook.littleCubesMapConnective",
+  "implementation": "HigherAlgebra.Topology.openCube_configurationConnectivity",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6125#issuecomment-8282981231",
+    "sha256": "3dbc9ab3a2767f5e6ef97cf702092720ca0e0b578a89b44b7f7e3ab2e9bddc81"
   }
 }
