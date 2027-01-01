@@ -1,6 +1,6 @@
 {
   "ref": "3.1.1.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.weakOperadicColimitRelativeComparison",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6197#issuecomment-8252226673",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.weakOperadicColimitRelativeComparison",
   "implementation": "HigherAlgebra.RelativeSlices.trivialKanFibrations_underAlongComparison_of_vertices",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6380#issuecomment-8268727351",
+    "sha256": "4a131a5349ef34bf687778b836fed67c06cb8257a933e34a4d1d4313ba149c91"
+  }
 }
