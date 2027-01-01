@@ -1,9 +1,16 @@
 {
   "ref": "4.8.3.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cocartesianMonoidalFamilyCharacterization",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/385#issuecomment-8204822632",
     "sha256": "67da672c40dc67fee9e21c21096f863c0762c3e3c7bff99fbdf97d8628f15e79"
+  },
+  "proof": "HABook.cocartesianMonoidalFamilyCharacterization",
+  "implementation": "HigherToposTheory.isCocartesianFibration_of_isPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6106#issuecomment-8273627230",
+    "sha256": "412e4349fa5f64c35a61f67c4bd66e89683e28ca85d4999923815d7e30a33dcd"
   }
 }
