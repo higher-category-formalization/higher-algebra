@@ -1,6 +1,6 @@
 {
   "ref": "B.2.3",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.PatternEquivalencePushout",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6411#issuecomment-8274540438",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.patternEquivalencePushout",
   "implementation": "HigherToposTheory.weakEquivalence_of_isPullback_of_fibrant",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6615#issuecomment-8276951093",
+    "sha256": "261b42c4cd890ec787acefd8b4146ad32c03ea2573a8764c248aaa2b0aa5ad4a"
+  }
 }
