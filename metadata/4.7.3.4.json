@@ -1,6 +1,6 @@
 {
   "ref": "4.7.3.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.monadicFunctor",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/344#issuecomment-8193466254",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.monadicFunctor",
   "implementation": "HigherToposTheory.isQuasicategoryLeftAdjoint_iff_exists_unitTransformation",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6769#issuecomment-8287116633",
+    "sha256": "00f314734341434823760cb41c999166de5dc9a3b9abc817b41fb7be353ea06a"
+  }
 }
