@@ -682,6 +682,7 @@ import HigherAlgebra.Module.AbsoluteColimits
 import HigherAlgebra.Module.FixedAlgebraFibration
 import HigherAlgebra.Module.ForgetfulFibration
 import HigherAlgebra.Module.FreeLeftModuleActiveSlices
+import HigherAlgebra.Module.InertFiberObjects
 import HigherAlgebra.Module.LeftCoherent
 import HigherAlgebra.Module.LeftModuleDecomposition
 import HigherAlgebra.Module.LeftModuleFactorization
@@ -692,6 +693,7 @@ import HigherAlgebra.Module.LimitClosedModules
 import HigherAlgebra.Module.ModuleColimits
 import HigherAlgebra.Module.ModuleSectionEvaluation
 import HigherAlgebra.Module.ModuleSections
+import HigherAlgebra.Module.NullArrowRestriction
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.CommaFibers
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.InertPullbackLimits
@@ -700,6 +702,7 @@ import HigherAlgebra.Module.OperadicModuleTildeAlgebras.PushforwardReduction
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.RightKanCylinder
 import HigherAlgebra.Module.OperadicModuleTildeAlgebras.SemiInertHelpers
 import HigherAlgebra.Module.OrderedInputs
+import HigherAlgebra.Module.PushforwardRestriction
 import HigherAlgebra.Module.RelativeLimits
 import HigherAlgebra.Monoidal.FinalUnit
 import HigherAlgebra.Monoidal.InternalHomComposition
