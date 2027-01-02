@@ -147,6 +147,9 @@ import HigherAlgebra.DGCategory.Nerve.ComplexHomotopyCategory
 import HigherAlgebra.DGCategory.Nerve.Cone
 import HigherAlgebra.DGCategory.Nerve.ConnectiveComplexes
 import HigherAlgebra.DGCategory.Nerve.ConnectiveDegreeZeroInclusion
+import HigherAlgebra.DGCategory.Nerve.ConnectivePresheaves.ConnectiveCoproducts
+import HigherAlgebra.DGCategory.Nerve.ConnectivePresheaves.Equivalence
+import HigherAlgebra.DGCategory.Nerve.ConnectivePresheaves.IndPresheafComparison
 import HigherAlgebra.DGCategory.Nerve.ConnectiveRealizations
 import HigherAlgebra.DGCategory.Nerve.ConnectiveUniversalProperty
 import HigherAlgebra.DGCategory.Nerve.CubeBoundary
@@ -317,6 +320,7 @@ import HigherAlgebra.Fibrations.CocartesianTwoOfSix
 import HigherAlgebra.Fibrations.ConeRestriction
 import HigherAlgebra.Fibrations.ConeSections
 import HigherAlgebra.Fibrations.ConstantRelativeLimits
+import HigherAlgebra.Fibrations.CoreflectiveSectionExtensions
 import HigherAlgebra.Fibrations.CylinderExtension
 import HigherAlgebra.Fibrations.CylinderLifting
 import HigherAlgebra.Fibrations.DeformationEquivalences
@@ -826,6 +830,11 @@ import HigherAlgebra.Operad.ChosenInputSections
 import HigherAlgebra.Operad.CocartesianCommutativeAlgebras
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CocartesianOperadAlgebras
+import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.AlgebraOperad
+import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.CoherentEdges
+import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.FiniteCoproducts
+import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.MappingSpaceComparison
+import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.ShuffleCalculation
 import HigherAlgebra.Operad.CommutativeAlgebraInitial
 import HigherAlgebra.Operad.CommutativeAlgebras
 import HigherAlgebra.Operad.CompatibleLocalization
@@ -879,6 +888,12 @@ import HigherAlgebra.Operad.InertLimitInterchange
 import HigherAlgebra.Operad.InfinityOperad
 import HigherAlgebra.Operad.InitialObjects
 import HigherAlgebra.Operad.KanFibers
+import HigherAlgebra.Operad.LeftModuleOperads.FamilyEvaluation
+import HigherAlgebra.Operad.LeftModuleOperads.PartialBifunctors
+import HigherAlgebra.Operad.LeftModuleOperads.PointedInclusions
+import HigherAlgebra.Operad.LeftModuleOperads.PullbackInertEdges
+import HigherAlgebra.Operad.LeftModuleOperads.TrivialContractions
+import HigherAlgebra.Operad.LeftModuleOperads.UnusedInputs
 import HigherAlgebra.Operad.MarkedElements
 import HigherAlgebra.Operad.MonoidObjects
 import HigherAlgebra.Operad.MonoidalColocalization
@@ -1057,6 +1072,7 @@ import HigherAlgebra.Presentable.StableEnvelopeInvariance
 import HigherAlgebra.Presentable.StableEnvelopeUniqueness
 import HigherAlgebra.Presentable.StableFamilies
 import HigherAlgebra.Presentable.UniverseLift
+import HigherAlgebra.Projective.ProductPreservingPresheaves
 import HigherAlgebra.Projective.ProjectiveRestriction
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.AdjointComposition
@@ -1157,6 +1173,7 @@ import HigherAlgebra.Quasicategory.CommaProjection
 import HigherAlgebra.Quasicategory.ContractibleKanComplexes
 import HigherAlgebra.Quasicategory.CorrespondenceSections
 import HigherAlgebra.Quasicategory.Cylinders
+import HigherAlgebra.Quasicategory.DiscreteColimitCones
 import HigherAlgebra.Quasicategory.DiscreteCommaLimits
 import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherAlgebra.Quasicategory.DiscreteConeSimplices
@@ -1187,6 +1204,7 @@ import HigherAlgebra.Quasicategory.FullyFaithfulLeftAdjoint
 import HigherAlgebra.Quasicategory.FunctionSpaceExchange
 import HigherAlgebra.Quasicategory.FunctorRelativeLimits
 import HigherAlgebra.Quasicategory.FunctorSubcategories
+import HigherAlgebra.Quasicategory.GeometricHomotopyMappingSpaces
 import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.HomotopyPullbackFibers

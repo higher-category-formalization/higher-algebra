@@ -1,9 +1,16 @@
 {
   "ref": "4.3.2.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.leftModuleOperadFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
     "sha256": "8d1c6513bb0c5207c3fa67d6a7524fc3da463a4d39b74adff10d75f0583b12e0"
+  },
+  "proof": "HABook.leftModuleOperadFibration",
+  "implementation": "HigherAlgebra.Operad.IsPartialBifunctor.exists_isOperadFibration",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6153#issuecomment-8297516481",
+    "sha256": "bcfe378e049ff53e5ee3fd011b5e05c4d7c33d912e89088c8e2563ca5d036f8b"
   }
 }

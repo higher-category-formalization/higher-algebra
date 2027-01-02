@@ -1,9 +1,16 @@
 {
   "ref": "3.4.3.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicModuleCartesianFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/343#issuecomment-8193458043",
     "sha256": "fb14ecb7d0c428aff010ede893af0837446cb005b4d6031140ae7f4cf2c14acb"
+  },
+  "proof": "HABook.operadicModuleCartesianFibration",
+  "implementation": "HigherAlgebra.Module.operadicModuleRelativeLimits",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6790#issuecomment-8288045756",
+    "sha256": "789cc599b6c2778984a1678a72fa38439d2ca96747e91294c91c4b85eb429cf6"
   }
 }
