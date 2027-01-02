@@ -16,16 +16,18 @@ import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 /-!
 # Sections over an active edge in a norm
 
-Let `p : C ⟶ O` be a coCartesian fibration, let `q : D ⟶ O` and `qE : E ⟶ O` be fibrations of
-∞-operads, and let `β : E ×_O C ⟶ D` be a map over `O`. For a map `f : A ⟶ O`, `β` gives a map
-`normMap` from the sections of `E` along `f` to the sections of `D` along the base change of `p`
-along `f`. Suppose that `normMap` is an equivalence on algebras for all maps of ∞-operads `f`. We
-prove that it is also an equivalence on the sections over an active edge with fixed values at the
-endpoints (`categoricalEquivalences_normMap_fiber`).
+Let `p : C ⟶ O` be a coCartesian fibration of ∞-operads, let `qE : E ⟶ O` and `q : D ⟶ S` be
+fibrations of ∞-operads, let `u : C ⟶ S` be a map of ∞-operads, and let `β : E ×_O C ⟶ D` be a map
+over `S`. For a map `f : A ⟶ O`, `β` gives a map `normMap` from the sections of `E` along `f` to the
+sections of `D` along the map from the base change `A ×_O C` to `S`. Suppose that `normMap` is an
+equivalence on algebras for all maps of ∞-operads `f`. For `u = 𝟙 C` this is the norm property of
+`E`; for `u = p` it is the norm property for `C ×_O D` in place of `D` (`exists_normAlgebras`).
 
 An active edge over `N ⟶ ⟨1⟩` extends to a map from the corolla operad. Algebras over the corolla
 are given by a section over the active edge and an algebra over the input colors that agree at the
-source.
+source. So we can compare sections over the active edge of `E` and of `D`
+(`exists_normCorollaComparison`). We deduce that `normMap` is an equivalence on the sections over an
+active edge with fixed values at the endpoints (`categoricalEquivalences_normMap_fiber`).
 -/
 
 @[expose] public section
@@ -40,7 +42,7 @@ universe u
 
 namespace HigherAlgebra.Operad.NormMappingSpaces
 
-variable {O C D E A B : SSet.{u}} {p : C ⟶ O} {q : D ⟶ O} {qE : E ⟶ O}
+variable {O C D E S A B : SSet.{u}} {p : C ⟶ O} {u : C ⟶ S} {q : D ⟶ S} {qE : E ⟶ O}
 
 section Shapes
 
@@ -53,17 +55,17 @@ private theorem baseChangeMap_comp (p : C ⟶ O) {B' : SSet.{u}} {k' : B' ⟶ B}
   subst hk
   apply pullback.hom_ext <;> simp
 
-/-- The map from sections of `E` along `f` to sections of `D` along the base change of `p`. -/
-noncomputable abbrev normMap {β : pullback qE p ⟶ D} (hβ : β ≫ q = pullback.snd qE p ≫ p)
-    (f : A ⟶ O) : sectionSpace qE f ⟶ sectionSpace q (pullback.snd f p ≫ p) :=
-  normSections hβ pullback.condition rfl
+/-- The map from sections of `E` along `f` to sections of `D` along the base change of `C`. -/
+noncomputable abbrev normMap {β : pullback qE p ⟶ D} (hβ : β ≫ q = pullback.snd qE p ≫ u)
+    (f : A ⟶ O) : sectionSpace qE f ⟶ sectionSpace q (pullback.snd f p ≫ u) :=
+  normSections hβ pullback.condition rfl rfl
 
 /-- `normMap` commutes with restriction. -/
-theorem restrictTo_normMap {β : pullback qE p ⟶ D} (hβ : β ≫ q = pullback.snd qE p ≫ p)
+theorem restrictTo_normMap {β : pullback qE p ⟶ D} (hβ : β ≫ q = pullback.snd qE p ≫ u)
     (h : k ≫ f = f') : sectionSpaceRestrictTo qE k h ≫ normMap hβ f' =
       normMap hβ f ≫ sectionSpaceRestrictTo q (baseChangeMap (r := k) h p)
-        (baseChangeMap_snd_assoc h p p) :=
-  sectionSpaceRestrictTo_normSections hβ _ _ _ _ (pullback.lift_fst _ _ _) _
+        (baseChangeMap_snd_assoc h p u) :=
+  sectionSpaceRestrictTo_normSections hβ _ _ _ _ _ _ (pullback.lift_fst _ _ _) _
     (pullback.lift_snd _ _ _) _
 
 end Shapes
@@ -82,20 +84,18 @@ private theorem baseChange_operad (hO : IsInfinityOperad r) (hp : IsCocartesianF
     (hA : IsInfinityOperad a) (hf : IsOperadMap a r f) :
     ∃ _ : (pullback f p).Quasicategory, IsCocartesianFibration (pullback.fst f p) ∧
       IsInfinityOperad (pullback.fst f p ≫ a) ∧
-      IsOperadMap (pullback.fst f p ≫ a) (p ≫ r) (pullback.snd f p) ∧
-      IsOperadMap (pullback.fst f p ≫ a) r (pullback.snd f p ≫ p) := by
+      IsOperadMap (pullback.fst f p ≫ a) (p ≫ r) (pullback.snd f p) := by
   have sq := IsPullback.of_hasPullback f p
   obtain rfl := hf.1
   have hp' := hO.1.isOperadFibration_of_isCocartesianFibration hp
   obtain ⟨h, h₁, h₂, h₃⟩ := isOperadFibration_of_isPullback sq.flip hO hA hf hC hp'
-  have h₄ : IsOperadMap (pullback.fst f p ≫ f ≫ r) (p ≫ r) (pullback.snd f p) :=
-    ⟨sq.flip.w_assoc r, fun e he ↦ ((h₃ e).1 he).1⟩
-  exact ⟨h, HigherToposTheory.isCocartesianFibration_of_isPullback sq.flip hp, h₁, h₄,
-    h₄.comp hp'.1⟩
+  exact ⟨h, HigherToposTheory.isCocartesianFibration_of_isPullback sq.flip hp, h₁,
+    sq.flip.w_assoc r, fun e he ↦ ((h₃ e).1 he).1⟩
 
 omit [E.Quasicategory] in
-/-- The defining property of a norm, in terms of algebras over `O`. -/
-theorem exists_normAlgebras (hO : IsInfinityOperad r) (hp : IsCocartesianFibration p)
+/-- The defining property of a norm of the base change `C ×_O D`, in terms of algebras in `D` over
+`O`. -/
+theorem exists_normAlgebras {q : D ⟶ O} (hO : IsInfinityOperad r) (hp : IsCocartesianFibration p)
     (hC : IsInfinityOperad (p ≫ r)) (hD : IsInfinityOperad (q ≫ r))
     (hq : IsOperadFibration (q ≫ r) r q) {α : pullback qE p ⟶ pullback p q}
     (hα : α ≫ pullback.fst p q = pullback.snd qE p)
@@ -113,7 +113,7 @@ theorem exists_normAlgebras (hO : IsInfinityOperad r) (hp : IsCocartesianFibrati
   obtain ⟨Φ, hΦ, e⟩ := h
   obtain ⟨J, _, hJ⟩ := exists_sectionSpace_isIso_of_isPullback
     (IsPullback.of_hasPullback p q).flip (a' := pullback.snd f p) rfl
-  obtain ⟨_, -, -, hsnd, -⟩ := baseChange_operad hO hp hC hA hf
+  obtain ⟨_, -, -, hsnd⟩ := baseChange_operad hO hp hC hA hf
   obtain ⟨_, -, -, hInert⟩ := isOperadFibration_of_isPullback
     (IsPullback.of_hasPullback p q).flip hO hC
     (hO.1.isOperadFibration_of_isCocartesianFibration hp).1 hD hq
@@ -148,32 +148,33 @@ omit [C.Quasicategory] [D.Quasicategory] [E.Quasicategory] [O.Quasicategory] in
 /-- If algebras over `A` are determined by their restrictions along `k : B ⟶ A`, then the norm
 property for `A` passes to sections over `B`. -/
 private theorem categoricalEquivalences_normMap_of_restriction
-    {hβ : β ≫ q = pullback.snd qE p ≫ p} {f : A ⟶ O}
+    {hβ : β ≫ q = pullback.snd qE p ≫ u} {s : S ⟶ FinitePointed.nerve.{u}} {f : A ⟶ O}
     (hN : ∃ Φ : (relativeAlgebraSubcomplex r f qE : SSet.{u}) ⟶
-        (relativeAlgebraSubcomplex r (pullback.snd f p ≫ p) q : SSet.{u}),
-      Φ ≫ (relativeAlgebraSubcomplex r (pullback.snd f p ≫ p) q).ι =
+        (relativeAlgebraSubcomplex s (pullback.snd f p ≫ u) q : SSet.{u}),
+      Φ ≫ (relativeAlgebraSubcomplex s (pullback.snd f p ≫ u) q).ι =
         (relativeAlgebraSubcomplex r f qE).ι ≫ normMap hβ f ∧ categoricalEquivalences Φ)
     {k : B ⟶ A} {f' : B ⟶ O} (h : k ≫ f = f')
     (h₁ : categoricalEquivalences
       ((relativeAlgebraSubcomplex r f qE).ι ≫ sectionSpaceRestrictTo qE k h))
-    (h₂ : categoricalEquivalences ((relativeAlgebraSubcomplex r (pullback.snd f p ≫ p) q).ι ≫
-      sectionSpaceRestrictTo q (baseChangeMap (r := k) h p) (baseChangeMap_snd_assoc h p p))) :
+    (h₂ : categoricalEquivalences ((relativeAlgebraSubcomplex s (pullback.snd f p ≫ u) q).ι ≫
+      sectionSpaceRestrictTo q (baseChangeMap (r := k) h p) (baseChangeMap_snd_assoc h p u))) :
     categoricalEquivalences (normMap hβ f') := by
   obtain ⟨Φ, hΦ, e⟩ := hN
   refine categoricalEquivalences.of_precomp _ _ h₁ ?_
   rw [Category.assoc, restrictTo_normMap, ← reassoc_of% hΦ]
   exact categoricalEquivalences.comp_mem _ _ e h₂
 
-variable {hβ : β ≫ q = pullback.snd qE p ≫ p} (hO : IsInfinityOperad r)
-  (hp : IsCocartesianFibration p) (hC : IsInfinityOperad (p ≫ r)) (hD : IsInfinityOperad (q ≫ r))
-  (hq : IsOperadFibration (q ≫ r) r q) (hE : IsInfinityOperad (qE ≫ r))
-  (hqE : IsOperadFibration (qE ≫ r) r qE)
+variable [S.Quasicategory] {s : S ⟶ FinitePointed.nerve.{u}}
+  {hβ : β ≫ q = pullback.snd qE p ≫ u} (hO : IsInfinityOperad r) (hp : IsCocartesianFibration p)
+  (hC : IsInfinityOperad (p ≫ r)) (hS : IsInfinityOperad s) (hu : IsOperadMap (p ≫ r) s u)
+  (hD : IsInfinityOperad (q ≫ s)) (hq : IsOperadFibration (q ≫ s) s q)
+  (hE : IsInfinityOperad (qE ≫ r)) (hqE : IsOperadFibration (qE ≫ r) r qE)
   (hN : ∀ {A : SSet.{u}} [A.Quasicategory] (f : A ⟶ O), IsInfinityOperad (f ≫ r) →
     IsOperadMap (f ≫ r) r f → ∃ Φ : (relativeAlgebraSubcomplex r f qE : SSet.{u}) ⟶
-        (relativeAlgebraSubcomplex r (pullback.snd f p ≫ p) q : SSet.{u}),
-      Φ ≫ (relativeAlgebraSubcomplex r (pullback.snd f p ≫ p) q).ι =
+        (relativeAlgebraSubcomplex s (pullback.snd f p ≫ u) q : SSet.{u}),
+      Φ ≫ (relativeAlgebraSubcomplex s (pullback.snd f p ≫ u) q).ι =
         (relativeAlgebraSubcomplex r f qE).ι ≫ normMap hβ f ∧ categoricalEquivalences Φ)
-include hO hp hC hD hq hE hqE hN
+include hO hp hC hS hu hD hq hE hqE hN
 
 private theorem categoricalEquivalences_normMap_unary {y : (Δ[0] : SSet.{u}) ⟶ O}
     (hy : y ≫ r = SSet.const (nerveVertex (FinitePointed.obj 1))) :
@@ -186,13 +187,69 @@ private theorem categoricalEquivalences_normMap_unary {y : (Δ[0] : SSet.{u}) �
     ((ConcreteCategory.congr_hom (congr_app hy _) _).trans (ComposableArrows.ext₀ rfl))
   have h : SSet.const (nerveVertex ⟨FinitePointed.obj 1⟩) ≫ g = y :=
     h.trans (hom_eq_const y).symm
-  obtain ⟨_, hQ, hQ', -, hQr⟩ := baseChange_operad hO hp hC isInfinityOperad_inert hg
-  refine categoricalEquivalences_normMap_of_restriction
+  obtain ⟨_, hQ, hQ', hQu⟩ := baseChange_operad hO hp hC isInfinityOperad_inert hg
+  exact categoricalEquivalences_normMap_of_restriction
     (hN g (hg.1.symm ▸ isInfinityOperad_inert) (hg.1.symm ▸ hg)) h
     (categoricalEquivalences_restrictTo_unary hO hT (by rwa [Category.id_comp]) hE hqE
       IsPullback.of_id_snd h)
-    (categoricalEquivalences_restrictTo_unary hO hQ' hQr hD hq
-    (isPullback_baseChangeMap h p).flip _)
+    (categoricalEquivalences_restrictTo_unary hS hQ' (hQu.comp hu) hD hq
+      (isPullback_baseChangeMap h p).flip _)
+
+/-- Let `φ` be an active edge over `N ⟶ ⟨1⟩`, and let `F` be a map of ∞-operads from the input
+colors of the corolla whose value at the source is the source of `φ`. Consider the fiber product of
+the sections of `E` over `φ` and the algebras in `E` over `F`, over the sections at the source, and
+the same fiber product for `D` and the base changes of `C`. Up to trivial Kan fibrations `A` and
+`A'` onto them, `normMap` induces an equivalence `a` between these fiber products. -/
+theorem exists_normCorollaComparison {φ : (Δ[1] : SSet.{u}) ⟶ O} {N : FinitePointed.{u}}
+    (hφ : φ ≫ r = activeEdge N ≫ corollaProj N) {F : inputNerve N ⟶ O}
+    (hF : IsOperadMap (inputProj N) r F)
+    (hFφ : SSet.const (nerveVertex (allInputsObj N)) ≫ F = stdSimplex.δ 1 ≫ φ) :
+    ∃ (A A' : SSet.{u}) (l : A ⟶ sectionSpace qE φ)
+      (l₀ : A ⟶ (relativeAlgebraSubcomplex r F qE : SSet.{u}))
+      (k : A' ⟶ sectionSpace q (pullback.snd φ p ≫ u))
+      (k₀ : A' ⟶ (relativeAlgebraSubcomplex s (pullback.snd F p ≫ u) q : SSet.{u})) (a : A ⟶ A')
+      (a₀ : (relativeAlgebraSubcomplex r F qE : SSet.{u}) ⟶
+        (relativeAlgebraSubcomplex s (pullback.snd F p ≫ u) q : SSet.{u}))
+      (w : l ≫ sectionSpaceRestrictTo qE (stdSimplex.δ 1) rfl =
+        l₀ ≫ (relativeAlgebraSubcomplex r F qE).ι ≫ sectionSpaceRestrictTo qE _ hFφ)
+      (w' : k ≫ sectionSpaceRestrictTo q (baseChangeMap (r := stdSimplex.δ 1) rfl p)
+        (baseChangeMap_snd_assoc rfl p u) =
+          k₀ ≫ (relativeAlgebraSubcomplex s (pullback.snd F p ≫ u) q).ι ≫
+            sectionSpaceRestrictTo q (baseChangeMap hFφ p) (baseChangeMap_snd_assoc hFφ p u)),
+      trivialKanFibrations (pullback.lift l l₀ w) ∧ trivialKanFibrations (pullback.lift k k₀ w') ∧
+      a ≫ k = l ≫ normMap hβ φ ∧ a ≫ k₀ = l₀ ≫ a₀ ∧
+      a₀ ≫ (relativeAlgebraSubcomplex s (pullback.snd F p ≫ u) q).ι =
+        (relativeAlgebraSubcomplex r F qE).ι ≫ normMap hβ F ∧
+      categoricalEquivalences a ∧ categoricalEquivalences a₀ := by
+  obtain ⟨f, hf, rfl, rfl⟩ := exists_corollaOperadMap hO hφ hF hFφ
+  have hin : (SSet.const (nerveVertex (allInputsObj N)) : (Δ[0] : SSet.{u}) ⟶ _) ≫ inputIncl N =
+      SSet.const (nerveVertex (sourceObj N)) :=
+    (SSet.const_comp _ _).trans (congrArg _ (ComposableArrows.ext₀ rfl))
+  have hT := isInfinityOperad_corollaProj N
+  obtain ⟨_, hQ, hQ', hQu⟩ := baseChange_operad hO hp hC hT hf
+  obtain ⟨l₀, w, hl₀, hl⟩ := exists_trivialKanFibrations_corolla (d := 𝟙 (corollaNerve N))
+    (isCocartesianFibration_id _) hO (by rwa [Category.id_comp]) (by rwa [Category.id_comp]) hE hqE
+    (IsPullback.of_id_fst (f := activeEdge N)) (IsPullback.of_id_fst (f := inputIncl N))
+    (IsPullback.of_id_fst (f := SSet.const (nerveVertex (sourceObj N)))) (δ_one_activeEdge N)
+    (by simp) hin rfl rfl rfl hFφ
+  obtain ⟨k₀, w', hk₀, hk⟩ := exists_trivialKanFibrations_corolla hQ hS hQ' (hQu.comp hu) hD hq
+    (isPullback_baseChangeMap (rfl : activeEdge N ≫ f = _) p)
+    (isPullback_baseChangeMap (rfl : inputIncl N ≫ f = _) p)
+    (isPullback_baseChangeMap (show SSet.const (nerveVertex (sourceObj N)) ≫ f =
+      stdSimplex.δ 1 ≫ activeEdge N ≫ f by rw [reassoc_of% δ_one_activeEdge]) p)
+    (jε := baseChangeMap (r := stdSimplex.δ 1) rfl p)
+    (baseChangeMap_comp p (δ_one_activeEdge N) _ _ _) (pullback.lift_fst _ _ _)
+    (j₀ := baseChangeMap (r := SSet.const (nerveVertex (allInputsObj N))) hFφ p)
+    (baseChangeMap_comp p hin _ _ _)
+    (baseChangeMap_snd_assoc rfl p u) (baseChangeMap_snd_assoc rfl p u)
+    (baseChangeMap_snd_assoc rfl p u) (baseChangeMap_snd_assoc hFφ p u)
+  obtain ⟨Φ, hΦ, e⟩ := hN f (hf.1.symm ▸ hT) (hf.1.symm ▸ hf)
+  obtain ⟨Φ₀, hΦ₀, e₀⟩ := hN (inputIncl N ≫ f) (hF.1.symm ▸ isInfinityOperad_inputProj N)
+    (hF.1.symm ▸ hF)
+  refine ⟨_, _, _, l₀, _, k₀, Φ, Φ₀, w, w', hl, hk, ?_, ?_, hΦ₀, e, e₀⟩
+  · rw [reassoc_of% hΦ, Category.assoc, restrictTo_normMap]
+  · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, hk₀, reassoc_of% hΦ, Category.assoc, hΦ₀,
+      reassoc_of% hl₀, restrictTo_normMap]
 
 /-- Let `φ` be an active edge over `N ⟶ ⟨1⟩`. The norm property gives an equivalence between the
 sections over `φ` with fixed values at the endpoints. -/
@@ -203,18 +260,14 @@ theorem categoricalEquivalences_normMap_fiber {φ : (Δ[1] : SSet.{u}) ⟶ O} {N
     {i : T ⟶ sectionSpace qE φ} {t : T ⟶ Δ[0]}
     (sq : IsPullback i t (lift (sectionSpaceRestrictTo qE (stdSimplex.δ 1) rfl)
       (sectionSpaceRestrictTo qE (stdSimplex.δ 0) rfl)) (lift x y))
-    {i' : T' ⟶ sectionSpace q (pullback.snd φ p ≫ p)} {t' : T' ⟶ Δ[0]}
+    {i' : T' ⟶ sectionSpace q (pullback.snd φ p ≫ u)} {t' : T' ⟶ Δ[0]}
     (sq' : IsPullback i' t' (lift
       (sectionSpaceRestrictTo q (baseChangeMap (r := stdSimplex.δ 1) rfl p)
-        (baseChangeMap_snd_assoc rfl p p))
+        (baseChangeMap_snd_assoc rfl p u))
       (sectionSpaceRestrictTo q (baseChangeMap (r := stdSimplex.δ 0) rfl p)
-        (baseChangeMap_snd_assoc rfl p p)))
+        (baseChangeMap_snd_assoc rfl p u)))
       (lift (x ≫ normMap hβ _) (y ≫ normMap hβ _)))
     {m : T ⟶ T'} (hm : m ≫ i' = i ≫ normMap hβ φ) : categoricalEquivalences m := by
-  have hQ {X : SSet.{u}} [X.Quasicategory] {g : X ⟶ O} (hg : IsOperadFibration (g ≫ r) r g)
-      {P : SSet.{u}} (b : P ⟶ O) : (sectionSpace g b).Quasicategory :=
-    have : InnerFibration g := SimplicialMap.IsCategoricalFibration.innerFibration hg.2
-    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration g b
   have hδ (j : Fin 2) : stdSimplex.δ.{u} j = SSet.const (stdSimplex.obj₀Equiv.symm j.rev) := by
     fin_cases j
     exacts [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const]
@@ -232,11 +285,15 @@ theorem categoricalEquivalences_normMap_fiber {φ : (Δ[1] : SSet.{u}) ⟶ O} {N
     (baseChangeMap (r := stdSimplex.δ 1) rfl p)
       (baseChangeMap (r := stdSimplex.δ 0) rfl p) (hπ 1) (hπ 0)
     ((SimplicialMap.isCategoricalFibration_iff_categoricalFibrations q).1 hq.2)
-    (baseChangeMap_snd_assoc rfl p p) (baseChangeMap_snd_assoc rfl p p)
-  have {P : SSet.{u}} (b : P ⟶ O) := hQ hqE b
-  have {P : SSet.{u}} (b : P ⟶ O) := hQ hq b
+    (baseChangeMap_snd_assoc rfl p u) (baseChangeMap_snd_assoc rfl p u)
+  have : InnerFibration qE := SimplicialMap.IsCategoricalFibration.innerFibration hqE.2
+  have : InnerFibration q := SimplicialMap.IsCategoricalFibration.innerFibration hq.2
+  have {P : SSet.{u}} (b : P ⟶ O) : (sectionSpace qE b).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ b
+  have {P : SSet.{u}} (b : P ⟶ S) : (sectionSpace q b).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ b
   have ey : categoricalEquivalences (normMap hβ (stdSimplex.δ 0 ≫ φ)) :=
-    categoricalEquivalences_normMap_unary hO hp hC hD hq hE hqE hN (by
+    categoricalEquivalences_normMap_unary hO hp hC hS hu hD hq hE hqE hN (by
       rw [Category.assoc, hφ, reassoc_of% δ_zero_activeEdge, SSet.const_comp]
       exact congrArg _ (ComposableArrows.ext₀ rfl))
   obtain ⟨G, hxG⟩ : ∃ G, sectionAt x (stdSimplex.obj₀Equiv.symm 0) = G := ⟨_, rfl⟩
@@ -248,54 +305,22 @@ theorem categoricalEquivalences_normMap_fiber {φ : (Δ[1] : SSet.{u}) ⟶ O} {N
       exact (ConcreteCategory.congr_hom (congr_app h _) _).trans (ComposableArrows.ext₀ rfl))
   have h₀ : SSet.const (nerveVertex (allInputsObj N)) ≫ F₀ = G := h₀.trans (hom_eq_const G).symm
   have hF₀' := hF₀.comp hqE.1
-  obtain ⟨f, hf, rfl, hfF⟩ := exists_corollaOperadMap hO hφ hF₀' (by rw [reassoc_of% h₀, hG])
-  have hin : (SSet.const (nerveVertex (allInputsObj N)) : (Δ[0] : SSet.{u}) ⟶ _) ≫ inputIncl N =
-      SSet.const (nerveVertex (sourceObj N)) :=
-    (SSet.const_comp _ _).trans (congrArg _ (ComposableArrows.ext₀ rfl))
-  have hs₀ : (SSet.const (nerveVertex (allInputsObj N)) : (Δ[0] : SSet.{u}) ⟶ _) ≫
-      inputIncl N ≫ f = stdSimplex.δ 1 ≫ activeEdge N ≫ f := by
-    rw [reassoc_of% hin, reassoc_of% δ_one_activeEdge]
-  have hN' := isInfinityOperad_corollaProj N
-  have hfi : IsOperadMap (inputProj N) r (inputIncl N ≫ f) := hfF ▸ hF₀'
-  obtain ⟨_, hQ, hQ', -, hQr⟩ := baseChange_operad hO hp hC hN' hf
-  obtain ⟨l₀, w, hl₀, hl⟩ := exists_trivialKanFibrations_corolla (d := 𝟙 (corollaNerve N))
-    (isCocartesianFibration_id _) hO (by rwa [Category.id_comp]) (by rwa [Category.id_comp]) hE hqE
-    (IsPullback.of_id_fst (f := activeEdge N)) (IsPullback.of_id_fst (f := inputIncl N))
-    (IsPullback.of_id_fst (f := SSet.const (nerveVertex (sourceObj N)))) (δ_one_activeEdge N)
-    (by simp) hin rfl rfl rfl hs₀
-  obtain ⟨k₀, w', hk₀, hk⟩ := exists_trivialKanFibrations_corolla hQ hO hQ' hQr hD hq
-    (isPullback_baseChangeMap (rfl : activeEdge N ≫ f = _) p)
-    (isPullback_baseChangeMap (rfl : inputIncl N ≫ f = _) p)
-    (isPullback_baseChangeMap (show SSet.const (nerveVertex (sourceObj N)) ≫ f =
-      stdSimplex.δ 1 ≫ activeEdge N ≫ f by rw [reassoc_of% δ_one_activeEdge]) p)
-    (jε := baseChangeMap (r := stdSimplex.δ 1) rfl p)
-    (baseChangeMap_comp p (δ_one_activeEdge N) _ _ _) (pullback.lift_fst _ _ _)
-    (j₀ := baseChangeMap (r := SSet.const (nerveVertex (allInputsObj N))) hs₀ p)
-    (baseChangeMap_comp p hin _ _ _)
-    (baseChangeMap_snd_assoc rfl p p) (baseChangeMap_snd_assoc rfl p p)
-    (baseChangeMap_snd_assoc rfl p p)
-    (baseChangeMap_snd_assoc hs₀ p p)
-  obtain ⟨Φ, hΦ, e⟩ := hN f (hf.1.symm ▸ hN') (hf.1.symm ▸ hf)
-  obtain ⟨Φ₀, hΦ₀, e₀⟩ := hN (inputIncl N ≫ f) (hfi.1.symm ▸ isInfinityOperad_inputProj N)
-    (hfi.1.symm ▸ hfi)
-  obtain ⟨x', hx'⟩ := exists_relativeAlgebra_sectionAt_eq (s := r) hfF.symm
-    (by rwa [hfi.1])
-  have hxx : x' ≫ (relativeAlgebraSubcomplex r (inputIncl N ≫ f) qE).ι ≫
-      sectionSpaceRestrictTo qE _ hs₀ = x := by
+  have hF : SSet.const (nerveVertex (allInputsObj N)) ≫ F₀ ≫ qE = stdSimplex.δ 1 ≫ φ := by
+    rw [reassoc_of% h₀, hG]
+  obtain ⟨A, A', l, l₀, k, k₀, a, a₀, w, w', hl, hk, h₁, h₂, h₃, e, e₀⟩ :=
+    exists_normCorollaComparison hO hp hC hS hu hD hq hE hqE hN hφ hF₀' hF
+  obtain ⟨x', hx'⟩ := exists_relativeAlgebra_sectionAt_eq (s := r) (q := qE) (F := F₀) rfl
+    (by rwa [hF₀'.1])
+  have hxx : x' ≫ (relativeAlgebraSubcomplex r (F₀ ≫ qE) qE).ι ≫
+      sectionSpaceRestrictTo qE _ hF = x := by
     refine sectionSpace_hom_ext_of_sectionAt
       ((sectionAt_restrictTo _ _ (x' ≫ Subcomplex.ι _) _).trans ?_)
     rw [hx', h₀, hxG]
-  have hxx' : x' ≫ Φ₀ ≫ (relativeAlgebraSubcomplex r (pullback.snd (inputIncl N ≫ f) p ≫ p) q).ι ≫
-      sectionSpaceRestrictTo q (baseChangeMap hs₀ p) (baseChangeMap_snd_assoc hs₀ p p) =
-        x ≫ normMap hβ _ := by
-    rw [← hxx, reassoc_of% hΦ₀, Category.assoc, Category.assoc, restrictTo_normMap]
-  have := hqE.quasicategory_relativeAlgebraSubcomplex (α := inputIncl N ≫ f)
-  have := hq.quasicategory_relativeAlgebraSubcomplex (α := pullback.snd (inputIncl N ≫ f) p ≫ p)
-  refine categoricalEquivalences_fiber_of_corner hs hl hσ hk (c := normMap hβ _) (a := Φ)
-    (a₀ := Φ₀) (c₁ := normMap hβ _) (restrictTo_normMap hβ rfl).symm ?_ ?_ e e₀ ey x' y
-    (by rwa [hxx]) (by rwa [hxx']) hm
-  · rw [reassoc_of% hΦ, Category.assoc, restrictTo_normMap]
-  · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, hk₀, reassoc_of% hΦ, Category.assoc, hΦ₀,
-      reassoc_of% hl₀, restrictTo_normMap]
+  have := hqE.quasicategory_relativeAlgebraSubcomplex (α := F₀ ≫ qE)
+  have := hq.quasicategory_relativeAlgebraSubcomplex (α := pullback.snd (F₀ ≫ qE) p ≫ u)
+  exact categoricalEquivalences_fiber_of_corner hs hl hσ hk (c := normMap hβ _) (a := a)
+    (a₀ := a₀) (c₁ := normMap hβ _) (restrictTo_normMap hβ rfl).symm h₁ h₂ e e₀ ey x' y
+    (by rwa [hxx]) (by
+      rwa [reassoc_of% h₃, ← restrictTo_normMap, reassoc_of% hxx]) hm
 
 end HigherAlgebra.Operad.NormMappingSpaces

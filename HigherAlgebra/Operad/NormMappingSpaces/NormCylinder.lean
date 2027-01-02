@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Operad.NormMappingSpaces.NormComparison
 public import HigherAlgebra.Quasicategory.EdgeTransport
 public import HigherAlgebra.Quasicategory.SectionsOfCylinders
+import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Quasicategory.SectionSpaceFibers
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
@@ -35,7 +36,7 @@ variable {O C D E P : SSet.{u}} {p : C ⟶ O} {q : D ⟶ O} {qE : E ⟶ O} {β :
 private theorem sectionAt_normSections (hβ : β ≫ q = pullback.snd qE p ≫ p) {A A' K : SSet.{u}}
     {d : A' ⟶ A} {f : A ⟶ O} {g : A' ⟶ C} {b : A' ⟶ O} (hd : d ≫ f = b) (hg : g ≫ p = b)
     (s : K ⟶ sectionSpace qE f) (x : K _⦋0⦌) {e : A' ⟶ E} (he : d ≫ sectionAt s x = e) :
-    sectionAt (s ≫ normSections hβ hd hg) x =
+    sectionAt (s ≫ normSections hβ hd hg hg) x =
       pullback.lift e g (by rw [← he, Category.assoc, sectionAt_comp, hd, hg]) ≫ β := by
   subst he
   rw [sectionAt, sectionSpaceHomEquiv_normSections, normFamily, ← Category.assoc]
@@ -50,8 +51,8 @@ private theorem normSections_restrictTo (hβ : β ≫ q = pullback.snd qE p ≫ 
     {d : A' ⟶ A} {f : A ⟶ O} {g : A' ⟶ C} {b : A' ⟶ O} (hd : d ≫ f = b) (hg : g ≫ p = b)
     {k : B ⟶ A'} {d' : B ⟶ A} {g' : B ⟶ C} {b' : B ⟶ O} (hk : k ≫ d = d') (hk' : k ≫ g = g')
     (hd' : d' ≫ f = b') (hg' : g' ≫ p = b') (h : k ≫ b = b') :
-    normSections hβ hd hg ≫ sectionSpaceRestrictTo q k h = normSections hβ hd' hg' := by
-  rw [← sectionSpaceRestrictTo_normSections hβ hd hg hd' hg' (k := 𝟙 A)
+    normSections hβ hd hg hg ≫ sectionSpaceRestrictTo q k h = normSections hβ hd' hg' hg' := by
+  rw [← sectionSpaceRestrictTo_normSections hβ hd hg hg hd' hg' hg' (k := 𝟙 A)
     (by rw [hk, Category.comp_id]) (Category.id_comp f) hk' h, sectionSpaceRestrictTo_id,
     Category.id_comp]
 
@@ -169,7 +170,7 @@ theorem exists_normCylinder (hO : IsInfinityOperad r) (hp : IsCocartesianFibrati
   let m₂ := sqι.lift (j ≫ sectionSpaceRestrictTo q L hL) (stdSimplex.isTerminalObj₀.from _) (by
     rw [Category.assoc, hr, reassoc_of% sqD.w, lift_map]
     exact congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ _))
-  have hψ : (m₁ ≫ m₂) ≫ ι = i ≫ normSections hβ rfl hm.symm := by
+  have hψ : (m₁ ≫ m₂) ≫ ι = i ≫ normSections hβ rfl hm.symm hm.symm := by
     rw [Category.assoc, sqι.lift_fst, sqD.lift_fst_assoc, Category.assoc]
     exact congrArg (i ≫ ·) (normSections_restrictTo hβ _ _ (pullback.lift_fst _ _ _)
       (pullback.lift_snd _ _ _) _ _ _)
@@ -195,7 +196,8 @@ theorem exists_normCylinder (hO : IsInfinityOperad r) (hp : IsCocartesianFibrati
           sectionSpaceHomEquiv_normSections])), this,
       (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1 h⟩
   refine categoricalEquivalences.comp_mem _ _ ?_ ?_
-  · exact categoricalEquivalences_normMap_fiber hO hp hC hD hq hE hqE hN hφ sqE sqD
+  · exact categoricalEquivalences_normMap_fiber hO hp hC hO
+      (hO.1.isOperadFibration_of_isCocartesianFibration hp).1 hD hq hE hqE hN hφ sqE sqD
       (sqD.lift_fst _ _ _)
   · have hk (k : Fin 2) (d) (h : stdSimplex.δ.{u} k = d) :
         IsPullback (baseChangeMap (r := stdSimplex.δ k) rfl p) (pullback.fst _ _)

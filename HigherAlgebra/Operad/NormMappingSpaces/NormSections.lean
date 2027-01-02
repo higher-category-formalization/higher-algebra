@@ -7,13 +7,14 @@ public import HigherToposTheory.Chapter5.PresentableFibrations
 /-!
 # Sections and maps out of a fiber product
 
-Let `p : C ⟶ O`, `qE : E ⟶ O` and `q : D ⟶ O` be maps of simplicial sets, and let
-`β : E ×_O C ⟶ D` be a map over `O`. Consider a commutative square with sides `d : A' ⟶ A`,
+Let `p : C ⟶ O`, `qE : E ⟶ O`, `u : C ⟶ S` and `q : D ⟶ S` be maps of simplicial sets, and let
+`β : E ×_O C ⟶ D` be a map over `S`. Consider a commutative square with sides `d : A' ⟶ A`,
 `f : A ⟶ O`, `g : A' ⟶ C` and `p`. A map `s : A ⟶ E` over `O` gives the map
-`a ↦ β (s (d a), g a)` from `A'` to `D` over `O`. This defines the map `normSections` between the
-simplicial sets of maps over `O`. It is natural in the square
-(`sectionSpaceRestrictTo_normSections`). For an object `v` of `E` over `Z`, we also define the map
-`normEvaluation` from the fiber of `C` over `Z` to the fiber of `D`.
+`a ↦ β (s (d a), g a)` from `A'` to `D` over `S`. This defines the map `normSections` from the
+simplicial set of maps over `O` to that of maps over `S`. It is natural in the square
+(`sectionSpaceRestrictTo_normSections`). The main cases are `u = p` and `u = 𝟙 C`.
+For an object `v` of `E` over `Z`, we also define the map `normEvaluation` from the fiber of `C`
+over `Z` to the fiber of `D`.
 -/
 
 @[expose] public section
@@ -27,7 +28,7 @@ universe u
 
 namespace HigherAlgebra.Operad.NormMappingSpaces
 
-variable {O C D E A A' B B' K : SSet.{u}} {p : C ⟶ O} {q : D ⟶ O} {qE : E ⟶ O}
+variable {O C D E S A A' B B' K : SSet.{u}} {p : C ⟶ O} {u : C ⟶ S} {q : D ⟶ S} {qE : E ⟶ O}
   {β : pullback qE p ⟶ D}
 
 /-- The family of maps `(a, k) ↦ β (h (d a, k), g a)` for a family `h` of maps over `f`. -/
@@ -38,20 +39,20 @@ noncomputable def normFamily (β : pullback qE p ⟶ D) {d : A' ⟶ A} {f : A �
     rw [Category.assoc, hh, whiskerRight_fst_assoc, hd, Category.assoc, hg]) ≫ β
 
 /-- Composition of a map over `O` with one side of a square and with `β`. -/
-noncomputable def normSections (hβ : β ≫ q = pullback.snd qE p ≫ p) {d : A' ⟶ A} {f : A ⟶ O}
-    {g : A' ⟶ C} {b : A' ⟶ O} (hd : d ≫ f = b) (hg : g ≫ p = b) :
-    sectionSpace qE f ⟶ sectionSpace q b :=
-  (sectionSpaceHomEquiv q b _).symm
+noncomputable def normSections (hβ : β ≫ q = pullback.snd qE p ≫ u) {d : A' ⟶ A} {f : A ⟶ O}
+    {g : A' ⟶ C} {b : A' ⟶ O} (hd : d ≫ f = b) (hg : g ≫ p = b) {a : A' ⟶ S} (ha : g ≫ u = a) :
+    sectionSpace qE f ⟶ sectionSpace q a :=
+  (sectionSpaceHomEquiv q a _).symm
     ⟨normFamily β hd hg (sectionSpaceHomEquiv qE f _ (𝟙 _)).val
       (sectionSpaceHomEquiv qE f _ (𝟙 _)).property, by
-        rw [normFamily, Category.assoc, hβ, pullback.lift_snd_assoc, Category.assoc, hg]⟩
+        rw [normFamily, Category.assoc, hβ, pullback.lift_snd_assoc, Category.assoc, ha]⟩
 
-variable (hβ : β ≫ q = pullback.snd qE p ≫ p)
+variable (hβ : β ≫ q = pullback.snd qE p ≫ u)
 
 /-- The family of maps that corresponds to a composite with `normSections`. -/
 theorem sectionSpaceHomEquiv_normSections {d : A' ⟶ A} {f : A ⟶ O} {g : A' ⟶ C} {b : A' ⟶ O}
-    (hd : d ≫ f = b) (hg : g ≫ p = b) (s : K ⟶ sectionSpace qE f) :
-    (sectionSpaceHomEquiv q b K (s ≫ normSections hβ hd hg)).val =
+    (hd : d ≫ f = b) (hg : g ≫ p = b) {a : A' ⟶ S} (ha : g ≫ u = a) (s : K ⟶ sectionSpace qE f) :
+    (sectionSpaceHomEquiv q a K (s ≫ normSections hβ hd hg ha)).val =
       normFamily β hd hg (sectionSpaceHomEquiv qE f K s).val (sectionSpaceHomEquiv qE f K s).2 := by
   rw [sectionSpaceHomEquiv_comp_parameter, normSections, Equiv.apply_symm_apply]
   simp only [normFamily]
@@ -65,14 +66,15 @@ theorem sectionSpaceHomEquiv_normSections {d : A' ⟶ A} {f : A ⟶ O} {g : A' �
 /-- `normSections` commutes with restriction along a map of squares. -/
 @[reassoc]
 theorem sectionSpaceRestrictTo_normSections {d : A' ⟶ A} {f : A ⟶ O} {g : A' ⟶ C} {b : A' ⟶ O}
-    (hd : d ≫ f = b) (hg : g ≫ p = b) {e : B' ⟶ B} {f' : B ⟶ O} {g' : B' ⟶ C} {b' : B' ⟶ O}
-    (he : e ≫ f' = b') (hg' : g' ≫ p = b') {k : B ⟶ A} {k' : B' ⟶ A'} (hk : k' ≫ d = e ≫ k)
-    (h : k ≫ f = f') (h' : k' ≫ g = g') (h'' : k' ≫ b = b') :
-    sectionSpaceRestrictTo qE k h ≫ normSections hβ he hg' =
-      normSections hβ hd hg ≫ sectionSpaceRestrictTo q k' h'' := by
+    (hd : d ≫ f = b) (hg : g ≫ p = b) {a : A' ⟶ S} (ha : g ≫ u = a) {e : B' ⟶ B} {f' : B ⟶ O}
+    {g' : B' ⟶ C} {b' : B' ⟶ O} (he : e ≫ f' = b') (hg' : g' ≫ p = b') {a' : B' ⟶ S}
+    (ha' : g' ≫ u = a') {k : B ⟶ A} {k' : B' ⟶ A'} (hk : k' ≫ d = e ≫ k) (h : k ≫ f = f')
+    (h' : k' ≫ g = g') (h'' : k' ≫ a = a') :
+    sectionSpaceRestrictTo qE k h ≫ normSections hβ he hg' ha' =
+      normSections hβ hd hg ha ≫ sectionSpaceRestrictTo q k' h'' := by
   apply sectionSpace_hom_ext
   rw [sectionSpaceHomEquiv_normSections, sectionSpaceHomEquiv_restrictTo,
-    ← Category.id_comp (normSections hβ hd hg), sectionSpaceHomEquiv_normSections]
+    ← Category.id_comp (normSections hβ hd hg ha), sectionSpaceHomEquiv_normSections]
   have hr := sectionSpaceHomEquiv_restrictTo qE k h (𝟙 _)
   rw [Category.id_comp] at hr
   simp only [normFamily]
