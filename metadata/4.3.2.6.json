@@ -1,6 +1,6 @@
 {
   "ref": "4.3.2.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftModuleOperadAlgebraFiber",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftModuleOperadAlgebraFiber",
   "implementation": "HigherAlgebra.Operad.IsUniversalAlgebraFamily.trivialKanFibrations_evaluation",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6153#issuecomment-8297516481",
+    "sha256": "92436c75a1f45d8c827ee71c03c11e412dc6b1e506ee76da5defaae743b5edda"
+  }
 }
