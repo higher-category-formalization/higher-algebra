@@ -1,9 +1,16 @@
 {
   "ref": "4.2.4.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.freeLeftModuleUniversal",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
     "sha256": "4a67c5957cc9502bc990651b44d7225dc4ba3ae0b12d46ed443f01fdd134031b"
+  },
+  "proof": "HABook.freeLeftModuleUniversal",
+  "implementation": "HigherAlgebra.Module.FreeModulePattern.exists_isFree_and_isUniversalArrowAt",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6224#issuecomment-8301893096",
+    "sha256": "4669f475543a0c6605312f7e449f84cddbaa7ce0d283a284720b07a4c9209946"
   }
 }
