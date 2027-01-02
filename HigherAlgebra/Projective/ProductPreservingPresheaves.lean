@@ -128,7 +128,9 @@ def indEquivalenceProductPreserving [EnoughProjectives A] :
   exact ((prodPreserving _).lift (restriction A)
     (preservesFiniteProducts_restriction A)).asEquivalence
 
-private def indEquivalenceYonedaIso [EnoughProjectives A] :
+/-- The equivalence `indEquivalenceProductPreserving A` sends the image of a projective object under
+`Ind.yoneda` to the presheaf that it represents. -/
+def indEquivalenceYonedaIso [EnoughProjectives A] :
     (isProjective A).ι ⋙ Ind.yoneda ⋙ (indEquivalenceProductPreserving A).functor ≅
       representableProductPreserving A := by
   refine NatIso.ofComponents (fun P ↦ ObjectProperty.isoMk _ ?_) fun {P Q} f ↦ ?_
@@ -292,26 +294,12 @@ theorem isClosedUnderCoproducts_isProjective {B : Type*} [Category* B] (J : Type
     ⟨fun e _ ↦ Projective.of_iso e inferInstance⟩
   refine ObjectProperty.IsClosedUnderColimitsOfShape.mk' ?_
   rintro _ ⟨F, hF⟩
-  refine ⟨fun {E X} f e he ↦ ?_⟩
-  have hlift : ∀ j : J, ∃ g : F.obj ⟨j⟩ ⟶ E, g ≫ e = colimit.ι F ⟨j⟩ ≫ f :=
-    fun j ↦ by
-      have : Projective (F.obj ⟨j⟩) := hF ⟨j⟩
-      exact ⟨Projective.factorThru (colimit.ι F ⟨j⟩ ≫ f) e,
-        Projective.factorThru_comp _ _⟩
-  choose g hg using hlift
-  let s : Cocone F :=
-    { pt := E
-      ι :=
-        { app := fun ⟨j⟩ ↦ g j
-          naturality := fun {j k} h ↦ by
-            cases j; cases k; cases Discrete.eq_of_hom h; simp } }
-  refine ⟨colimit.desc F s, colimit.hom_ext fun j ↦ ?_⟩
-  cases j with | mk j =>
-  erw [colimit.ι_desc_assoc s ⟨j⟩ e]
-  exact hg j
+  have (j : Discrete J) : Projective (F.obj j) := hF j
+  exact ⟨fun f e _ ↦ ⟨colimit.desc F ⟨_, Discrete.natTrans fun j ↦
+    Projective.factorThru (colimit.ι F j ≫ f) e⟩, colimit.hom_ext fun j ↦ by simp⟩⟩
 
 /-- Projective objects of a category with `u`-small coproducts have `u`-small coproducts. -/
-theorem hasCoproducts_isProjective {B : Type (u + 1)} [Category.{u} B] [HasCoproducts.{u} B] :
+theorem hasCoproducts_isProjective {B : Type*} [Category* B] [HasCoproducts.{u} B] :
     HasCoproducts.{u} (isProjective B).FullSubcategory :=
   fun J ↦
     have := isClosedUnderCoproducts_isProjective (B := B) J
@@ -743,7 +731,7 @@ def projectiveToInd :
     (Ind.equivalence _).inverse
 
 /-- `projectiveToInd A` is fully faithful. -/
-def fullyFaithful_projectiveToInd : (projectiveToInd A).FullyFaithful :=
+def projectiveToIndFullyFaithful : (projectiveToInd A).FullyFaithful :=
   (Functor.FullyFaithful.ofCompFaithful
     (G := ObjectProperty.ι (IsIndObject (C := (isProjective A).FullSubcategory)))
     ((isProjective (ProductPreservingPresheaves A)).fullyFaithfulι.comp

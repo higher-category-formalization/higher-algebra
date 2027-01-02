@@ -341,8 +341,8 @@ private theorem nerveAdjunction_unit_nerve (A : Type (u + 1)) [SmallCategory A] 
   refine ComposableArrows.arrowEquiv.injective ?_
   exact arrowMk_homMk_eq (nerve.edgeMk f) (SSet.Edge.mk' (ComposableArrows.mk₁ f)) rfl
 
-/-- The homotopy category functor of `indObjectsNerveYonedaMap ≫ indObjectsToNerveInd` agrees
-naturally with `Ind.yoneda`. -/
+/-- The map `indObjectsNerveYonedaMap ≫ indObjectsToNerveInd` is homotopic to the nerve of
+`Ind.yoneda`. -/
 private theorem areHomotopic_indYoneda_comp_indObjectsToNerveInd :
     AreHomotopic (indObjectsNerveYonedaMap I ≫ indObjectsToNerveInd I)
       (uliftNerveMap (Ind.yoneda (C := I))) := by
@@ -477,7 +477,7 @@ theorem isFullyFaithful_nerveIndToProductPreserving :
         (categoricalEquivalences_nerveIndToIndObjects I))).1
     (isFullyFaithful_indObjectsToProductPreserving (nerve I))
 
-/-- Precomposing `nerveIndToProductPreserving` with `Ind.yoneda` recovers
+/-- Precomposing `nerveIndToProductPreserving` with `Ind.yoneda` gives a map homotopic to
 `productPreservingYoneda`. -/
 theorem areHomotopic_uliftNerveMap_indYoneda_comp :
     AreHomotopic (uliftNerveMap (Ind.yoneda (C := I)) ≫ nerveIndToProductPreserving I)
@@ -533,8 +533,7 @@ private def isColimit_cofan_of_fullyFaithful {C D : Type*} [Category* C] [Catego
         _ = Φ.map α ≫ β ≫ m := Category.assoc _ _ _
         _ = Φ.map α ≫ Cofan.IsColimit.desc hcS s.inj := by rw [hm'])
 
-/-- The nerve of `Ind I` preserves small coproducts of representables when mapped to
-`productPreservingPresheaves (nerve I)`. -/
+/-- The map `nerveIndToProductPreserving I` preserves small coproducts of representables. -/
 theorem isColimitDiagram_coproduct_nerveIndToProductPreserving [HasFiniteCoproducts I]
     {J : Type u} (P : J → I)
     (c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} J))) ⟶ nerve (Ind I))

@@ -185,58 +185,6 @@ private theorem preservesCoproductsOfShape_homotopyCategory_quotient (J : Type u
                   ← Category.assoc, hhom_fac] }
         exact HomotopyCategory.eq_of_homotopy f f₀ Htot }
 
-omit [HasCoproducts.{u} C] in
-/-- `HomologicalComplex.single C (.down ℤ) 0` preserves `u`-small coproducts. -/
-private theorem preservesCoproductsOfShape_single [HasZeroObject C] (J : Type u) :
-    CategoryTheory.Limits.PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.single C (.down ℤ) 0) := by
-  let S := HomologicalComplex.single C (.down ℤ) 0
-  refine ⟨fun {K} ↦ ⟨fun {c} hc ↦ ⟨?_⟩⟩⟩
-  refine HomologicalComplex.isColimitOfEval _ _ fun n ↦ ?_
-  by_cases hn : n = 0
-  · subst hn
-    have hnat : S ⋙ HomologicalComplex.eval C (.down ℤ) 0 ≅ 𝟭 C :=
-      NatIso.ofComponents (fun X ↦ HomologicalComplex.singleObjXSelf (.down ℤ) 0 X)
-        fun f ↦ by
-          dsimp [S, HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-            HomologicalComplex.single, eqToIso]
-          simp only [Category.id_comp, Category.comp_id]
-          change f ≫ eqToHom rfl = eqToHom rfl ≫ f
-          simp
-    let liftC (s : Cocone ((K ⋙ S) ⋙ HomologicalComplex.eval C (.down ℤ) 0)) : Cocone K :=
-      { pt := s.pt
-        ι :=
-          { app := fun ⟨j⟩ ↦ (hnat.app (K.obj ⟨j⟩)).inv ≫ s.ι.app ⟨j⟩
-            naturality := fun {i j} h ↦ by
-              cases i; cases j; cases Discrete.eq_of_hom h; simp } }
-    exact
-      { desc := fun s ↦ (hnat.app c.pt).hom ≫ hc.desc (liftC s)
-        fac := fun s ⟨j⟩ ↦ by
-          dsimp only [Functor.mapCocone_ι_app]
-          rw [← Category.assoc]
-          change ((HomologicalComplex.eval C (.down ℤ) 0).map (S.map (c.ι.app ⟨j⟩)) ≫
-            hnat.hom.app c.pt) ≫ hc.desc (liftC s) = s.ι.app ⟨j⟩
-          have h1 := hnat.hom.naturality (c.ι.app ⟨j⟩)
-          dsimp only [Functor.comp_map, Functor.id_map, Functor.const_obj_obj] at h1
-          rw [h1, Category.assoc, hc.fac (liftC s) ⟨j⟩]
-          dsimp [liftC]
-          exact (hnat.app (K.obj ⟨j⟩)).hom_inv_id_assoc (s.ι.app ⟨j⟩)
-        uniq := fun s m hm ↦ by
-          rw [← Iso.inv_comp_eq (hnat.app c.pt)]
-          refine hc.uniq (liftC s) ((hnat.app c.pt).inv ≫ m) fun ⟨j⟩ ↦ ?_
-          rw [← Category.assoc]
-          change (c.ι.app ⟨j⟩ ≫ hnat.inv.app c.pt) ≫ m = _
-          have h1 := hnat.inv.naturality (c.ι.app ⟨j⟩)
-          dsimp only [Functor.comp_map, Functor.id_map, Functor.const_obj_obj] at h1
-          rw [h1, Category.assoc]
-          exact congrArg ((hnat.app (K.obj ⟨j⟩)).inv ≫ ·) (hm ⟨j⟩) }
-  · have hzero (X : C) : Limits.IsZero ((S.obj X).X n) :=
-      HomologicalComplex.isZero_single_obj_X (.down ℤ) 0 X n hn
-    exact
-      { desc := fun _ ↦ (hzero c.pt).to_ _
-        fac := fun _ ⟨j⟩ ↦ (hzero (K.obj ⟨j⟩)).eq_of_src _ _
-        uniq := fun _ _ _ ↦ (hzero c.pt).eq_of_src _ _ }
-
 end ChainComplexCoproducts
 
 section ConnectiveCoproducts
@@ -398,7 +346,7 @@ theorem preservesCoproducts_degreeZero
     hj.mapHomotopyCategory_comp_eq (E := (boundedBelow _).ι ⋙ HomotopyCategory.quotient _ _) hF
   have : CategoryTheory.Limits.PreservesColimitsOfShape (Discrete J)
       (HomologicalComplex.single (isProjective B).FullSubcategory (.down ℤ) 0) :=
-    preservesCoproductsOfShape_single J
+    inferInstance
   have : CategoryTheory.Limits.PreservesColimitsOfShape (Discrete J)
       (HomotopyCategory.quotient (isProjective B).FullSubcategory (.down ℤ)) :=
     preservesCoproductsOfShape_homotopyCategory_quotient J

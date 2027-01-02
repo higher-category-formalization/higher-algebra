@@ -21,6 +21,7 @@ import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.LeftCompleteRealizations
 import HigherAlgebra.Stable.ProjectiveObjects
+import HigherToposTheory.Chapter1.SplitIdempotentColimits
 import HigherToposTheory.Chapter4.OrdinaryNerveCocones
 import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
 import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
@@ -91,39 +92,13 @@ private def isColimit_of_retract {J C : Type*} [Category* J] [Category* C]
     (α : D₁ ⟶ D₂) (β : D₂ ⟶ D₁) (hαβ : α ≫ β = 𝟙 D₁)
     (i : c₁.pt ⟶ c₂.pt) (r : c₂.pt ⟶ c₁.pt) (hir : i ≫ r = 𝟙 c₁.pt)
     (hi : ∀ j, c₁.ι.app j ≫ i = α.app j ≫ c₂.ι.app j)
-    (hr : ∀ j, c₂.ι.app j ≫ r = β.app j ≫ c₁.ι.app j) : IsColimit c₁ where
-  desc s :=
-    i ≫ hc₂.desc
-      { pt := s.pt
-        ι :=
-          { app := fun j ↦ β.app j ≫ s.ι.app j
-            naturality := fun {j k} f ↦ by
-              have hnat := s.ι.naturality f
-              dsimp only [Functor.const_obj_obj, Functor.const_obj_map] at hnat ⊢
-              rw [Category.comp_id] at hnat ⊢
-              rw [← Category.assoc, β.naturality f, Category.assoc, hnat] } }
-  fac s j := by
-    rw [← Category.assoc, hi j, Category.assoc, hc₂.fac _ j]
-    dsimp only
-    rw [← Category.assoc]
-    have h1 : α.app j ≫ β.app j = 𝟙 (D₁.obj j) :=
-      congrArg (fun η : D₁ ⟶ D₁ ↦ η.app j) hαβ
-    rw [h1, Category.id_comp]
-  uniq s m hm := by
-    let s' : Cocone D₂ :=
-      { pt := s.pt
-        ι :=
-          { app := fun j ↦ β.app j ≫ s.ι.app j
-            naturality := fun {j k} f ↦ by
-              have hnat := s.ι.naturality f
-              dsimp only [Functor.const_obj_obj, Functor.const_obj_map] at hnat ⊢
-              rw [Category.comp_id] at hnat ⊢
-              rw [← Category.assoc, β.naturality f, Category.assoc, hnat] } }
-    have hrm : r ≫ m = hc₂.desc s' := by
-      refine hc₂.uniq s' (r ≫ m) fun j ↦ ?_
-      rw [← Category.assoc, hr j, Category.assoc, hm j]
-    change m = i ≫ hc₂.desc s'
-    rw [← hrm, ← Category.assoc, hir, Category.id_comp]
+    (hr : ∀ j, c₂.ι.app j ≫ r = β.app j ≫ c₁.ι.app j) : IsColimit c₁ :=
+  (SplitIdempotentColimits.isColimit_splitCocone hc₂ ⟨α, β, hαβ⟩ ⟨i, r, hir⟩
+    (hc₂.hom_ext fun j ↦ by
+      rw [SplitIdempotentColimits.ι_colimitEndomorphism]
+      simp [reassoc_of% (hr j), hi j])).ofIsoColimit
+    (Cocone.ext (Iso.refl _) fun j ↦ by
+      simp [SplitIdempotentColimits.splitCocone_ι_app, hr j, ← NatTrans.comp_app_assoc, hαβ])
 
 /-- Two naturally isomorphic functors `I ⥤ J` induce homotopic `uliftNerveMap`s. -/
 private theorem areHomotopic_uliftNerveMap_of_iso {I : Type u} [SmallCategory I]
@@ -347,7 +322,7 @@ private theorem isFullyFaithful_ψ₀ : SimplicialMap.IsFullyFaithful (ψ₀ A) 
     AsSmall.down ⋙ projectiveToInd A ⋙ AsSmall.up
   have hF'ff : F'.FullyFaithful :=
     (AsSmall.equiv (C := PresheafProj A)).symm.fullyFaithfulFunctor.comp
-      ((fullyFaithful_projectiveToInd A).comp
+      ((projectiveToIndFullyFaithful A).comp
         (AsSmall.equiv (C := Ind (Aproj A))).fullyFaithfulFunctor)
   have hF' : SimplicialMap.IsFullyFaithful (CategoryTheory.nerveMap F') :=
     HigherToposTheory.isFullyFaithful_nerveMap_iff.2 ⟨hF'ff.full, hF'ff.faithful⟩
