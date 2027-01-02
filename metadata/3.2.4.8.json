@@ -1,6 +1,6 @@
 {
   "ref": "3.2.4.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.commutativeAlgebrasFiniteCoproducts",
   "proof": "HABook.commutativeAlgebrasFiniteCoproducts",
   "implementation": "HigherAlgebra.Operad.CommutativeAlgebraCoproducts.exists_finiteCoproduct_commutativeAlgebras",
@@ -8,5 +8,9 @@
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/330#issuecomment-8192148655",
     "sha256": "600c365b87a945d314f591afe5e8a8c2f9fd505caf2689c9c07393487ecef327"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6214#issuecomment-8296186053",
+    "sha256": "78ba07676fdb864ff9840f343f6cf2acbe494e9979fe26a15d2925ef8b1046e5"
   }
 }
