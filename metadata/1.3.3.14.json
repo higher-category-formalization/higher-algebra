@@ -1,7 +1,10 @@
 {
   "ref": "1.3.3.14",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.connectiveDerivedIndEquivalence",
+  "proof": "HABook.connectiveDerivedIndEquivalence",
+  "implementation": "HigherAlgebra.DGCategory.ConnectivePresheaves.exists_equivalence_connective_productPreservingPresheaves",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/295#issuecomment-8189810619",
     "sha256": "99e13f8b5f8c7e56a533459ea0a70e64b458eaa3bebe8bea8073e2babe2c2447"
