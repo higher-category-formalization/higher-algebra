@@ -1,6 +1,6 @@
 {
   "ref": "3.1.3.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.freeAlgebraUniversalProperty",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/315#issuecomment-8191410795",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.freeAlgebraUniversalProperty",
   "implementation": "HigherAlgebra.Operad.hasSimplicialHomotopyInverse_of_exhibitsFreeAlgebra",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6223#issuecomment-8305544852",
+    "sha256": "74ff9f50bfd3460de13bbc735cad38b522bd45d47b33796cdcd70b36d46c9527"
+  }
 }
