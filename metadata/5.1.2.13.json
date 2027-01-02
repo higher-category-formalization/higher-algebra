@@ -1,9 +1,12 @@
 {
   "ref": "5.1.2.13",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.littleCubesWreathOvercategoryEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5709#issuecomment-8232687414",
     "sha256": "ba66bad26a53038aeec88868a0f4b5eaad56c54e953bde7051fa0dc6ef06d9ff"
-  }
+  },
+  "proof": "HABook.littleCubesWreathOvercategoryEquivalence",
+  "implementation": "HigherAlgebra.Topology.simplicialGeometricWeakEquivalences_overOfPresheafMap_of_posetDiagram",
+  "mode": "derived"
 }
