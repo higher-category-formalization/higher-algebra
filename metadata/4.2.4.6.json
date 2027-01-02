@@ -1,9 +1,12 @@
 {
   "ref": "4.2.4.6",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.freeLeftModuleMappingSpace",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6187#issuecomment-8250881764",
     "sha256": "663c1f62e1fe8d12f7a702b19fc16cd7100fd735ea9d432c960bbbef105e05a0"
-  }
+  },
+  "proof": "HABook.freeLeftModuleMappingSpace",
+  "implementation": "HigherAlgebra.Adjunction.hasSimplicialHomotopyInverse_fiberComparison",
+  "mode": "derived"
 }

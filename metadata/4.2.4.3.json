@@ -1,9 +1,12 @@
 {
   "ref": "4.2.4.3",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.freeLeftModuleUnique",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/345#issuecomment-8193512047",
     "sha256": "907e1d5337fa80d972822c89511e90f7afba03e2b62b466f943671c65b0f7db6"
-  }
+  },
+  "proof": "HABook.freeLeftModuleUnique",
+  "implementation": "HigherAlgebra.Adjunction.exists_unique_equivalence_of_universalArrows",
+  "mode": "derived"
 }
