@@ -1,9 +1,12 @@
 {
   "ref": "2.2.6.6",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadNormActivePullback",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/313#issuecomment-8191102671",
     "sha256": "a804f1c6a6b6ed9b24b733d0e949b58de932edc08882a9044f6115b34b17cdd1"
-  }
+  },
+  "proof": "HABook.operadNormActivePullback",
+  "implementation": "HigherAlgebra.Operad.NormMappingSpaces.exists_isJoyalHomotopyPullback_normComparison",
+  "mode": "derived"
 }
