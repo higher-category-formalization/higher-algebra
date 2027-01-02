@@ -1,6 +1,6 @@
 {
   "ref": "4.8.4.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.catInfinityColimitPresentableTensor",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5720#issuecomment-8231220230",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.catInfinityColimitPresentableTensor",
   "implementation": "HigherAlgebra.Presentable.ColimitCategoryTensor.preservesSmallColimitsSeparately_colimitOperadTensor",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5976#issuecomment-8302544704",
+    "sha256": "23ac5b6eb60fa81795894562fb661f83430097fd73389eea277b2c679adf86e5"
+  }
 }
