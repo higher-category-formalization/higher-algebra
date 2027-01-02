@@ -1,6 +1,6 @@
 {
   "ref": "2.2.6.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadNormActivePullback",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/313#issuecomment-8191102671",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadNormActivePullback",
   "implementation": "HigherAlgebra.Operad.NormMappingSpaces.exists_isJoyalHomotopyPullback_normComparison",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6258#issuecomment-8301305086",
+    "sha256": "202cadfd01fc6c27c4f67f7758e3fb0c381262880c1ef0e008a16eab8ac83c8e"
+  }
 }
