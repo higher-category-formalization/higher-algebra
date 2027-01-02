@@ -1,9 +1,12 @@
 {
   "ref": "1.3.4.25",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.strictModelDiagramLocalization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6201#issuecomment-8273066485",
     "sha256": "cf002584b80edc90ff731db5b51b745cdc8bea926c1da02ba55be48c633e9fba"
-  }
+  },
+  "proof": "HABook.strictModelDiagramLocalization",
+  "implementation": "HigherAlgebra.ModelCategory.exists_categoricalEquivalence_diagrams",
+  "mode": "derived"
 }
