@@ -1,9 +1,12 @@
 {
   "ref": "2.2.6.11",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.dayConvolutionMultimorphismSpace",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/313#issuecomment-8191102671",
     "sha256": "769991e0eaf8e7a0162a02f1799d8b64b50c48ac65ea7e15835dd19568e7fb58"
-  }
+  },
+  "proof": "HABook.dayConvolutionMultimorphismSpace",
+  "implementation": "HigherAlgebra.Operad.NormMappingSpaces.exists_normCylinder",
+  "mode": "derived"
 }
