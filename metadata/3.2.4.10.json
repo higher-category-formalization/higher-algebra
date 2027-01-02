@@ -1,9 +1,16 @@
 {
   "ref": "3.2.4.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.commutativeAlgebrasOperadCoCartesian",
+  "proof": "HABook.commutativeAlgebrasOperadCoCartesian",
+  "implementation": "HigherAlgebra.Operad.CommutativeAlgebraOperads.IsSmashAction.exists_isCategoricalEquivalence_family",
+  "mode": "derived",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/330#issuecomment-8192148655",
     "sha256": "b90e2b08e474c918a560e78a410cbdaa1371458bbce7b02f41fdaf26af05b379"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6227#issuecomment-8297637220",
+    "sha256": "173abed17751ca11a5cc0b155233c7fce9d4fe09324f4cf748f20385dba81e31"
   }
 }
