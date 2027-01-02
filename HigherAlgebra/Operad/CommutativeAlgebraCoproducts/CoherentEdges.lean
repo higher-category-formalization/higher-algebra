@@ -1,32 +1,34 @@
 module
 
+public import HigherAlgebra.FinitePointed.DisjointMaps
 public import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.AlgebraOperad
+public import HigherAlgebra.Operad.UnitalInclusions
 public import HigherAlgebra.Quasicategory.MappingSpaceProduct
 import HigherAlgebra.FinitePointed.Active
 import HigherAlgebra.FinitePointed.Smash
 import HigherAlgebra.FinitePointed.Zero
-import HigherAlgebra.Module.OperadicModuleTildeAlgebras.SemiInertHelpers
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.InertEdge
-import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianLifts
-import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NerveCocartesianEdges
 import HigherAlgebra.Quasicategory.NerveCommaObject
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
-import HigherToposTheory.Chapter4.InitialObjectDuality
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import HigherAlgebra.Quasicategory.ProductEdges
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
+import HigherToposTheory.Chapter1.LocalizedKanMaps
+import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+import HigherToposTheory.Chapter6.CartesianConeTransport
 
 /-!
 # Coherent edges and evaluation bifunctoriality on `CAlg(C)^⊗`
 
 Let `D : CommutativeAlgebraOperad p` be the symmetric monoidal ∞-category of commutative algebras
-in `p : C ⟶ N(Fin∗)`. This module defines the standard pointed-set morphisms (`pointInclusion`,
-`zeroEndomorphism`, `diagonal`, `zeroHom`), the vertex and edge operations induced by the
-universal evaluation `D.eval` and the coherent functor `D.coherent`, their coCartesian-lift and
-bifunctoriality properties, and the existence and homotopy-category uniqueness of zero-morphism
-edges in `D.total`.
+in `p : C ⟶ N(Fin∗)`. This module records basic identities for `FinitePointed.inclusion` and
+`FinitePointed.collapse`, defines the vertex and edge operations induced by the universal
+evaluation `D.eval` and the coherent functor `D.coherent`, establishes their coCartesian-lift and
+bifunctoriality properties, and deduces existence and homotopy-category uniqueness of
+`collapse`-morphism edges in `D.total` from
+`IsInfinityOperad.isWeaklyContractible_mappingSpaceOver_zero`.
 -/
 
 public section
@@ -34,189 +36,46 @@ public section
 open CategoryTheory CartesianMonoidalCategory HigherAlgebra.FinitePointed HigherAlgebra.Operad
 open HigherAlgebra.Operad.SmashPattern HigherAlgebra.Quasicategory Limits MonoidalCategory
 open Opposite SSet
-open HigherAlgebra.Module.OperadicModuleTildeAlgebras (const_eq_yonedaEquiv_symm_edgeId)
-open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration nerveEdge nerveVertex)
-open HomotopyCategory (homMk homMk_comp_homMk)
-open LeanFormalizations.Quasicategories (IsInitial exists_edge_of_homotopyCategory_hom)
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration nerveEdge nerveVertex
+  yonedaEquiv_symm_id_edge)
+open HomotopyCategory (homMk)
+open LeanFormalizations.Quasicategories (rightMappingSpaceVertexEquiv)
 open scoped Simplicial
 
 universe u
 
 namespace HigherAlgebra.Operad.CommutativeAlgebraCoproducts
 
-/-! ### Finite pointed set morphisms and identities -/
+/-! ### Finite pointed set identities -/
 
-/-- The pointed map `⟨1⟩ ⟶ ⟨n⟩` sending the unique ordinary element to `i`. -/
-@[expose] def pointInclusion (n : ℕ) (i : ULift.{u} (Fin n)) :
-    FinitePointed.obj.{u} 1 ⟶ FinitePointed.obj.{u} n :=
-  ⟨Option.map fun _ ↦ i, rfl⟩
-
-/-- The zero endomorphism `⟨1⟩ ⟶ ⟨1⟩` sending every element to the basepoint. -/
-@[expose] def zeroEndomorphism : FinitePointed.obj.{u} 1 ⟶ FinitePointed.obj.{u} 1 :=
-  ⟨fun _ ↦ none, rfl⟩
-
-/-- The diagonal map `⟨n⟩ ⟶ ⟨n⟩ ∧ ⟨n⟩` sending `i` to `(i, i)`. -/
-@[expose] def diagonal (n : ℕ) :
-    FinitePointed.obj.{u} n ⟶
-      smashFunctor.obj (FinitePointed.obj.{u} n, FinitePointed.obj.{u} n) :=
-  ⟨Option.map fun i ↦ smashPair (i, i), rfl⟩
-
-/-- The unique zero morphism from `M` to `N` in `Fin∗`. -/
-@[expose] def zeroHom (M N : FinitePointed.{u}) : M ⟶ N :=
-  ⟨fun _ ↦ none, rfl⟩
-
-/-- The `i`-th inclusion followed by the `i`-th projection is the identity on `⟨1⟩`. -/
-theorem pointInclusion_comp_ρ_self (n : ℕ) (i : ULift.{u} (Fin n)) :
-    pointInclusion n i ≫ ρ (FinitePointed.obj n) i = 𝟙 (FinitePointed.obj 1) := by
+/-- The `i`-th inclusion followed by the active fold `allToOne M` is the identity on `⟨1⟩`. -/
+theorem inclusion_comp_allToOne (M : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity)) :
+    inclusion M i ≫ allToOne M = 𝟙 (FinitePointed.obj 1) := by
   apply Pointed.Hom.ext
   funext x
   cases x with
-  | none => exact (pointInclusion n i ≫ ρ (FinitePointed.obj n) i).map_point
-  | some j =>
-    obtain rfl : j = ⟨0⟩ := ULift.down_injective (Subsingleton.elim _ _)
-    change (if some i = some i then some (⟨0⟩ : ULift.{u} (Fin 1)) else none) = some ⟨0⟩
-    simp
-
-/-- The `i`-th inclusion followed by a distinct `k`-th projection is the zero endomorphism. -/
-theorem pointInclusion_comp_ρ_ne {n : ℕ} {i k : ULift.{u} (Fin n)} (h : i ≠ k) :
-    pointInclusion n i ≫ ρ (FinitePointed.obj n) k = zeroEndomorphism := by
-  apply Pointed.Hom.ext
-  funext x
-  cases x with
-  | none => exact (pointInclusion n i ≫ ρ (FinitePointed.obj n) k).map_point
-  | some j =>
-    change (if some i = some k then some (⟨0⟩ : ULift.{u} (Fin 1)) else none) = none
-    simp [h]
-
-/-- The `i`-th inclusion followed by the active fold `allToOne ⟨n⟩` is the identity on `⟨1⟩`. -/
-theorem pointInclusion_comp_allToOne (n : ℕ) (i : ULift.{u} (Fin n)) :
-    pointInclusion n i ≫ allToOne (FinitePointed.obj n) = 𝟙 (FinitePointed.obj 1) := by
-  apply Pointed.Hom.ext
-  funext x
-  cases x with
-  | none => exact (pointInclusion n i ≫ allToOne (FinitePointed.obj n)).map_point
+  | none => exact (inclusion M i ≫ allToOne M).map_point
   | some j =>
     obtain rfl : j = ⟨0⟩ := ULift.down_injective (Subsingleton.elim _ _)
     rfl
 
-/-- The smash product of two inert projections `ρ M i` and `ρ K k` is `ρ (M ∧ K) (i, k)`. -/
-theorem smash_ρ_ρ (M K : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity))
-    (k : ULift.{u} (Fin K.arity)) :
-    smashFunctor.map (CategoryTheory.Prod.mkHom (ρ M i) (ρ K k)) =
-      ρ (smashFunctor.obj (M, K)) (smashPair (i, k)) := by
+/-- `collapse M` is the unique morphism factoring through the zero object `⟨0⟩`. -/
+theorem collapse_eq_zero_comp (M : FinitePointed.{u}) :
+    collapse M = zero_isZero_obj.{u}.from_ M ≫ zero_isZero_obj.{u}.to_ (FinitePointed.obj 1) := by
   apply Pointed.Hom.ext
   funext x
-  cases x with
-  | none => exact (smashFunctor.map (CategoryTheory.Prod.mkHom (ρ M i) (ρ K k))).map_point
-  | some p =>
-    obtain ⟨⟨a, b⟩, rfl⟩ := smashPair.surjective p
-    change (smashFunctor.map (CategoryTheory.Prod.mkHom (ρ M i) (ρ K k))).toFun
-        (some (smashPair (a, b))) =
-      if some (smashPair (a, b)) = some (smashPair (i, k)) then
-        some (⟨0⟩ : ULift.{u} (Fin 1))
-      else none
-    rw [smashFunctor_map_pair]
-    simp only [ρ_toFun]
-    by_cases ha : a = i <;> by_cases hb : b = k
-    · subst ha hb
-      simp only [↓reduceIte, Option.bind_some, Option.map_some]
-      exact congrArg some (ULift.down_injective (Fin.ext (by simp [smashPair, finProdFinEquiv])))
-    · simp [ha, hb]; rfl
-    · simp [ha, hb]; rfl
-    · simp [ha, hb]; rfl
+  change none = (zero_isZero_obj.{u}.to_ (FinitePointed.obj 1)).toFun
+    ((zero_isZero_obj.{u}.from_ M).toFun x)
+  cases h : (zero_isZero_obj.{u}.from_ M).toFun x with
+  | none => exact (zero_isZero_obj.{u}.to_ _).map_point.symm
+  | some y => exact y.down.elim0
 
-/-- Smashing `𝟙 ⟨1⟩` with `ρ K k` gives `ρ (⟨1⟩ ∧ K) (0, k)`. -/
-theorem smash_id_one_ρ (K : FinitePointed.{u}) (k : ULift.{u} (Fin K.arity)) :
-    smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1)) (ρ K k)) =
-      ρ (smashFunctor.obj (FinitePointed.obj 1, K)) (smashPair (⟨0⟩, k)) := by
-  have h1 : 𝟙 (FinitePointed.obj.{u} 1) = ρ (FinitePointed.obj 1) ⟨0⟩ := by
-    apply Pointed.Hom.ext
-    funext x
-    cases x with
-    | none => rfl
-    | some j =>
-      obtain rfl : j = ⟨0⟩ := ULift.down_injective (Subsingleton.elim _ _)
-      rfl
-  rw [h1]
-  exact smash_ρ_ρ (FinitePointed.obj 1) K ⟨0⟩ k
-
-/-- The diagonal followed by a diagonal inert projection `ρ (i, i)` is `ρ i`. -/
-theorem diagonal_comp_ρ_self (n : ℕ) (i : ULift.{u} (Fin n)) :
-    diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
-      (smashPair (i, i)) = ρ (FinitePointed.obj n) i := by
-  apply Pointed.Hom.ext
-  funext x
-  cases x with
-  | none =>
-    exact (diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
-      (smashPair (i, i))).map_point
-  | some j =>
-    change (if some (smashPair (j, j)) = some (smashPair (i, i)) then
-        some (⟨0⟩ : ULift.{u} (Fin 1)) else none) =
-      if some j = some i then some (⟨0⟩ : ULift.{u} (Fin 1)) else none
-    by_cases h : j = i
-    · subst h; simp
-    · have hne : smashPair (j, j) ≠ smashPair (i, i) := fun hc ↦
-        h (congrArg Prod.fst (smashPair.injective hc))
-      simp [h, hne]
-
-/-- The diagonal followed by an off-diagonal inert projection `ρ (i, k)` is `ρ k ≫ zero`. -/
-theorem diagonal_comp_ρ_ne {n : ℕ} {i k : ULift.{u} (Fin n)} (h : i ≠ k) :
-    diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
-      (smashPair (i, k)) = ρ (FinitePointed.obj n) k ≫ zeroEndomorphism := by
-  apply Pointed.Hom.ext
-  funext x
-  cases x with
-  | none =>
-    exact (diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
-      (smashPair (i, k))).map_point.trans
-      (ρ (FinitePointed.obj n) k ≫ zeroEndomorphism).map_point.symm
-  | some j =>
-    have hne : smashPair (j, j) ≠ smashPair (i, k) := fun hc ↦ by
-      have hp := smashPair.injective hc
-      exact h ((congrArg Prod.fst hp).symm.trans (congrArg Prod.snd hp))
-    change (if some (smashPair (j, j)) = some (smashPair (i, k)) then
-        some (⟨0⟩ : ULift.{u} (Fin 1)) else none) = none
-    simp [hne]
-
-/-- The left unit equality `⟨1⟩ ∧ M = M` sends `(0, j)` to `j`. -/
-theorem eqToHom_smash_left_pair (M : FinitePointed.{u}) (j : ULift.{u} (Fin M.arity)) :
-    (eqToHom (smash_obj_one_left M)).toFun
-      (some (smashPair (m := (FinitePointed.obj.{u} 1).arity) (n := M.arity) (⟨0⟩, j))) =
-      some j := by
-  have h := eqToHom_toFun_some (smash_obj_one_left M)
-    (smashPair (m := (FinitePointed.obj.{u} 1).arity) (n := M.arity) (⟨0⟩, j))
-  refine h.trans (congrArg some (ULift.down_injective (Fin.ext ?_)))
-  change (finProdFinEquiv ((0 : Fin 1), j.down)).val = j.down.val
-  simp [finProdFinEquiv]
-
-/-- The right unit equality `M ∧ ⟨1⟩ = M` sends `(i, 0)` to `i`. -/
-theorem eqToHom_smash_right_pair (M : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity)) :
-    (eqToHom (smash_obj_one_right M)).toFun
-      (some (smashPair (m := M.arity) (n := (FinitePointed.obj.{u} 1).arity) (i, ⟨0⟩))) =
-      some i := by
-  have h := eqToHom_toFun_some (smash_obj_one_right M)
-    (smashPair (m := M.arity) (n := (FinitePointed.obj.{u} 1).arity) (i, ⟨0⟩))
-  refine h.trans (congrArg some (ULift.down_injective (Fin.ext ?_)))
-  change (finProdFinEquiv (i.down, (0 : Fin 1))).val = i.down.val
-  simp [finProdFinEquiv]
-
-/-- Composing `ρ M i` with `zeroEndomorphism` yields `zeroHom M ⟨1⟩`. -/
-theorem ρ_comp_zeroEndomorphism (M : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity)) :
-    ρ M i ≫ zeroEndomorphism = zeroHom M (FinitePointed.obj 1) := by
+/-- Composing `ρ M i` with `collapse ⟨1⟩` yields `collapse M`. -/
+theorem ρ_comp_collapse (M : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity)) :
+    ρ M i ≫ collapse (FinitePointed.obj 1) = collapse M := by
   apply Pointed.Hom.ext
   funext x
   rfl
-
-private theorem zeroHom_eq_comp_zero (M N : FinitePointed.{u}) :
-    zeroHom M N = zeroHom M (FinitePointed.obj 0) ≫ zeroHom (FinitePointed.obj 0) N := by
-  apply Pointed.Hom.ext
-  funext x
-  rfl
-
-private theorem zeroHom_obj_zero_one :
-    zeroHom (FinitePointed.obj.{u} 0) (FinitePointed.obj 1) = allToOne (FinitePointed.obj 0) :=
-  zero_isZero_obj.isInitial.hom_ext _ _
 
 private theorem yonedaEquiv_nerveEdge {M N : FinitePointed.{u}} (f : M ⟶ N) :
     SSet.yonedaEquiv (nerveEdge f) = (ComposableArrows.mk₁ f : FinitePointed.nerve.{u} _⦋1⦌) := by
@@ -350,15 +209,14 @@ theorem coherentEdgeToFiber_over (a : D.fiber _⦋0⦌) {K : FinitePointed.{u}}
 
 /-- For an inert morphism `g : K ⟶ ⟨1⟩`, `D.coherentEdgeToFiber a g` is `D.proj`-coCartesian. -/
 theorem coherentEdgeToFiber_isCocartesianLift [C.Quasicategory] (hp : IsInfinityOperad p)
-    (hp' : IsCocartesianFibration p) (a : D.fiber _⦋0⦌) {K : FinitePointed.{u}}
-    (g : K ⟶ FinitePointed.obj 1) (hg : IsInert g) :
+    (a : D.fiber _⦋0⦌) {K : FinitePointed.{u}} (g : K ⟶ FinitePointed.obj 1) (hg : IsInert g) :
     IsCocartesianLift D.proj (D.coherentEdgeToFiber a g) g := by
   refine ⟨D.coherentEdgeToFiber_over a g, ?_⟩
   change IsCocartesianEdge D.proj (SSet.yonedaEquiv.symm (D.coherentEdge a g).edge)
   rw [D.coherentEdge_symm_edge]
   have hβ : IsInertEdge (𝟙 FinitePointed.nerve.{u}) (nerveEdge g) :=
-    ⟨⟨K, FinitePointed.obj 1, g, Category.comp_id _, hg⟩, isCocartesianEdge_id_finitePointed _⟩
-  exact (D.isInertEdge_coherent hp hp' a (nerveEdge g) hβ).2
+    ⟨⟨K, FinitePointed.obj 1, g, Category.comp_id _, hg⟩, isCocartesianEdge_id _⟩
+  exact (D.isInertEdge_coherent hp a (nerveEdge g) hβ).2
 
 /-- The edge `D.eval(e, g)` when `g : K ⟶ ⟨1⟩`, targeting `D.evalOne y` directly. -/
 @[expose] noncomputable def evalEdgeToOne {x y : D.total _⦋0⦌} (e : Edge x y)
@@ -396,13 +254,12 @@ theorem coherentEdge_map_evalOne_edge (a : D.fiber _⦋0⦌) {K K' : FinitePoint
       (SSet.yonedaEquiv (lift (SSet.const a) (nerveEdge g) ≫ D.coherent)) =
     SSet.yonedaEquiv (lift (SSet.yonedaEquiv.symm (Edge.id _).edge) (nerveEdge g) ≫ D.eval)
   rw [← SSet.yonedaEquiv_comp, Category.assoc, D.coherent_comp_evalOne, lift_whiskerRight_assoc,
-    SSet.const_comp, const_eq_yonedaEquiv_symm_edgeId]
+    SSet.const_comp, yonedaEquiv_symm_id_edge]
 
 /-- An inert edge `e` of `D.total` and an inert morphism `g : K ⟶ ⟨1⟩` produce a `p`-coCartesian
 edge `D.evalEdgeToOne e g`. -/
 theorem evalEdgeToOne_isCocartesianLift [C.Quasicategory] (hp : IsInfinityOperad p)
-    (hp' : IsCocartesianFibration p) {x y : D.total _⦋0⦌} {e : Edge x y}
-    {M M' K : FinitePointed.{u}} {f : M ⟶ M'} (hf : IsInert f)
+    {x y : D.total _⦋0⦌} {e : Edge x y} {M M' K : FinitePointed.{u}} {f : M ⟶ M'} (hf : IsInert f)
     (he : IsCocartesianLift D.proj e f) (g : K ⟶ FinitePointed.obj 1) (hg : IsInert g) :
     IsCocartesianLift p (D.evalEdgeToOne e g)
       (smashFunctor.map (CategoryTheory.Prod.mkHom f g)) := by
@@ -410,12 +267,12 @@ theorem evalEdgeToOne_isCocartesianLift [C.Quasicategory] (hp : IsInfinityOperad
   change IsCocartesianEdge p (SSet.yonedaEquiv.symm (D.evalEdge e g).edge)
   rw [D.evalEdge_symm_edge]
   have hBif := D.universal.isOperadBifunctor isInfinityOperad_id isInfinityOperad_id hp
-    isOperadBifunctor_baseMap_smash (isOperadFibration_of_isCocartesianFibration hp')
+    isOperadBifunctor_baseMap_smash hp.isOperadFibration
   have hα : IsInertEdge (D.proj ≫ 𝟙 FinitePointed.nerve.{u}) (SSet.yonedaEquiv.symm e.edge) := by
     rw [Category.comp_id]
     exact isInertEdge_iff.2 ⟨M, M', f, hf, he⟩
   have hβ : IsInertEdge (𝟙 FinitePointed.nerve.{u}) (nerveEdge g) :=
-    ⟨⟨K, FinitePointed.obj 1, g, Category.comp_id _, hg⟩, isCocartesianEdge_id_finitePointed _⟩
+    ⟨⟨K, FinitePointed.obj 1, g, Category.comp_id _, hg⟩, isCocartesianEdge_id _⟩
   exact (hBif.2 _ _ hα hβ).2
 
 /-! ### Bifunctoriality of `evalEdge` -/
@@ -428,23 +285,21 @@ noncomputable def evalEdge_id_compStruct (x : D.total _⦋0⦌) {K₀ K₁ K₂ 
   let s₂ : FinitePointed.nerve.{u} _⦋2⦌ := ComposableArrows.mk₂ g₁ g₂
   let τ : (Δ[2] : SSet.{u}) ⟶ C :=
     lift (SSet.const x) (SSet.yonedaEquiv.symm s₂) ≫ D.eval
-  have hconst : (SSet.const x : (Δ[1] : SSet.{u}) ⟶ D.total) =
-      SSet.yonedaEquiv.symm (Edge.id x).edge := const_eq_yonedaEquiv_symm_edgeId x
   refine Edge.CompStruct.mk (SSet.yonedaEquiv τ) ?_ ?_ ?_
   · rw [← stdSimplex.yonedaEquiv_δ_comp]
     dsimp only [τ]
-    rw [← Category.assoc, comp_lift, SSet.comp_const, hconst]
+    rw [← Category.assoc, comp_lift, SSet.comp_const, ← yonedaEquiv_symm_id_edge]
     congr 3
     apply SSet.yonedaEquiv.injective
     rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, yonedaEquiv_nerveEdge]
     exact nerve.δ₂_mk₂_eq g₁ g₂
   · rw [← stdSimplex.yonedaEquiv_δ_comp]
     dsimp only [τ]
-    rw [← Category.assoc, comp_lift, SSet.comp_const, hconst]
+    rw [← Category.assoc, comp_lift, SSet.comp_const, ← yonedaEquiv_symm_id_edge]
     congr 3
   · rw [← stdSimplex.yonedaEquiv_δ_comp]
     dsimp only [τ]
-    rw [← Category.assoc, comp_lift, SSet.comp_const, hconst]
+    rw [← Category.assoc, comp_lift, SSet.comp_const, ← yonedaEquiv_symm_id_edge]
     congr 3
     apply SSet.yonedaEquiv.injective
     rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, yonedaEquiv_nerveEdge]
@@ -455,8 +310,8 @@ theorem evalEdge_id_id (x : D.total _⦋0⦌) (K : FinitePointed.{u}) :
     D.evalEdge (Edge.id x) (𝟙 K) = Edge.id (D.evalVertex x K) := by
   apply Edge.ext
   apply SSet.yonedaEquiv.symm.injective
-  rw [D.evalEdge_symm_edge, ← const_eq_yonedaEquiv_symm_edgeId,
-    ← const_eq_yonedaEquiv_symm_edgeId, ← const_nerveVertex_eq_nerveEdge_id K]
+  rw [D.evalEdge_symm_edge, yonedaEquiv_symm_id_edge, yonedaEquiv_symm_id_edge,
+    ← const_nerveVertex_eq_nerveEdge_id K]
   have h1 : (SSet.const (D.evalVertex x K) : (Δ[1] : SSet.{u}) ⟶ C) =
       stdSimplex.isTerminalObj₀.from Δ[1] ≫
         (lift (SSet.const x) (SSet.const (nerveVertex K)) ≫ D.eval) := by
@@ -467,109 +322,51 @@ theorem evalEdge_id_id (x : D.total _⦋0⦌) (K : FinitePointed.{u}) :
   rw [h1, ← Category.assoc]
   congr 1
 
+private theorem tensor_map_eval_eq {x y : D.total _⦋0⦌} (e : Edge x y)
+    {K K' : FinitePointed.{u}} (g : K ⟶ K') :
+    (Edge.map (X := D.total ⊗ FinitePointed.nerve.{u})
+        (e.tensor (nerve.edgeMk g : Edge (X := FinitePointed.nerve.{u}) _ _)) D.eval).edge =
+      (D.evalEdge e g).edge := by
+  apply SSet.yonedaEquiv.symm.injective
+  exact (symm_tensor_map D.eval e
+    (nerve.edgeMk g : Edge (X := FinitePointed.nerve.{u}) _ _)).trans
+    (D.evalEdge_symm_edge e g).symm
+
+private theorem tensor_id_map_eval_eq {x y : D.total _⦋0⦌} (e : Edge x y) (K : FinitePointed.{u}) :
+    (Edge.map (X := D.total ⊗ FinitePointed.nerve.{u})
+        (e.tensor (Edge.id (nerveVertex K))) D.eval).edge =
+      (D.evalEdge e (𝟙 K)).edge := by
+  apply SSet.yonedaEquiv.symm.injective
+  refine (symm_tensor_map D.eval e (Edge.id (nerveVertex K))).trans ?_
+  rw [yonedaEquiv_symm_id_edge, const_nerveVertex_eq_nerveEdge_id K, D.evalEdge_symm_edge]
+
 /-- Upper-right bifunctoriality triangle `D.eval(e, 𝟙 K) ≫ D.eval(id y, g) ~ D.eval(e, g)`. -/
 noncomputable def evalEdge_bifunctor_compStruct_left {x y : D.total _⦋0⦌} (e : Edge x y)
     {K K' : FinitePointed.{u}} (g : K ⟶ K') :
-    Edge.CompStruct (D.evalEdge e (𝟙 K)) (D.evalEdge (Edge.id y) g) (D.evalEdge e g) := by
-  let eMap : (Δ[1] : SSet.{u}) ⟶ D.total := SSet.yonedaEquiv.symm e.edge
-  let gMap : (Δ[1] : SSet.{u}) ⟶ FinitePointed.nerve.{u} := nerveEdge g
-  let sq : (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ C := (eMap ⊗ₘ gMap) ≫ D.eval
-  let f₁ : (Δ[2] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) :=
-    lift (stdSimplex.σ 1) (stdSimplex.σ 0)
-  have he₀ : stdSimplex.δ (0 : Fin 2) ≫ eMap = SSet.const y := by
-    rw [e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
-  have hg₁ : stdSimplex.δ (1 : Fin 2) ≫ gMap = SSet.const (nerveVertex K) := δ_one_nerveEdge g
-  have hconst_y : (SSet.const y : (Δ[1] : SSet.{u}) ⟶ D.total) =
-      SSet.yonedaEquiv.symm (Edge.id y).edge := const_eq_yonedaEquiv_symm_edgeId y
-  refine Edge.CompStruct.mk (SSet.yonedaEquiv (f₁ ≫ sq)) ?_ ?_ ?_
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
-    have h : stdSimplex.δ (2 : Fin 3) ≫ f₁ =
-        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [f₁, Category.assoc, lift_fst, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-      · simp only [f₁, Category.assoc, lift_snd, stdSimplex_δ_comp_σ, stdSimplex_const_eq_map]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-    rw [h]; dsimp only [sq]
-    rw [← Category.assoc, lift_map, Category.id_comp, const_endpoint_comp_edge gMap 0,
-      show (0 : Fin 2).rev = 1 from rfl, hg₁, SSet.yonedaEquiv_const,
-      const_nerveVertex_eq_nerveEdge_id K]
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
-    have h : stdSimplex.δ (0 : Fin 3) ≫ f₁ =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [f₁, Category.assoc, lift_fst, stdSimplex_δ_comp_σ, stdSimplex_const_eq_map]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-      · simp only [f₁, Category.assoc, lift_snd, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-    rw [h]; dsimp only [sq]
-    rw [← Category.assoc, lift_map, Category.id_comp, const_endpoint_comp_edge eMap 1,
-      show (1 : Fin 2).rev = 0 from rfl, he₀, SSet.yonedaEquiv_const, hconst_y]
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
-    have h : stdSimplex.δ (1 : Fin 3) ≫ f₁ = lift (𝟙 _) (𝟙 _) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [f₁, Category.assoc, lift_fst, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-      · simp only [f₁, Category.assoc, lift_snd, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-    rw [h]; dsimp only [sq]
-    rw [← Category.assoc, lift_map, Category.id_comp, Category.id_comp]
-    rfl
+    Edge.CompStruct (D.evalEdge e (𝟙 K)) (D.evalEdge (Edge.id y) g) (D.evalEdge e g) :=
+  let gEdge : Edge (X := FinitePointed.nerve.{u}) (nerveVertex K) (nerveVertex K') :=
+    nerve.edgeMk g
+  let τ := Edge.CompStruct.map (X := D.total ⊗ FinitePointed.nerve.{u})
+    ((Edge.CompStruct.compId e).tensor (Edge.CompStruct.idComp gEdge)) D.eval
+  Edge.CompStruct.mk τ.simplex
+    (τ.d₂.trans (D.tensor_id_map_eval_eq e K))
+    (τ.d₀.trans (D.tensor_map_eval_eq (Edge.id y) g))
+    (τ.d₁.trans (D.tensor_map_eval_eq e g))
 
 /-- Lower-left bifunctoriality triangle `D.eval(id x, g) ≫ D.eval(e, 𝟙 K') ~ D.eval(e, g)`. -/
 noncomputable def evalEdge_bifunctor_compStruct_right {x y : D.total _⦋0⦌} (e : Edge x y)
     {K K' : FinitePointed.{u}} (g : K ⟶ K') :
-    Edge.CompStruct (D.evalEdge (Edge.id x) g) (D.evalEdge e (𝟙 K')) (D.evalEdge e g) := by
-  let eMap : (Δ[1] : SSet.{u}) ⟶ D.total := SSet.yonedaEquiv.symm e.edge
-  let gMap : (Δ[1] : SSet.{u}) ⟶ FinitePointed.nerve.{u} := nerveEdge g
-  let sq : (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ C := (eMap ⊗ₘ gMap) ≫ D.eval
-  let f₀ : (Δ[2] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) :=
-    lift (stdSimplex.σ 0) (stdSimplex.σ 1)
-  have he₁ : stdSimplex.δ (1 : Fin 2) ≫ eMap = SSet.const x := by
-    rw [e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
-  have hg₀ : stdSimplex.δ (0 : Fin 2) ≫ gMap = SSet.const (nerveVertex K') := δ_zero_nerveEdge g
-  have hconst_x : (SSet.const x : (Δ[1] : SSet.{u}) ⟶ D.total) =
-      SSet.yonedaEquiv.symm (Edge.id x).edge := const_eq_yonedaEquiv_symm_edgeId x
-  refine Edge.CompStruct.mk (SSet.yonedaEquiv (f₀ ≫ sq)) ?_ ?_ ?_
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
-    have h : stdSimplex.δ (2 : Fin 3) ≫ f₀ =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [f₀, Category.assoc, lift_fst, stdSimplex_δ_comp_σ, stdSimplex_const_eq_map]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-      · simp only [f₀, Category.assoc, lift_snd, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-    rw [h]; dsimp only [sq]
-    rw [← Category.assoc, lift_map, Category.id_comp, const_endpoint_comp_edge eMap 0,
-      show (0 : Fin 2).rev = 1 from rfl, he₁, SSet.yonedaEquiv_const, hconst_x]
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
-    have h : stdSimplex.δ (0 : Fin 3) ≫ f₀ =
-        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [f₀, Category.assoc, lift_fst, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-      · simp only [f₀, Category.assoc, lift_snd, stdSimplex_δ_comp_σ, stdSimplex_const_eq_map]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-    rw [h]; dsimp only [sq]
-    rw [← Category.assoc, lift_map, Category.id_comp, const_endpoint_comp_edge gMap 1,
-      show (1 : Fin 2).rev = 0 from rfl, hg₀, SSet.yonedaEquiv_const,
-      const_nerveVertex_eq_nerveEdge_id K']
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
-    have h : stdSimplex.δ (1 : Fin 3) ≫ f₀ = lift (𝟙 _) (𝟙 _) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [f₀, Category.assoc, lift_fst, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-      · simp only [f₀, Category.assoc, lift_snd, stdSimplex_δ_comp_σ, ← stdSimplex.map_id]
-        exact congrArg SSet.stdSimplex.map (by ext k; fin_cases k <;> decide)
-    rw [h]; dsimp only [sq]
-    rw [← Category.assoc, lift_map, Category.id_comp, Category.id_comp]
-    rfl
+    Edge.CompStruct (D.evalEdge (Edge.id x) g) (D.evalEdge e (𝟙 K')) (D.evalEdge e g) :=
+  let gEdge : Edge (X := FinitePointed.nerve.{u}) (nerveVertex K) (nerveVertex K') :=
+    nerve.edgeMk g
+  let τ := Edge.CompStruct.map (X := D.total ⊗ FinitePointed.nerve.{u})
+    ((Edge.CompStruct.idComp e).tensor (Edge.CompStruct.compId gEdge)) D.eval
+  Edge.CompStruct.mk τ.simplex
+    (τ.d₂.trans (D.tensor_map_eval_eq (Edge.id x) g))
+    (τ.d₀.trans (D.tensor_id_map_eval_eq e K'))
+    (τ.d₁.trans (D.tensor_map_eval_eq e g))
 
-/-! ### Fiber lifts and zero-morphism edges in `CAlg(C)^⊗` -/
+/-! ### Fiber lifts and `collapse`-morphism edges in `CAlg(C)^⊗` -/
 
 /-- Lift an edge between fiber vertices over `𝟙 ⟨1⟩` to an edge of `D.fiber`. -/
 theorem exists_edge_fiber_of_edgeOver_id {a b : D.fiber _⦋0⦌}
@@ -602,82 +399,51 @@ theorem exists_edge_fiber_of_edgeOver_id {a b : D.fiber _⦋0⦌}
 
 variable [C.Quasicategory]
 
-/-- Every object of `D.total` over `M` has a `D.proj`-coCartesian lift of the zero morphism
-`M ⟶ ⟨1⟩` whose target is an initial object of `D.fiber`. -/
-private theorem exists_cocartesian_zero_to_initial (hp : IsInfinityOperad p)
-    (hp' : IsCocartesianFibration p) {M : FinitePointed.{u}} {x : D.total _⦋0⦌}
-    (hx : D.proj.app (op ⦋0⦌) x = ComposableArrows.mk₀ M) :
-    ∃ (u₀ : D.fiber _⦋0⦌) (c : Edge x (D.fiberι.app (op ⦋0⦌) u₀)),
-      IsInitial D.fiber u₀ ∧ IsCocartesianLift D.proj c (zeroHom M (FinitePointed.obj 1)) := by
-  have : InnerFibration D.proj :=
-    (HigherToposTheory.innerFibration_nerve_iff_quasicategory D.proj).2 inferInstance
-  obtain ⟨z₀, c₁, hc₁⟩ := exists_cocartesian_edge D.isCocartesianFibration
-    (nerve.edgeMk (zeroHom M (FinitePointed.obj 0))) hx
-  have hc₁Over : EdgeOver D.proj c₁ (zeroHom M (FinitePointed.obj 0)) := hc₁.1
-  obtain ⟨w, c₂, hc₂⟩ := exists_cocartesian_edge D.isCocartesianFibration
-    (nerve.edgeMk (allToOne (FinitePointed.obj 0))) hc₁Over.target
-  have hc₂Over : EdgeOver D.proj c₂ (allToOne (FinitePointed.obj 0)) := hc₂.1
-  obtain ⟨u₀, hu₀Eq⟩ := exists_nerveFiber_vertex (p := D.proj) hc₂Over.target
-  subst hu₀Eq
-  have hu₀ : IsInitial D.fiber u₀ := D.isInitial_of_isCocartesianEdge_unit hp hp' c₂ hc₂Over hc₂.2
-  obtain ⟨c, ⟨τ⟩⟩ := exists_compStruct c₁ c₂
-  have hcOver : EdgeOver D.proj c (zeroHom M (FinitePointed.obj 1)) := by
-    have hcomp := hc₁Over.comp τ hc₂Over
-    rwa [← zeroHom_obj_zero_one, ← zeroHom_eq_comp_zero] at hcomp
-  have hcCocart : IsCocartesianEdge D.proj (SSet.yonedaEquiv.symm c.edge) :=
-    (isCocartesianEdge_iff_of_compStruct τ hc₁.2).1 hc₂.2
-  exact ⟨u₀, c, hu₀, hcOver, hcCocart⟩
-
-/-- From any object `x` of `D.total` over `M` to any `D.fiberι b`, there exists an edge over the
-zero morphism `M ⟶ ⟨1⟩`. -/
-theorem exists_edge_zeroHom (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p)
+/-- From any object `x` of `D.total` over `M` to any `D.fiberι b`, there exists an edge over
+`collapse M : M ⟶ ⟨1⟩`. -/
+theorem exists_edge_collapse (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p)
     {M : FinitePointed.{u}} {x : D.total _⦋0⦌}
     (hx : D.proj.app (op ⦋0⦌) x = ComposableArrows.mk₀ M) (b : D.fiber _⦋0⦌) :
-    ∃ e : Edge x (D.fiberι.app (op ⦋0⦌) b),
-      EdgeOver D.proj e (zeroHom M (FinitePointed.obj 1)) := by
-  have : D.fiber.Quasicategory := D.fiber_quasicategory
-  obtain ⟨u₀, c, hu₀, hc⟩ := D.exists_cocartesian_zero_to_initial hp hp' hx
-  obtain ⟨t⟩ := ((HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial u₀).2
-    hu₀).isInitial_homotopyCategory
-  obtain ⟨g₀, -⟩ := exists_edge_of_homotopyCategory_hom (t.to (HomotopyCategory.mk b))
-  let g : Edge u₀ b := Edge.mk g₀.edge g₀.src_eq g₀.tgt_eq
-  have hgOver : EdgeOver D.proj (g.map D.fiberι) (𝟙 (FinitePointed.obj 1)) := by
-    rw [← symm_edge_comp_eq_nerveEdge_iff]
-    change SSet.yonedaEquiv.symm (D.fiberι.app (op ⦋1⦌) g.edge) ≫ D.proj = _
-    rw [← SSet.yonedaEquiv_symm_comp, Category.assoc]
-    let c1 : (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u} :=
-      SSet.const (nerveVertex (FinitePointed.obj.{u} 1))
-    have hproj : D.fiberι ≫ D.proj = stdSimplex.isTerminalObj₀.from D.fiber ≫ c1 :=
-      (pullback.condition (f := D.proj) (g := c1)).trans (by
-        congr 1; exact stdSimplex.isTerminalObj₀.hom_ext _ _)
-    rw [hproj, ← Category.assoc, SSet.comp_const]
-    exact const_nerveVertex_eq_nerveEdge_id (FinitePointed.obj 1)
-  obtain ⟨e, ⟨τ⟩⟩ := exists_compStruct c (g.map D.fiberι)
-  exact ⟨e, by simpa using hc.1.comp τ hgOver⟩
+    ∃ e : Edge x (D.fiberι.app (op ⦋0⦌) b), EdgeOver D.proj e (collapse M) := by
+  have hwc := D.isInfinityOperad.isWeaklyContractible_mappingSpaceOver_zero
+    (D.isInitial_of_proj_zero hp hp') hx (D.fiberι_proj b)
+  obtain ⟨a⟩ := HigherToposTheory.IsWeaklyContractible.nonempty
+    ((HigherToposTheory.isWeaklyContractible_iff_shared _).2 hwc)
+  refine ⟨rightMappingSpaceVertexEquiv _ _ ((mappingSpaceOver _ _ _ _).ι.app _ a), ?_⟩
+  rw [collapse_eq_zero_comp]
+  exact mem_mappingSpaceOver_zero.1 a.2
 
-/-- Any two edges in `D.total` from `x` to `D.fiberι b` over the zero morphism `M ⟶ ⟨1⟩` represent
-the same morphism in `D.total.HomotopyCategory`. -/
-theorem homMk_eq_of_edgeOver_zeroHom (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p)
+/-- Any two edges in `D.total` from `x` to `D.fiberι b` over `collapse M : M ⟶ ⟨1⟩` represent the
+same morphism in `D.total.HomotopyCategory`. -/
+theorem homMk_eq_of_edgeOver_collapse (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p)
     {M : FinitePointed.{u}} {x : D.total _⦋0⦌} {b : D.fiber _⦋0⦌}
     {e₁ e₂ : Edge x (D.fiberι.app (op ⦋0⦌) b)}
-    (h₁ : EdgeOver D.proj e₁ (zeroHom M (FinitePointed.obj 1)))
-    (h₂ : EdgeOver D.proj e₂ (zeroHom M (FinitePointed.obj 1))) :
+    (h₁ : EdgeOver D.proj e₁ (collapse M)) (h₂ : EdgeOver D.proj e₂ (collapse M)) :
     homMk e₁ = homMk e₂ := by
-  have : InnerFibration D.proj :=
-    (HigherToposTheory.innerFibration_nerve_iff_quasicategory D.proj).2 inferInstance
-  have : D.fiber.Quasicategory := D.fiber_quasicategory
-  obtain ⟨u₀, c, hu₀, hc⟩ := D.exists_cocartesian_zero_to_initial hp hp' h₁.source
-  obtain ⟨σ⟩ := (nerve.nonempty_compStruct_iff (zeroHom M (FinitePointed.obj 1))
-    (𝟙 (FinitePointed.obj 1)) (zeroHom M (FinitePointed.obj 1))).2 (Category.comp_id _)
-  obtain ⟨g₁, hg₁, ⟨τ₁⟩⟩ := exists_edge_of_compStruct hc.2 e₁ σ hc.1 h₁
-  obtain ⟨g₂, hg₂, ⟨τ₂⟩⟩ := exists_edge_of_compStruct hc.2 e₂ σ hc.1 h₂
-  obtain ⟨g₁', rfl⟩ := D.exists_edge_fiber_of_edgeOver_id g₁ hg₁
-  obtain ⟨g₂', rfl⟩ := D.exists_edge_fiber_of_edgeOver_id g₂ hg₂
-  obtain ⟨t⟩ := ((HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial u₀).2
-    hu₀).isInitial_homotopyCategory
-  have htotal : homMk (g₁'.map D.fiberι) = homMk (g₂'.map D.fiberι) :=
-    congrArg (SSet.mapHomotopyCategory D.fiberι).map (t.hom_ext (homMk g₁') (homMk g₂'))
-  rw [← homMk_comp_homMk τ₁, ← homMk_comp_homMk τ₂, htotal]
+  let f₀ := zero_isZero_obj.{u}.from_ M ≫ zero_isZero_obj.{u}.to_ (FinitePointed.obj 1)
+  have hwc := D.isInfinityOperad.isWeaklyContractible_mappingSpaceOver_zero
+    (D.isInitial_of_proj_zero hp hp') h₁.source (D.fiberι_proj b)
+  have hW := (HigherToposTheory.isWeaklyContractible_iff_shared _).2 hwc
+  have hbij : Function.Bijective (SSet.mapπ₀ (stdSimplex.isTerminalObj₀.from
+      (mappingSpaceOver D.proj x (D.fiberι.app (op ⦋0⦌) b) f₀ : SSet.{u}))) :=
+    (isIso_iff_bijective _).1
+      (HigherToposTheory.simplicialGeometricWeakEquivalences_invertedBy_components _ hW)
+  have hsub : Subsingleton (π₀ (Δ[0] : SSet.{u})) := ⟨fun u v ↦ by
+    induction u using π₀.rec with | mk u =>
+    induction v using π₀.rec with | mk v =>
+    exact congrArg π₀.mk (stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _))⟩
+  let v₁ : (mappingSpaceOver D.proj x (D.fiberι.app (op ⦋0⦌) b) f₀ : SSet.{u}) _⦋0⦌ :=
+    ⟨(rightMappingSpaceVertexEquiv _ _).symm e₁, mem_mappingSpaceOver_zero.2 (by
+      rw [Equiv.apply_symm_apply]; dsimp only [f₀]; rw [← collapse_eq_zero_comp]; exact h₁)⟩
+  let v₂ : (mappingSpaceOver D.proj x (D.fiberι.app (op ⦋0⦌) b) f₀ : SSet.{u}) _⦋0⦌ :=
+    ⟨(rightMappingSpaceVertexEquiv _ _).symm e₂, mem_mappingSpaceOver_zero.2 (by
+      rw [Equiv.apply_symm_apply]; dsimp only [f₀]; rw [← collapse_eq_zero_comp]; exact h₂)⟩
+  have hπ : π₀.mk v₁ = π₀.mk v₂ := hbij.1 (Subsingleton.elim _ _)
+  have hι := congrArg (SSet.mapπ₀ (mappingSpaceOver D.proj x (D.fiberι.app (op ⦋0⦌) b) f₀).ι) hπ
+  simp only [SSet.mapπ₀_mk, π₀_mk_eq_iff_homMk_eq] at hι
+  change homMk (rightMappingSpaceVertexEquiv _ _ v₁.1) =
+    homMk (rightMappingSpaceVertexEquiv _ _ v₂.1) at hι
+  simpa only [v₁, v₂, Equiv.apply_symm_apply] using hι
 
 end CommutativeAlgebraOperad
 

@@ -27,7 +27,6 @@ This file provides general lemmas for working with Kan mapping spaces and their 
 * detecting simplicial homotopy equivalences via isomorphisms in the geometric homotopy category;
 * cancellation of summand inclusions `mappingSpaceOver.ι` and product projections;
 * functoriality and naturality of `homotopyHomPrecompose` and `homotopyHomPostcompose`;
-* projecting a product of Kan complexes onto one factor when the other factors are contractible;
 * reindexed wrappers for `exists_ordinary_comparison` and `exists_cocartesianPrecomposition`.
 -/
 
@@ -112,18 +111,6 @@ theorem toSimplicialGeometricHomotopyCategory_eq_of_pi_comp {J : Type u} {B : J 
   exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).1
     (by simpa only [Functor.map_comp] using h j)
 
-/-- Projection of a `Pi.lift` in the geometric homotopy category. -/
-theorem toSimplicialGeometricHomotopyCategory_map_piLift_π {J : Type u} {A : SSet.{u}}
-    {B : J → SSet.{u}} (f : ∀ j, A ⟶ B j) (j : J) :
-    (Q).map (Pi.lift f) ≫ (Q).map (Pi.π B j) = (Q).map (f j) := by
-  rw [← Functor.map_comp, Limits.Pi.lift_comp_π]
-
-/-- Projection of a `Pi.map` in the geometric homotopy category. -/
-theorem toSimplicialGeometricHomotopyCategory_map_piMap_π {J : Type u} {A B : J → SSet.{u}}
-    (f : ∀ j, A j ⟶ B j) (j : J) :
-    (Q).map (Limits.Pi.map f) ≫ (Q).map (Pi.π B j) = (Q).map (Pi.π A j) ≫ (Q).map (f j) := by
-  rw [← Functor.map_comp, Limits.Pi.map_π, Functor.map_comp]
-
 /-- A 2-simplex composition triangle in `X` reverses to one in `X.op`. -/
 private def opCompStruct {X : SSet.{u}} {x y z : X _⦋0⦌}
     {e₀₁ : Edge x y} {e₁₂ : Edge y z} {e₀₂ : Edge x z}
@@ -206,7 +193,7 @@ theorem homotopyHomPrecompose_id {X : SSet.{u}} [X.Quasicategory] (x w : X _⦋0
   simpa only [Category.assoc, Category.comp_id] using h.symm
 
 /-- Naturality of enriched postcomposition along a map of quasicategories. -/
-theorem homotopyHomPostcompose_map {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+private theorem homotopyHomPostcompose_map {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
     (a : X ⟶ Y) (z : X _⦋0⦌) {x y : X _⦋0⦌} (e : Edge x y) :
     homotopyHomMap a (x := z) (y := x) rfl rfl ≫
         homotopyHomPostcompose (V Y (a.app (op ⦋0⦌) z)) (homotopyEnrichmentEdge (e.map a)) =
@@ -256,37 +243,6 @@ theorem homotopyHomPrecompose_map {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicat
     ← Category.assoc, ← hpost, Category.assoc, k, ← Category.assoc,
     geometricHomOppositeIso_naturality, Category.assoc]
 
-/-- If every factor of a product of Kan complexes except index `i` is homotopy equivalent to
-`Δ[0]`, then the projection onto factor `i` has a simplicial homotopy inverse. -/
-theorem hasSimplicialHomotopyInverse_pi_proj {J : Type u} [DecidableEq J]
-    {B : J → SSet.{u}} [∀ j, (B j).KanComplex] (i : J)
-    (h : ∀ k, k ≠ i → HasSimplicialHomotopyInverse (stdSimplex.isTerminalObj₀.from (B k))) :
-    HasSimplicialHomotopyInverse (Pi.π B i) := by
-  choose g hg₁ hg₂ using fun (k : J) (hk : k ≠ i) ↦ h k hk
-  let s : B i ⟶ ∏ᶜ B :=
-    Pi.lift fun k ↦ if hk : k = i then eqToHom (congrArg B hk.symm)
-      else stdSimplex.isTerminalObj₀.from (B i) ≫ g k hk
-  have hsπ_self : s ≫ Pi.π B i = 𝟙 (B i) := by simp [s]
-  have hsπ_ne {k : J} (hk : k ≠ i) :
-      s ≫ Pi.π B k = stdSimplex.isTerminalObj₀.from (B i) ≫ g k hk := by
-    simp [s, hk]
-  refine ⟨s, nonempty_homotopy_pi fun k ↦ ?_,
-    (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).1 (by rw [hsπ_self])⟩
-  rw [Category.id_comp, Category.assoc]
-  by_cases hk : k = i
-  · subst hk
-    rw [hsπ_self, Category.comp_id]
-    exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).1 rfl
-  · rw [hsπ_ne hk, ← Category.assoc]
-    have hterm : Pi.π B i ≫ stdSimplex.isTerminalObj₀.from (B i) =
-        Pi.π B k ≫ stdSimplex.isTerminalObj₀.from (B k) :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    rw [hterm, Category.assoc]
-    have hhom := LeanFormalizations.Quasicategories.KanHomotopyCategory.homotopy_precomp
-      (Pi.π B k) (hg₁ k hk).some
-    rw [Category.comp_id] at hhom
-    exact hhom
-
 /-- Rewriting the base morphism parameter of `mappingSpaceOver`. -/
 noncomputable def mappingSpaceOverEqToIso {B : Type u} [SmallCategory B]
     {X : SSet.{u}} (p : X ⟶ nerve B) (x y : X _⦋0⦌) {M N : B} {f g : M ⟶ N} (h : f = g) :
@@ -332,7 +288,8 @@ theorem exists_cocartesianPrecomposition_eq {B : Type u} [SmallCategory B]
   subst hw
   exact exists_cocartesianPrecomposition hd.1 f hy hd.2
 
-/-- Enriched postcomposition and precomposition commute in the geometric homotopy category. -/
+/-- Restates `CategoryTheory.eHom_whisker_exchange` for `homotopyHomPostcompose` and
+`homotopyHomPrecompose`, which are not exposed in `EnrichedHomotopyAdjunction`. -/
 theorem homotopyHomPostcompose_precompose_exchange {X : SSet.{u}} [X.Quasicategory]
     {x₀ y₀ z₀ z₁ : X _⦋0⦌} (e : Edge x₀ y₀) (d : Edge z₀ z₁) :
     homotopyHomPostcompose (V X y₀) (homotopyEnrichmentEdge d) ≫
@@ -341,7 +298,9 @@ theorem homotopyHomPostcompose_precompose_exchange {X : SSet.{u}} [X.Quasicatego
         homotopyHomPostcompose (V X x₀) (homotopyEnrichmentEdge d) :=
   eHom_whisker_exchange _ _ _
 
-/-- Cylinder naturality of `homotopyHomMap` for a simplicial homotopy `W : A ⊗ Δ[1] ⟶ X`. -/
+/-- Restates `HigherToposTheory.homotopyEnrichment_cylinder_naturality` for `homotopyHomMap`,
+`homotopyHomPostcompose`, and `homotopyHomPrecompose`, which are not exposed in
+`EnrichedHomotopyAdjunction`. -/
 theorem homotopyHomMap_cylinder_naturality {A X : SSet.{u}} [A.Quasicategory] [X.Quasicategory]
     (W : A ⊗ (Δ[1] : SSet.{u}) ⟶ X) (g₀ g₁ : A ⟶ X) (a b : A _⦋0⦌)
     (h₀ : CartesianMonoidalCategory.lift (𝟙 A)

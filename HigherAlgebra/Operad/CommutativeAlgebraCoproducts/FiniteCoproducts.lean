@@ -52,12 +52,22 @@ namespace CommutativeAlgebraOperad
 local notation "Q" => toSimplicialGeometricHomotopyCategory
 local notation "V" => homotopyEnrichmentVertex
 
+private theorem map_piLift_π {J : Type u} {A : SSet.{u}} {B : J → SSet.{u}}
+    (f : ∀ j, A ⟶ B j) (j : J) :
+    (Q).map (Pi.lift f) ≫ (Q).map (Pi.π B j) = (Q).map (f j) := by
+  rw [← Functor.map_comp, Limits.Pi.lift_comp_π]
+
+private theorem map_piMap_π {J : Type u} {A B : J → SSet.{u}}
+    (f : ∀ j, A j ⟶ B j) (j : J) :
+    (Q).map (Limits.Pi.map f) ≫ (Q).map (Pi.π B j) = (Q).map (Pi.π A j) ≫ (Q).map (f j) := by
+  rw [← Functor.map_comp, Limits.Pi.map_π, Functor.map_comp]
+
 variable {C : SSet.{u}} {p : C ⟶ FinitePointed.nerve.{u}} (D : CommutativeAlgebraOperad p)
 
 /-- The Segal product postcomposition map out of `M(S.Y, L(x, ⟨n⟩); 𝟙 ⟨n⟩)` is an isomorphism in
 the geometric homotopy category. -/
-private theorem isIso_Q_map_θY [C.Quasicategory]
-    (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p) {n : ℕ}
+private theorem isIso_segalPostcompose_from_coherent [C.Quasicategory]
+    (hp : IsInfinityOperad p) {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌) :
     let N := FinitePointed.obj.{u} n
     IsIso ((Q).map (Pi.lift fun i : ULift.{u} (Fin n) ↦
@@ -86,7 +96,7 @@ private theorem isIso_Q_map_θY [C.Quasicategory]
     (isMappingSpaceProduct_iff (fun i ↦ D.coherentEdgeToFiber_over x (ρ N i))).1
       (D.isInfinityOperad.2.1 N N (𝟙 N) S.Y LxN S.Y_proj (D.coherentVertex_proj x N) (fun _ ↦ jx)
         (fun i ↦ D.coherentEdgeToFiber x (ρ N i))
-        fun i ↦ D.coherentEdgeToFiber_isCocartesianLift hp hp' x (ρ N i) (isInert_ρ N i))
+        fun i ↦ D.coherentEdgeToFiber_isCocartesianLift hp x (ρ N i) (isInert_ρ N i))
   change IsIso ((Q).map θY)
   rw [hθY_eq, Functor.map_comp]
   have : (∏ᶜ fun i ↦ (mappingSpaceOver D.proj S.Y jx (𝟙 N ≫ ρ N i) : SSet.{u})).KanComplex :=
@@ -98,8 +108,9 @@ private theorem isIso_Q_map_θY [C.Quasicategory]
     Limits.Pi.map_isIso _
   infer_instance
 
-/-- Exchange square `Ψ₃₂ ≫ UmQ = ΘY ≫ UρQ` in the geometric homotopy category. -/
-private theorem Q_psi_uM_eq_theta_uρ [C.Quasicategory]
+/-- Exchange square comparing postcomposition by `allToOne ⟨n⟩` followed by `Pi.lift uMMap` with
+the Segal product postcomposition followed by `Pi.map uρMap`. -/
+private theorem postcompose_allToOne_comp_lift_eq_segal_comp_map [C.Quasicategory]
     (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p) {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌)
     (uMMap : ∀ i : ULift.{u} (Fin n),
@@ -148,24 +159,24 @@ private theorem Q_psi_uM_eq_theta_uρ [C.Quasicategory]
   let m := allToOne N
   let LxN := D.coherentVertex x N
   choose uIdMap huIdMap using fun i ↦ exists_ordinary_comparison_eq (S.uTilde_over i) (𝟙 N)
-    (Category.comp_id (pointInclusion n i)) (z := LxN)
+    (Category.comp_id (inclusion N i)) (z := LxN)
   apply toSimplicialGeometricHomotopyCategory_eq_of_pi_comp
   intro i
-  rw [Category.assoc, toSimplicialGeometricHomotopyCategory_map_piLift_π uMMap i, Category.assoc,
-    toSimplicialGeometricHomotopyCategory_map_piMap_π uρMap i, ← Category.assoc,
-    toSimplicialGeometricHomotopyCategory_map_piLift_π _ i]
+  rw [Category.assoc, map_piLift_π uMMap i, Category.assoc, map_piMap_π uρMap i, ← Category.assoc,
+    map_piLift_π _ i]
   have hm_ex := D.postcompose_precompose_exchange
     (D.coherentEdgeToFiber_over x m) (Category.id_comp m)
-    (pointInclusion_comp_allToOne n i) (uMMap i) (huMMap i) (uIdMap i) (huIdMap i)
+    (inclusion_comp_allToOne N i) (uMMap i) (huMMap i) (uIdMap i) (huIdMap i)
   have hρ_ex := D.postcompose_precompose_exchange
     (D.coherentEdgeToFiber_over x (ρ N i))
-    (Category.id_comp (ρ N i)) (pointInclusion_comp_ρ_self n i) (uρMap i) (huρMap i)
+    (Category.id_comp (ρ N i)) (inclusion_comp_ρ_self N i) (uρMap i) (huρMap i)
     (uIdMap i) (huIdMap i)
   have hmid := D.postcompose_allToOne_eq_ρ hp hp' n (a i) x i
   exact hm_ex.trans ((congrArg ((Q).map (uIdMap i) ≫ ·) hmid).trans hρ_ex.symm)
 
-/-- Relation `qQ ≫ UmQ = ΦQ` in the geometric homotopy category. -/
-private theorem Q_q_comp_uM_eq_legMap {n : ℕ}
+/-- Precomposing by `S.q` and then by `S.uTilde` equals precomposing by the coproduct legs
+`S.leg` in the geometric homotopy category. -/
+private theorem precompose_q_comp_uTilde_eq_leg {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌)
     (qMap : (mappingSpaceOver D.proj (D.fiberι.app (op ⦋0⦌) S.P) (D.fiberι.app (op ⦋0⦌) x)
         (𝟙 (FinitePointed.obj 1)) : SSet.{u}) ⟶
@@ -220,14 +231,15 @@ private theorem Q_q_comp_uM_eq_legMap {n : ℕ}
   apply cancel_mono_mappingSpaceOver_ι
   have hL : ((Q).map qMap ≫ (Q).map (Pi.lift uMMap)) ≫ (Q).map (Pi.π _ i) =
       (Q).map qMap ≫ (Q).map (uMMap i) := by
-    rw [Category.assoc, toSimplicialGeometricHomotopyCategory_map_piLift_π uMMap i]
+    rw [Category.assoc, map_piLift_π uMMap i]
   have hR : (Q).map (Pi.lift legMap) ≫ (Q).map (Pi.π _ i) = (Q).map (legMap i) :=
-    toSimplicialGeometricHomotopyCategory_map_piLift_π legMap i
+    map_piLift_π legMap i
   rw [hL, hR, D.precompose_comp_over hqMap (huMMap i),
     homotopyHomPrecompose_comp (S.leg_comp i).some (D.fiberι.app (op ⦋0⦌) x), hlegMap i]
 
-/-- Relation `rQ ≫ UρQ = 𝟙` in the geometric homotopy category. -/
-private theorem Q_r_comp_uρ_eq_id {n : ℕ}
+/-- Precomposing by `S.r` and then by `S.uTilde` is the identity in the geometric homotopy
+category. -/
+private theorem precompose_r_comp_uTilde_eq_id {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌)
     (rMap : ∀ i : ULift.{u} (Fin n),
       (mappingSpaceOver D.proj (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) x)
@@ -271,8 +283,7 @@ private theorem Q_r_comp_uρ_eq_id {n : ℕ}
   apply cancel_mono_mappingSpaceOver_ι
   have hL : ((Q).map (Limits.Pi.map rMap) ≫ (Q).map (Limits.Pi.map uρMap)) ≫ (Q).map (Pi.π F5 i) =
       (Q).map (Pi.π F5 i) ≫ ((Q).map (rMap i) ≫ (Q).map (uρMap i)) := by
-    rw [Category.assoc, toSimplicialGeometricHomotopyCategory_map_piMap_π uρMap i,
-      ← Category.assoc, toSimplicialGeometricHomotopyCategory_map_piMap_π rMap i, Category.assoc]
+    rw [Category.assoc, map_piMap_π uρMap i, ← Category.assoc, map_piMap_π rMap i, Category.assoc]
   rw [hL, Category.id_comp, Category.assoc, D.precompose_comp_over (hrMap i) (huρMap i),
     homotopyHomPrecompose_comp (S.uTilde_r_self i).some (D.fiberι.app (op ⦋0⦌) x),
     homotopyHomPrecompose_id (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) x),
@@ -306,14 +317,15 @@ private theorem isIso_of_two_composite_diagram {𝒞 : Type*} [Category 𝒞]
   rw [← hγW]
   infer_instance
 
-/-- Relation `γ ≫ ΘY = ΦQ ≫ rQ` in the geometric homotopy category. -/
-private theorem Q_gamma_comp_theta {n : ℕ}
+/-- Comparing `γ` followed by the Segal product postcomposition with leg precomposition followed
+by `Pi.map rMap` in the geometric homotopy category. -/
+private theorem gamma_comp_segalPostcompose_eq_leg_comp_r {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌)
     {γ : (Q).obj (mappingSpaceOver D.proj (D.fiberι.app (op ⦋0⦌) S.P) (D.fiberι.app (op ⦋0⦌) x)
         (𝟙 (FinitePointed.obj 1)) : SSet.{u}) ⟶
       (Q).obj (mappingSpaceOver D.proj S.Y (D.coherentVertex x (FinitePointed.obj n))
         (𝟙 (FinitePointed.obj n)) : SSet.{u})}
-    (hMaster : ∀ g : FinitePointed.obj.{u} n ⟶ FinitePointed.obj 1,
+    (hCylPost : ∀ g : FinitePointed.obj.{u} n ⟶ FinitePointed.obj 1,
       γ ≫ (Q).map (mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 (FinitePointed.obj n)) S.Y
         (D.coherentEdgeToFiber x g) (D.coherentEdgeToFiber_over x g) (Category.id_comp g)) ≫
       (Q).map (mappingSpaceOver D.proj S.Y (D.fiberι.app (op ⦋0⦌) x) g).ι ≫
@@ -375,9 +387,9 @@ private theorem Q_gamma_comp_theta {n : ℕ}
       γ ≫ (Q).map (mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 N) S.Y
         (D.coherentEdgeToFiber x (ρ N i)) (D.coherentEdgeToFiber_over x (ρ N i))
         (Category.id_comp (ρ N i))) := by
-    rw [Category.assoc, toSimplicialGeometricHomotopyCategory_map_piLift_π _ i]
+    rw [Category.assoc, map_piLift_π _ i]
   rw [hL, Category.assoc]
-  refine (hMaster (ρ N i)).trans ?_
+  refine (hCylPost (ρ N i)).trans ?_
   obtain ⟨w, ⟨τ₁⟩⟩ := exists_compStruct S.alpha (D.coherentEdgeToFiber S.P (ρ N i))
   have hτ₂ : Nonempty (Edge.CompStruct (S.r i) (S.leg i) w) :=
     nonempty_compStruct_iff.2 ((S.alpha_ρ i).symm.trans (HomotopyCategory.homMk_comp_homMk τ₁))
@@ -385,15 +397,14 @@ private theorem Q_gamma_comp_theta {n : ℕ}
     ← homotopyHomPrecompose_comp hτ₂.some (D.fiberι.app (op ⦋0⦌) x)]
   have hR : ((Q).map (Pi.lift legMap) ≫ (Q).map (Limits.Pi.map rMap)) ≫ (Q).map (Pi.π _ i) =
       (Q).map (legMap i) ≫ (Q).map (rMap i) := by
-    rw [Category.assoc, toSimplicialGeometricHomotopyCategory_map_piMap_π rMap i,
-      ← Category.assoc, toSimplicialGeometricHomotopyCategory_map_piLift_π legMap i]
+    rw [Category.assoc, map_piMap_π rMap i, ← Category.assoc, map_piLift_π legMap i]
   rw [hR]
   exact (D.precompose_comp_over (hlegMap i) (hrMap i)).symm
 
 /-- Two-composite comparison on the identity-morphism summands in `D.total`: precomposition with
 the cocone legs `S.leg i : j₁ (a i) ⟶ j₁ S.P` induces an isomorphism in the geometric homotopy
 category. -/
-private theorem isIso_Q_map_piLift_legMap [C.Quasicategory]
+private theorem isIso_precompose_legMap [C.Quasicategory]
     (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p) {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌)
     (legMap : ∀ i : ULift.{u} (Fin n),
@@ -430,9 +441,9 @@ private theorem isIso_Q_map_piLift_legMap [C.Quasicategory]
   choose rMap hrMap hrInv using fun i ↦ exists_cocartesianPrecomposition_eq (S.r_cocart i)
     (𝟙 (FinitePointed.obj 1)) (Category.comp_id (ρ N i)) hjx
   choose uMMap huMMap using fun i ↦ exists_ordinary_comparison_eq (S.uTilde_over i) m
-    (pointInclusion_comp_allToOne n i) (z := D.fiberι.app (op ⦋0⦌) x)
+    (inclusion_comp_allToOne N i) (z := D.fiberι.app (op ⦋0⦌) x)
   choose uρMap huρMap using fun i ↦ exists_ordinary_comparison_eq (S.uTilde_over i) (ρ N i)
-    (pointInclusion_comp_ρ_self n i) (z := D.fiberι.app (op ⦋0⦌) x)
+    (inclusion_comp_ρ_self N i) (z := D.fiberι.app (op ⦋0⦌) x)
   obtain ⟨alphaMap, halphaMap⟩ := exists_ordinary_comparison_eq S.alpha_over (𝟙 N)
     (Category.comp_id (𝟙 N)) (z := D.coherentVertex x N)
   let ψ₃₂ := mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 N) S.Y
@@ -441,7 +452,7 @@ private theorem isIso_Q_map_piLift_legMap [C.Quasicategory]
     mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 N) S.Y
       (D.coherentEdgeToFiber x (ρ N i)) (D.coherentEdgeToFiber_over x (ρ N i))
       (Category.id_comp (ρ N i))
-  have hθY_iso : IsIso ((Q).map θY) := D.isIso_Q_map_θY hp hp' S x
+  have hθY_iso : IsIso ((Q).map θY) := D.isIso_segalPostcompose_from_coherent hp S x
   have hLN_app (u : D.fiber _⦋0⦌) :
       (lift (𝟙 D.fiber) (SSet.const (nerveVertex N)) ≫ D.coherent).app (op ⦋0⦌) u =
         D.coherentVertex u N := by
@@ -449,30 +460,31 @@ private theorem isIso_Q_map_piLift_legMap [C.Quasicategory]
       D.coherent).app (op ⦋0⦌) u), ← SSet.const_comp]
     dsimp only [CommutativeAlgebraOperad.coherentVertex]
     rw [← Category.assoc, comp_lift, Category.comp_id, SSet.comp_const]
-  obtain ⟨liftLN, hCyl⟩ := D.exists_liftLN_and_cylinder_nat n S.P x (hLN_app S.P) (hLN_app x)
+  obtain ⟨liftLN, hCyl⟩ :=
+    D.exists_coherentLift_cylinder_naturality n S.P x (hLN_app S.P) (hLN_app x)
   obtain ⟨lP, hlP_ι, hlP_iso⟩ := D.exists_fiber_mappingSpace_iso S.P x
   have : IsIso ((Q).map qMap) := (isIso_toSimplicialGeometricHomotopyCategory_map_iff _).2 hqInv
   have : IsIso ((Q).map hMap) := (isIso_toSimplicialGeometricHomotopyCategory_map_iff _).2 hhInv
   have : IsIso ((Q).map (Limits.Pi.map rMap)) :=
     (isIso_toSimplicialGeometricHomotopyCategory_map_iff _).2
       (hasSimplicialHomotopyInverse_piMap _ hrInv)
-  have hMaster (g : N ⟶ FinitePointed.obj 1) :=
-    D.gamma_master_relation S x lP hlP_ι liftLN hCyl alphaMap halphaMap g
+  have hCylPost (g : N ⟶ FinitePointed.obj 1) :=
+    D.gamma_postcompose_coherent_eq S x lP hlP_ι liftLN hCyl alphaMap halphaMap g
   have hγΨ : (Q).map (inv lP ≫ liftLN ≫ alphaMap) ≫ (Q).map ψ₃₂ = (Q).map hMap := by
     apply cancel_mono_mappingSpaceOver_ι
     rw [Category.assoc]
-    refine (hMaster m).trans ?_
+    refine (hCylPost m).trans ?_
     rw [homotopyHomPrecompose_comp S.h_comp.some (D.fiberι.app (op ⦋0⦌) x)]
     exact hhMap.symm
   exact isIso_of_two_composite_diagram hγΨ
-    (D.Q_gamma_comp_theta S x hMaster legMap hlegMap rMap hrMap)
-    (D.Q_q_comp_uM_eq_legMap S x qMap hqMap uMMap huMMap legMap hlegMap)
-    (D.Q_r_comp_uρ_eq_id S x rMap hrMap uρMap huρMap)
-    (D.Q_psi_uM_eq_theta_uρ hp hp' S x uMMap huMMap uρMap huρMap)
+    (D.gamma_comp_segalPostcompose_eq_leg_comp_r S x hCylPost legMap hlegMap rMap hrMap)
+    (D.precompose_q_comp_uTilde_eq_leg S x qMap hqMap uMMap huMMap legMap hlegMap)
+    (D.precompose_r_comp_uTilde_eq_id S x rMap hrMap uρMap huρMap)
+    (D.postcompose_allToOne_comp_lift_eq_segal_comp_map hp hp' S x uMMap huMMap uρMap huρMap)
 
-/-- Main two-composite comparison: for any `S : D.CoproductSetup n a` and any object `x` of
-`D.fiber`, postcomposition in `D.fiber.op` with the opposite cocone legs `opEdge (S.fiberLeg i)`
-has a simplicial homotopy inverse. -/
+/-- For any `S : D.CoproductSetup n a` and any object `x` of `D.fiber`, postcomposition in
+`D.fiber.op` with the opposite cocone legs `opEdge (S.fiberLeg i)` has a simplicial homotopy
+inverse. -/
 private theorem hasSimplicialHomotopyInverse_op_postcompose [C.Quasicategory]
     (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p) {n : ℕ}
     {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌) :
@@ -499,7 +511,7 @@ private theorem hasSimplicialHomotopyInverse_op_postcompose [C.Quasicategory]
   choose legMap hlegMap using fun i ↦ exists_ordinary_comparison_eq (S.leg_over i)
     (𝟙 (FinitePointed.obj 1)) (Category.comp_id (𝟙 (FinitePointed.obj 1))) (z := jx)
   have hΦ_iso : IsIso ((Q).map (Pi.lift legMap)) :=
-    D.isIso_Q_map_piLift_legMap hp hp' S x legMap hlegMap
+    D.isIso_precompose_legMap hp hp' S x legMap hlegMap
   obtain ⟨lP, hlP_ι, hlP_iso⟩ := D.exists_fiber_mappingSpace_iso S.P x
   choose la hla_ι hla_iso using fun i ↦ D.exists_fiber_mappingSpace_iso (a i) x
   rw [← isIso_toSimplicialGeometricHomotopyCategory_map_iff]

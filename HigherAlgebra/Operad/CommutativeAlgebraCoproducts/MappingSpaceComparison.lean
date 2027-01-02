@@ -3,19 +3,12 @@ module
 public import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.ShuffleCalculation
 public import HigherAlgebra.Quasicategory.GeometricHomotopyMappingSpaces
 import HigherAlgebra.FinitePointed.Active
-import HigherAlgebra.FinitePointed.Zero
-import HigherAlgebra.Pointed.ZeroMorphism
-import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
-import HigherAlgebra.Quasicategory.CocartesianFamilies
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherAlgebra.Quasicategory.MappingSpacePullback
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.SimplicialSet.FullSubcomplexHomotopy
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter1.StrictRightMappingComposition
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
-import LeanFormalizations.InfinityCosmos.SimultaneousPrescribedExtensions
 import LeanFormalizations.Quasicategories.MappingSpacesKan
 
 /-!
@@ -25,12 +18,11 @@ For a commutative algebra ∞-operad `D : CommutativeAlgebraOperad p`, this modu
 mapping-space identities in the geometric homotopy category needed for the finite-coproduct
 comparison:
 
-* strict identification of mapping spaces in `D.fiber` with identity-morphism summands in
-  `D.total` (`exists_fiber_mappingSpace_iso`);
-* contractibility of the zero-morphism summand and the resulting equality of postcomposition
-  by `allToOne ⟨n⟩` and `ρ ⟨n⟩ i` on `pointInclusion n i` (`postcompose_allToOne_eq_ρ`);
-* cylinder naturality for the coherent functor `D.coherent` (`exists_liftLN_and_cylinder_nat`,
-  `gamma_master_relation`) and pre/postcomposition exchange on summands.
+* equality of postcomposition by `allToOne ⟨n⟩` and `ρ ⟨n⟩ i` on `inclusion ⟨n⟩ i`
+  (`postcompose_allToOne_eq_ρ`), using `IsInfinityOperad.exists_inclusion_edge`;
+* cylinder naturality for the coherent functor `D.coherent`
+  (`exists_coherentLift_cylinder_naturality`, `gamma_postcompose_coherent_eq`) and
+  pre/postcomposition exchange on summands.
 -/
 
 public section
@@ -43,10 +35,9 @@ open HigherToposTheory (IsCocartesianFibration homotopyEnrichmentEdge homotopyHo
   rightMappingSpaceHomotopyIso_postcompose_assoc toSimplicialGeometricHomotopyCategory
   map_into_kan_eq_iff_homotopy_of_geometric_localization)
 open HigherToposTheory.SimplicialMap (homotopyEnrichmentVertex)
-open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse
-  hasSimplicialHomotopyInverse_of_iso_square hasSimplicialHomotopyInverse_of_rlp_monomorphisms
-  kanComplex_pi rightMappingSpace rightMappingSpaceMap rightMappingSpaceVertexEquiv
-  rightMappingSpace_kanComplex)
+open HomotopyCategory (homMk homMk_comp_homMk)
+open LeanFormalizations.Quasicategories (rightMappingSpace rightMappingSpaceMap
+  rightMappingSpaceVertexEquiv rightMappingSpace_kanComplex)
 open scoped Simplicial
 
 universe u
@@ -59,99 +50,6 @@ local notation "Q" => toSimplicialGeometricHomotopyCategory
 local notation "V" => homotopyEnrichmentVertex
 
 variable {C : SSet.{u}} {p : C ⟶ FinitePointed.nerve.{u}} (D : CommutativeAlgebraOperad p)
-
-/-- The pullback square defining the fiber `D.fiber` over `⟨1⟩`. -/
-private theorem fiber_isPullback :
-    IsPullback D.fiberι (pullback.snd D.proj (SSet.const (nerveVertex (FinitePointed.obj.{u} 1))))
-      D.proj (SSet.const (nerveVertex (FinitePointed.obj.{u} 1)) :
-        (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u}) :=
-  IsPullback.of_hasPullback _ _
-
-/-- Strict isomorphism identifying mapping spaces in `D.fiber` with the identity-morphism summand
-of mapping spaces in `D.total`. -/
-theorem exists_fiber_mappingSpace_iso (u v : D.fiber _⦋0⦌) :
-    ∃ l : rightMappingSpace u v ⟶
-        (mappingSpaceOver D.proj (D.fiberι.app (op ⦋0⦌) u) (D.fiberι.app (op ⦋0⦌) v)
-          (𝟙 (FinitePointed.obj 1)) : SSet.{u}),
-      l ≫ (mappingSpaceOver D.proj _ _ (𝟙 (FinitePointed.obj 1))).ι =
-        rightMappingSpaceMap D.fiberι u v ∧ IsIso l := by
-  obtain ⟨hT⟩ := nonempty_isTerminal_rightMappingSpace_point
-    ((pullback.snd D.proj (SSet.const (nerveVertex (FinitePointed.obj.{u} 1)))).app (op ⦋0⦌) u)
-    ((pullback.snd D.proj (SSet.const (nerveVertex (FinitePointed.obj.{u} 1)))).app (op ⦋0⦌) v)
-  refine exists_isIso_mappingSpaceOver_of_isPullback D.fiber_isPullback u v
-    (𝟙 (FinitePointed.obj 1)) hT fun e ↦ ?_
-  have hconst : (SSet.const (nerveVertex (FinitePointed.obj.{u} 1)) :
-        (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u}).app (op ⦋1⦌) e.edge =
-      FinitePointed.nerve.{u}.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op
-        (nerveVertex (FinitePointed.obj.{u} 1)) := rfl
-  rw [hconst, show SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 = SimplexCategory.σ 0 by
-    ext k; fin_cases k <;> decide]
-  exact nerve.σ₀_mk₀_eq (FinitePointed.obj 1)
-
-/-- The zero-morphism summand `mappingSpaceOver D.proj (j₁ u) (j₁ v) zeroEndomorphism` is homotopy
-equivalent to `Δ[0]`. -/
-private theorem hasSimplicialHomotopyInverse_from_zeroEndomorphism [C.Quasicategory]
-    (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p) (u v : D.fiber _⦋0⦌) :
-    HasSimplicialHomotopyInverse (stdSimplex.isTerminalObj₀.from
-      (mappingSpaceOver D.proj (D.fiberι.app (op ⦋0⦌) u) (D.fiberι.app (op ⦋0⦌) v)
-        zeroEndomorphism.{u} : SSet.{u})) := by
-  let : InnerFibration D.proj :=
-    (HigherToposTheory.innerFibration_nerve_iff_quasicategory D.proj).2 inferInstance
-  let : D.fiber.Quasicategory := D.fiber_quasicategory
-  let toZero : FinitePointed.obj.{u} 1 ⟶ FinitePointed.obj 0 :=
-    FinitePointed.zero_isZero_obj.isTerminal.from _
-  let fromZero : FinitePointed.obj.{u} 0 ⟶ FinitePointed.obj 1 := allToOne (FinitePointed.obj 0)
-  have hfac : toZero ≫ fromZero = zeroEndomorphism.{u} := by
-    apply Pointed.Hom.ext; funext x
-    cases x with
-    | none => exact (toZero ≫ fromZero).map_point.trans zeroEndomorphism.map_point.symm
-    | some j =>
-      have hnone : toZero.toFun (some j) = none := by
-        cases h : toZero.toFun (some j) with
-        | none => rfl
-        | some k => exact k.down.elim0
-      change fromZero.toFun (toZero.toFun (some j)) = none
-      rw [hnone]; exact fromZero.map_point
-  obtain ⟨z₀, e₀, he₀⟩ := exists_cocartesian_edge D.isCocartesianFibration
-    (nerve.edgeMk toZero) (D.fiberι_proj u)
-  have he₀' : IsCocartesianLift D.proj e₀ toZero := he₀
-  obtain ⟨w, e₁w, he₁w⟩ := exists_cocartesian_edge D.isCocartesianFibration
-    (nerve.edgeMk fromZero) he₀'.1.target
-  have he₁w' : IsCocartesianLift D.proj e₁w fromZero := he₁w
-  obtain ⟨u₀, hu₀_eq⟩ := exists_nerveFiber_vertex (p := D.proj) he₁w'.1.target
-  let e₁ : Edge z₀ (D.fiberι.app (op ⦋0⦌) u₀) :=
-    Edge.mk e₁w.edge e₁w.src_eq (e₁w.tgt_eq.trans hu₀_eq.symm)
-  have he₁ : IsCocartesianLift D.proj e₁ fromZero := he₁w'
-  have hu₀Init : LeanFormalizations.Quasicategories.IsInitial D.fiber u₀ :=
-    D.isInitial_of_isCocartesianEdge_unit hp hp' e₁ he₁.1 he₁.2
-  have hwc : LeanFormalizations.Quasicategories.IsWeaklyContractible (rightMappingSpace u₀ v) :=
-    Pointed.isWeaklyContractible_rightMappingSpace_of_isInitial hu₀Init v
-  have := rightMappingSpace_kanComplex u₀ v
-  have hrlp : (MorphismProperty.monomorphisms SSet.{u}).rlp
-      (terminal.from (rightMappingSpace u₀ v)) :=
-    (LeanFormalizations.Quasicategories.isWeaklyContractible_iff_rlp_monomorphisms _).1 hwc
-  have hTerm₀ : HasSimplicialHomotopyInverse
-      (stdSimplex.isTerminalObj₀.from (rightMappingSpace u₀ v)) := by
-    let e := terminalIsTerminal.uniqueUpToIso stdSimplex.isTerminalObj₀.{u}
-    rw [show stdSimplex.isTerminalObj₀.from (rightMappingSpace u₀ v) =
-        terminal.from (rightMappingSpace u₀ v) ≫ e.hom from stdSimplex.isTerminalObj₀.hom_ext _ _]
-    exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-      (MorphismProperty.comp_mem _ _ _ hrlp (MorphismProperty.of_isIso _ e.hom))
-  obtain ⟨l₀, -, _⟩ := D.exists_fiber_mappingSpace_iso u₀ v
-  obtain ⟨φ₁, -, hφ₁⟩ := exists_cocartesianPrecomposition_eq he₁ (𝟙 (FinitePointed.obj 1))
-    (Category.comp_id fromZero) (D.fiberι_proj v)
-  obtain ⟨φ₀, -, hφ₀⟩ := exists_cocartesianPrecomposition_eq he₀' fromZero hfac (D.fiberι_proj v)
-  have : (Δ[0] : SSet.{u}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
-  rw [← isIso_toSimplicialGeometricHomotopyCategory_map_iff] at hTerm₀ hφ₁ hφ₀ ⊢
-  have hcomp : (Q).map (l₀ ≫ φ₁ ≫ φ₀) ≫ (Q).map (stdSimplex.isTerminalObj₀.from _) =
-      (Q).map (stdSimplex.isTerminalObj₀.from (rightMappingSpace u₀ v)) := by
-    rw [← Functor.map_comp]
-    exact congrArg (Q).map (stdSimplex.isTerminalObj₀.hom_ext _ _)
-  have : IsIso ((Q).map (l₀ ≫ φ₁ ≫ φ₀)) := by
-    rw [Functor.map_comp, Functor.map_comp]; infer_instance
-  have : IsIso ((Q).map (l₀ ≫ φ₁ ≫ φ₀) ≫ (Q).map (stdSimplex.isTerminalObj₀.from _)) :=
-    hcomp.symm ▸ hTerm₀
-  exact IsIso.of_isIso_comp_left ((Q).map (l₀ ≫ φ₁ ≫ φ₀)) _
 
 /-- Given a composable pair in `N(Fin∗)` with composite `𝟙 ⟨1⟩`, the coherent functor at `x`
 produces a triangle in `D.total` whose long edge is `Edge.id (j₁ x)`. -/
@@ -195,46 +93,69 @@ private theorem coherent_compStruct_id (x : D.fiber _⦋0⦌) {K : FinitePointed
   exact ⟨Edge.CompStruct.mk τ.simplex
     (τ.d₂.trans (hmap_edge g₁)) (τ.d₀.trans (hmap_edge g₂)) (τ.d₁.trans hmap_id)⟩
 
-/-- On `mappingSpaceOver D.proj (j₁ u) (L(x, ⟨n⟩)) (pointInclusion n i)`, postcomposition with
+/-- On `mappingSpaceOver D.proj (j₁ u) (L(x, ⟨n⟩)) (inclusion ⟨n⟩ i)`, postcomposition with
 `L(x, allToOne ⟨n⟩)` equals postcomposition with `L(x, ρ ⟨n⟩ i)` in the geometric homotopy
 category. -/
 theorem postcompose_allToOne_eq_ρ [C.Quasicategory]
     (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p) (n : ℕ)
     (u x : D.fiber _⦋0⦌) (i : ULift.{u} (Fin n)) :
-    (Q).map (mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i)
-        (D.fiberι.app (op ⦋0⦌) u) (D.coherentEdgeToFiber x (allToOne (FinitePointed.obj n)))
+    (Q).map (mappingSpaceOverPostcompose (p := D.proj)
+        (f := inclusion (FinitePointed.obj n) i) (D.fiberι.app (op ⦋0⦌) u)
+        (D.coherentEdgeToFiber x (allToOne (FinitePointed.obj n)))
         (D.coherentEdgeToFiber_over x (allToOne (FinitePointed.obj n)))
-        (pointInclusion_comp_allToOne n i)) =
-      (Q).map (mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i)
-        (D.fiberι.app (op ⦋0⦌) u) (D.coherentEdgeToFiber x (ρ (FinitePointed.obj n) i))
+        (inclusion_comp_allToOne (FinitePointed.obj n) i)) =
+      (Q).map (mappingSpaceOverPostcompose (p := D.proj)
+        (f := inclusion (FinitePointed.obj n) i) (D.fiberι.app (op ⦋0⦌) u)
+        (D.coherentEdgeToFiber x (ρ (FinitePointed.obj n) i))
         (D.coherentEdgeToFiber_over x (ρ (FinitePointed.obj n) i))
-        (pointInclusion_comp_ρ_self n i)) := by
+        (inclusion_comp_ρ_self (FinitePointed.obj n) i)) := by
   let N := FinitePointed.obj.{u} n
   let ju := D.fiberι.app (op ⦋0⦌) u
   let jx := D.fiberι.app (op ⦋0⦌) x
   let LxN := D.coherentVertex x N
-  let cU : Edge jx LxN :=
-    Edge.mk (D.coherentEdge x (pointInclusion n i)).edge
-      ((D.coherentEdge x (pointInclusion n i)).src_eq.trans (D.coherentVertex_one x))
-      (D.coherentEdge x (pointInclusion n i)).tgt_eq
-  have hcU_over : EdgeOver D.proj cU (pointInclusion n i) :=
-    D.coherentEdge_over x (pointInclusion n i)
   let cM := D.coherentEdgeToFiber x (allToOne N)
   let cρ (k : ULift.{u} (Fin n)) := D.coherentEdgeToFiber x (ρ N k)
-  let pU := mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 (FinitePointed.obj 1))
-    ju cU hcU_over (Category.id_comp (pointInclusion n i))
-  let pM := mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i)
-    ju cM (D.coherentEdgeToFiber_over x (allToOne N)) (pointInclusion_comp_allToOne n i)
-  let pρ := mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i)
-    ju (cρ i) (D.coherentEdgeToFiber_over x (ρ N i)) (pointInclusion_comp_ρ_self n i)
-  have hcomp_id {g : N ⟶ FinitePointed.obj 1}
-      (hg : pointInclusion n i ≫ g = 𝟙 (FinitePointed.obj 1)) :
-      (Q).map (pU ≫ mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i)
+  obtain ⟨s, hs, hs_sec, hs_inv⟩ := D.isInfinityOperad.exists_inclusion_edge
+    (D.isInitial_of_proj_zero hp hp')
+    (D.coherentEdgeToFiber_isCocartesianLift hp x (ρ N i) (isInert_ρ N i))
+  let cU : Edge jx LxN :=
+    Edge.mk (D.coherentEdge x (inclusion N i)).edge
+      ((D.coherentEdge x (inclusion N i)).src_eq.trans (D.coherentVertex_one x))
+      (D.coherentEdge x (inclusion N i)).tgt_eq
+  have hcU_over : EdgeOver D.proj cU (inclusion N i) := D.coherentEdge_over x (inclusion N i)
+  have hs_eq_cU : homMk s = homMk cU := by
+    have hprod := D.isInfinityOperad.2.1 (FinitePointed.obj 1) N (inclusion N i) jx LxN
+      (D.fiberι_proj x) (D.coherentVertex_proj x N) (fun _ ↦ jx) cρ
+      fun k ↦ D.coherentEdgeToFiber_isCocartesianLift hp x (ρ N k) (isInert_ρ N k)
+    refine hprod.homMk_eq hs hcU_over fun k ↦ ?_
+    by_cases hk : k = i
+    · subst hk
+      rw [hs_sec, homMk_comp_homMk
+        (D.coherent_compStruct_id x (inclusion N k) (ρ N k) (inclusion_comp_ρ_self N k)).some,
+        HomotopyCategory.homMk_id]
+    · obtain ⟨w₁, ⟨τ₁⟩⟩ := exists_compStruct s (cρ k)
+      obtain ⟨w₂, ⟨τ₂⟩⟩ := exists_compStruct cU (cρ k)
+      have hw₁ : EdgeOver D.proj w₁ (collapse (FinitePointed.obj 1)) := by
+        have h := hs.comp τ₁ (D.coherentEdgeToFiber_over x (ρ N k))
+        rwa [inclusion_comp_ρ_of_ne (Ne.symm hk), ← collapse_eq_zero_comp] at h
+      have hw₂ : EdgeOver D.proj w₂ (collapse (FinitePointed.obj 1)) := by
+        have h := hcU_over.comp τ₂ (D.coherentEdgeToFiber_over x (ρ N k))
+        rwa [inclusion_comp_ρ_of_ne (Ne.symm hk), ← collapse_eq_zero_comp] at h
+      rw [homMk_comp_homMk τ₁, homMk_comp_homMk τ₂]
+      exact D.homMk_eq_of_edgeOver_collapse hp hp' hw₁ hw₂
+  let pS := mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 (FinitePointed.obj 1))
+    ju s hs (Category.id_comp (inclusion N i))
+  let pM := mappingSpaceOverPostcompose (p := D.proj) (f := inclusion N i)
+    ju cM (D.coherentEdgeToFiber_over x (allToOne N)) (inclusion_comp_allToOne N i)
+  let pρ := mappingSpaceOverPostcompose (p := D.proj) (f := inclusion N i)
+    ju (cρ i) (D.coherentEdgeToFiber_over x (ρ N i)) (inclusion_comp_ρ_self N i)
+  have hcomp_id {g : N ⟶ FinitePointed.obj 1} (hg : inclusion N i ≫ g = 𝟙 (FinitePointed.obj 1))
+      (τ : Edge.CompStruct s (D.coherentEdgeToFiber x g) (Edge.id jx)) :
+      (Q).map pS ≫ (Q).map (mappingSpaceOverPostcompose (p := D.proj) (f := inclusion N i)
         ju (D.coherentEdgeToFiber x g) (D.coherentEdgeToFiber_over x g) hg) = 𝟙 _ := by
-    have h1 := nonempty_homotopy_mappingSpaceOverPostcompose_comp (p := D.proj) ju
-      (D.coherent_compStruct_id x (pointInclusion n i) g hg).some hcU_over
+    have h1 := nonempty_homotopy_mappingSpaceOverPostcompose_comp (p := D.proj) ju τ hs
       (D.coherentEdgeToFiber_over x g) (EdgeOver.id (D.fiberι_proj x))
-      (Category.id_comp (pointInclusion n i)) hg (Category.comp_id _)
+      (Category.id_comp (inclusion N i)) hg (Category.comp_id _)
     have h2 : Nonempty (SSet.Homotopy
         (mappingSpaceOverPostcompose (p := D.proj) (f := 𝟙 (FinitePointed.obj 1))
           ju (Edge.id jx) (EdgeOver.id (D.fiberι_proj x)) (Category.comp_id _)) (𝟙 _)) := by
@@ -244,53 +165,23 @@ theorem postcompose_allToOne_eq_ρ [C.Quasicategory]
       rw [← HigherToposTheory.toKanHomotopyCategory_map_eq_iff_homotopy, Functor.map_comp,
         HigherToposTheory.rightMappingSpacePostcompose_id_in_homotopyCategory ju jx,
         Category.comp_id]
-    rw [← CategoryTheory.Functor.map_id]
+    rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
     exact ((map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).2 h1).trans
       ((map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).2 h2)
-  have hUM : (Q).map pU ≫ (Q).map pM = 𝟙 _ := by
-    rw [← Functor.map_comp]; exact hcomp_id (pointInclusion_comp_allToOne n i)
-  have hUρ : (Q).map pU ≫ (Q).map pρ = 𝟙 _ := by
-    rw [← Functor.map_comp]; exact hcomp_id (pointInclusion_comp_ρ_self n i)
-  have hSegal := (isMappingSpaceProduct_iff
-    (fun k ↦ D.coherentEdgeToFiber_over x (ρ N k))).1
-    (D.isInfinityOperad.2.1 (FinitePointed.obj 1) N (pointInclusion n i) ju LxN
-      (D.fiberι_proj u) (D.coherentVertex_proj x N) (fun _ ↦ jx) cρ
-      fun k ↦ D.coherentEdgeToFiber_isCocartesianLift hp hp' x (ρ N k) (isInert_ρ N k))
-  let B : ULift.{u} (Fin n) → SSet.{u} :=
-    fun k ↦ (mappingSpaceOver D.proj ju jx (pointInclusion n i ≫ ρ N k) : SSet.{u})
-  have hproj : HasSimplicialHomotopyInverse (Pi.π B i) := by
-    have : (Δ[0] : SSet.{u}).KanComplex :=
-      LeanFormalizations.Quasicategories.kanComplex_standardPoint
-    refine hasSimplicialHomotopyInverse_pi_proj i fun k hk ↦ ?_
-    let iso := mappingSpaceOverEqToIso D.proj ju jx (pointInclusion_comp_ρ_ne hk.symm)
-    exact hasSimplicialHomotopyInverse_of_iso_square _ _ iso.inv (𝟙 _)
-      (stdSimplex.isTerminalObj₀.hom_ext _ _)
-      (D.hasSimplicialHomotopyInverse_from_zeroEndomorphism hp hp' u x)
-  have : (∏ᶜ B).KanComplex := kanComplex_pi B fun _ ↦ inferInstance
-  have : IsIso ((Q).map (Pi.lift fun k ↦
-      mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i) ju (cρ k)
-        (D.coherentEdgeToFiber_over x (ρ N k)) rfl)) :=
-    (isIso_toSimplicialGeometricHomotopyCategory_map_iff _).2 hSegal
-  have : IsIso ((Q).map (Pi.π B i)) :=
-    (isIso_toSimplicialGeometricHomotopyCategory_map_iff _).2 hproj
-  have hpρ_fac : pρ = (Pi.lift fun k ↦
-      mappingSpaceOverPostcompose (p := D.proj) (f := pointInclusion n i) ju (cρ k)
-        (D.coherentEdgeToFiber_over x (ρ N k)) rfl) ≫
-      Pi.π B i ≫ (mappingSpaceOverEqToIso D.proj ju jx (pointInclusion_comp_ρ_self n i)).hom := by
-    rw [← cancel_mono (mappingSpaceOver D.proj ju jx (𝟙 (FinitePointed.obj 1))).ι,
-      Category.assoc, Category.assoc, mappingSpaceOverEqToIso_hom_ι,
-      Limits.Pi.lift_comp_π_assoc, mappingSpaceOverPostcompose_ι, mappingSpaceOverPostcompose_ι]
-  have hpρ_iso : IsIso ((Q).map pρ) := by
-    rw [hpρ_fac, Functor.map_comp, Functor.map_comp]; infer_instance
-  have hpU_iso : IsIso ((Q).map pU) := by
-    rw [show (Q).map pU = inv ((Q).map pρ) from
-      (cancel_mono ((Q).map pρ)).1 (by rw [hUρ, IsIso.inv_hom_id])]
-    infer_instance
-  exact (cancel_epi ((Q).map pU)).1 (hUM.trans hUρ.symm)
+  have hτM : Nonempty (Edge.CompStruct s cM (Edge.id jx)) := nonempty_compStruct_iff.2 (by
+    rw [hs_eq_cU, homMk_comp_homMk
+      (D.coherent_compStruct_id x (inclusion N i) (allToOne N) (inclusion_comp_allToOne N i)).some])
+  have hτρ : Nonempty (Edge.CompStruct s (cρ i) (Edge.id jx)) :=
+    nonempty_compStruct_iff.2 (hs_sec.trans (HomotopyCategory.homMk_id (x := jx)).symm)
+  have hpS_iso : IsIso ((Q).map pS) :=
+    (isIso_toSimplicialGeometricHomotopyCategory_map_iff pS).2 (hs_inv ju (D.fiberι_proj u))
+  exact (cancel_epi ((Q).map pS)).1
+    ((hcomp_id (inclusion_comp_allToOne N i) hτM.some).trans
+      (hcomp_id (inclusion_comp_ρ_self N i) hτρ.some).symm)
 
 /-- Lift `rightMappingSpaceMap LN u v` into `mappingSpaceOver D.proj u' v' (𝟙 ⟨n⟩)` and record
 cylinder naturality for `D.coherent` along any morphism `g : ⟨n⟩ ⟶ ⟨1⟩`. -/
-theorem exists_liftLN_and_cylinder_nat (n : ℕ) (u v : D.fiber _⦋0⦌)
+theorem exists_coherentLift_cylinder_naturality (n : ℕ) (u v : D.fiber _⦋0⦌)
     {u' v' : D.total _⦋0⦌}
     (hu' : (lift (𝟙 D.fiber) (SSet.const (nerveVertex (FinitePointed.obj n))) ≫
       D.coherent).app (op ⦋0⦌) u = u')
@@ -471,9 +362,9 @@ theorem precompose_comp_over {K₀ K₁ K₂ : FinitePointed.{u}}
           homotopyHomPrecompose (homotopyEnrichmentEdge e₂) (V D.total y) := by
             rw [hm₁]; simp only [Category.assoc]
 
-/-- Master cylinder-naturality identity for `γ = Q.map (inv lP ≫ liftLN ≫ alphaMap)` and any
-`g : ⟨n⟩ ⟶ ⟨1⟩`. -/
-theorem gamma_master_relation {n : ℕ} {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌}
+/-- Cylinder-naturality identity for `γ = Q.map (inv lP ≫ liftLN ≫ alphaMap)` followed by
+postcomposition with `D.coherentEdgeToFiber x g` for any `g : ⟨n⟩ ⟶ ⟨1⟩`. -/
+theorem gamma_postcompose_coherent_eq {n : ℕ} {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌}
     (S : D.CoproductSetup n a) (x : D.fiber _⦋0⦌)
     (lP : rightMappingSpace S.P x ⟶
       (mappingSpaceOver D.proj (D.fiberι.app (op ⦋0⦌) S.P) (D.fiberι.app (op ⦋0⦌) x)

@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Operad.CommutativeAlgebraCoproducts.CoherentEdges
 import HigherAlgebra.FinitePointed.Active
 import HigherAlgebra.FinitePointed.Smash
+import HigherAlgebra.FinitePointed.SmashLaws
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianLifts
@@ -20,10 +21,10 @@ and coherent algebra functor `L = D.coherent : E ⊗ N(Fin∗) ⟶ D.total`.
 
 Given `n : ℕ` and objects `a : ULift (Fin n) → E _⦋0⦌`, we construct a `CoproductSetup n a`:
 an object `Y` over `⟨n⟩` with inert projections `r i : Y ⟶ D.fiberι (a i)`, a coCartesian lift
-`q : Y ⟶ D.fiberι P` of `allToOne ⟨n⟩`, lifts `uTilde i` of `pointInclusion n i`, coproduct legs
-`fiberLeg i : a i ⟶ P`, and a map `alpha : Y ⟶ L(P, ⟨n⟩)` over `𝟙 ⟨n⟩`. The main theorem
-`exists_coproductSetup` proves via the diagonal map `diagonal n : ⟨n⟩ ⟶ ⟨n⟩ ∧ ⟨n⟩` and the
-universal evaluation `D.eval` that `h = alpha ≫ L(P, allToOne ⟨n⟩)` is `D.proj`-coCartesian.
+`q : Y ⟶ D.fiberι P` of `allToOne ⟨n⟩`, lifts `uTilde i` of `inclusion ⟨n⟩ i`, coproduct legs
+`fiberLeg i : a i ⟶ P`, and a map `alpha : Y ⟶ L(P, ⟨n⟩)` over `𝟙 ⟨n⟩`. The theorem
+`exists_coproductSetup` proves via the diagonal map `⟨n⟩ ⟶ ⟨n⟩ ∧ ⟨n⟩` and the universal
+evaluation `D.eval` that `h = alpha ≫ L(P, allToOne ⟨n⟩)` is `D.proj`-coCartesian.
 -/
 
 public section
@@ -61,10 +62,10 @@ structure CoproductSetup (n : ℕ) (a : ULift.{u} (Fin n) → D.fiber _⦋0⦌) 
   q : Edge Y (D.fiberι.app (op ⦋0⦌) P)
   /-- `q` is a coCartesian lift of `allToOne ⟨n⟩`. -/
   q_cocart : IsCocartesianLift D.proj q (allToOne (FinitePointed.obj n))
-  /-- Lifts `D.fiberι (a i) ⟶ Y` of `pointInclusion n i`. -/
+  /-- Lifts `D.fiberι (a i) ⟶ Y` of `inclusion ⟨n⟩ i`. -/
   uTilde : ∀ i, Edge (D.fiberι.app (op ⦋0⦌) (a i)) Y
-  /-- Each `uTilde i` lies over `pointInclusion n i`. -/
-  uTilde_over : ∀ i, EdgeOver D.proj (uTilde i) (pointInclusion n i)
+  /-- Each `uTilde i` lies over `inclusion ⟨n⟩ i`. -/
+  uTilde_over : ∀ i, EdgeOver D.proj (uTilde i) (inclusion (FinitePointed.obj n) i)
   /-- `uTilde i ≫ r i` is the identity in the homotopy category. -/
   uTilde_r_self : ∀ i, Nonempty (Edge.CompStruct (uTilde i) (r i)
     (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))))
@@ -92,6 +93,121 @@ structure CoproductSetup (n : ℕ) (a : ULift.{u} (Fin n) → D.fiber _⦋0⦌) 
     (D.coherentEdgeToFiber P (allToOne (FinitePointed.obj n))) h)
   /-- `h` is a `D.proj`-coCartesian lift of `allToOne ⟨n⟩`. -/
   h_cocart : IsCocartesianLift D.proj h (allToOne (FinitePointed.obj n))
+
+/-! ### Finite pointed set helpers for the diagonal calculation -/
+
+private def diagonal (n : ℕ) :
+    FinitePointed.obj.{u} n ⟶
+      smashFunctor.obj (FinitePointed.obj.{u} n, FinitePointed.obj.{u} n) :=
+  ⟨Option.map fun i ↦ smashPair (i, i), rfl⟩
+
+private theorem smash_obj_one_left (M : FinitePointed.{u}) :
+    smashFunctor.obj (FinitePointed.obj 1, M) = M :=
+  congrArg (fun F : FinitePointed.{u} ⥤ FinitePointed.{u} ↦ F.obj M) smashFunctor_strict.2.1
+
+private theorem smash_obj_one_right (M : FinitePointed.{u}) :
+    smashFunctor.obj (M, FinitePointed.obj 1) = M :=
+  congrArg (fun F : FinitePointed.{u} ⥤ FinitePointed.{u} ↦ F.obj M) smashFunctor_strict.2.2
+
+private theorem smash_ρ_ρ (M K : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity))
+    (k : ULift.{u} (Fin K.arity)) :
+    smashFunctor.map (CategoryTheory.Prod.mkHom (ρ M i) (ρ K k)) =
+      ρ (smashFunctor.obj (M, K)) (smashPair (i, k)) := by
+  apply Pointed.Hom.ext
+  funext x
+  cases x with
+  | none => exact (smashFunctor.map (CategoryTheory.Prod.mkHom (ρ M i) (ρ K k))).map_point
+  | some p =>
+    obtain ⟨⟨a, b⟩, rfl⟩ := smashPair.surjective p
+    change (smashFunctor.map (CategoryTheory.Prod.mkHom (ρ M i) (ρ K k))).toFun
+        (some (smashPair (a, b))) =
+      if some (smashPair (a, b)) = some (smashPair (i, k)) then
+        some (⟨0⟩ : ULift.{u} (Fin 1))
+      else none
+    rw [smashFunctor_map_pair]
+    simp only [ρ_toFun]
+    by_cases ha : a = i <;> by_cases hb : b = k
+    · subst ha hb
+      simp only [↓reduceIte, Option.bind_some, Option.map_some]
+      exact congrArg some (ULift.down_injective (Fin.ext (by simp [smashPair, finProdFinEquiv])))
+    · simp [ha, hb]; rfl
+    · simp [ha, hb]; rfl
+    · simp [ha, hb]; rfl
+
+private theorem smash_id_one_ρ (K : FinitePointed.{u}) (k : ULift.{u} (Fin K.arity)) :
+    smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1)) (ρ K k)) =
+      ρ (smashFunctor.obj (FinitePointed.obj 1, K)) (smashPair (⟨0⟩, k)) := by
+  have h1 : 𝟙 (FinitePointed.obj.{u} 1) = ρ (FinitePointed.obj 1) ⟨0⟩ := by
+    apply Pointed.Hom.ext
+    funext x
+    cases x with
+    | none => rfl
+    | some j =>
+      obtain rfl : j = ⟨0⟩ := ULift.down_injective (Subsingleton.elim _ _)
+      rfl
+  rw [h1]
+  exact smash_ρ_ρ (FinitePointed.obj 1) K ⟨0⟩ k
+
+private theorem diagonal_comp_ρ_self (n : ℕ) (i : ULift.{u} (Fin n)) :
+    diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
+      (smashPair (i, i)) = ρ (FinitePointed.obj n) i := by
+  apply Pointed.Hom.ext
+  funext x
+  cases x with
+  | none =>
+    exact (diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
+      (smashPair (i, i))).map_point
+  | some j =>
+    change (if some (smashPair (j, j)) = some (smashPair (i, i)) then
+        some (⟨0⟩ : ULift.{u} (Fin 1)) else none) =
+      if some j = some i then some (⟨0⟩ : ULift.{u} (Fin 1)) else none
+    by_cases h : j = i
+    · subst h; simp
+    · have hne : smashPair (j, j) ≠ smashPair (i, i) := fun hc ↦
+        h (congrArg Prod.fst (smashPair.injective hc))
+      simp [h, hne]
+
+private theorem diagonal_comp_ρ_ne {n : ℕ} {i k : ULift.{u} (Fin n)} (h : i ≠ k) :
+    diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
+      (smashPair (i, k)) = ρ (FinitePointed.obj n) k ≫ collapse (FinitePointed.obj 1) := by
+  apply Pointed.Hom.ext
+  funext x
+  cases x with
+  | none =>
+    exact (diagonal n ≫ ρ (smashFunctor.obj (FinitePointed.obj n, FinitePointed.obj n))
+      (smashPair (i, k))).map_point.trans
+      (ρ (FinitePointed.obj n) k ≫ collapse (FinitePointed.obj 1)).map_point.symm
+  | some j =>
+    have hne : smashPair (j, j) ≠ smashPair (i, k) := fun hc ↦ by
+      have hp := smashPair.injective hc
+      exact h ((congrArg Prod.fst hp).symm.trans (congrArg Prod.snd hp))
+    change (if some (smashPair (j, j)) = some (smashPair (i, k)) then
+        some (⟨0⟩ : ULift.{u} (Fin 1)) else none) = none
+    simp [hne]
+
+private theorem eqToHom_toFun_some {M N : FinitePointed.{u}} (e : M = N)
+    (x : ULift.{u} (Fin M.arity)) :
+    (eqToHom e).toFun (some x) = some ⟨x.down.cast (congrArg FinitePointed.arity e)⟩ := by
+  subst e
+  rfl
+
+private theorem eqToHom_smash_left_pair (M : FinitePointed.{u}) (j : ULift.{u} (Fin M.arity)) :
+    (eqToHom (smash_obj_one_left M)).toFun
+      (some (smashPair (m := (FinitePointed.obj.{u} 1).arity) (n := M.arity) (⟨0⟩, j))) =
+      some j := by
+  refine (eqToHom_toFun_some (smash_obj_one_left M) _).trans
+    (congrArg some (ULift.down_injective (Fin.ext ?_)))
+  change (finProdFinEquiv ((0 : Fin 1), j.down)).val = j.down.val
+  simp [finProdFinEquiv]
+
+private theorem eqToHom_smash_right_pair (M : FinitePointed.{u}) (i : ULift.{u} (Fin M.arity)) :
+    (eqToHom (smash_obj_one_right M)).toFun
+      (some (smashPair (m := M.arity) (n := (FinitePointed.obj.{u} 1).arity) (i, ⟨0⟩))) =
+      some i := by
+  refine (eqToHom_toFun_some (smash_obj_one_right M) _).trans
+    (congrArg some (ULift.down_injective (Fin.ext ?_)))
+  change (finProdFinEquiv (i.down, (0 : Fin 1))).val = i.down.val
+  simp [finProdFinEquiv]
 
 /-! ### Helper lemmas for the shuffle calculation -/
 
@@ -160,32 +276,32 @@ private theorem comp_eval_id_toOne (x : D.total _⦋0⦌) {K : FinitePointed.{u}
     (D.evalVertex_one x) rfl (D.evalVertex_one x) rfl rfl rfl
 
 omit [C.Quasicategory] in
-/-- Construct the lift `uTilde i : D.fiberι (a i) ⟶ Y` of `pointInclusion n i` whose inert
+/-- Construct the lift `uTilde i : D.fiberι (a i) ⟶ Y` of `inclusion ⟨n⟩ i` whose inert
 projections are `id` at `i` and `z0 i k` at `k ≠ i`. -/
-private theorem exists_pointInclusion_lift {n : ℕ} {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌}
+private theorem exists_inclusion_lift {n : ℕ} {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌}
     {Y : D.total _⦋0⦌} (hY : D.proj.app (op ⦋0⦌) Y = ComposableArrows.mk₀ (FinitePointed.obj n))
     {r : ∀ k, Edge Y (D.fiberι.app (op ⦋0⦌) (a k))}
     (hr : ∀ k, IsCocartesianLift D.proj (r k) (ρ (FinitePointed.obj n) k))
     {z0 : ∀ i k, Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a k))}
-    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) zeroEndomorphism)
+    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) (collapse (FinitePointed.obj 1)))
     (i : ULift.{u} (Fin n)) :
     ∃ u : Edge (D.fiberι.app (op ⦋0⦌) (a i)) Y,
-      EdgeOver D.proj u (pointInclusion n i) ∧
+      EdgeOver D.proj u (inclusion (FinitePointed.obj n) i) ∧
       Nonempty (Edge.CompStruct u (r i) (Edge.id (D.fiberι.app (op ⦋0⦌) (a i)))) ∧
       ∀ k, i ≠ k → Nonempty (Edge.CompStruct u (r k) (z0 i k)) := by
   let N := FinitePointed.obj.{u} n
-  have hprod := D.isInfinityOperad.2.1 (FinitePointed.obj 1) N (pointInclusion n i)
+  have hprod := D.isInfinityOperad.2.1 (FinitePointed.obj 1) N (inclusion N i)
     (D.fiberι.app (op ⦋0⦌) (a i)) Y (D.fiberι_proj (a i)) hY
     (fun k ↦ D.fiberι.app (op ⦋0⦌) (a k)) r hr
   let d : ∀ k, Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a k)) :=
     fun k ↦ if h : k = i then h ▸ Edge.id (D.fiberι.app (op ⦋0⦌) (a i)) else z0 i k
-  have hd : ∀ k, EdgeOver D.proj (d k) (pointInclusion n i ≫ ρ N k) := fun k ↦ by
+  have hd : ∀ k, EdgeOver D.proj (d k) (inclusion N i ≫ ρ N k) := fun k ↦ by
     dsimp only [d]
     split_ifs with h
     · subst h
-      rw [pointInclusion_comp_ρ_self]
+      rw [inclusion_comp_ρ_self]
       exact EdgeOver.id (D.fiberι_proj (a k))
-    · rw [pointInclusion_comp_ρ_ne (Ne.symm h)]
+    · rw [inclusion_comp_ρ_of_ne (Ne.symm h), ← collapse_eq_zero_comp]
       exact hz0 i k
   obtain ⟨u, huOver, huComp⟩ := hprod.exists_edge d hd
   refine ⟨u, huOver, ?_, fun k hik ↦ ?_⟩
@@ -194,13 +310,13 @@ private theorem exists_pointInclusion_lift {n : ℕ} {a : ULift.{u} (Fin n) → 
 
 /-- Construct the diagonal lift `β : D.evalOne Y ⟶ D.evalVertex Y ⟨n⟩` over `diagonal n` whose
 grid projections are `r i` on the diagonal and `r k ≫ z0 k i` off the diagonal. -/
-private theorem exists_diagonal_lift (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p)
+private theorem exists_diagonal_lift (hp : IsInfinityOperad p)
     {n : ℕ} {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌}
     {Y : D.total _⦋0⦌} (hY : D.proj.app (op ⦋0⦌) Y = ComposableArrows.mk₀ (FinitePointed.obj n))
     {r : ∀ k, Edge Y (D.fiberι.app (op ⦋0⦌) (a k))}
     (hr : ∀ k, IsCocartesianLift D.proj (r k) (ρ (FinitePointed.obj n) k))
     {z0 : ∀ i k, Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a k))}
-    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) zeroEndomorphism) :
+    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) (collapse (FinitePointed.obj 1))) :
     ∃ β : Edge (D.evalOne.app (op ⦋0⦌) Y) (D.evalVertex Y (FinitePointed.obj n)),
       EdgeOver p β (diagonal n) ∧
       (∀ i, homMk β ≫ homMk (D.evalEdgeToOne (r i) (ρ (FinitePointed.obj n) i)) =
@@ -217,7 +333,7 @@ private theorem exists_diagonal_lift (hp : IsInfinityOperad p) (hp' : IsCocartes
   have heGrid_cocart (idx : ULift.{u} (Fin NN.arity)) :
       IsCocartesianLift p (eGrid idx) (ρ NN idx) := by
     obtain ⟨⟨i, k⟩, rfl⟩ := smashPair.surjective idx
-    have h1 := D.evalEdgeToOne_isCocartesianLift hp hp' (isInert_ρ N i) (hr i)
+    have h1 := D.evalEdgeToOne_isCocartesianLift hp (isInert_ρ N i) (hr i)
       (ρ N k) (isInert_ρ N k)
     rw [smash_ρ_ρ N N i k] at h1
     have hsymm : smashPair.symm (smashPair (m := N.arity) (n := N.arity) (i, k)) = (i, k) :=
@@ -260,39 +376,40 @@ private theorem exists_diagonal_lift (hp : IsInfinityOperad p) (hp' : IsCocartes
     rw [hsymm, ite_eq_right hik] at hc
     exact hc.trans (homMk_comp_homMk (hrzComp k i).some).symm
 
-/-- Off-diagonal zero edges agree in `C.HomotopyCategory` with `D.eval(id, zeroEndomorphism)`. -/
+/-- Off-diagonal zero edges agree in `C.HomotopyCategory` with `D.eval(id, collapse ⟨1⟩)`. -/
 private theorem homMk_zero_eq_evalZero (hp : IsInfinityOperad p) (hp' : IsCocartesianFibration p)
     {n : ℕ} {a : ULift.{u} (Fin n) → D.fiber _⦋0⦌} {Y : D.total _⦋0⦌}
     {r : ∀ k, Edge Y (D.fiberι.app (op ⦋0⦌) (a k))}
     (hr : ∀ k, IsCocartesianLift D.proj (r k) (ρ (FinitePointed.obj n) k))
     {z0 : ∀ i k, Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a k))}
-    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) zeroEndomorphism)
+    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) (collapse (FinitePointed.obj 1)))
     {i k : ULift.{u} (Fin n)} :
     homMk ((r k).map D.evalOne) ≫ homMk ((z0 k i).map D.evalOne) =
       homMk ((r i).map D.evalOne) ≫
-        homMk (Edge.mk (D.evalEdge (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) zeroEndomorphism).edge
-          ((D.evalEdge (Edge.id _) zeroEndomorphism).src_eq.trans (D.evalVertex_one _))
-          ((D.evalEdge (Edge.id _) zeroEndomorphism).tgt_eq.trans (D.evalVertex_one _))) := by
+        homMk (Edge.mk
+          (D.evalEdge (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (collapse (FinitePointed.obj 1))).edge
+          ((D.evalEdge (Edge.id _) (collapse _)).src_eq.trans (D.evalVertex_one _))
+          ((D.evalEdge (Edge.id _) (collapse _)).tgt_eq.trans (D.evalVertex_one _))) := by
   let N := FinitePointed.obj.{u} n
   obtain ⟨w₁, ⟨τ₁⟩⟩ := exists_compStruct (r k) (z0 k i)
   let cohZ : Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a i)) :=
-    Edge.mk (D.coherentEdge (a i) zeroEndomorphism).edge
-      ((D.coherentEdge (a i) zeroEndomorphism).src_eq.trans (D.coherentVertex_one (a i)))
-      ((D.coherentEdge (a i) zeroEndomorphism).tgt_eq.trans (D.coherentVertex_one (a i)))
+    Edge.mk (D.coherentEdge (a i) (collapse (FinitePointed.obj 1))).edge
+      ((D.coherentEdge (a i) (collapse _)).src_eq.trans (D.coherentVertex_one (a i)))
+      ((D.coherentEdge (a i) (collapse _)).tgt_eq.trans (D.coherentVertex_one (a i)))
   obtain ⟨w₂, ⟨τ₂⟩⟩ := exists_compStruct (r i) cohZ
-  have hw₁ : EdgeOver D.proj w₁ (zeroHom N (FinitePointed.obj 1)) := by
+  have hw₁ : EdgeOver D.proj w₁ (collapse N) := by
     have h1 := (hr k).1.comp τ₁ (hz0 k i)
-    rwa [ρ_comp_zeroEndomorphism] at h1
-  have hw₂ : EdgeOver D.proj w₂ (zeroHom N (FinitePointed.obj 1)) := by
-    have h1 := (hr i).1.comp τ₂ (D.coherentEdge_over (a i) zeroEndomorphism)
-    rwa [ρ_comp_zeroEndomorphism] at h1
+    rwa [ρ_comp_collapse] at h1
+  have hw₂ : EdgeOver D.proj w₂ (collapse N) := by
+    have h1 := (hr i).1.comp τ₂ (D.coherentEdge_over (a i) (collapse (FinitePointed.obj 1)))
+    rwa [ρ_comp_collapse] at h1
   have hEqTotal : homMk (r k) ≫ homMk (z0 k i) = homMk (r i) ≫ homMk cohZ := by
     rw [homMk_comp_homMk τ₁, homMk_comp_homMk τ₂]
-    exact D.homMk_eq_of_edgeOver_zeroHom hp hp' hw₁ hw₂
+    exact D.homMk_eq_of_edgeOver_collapse hp hp' hw₁ hw₂
   have hEqC := congrArg (SSet.mapHomotopyCategory D.evalOne).map hEqTotal
   simp only [Functor.map_comp] at hEqC
   exact hEqC.trans (congrArg (homMk ((r i).map D.evalOne) ≫ ·)
-    (homMk_eq_of_edge_eq (D.coherentEdge_map_evalOne_edge (a i) zeroEndomorphism)))
+    (homMk_eq_of_edge_eq (D.coherentEdge_map_evalOne_edge (a i) (collapse (FinitePointed.obj 1)))))
 
 /-- Shuffle identity (a): `β ≫ D.eval(r i, 𝟙 N) = (r i).map D.evalOne ≫ D.eval(id, ι_i)`. -/
 private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
@@ -301,7 +418,7 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
     {r : ∀ k, Edge Y (D.fiberι.app (op ⦋0⦌) (a k))}
     (hr : ∀ k, IsCocartesianLift D.proj (r k) (ρ (FinitePointed.obj n) k))
     {z0 : ∀ i k, Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a k))}
-    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) zeroEndomorphism)
+    (hz0 : ∀ i k, EdgeOver D.proj (z0 i k) (collapse (FinitePointed.obj 1)))
     {β : Edge (D.evalOne.app (op ⦋0⦌) Y) (D.evalVertex Y (FinitePointed.obj n))}
     (hβOver : EdgeOver p β (diagonal n))
     (hβ_self : ∀ i, homMk β ≫ homMk (D.evalEdgeToOne (r i) (ρ (FinitePointed.obj n) i)) =
@@ -312,13 +429,13 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
     (i : ULift.{u} (Fin n)) :
     homMk β ≫ homMk (D.evalEdge (r i) (𝟙 (FinitePointed.obj n))) =
       homMk ((r i).map D.evalOne) ≫ homMk (D.evalEdgeFromOne
-        (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (pointInclusion n i)) := by
+        (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (inclusion (FinitePointed.obj n) i)) := by
   let N := FinitePointed.obj.{u} n
   have : InnerFibration D.proj :=
     (HigherToposTheory.innerFibration_nerve_iff_quasicategory D.proj).2 inferInstance
   obtain ⟨lhs, ⟨τL⟩⟩ := exists_compStruct β (D.evalEdge (r i) (𝟙 N))
   obtain ⟨rhs, ⟨τR⟩⟩ := exists_compStruct ((r i).map D.evalOne)
-    (D.evalEdgeFromOne (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (pointInclusion n i))
+    (D.evalEdgeFromOne (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (inclusion N i))
   rw [homMk_comp_homMk τL, homMk_comp_homMk τR]
   let oneN := smashFunctor.obj (FinitePointed.obj 1, N)
   let eOneN : ∀ k : ULift.{u} (Fin oneN.arity),
@@ -331,7 +448,7 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
     obtain rfl : z = ⟨0⟩ := ULift.down_injective (Subsingleton.elim _ _)
     have : IsIso (homMk (Edge.id (D.fiberι.app (op ⦋0⦌) (a i)))) := by
       rw [HomotopyCategory.homMk_id]; infer_instance
-    have h1 := D.evalEdgeToOne_isCocartesianLift hp hp'
+    have h1 := D.evalEdgeToOne_isCocartesianLift hp
       (FinitePointed.isInert_of_isIso (𝟙 (FinitePointed.obj 1)))
       ⟨EdgeOver.id (D.fiberι_proj (a i)), isCocartesianEdge_of_isIso_homMk D.proj (Edge.id _)⟩
       (ρ N j) (isInert_ρ N j)
@@ -342,7 +459,7 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
     dsimp only [eOneN]; rw [hsymm]; exact h1
   have hfEq : diagonal n ≫ smashFunctor.map (CategoryTheory.Prod.mkHom (ρ N i) (𝟙 N)) =
       ρ N i ≫ smashFunctor.map
-        (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1)) (pointInclusion n i)) := by
+        (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1)) (inclusion N i)) := by
     apply Pointed.Hom.ext
     funext x
     cases x with
@@ -350,26 +467,26 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
       exact (diagonal n ≫
         smashFunctor.map (CategoryTheory.Prod.mkHom (ρ N i) (𝟙 N))).map_point.trans
         (ρ N i ≫ smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1))
-          (pointInclusion n i))).map_point.symm
+          (inclusion N i))).map_point.symm
     | some j =>
       change (smashFunctor.map (CategoryTheory.Prod.mkHom (ρ N i) (𝟙 N))).toFun
           (some (smashPair (j, j))) =
         (smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1))
-          (pointInclusion n i))).toFun ((ρ N i).toFun (some j))
+          (inclusion N i))).toFun ((ρ N i).toFun (some j))
       rw [smashFunctor_map_pair, ρ_toFun]
       by_cases hji : j = i
       · subst hji
         simp only [↓reduceIte, Option.bind_some]
         change some (smashPair (m := 1) (n := N.arity) (⟨0⟩, j)) =
           (smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1))
-            (pointInclusion n j))).toFun (some (⟨0⟩ : ULift.{u} (Fin 1)))
+            (inclusion N j))).toFun (some (⟨0⟩ : ULift.{u} (Fin 1)))
         have h0 : (⟨0⟩ : ULift.{u} (Fin 1)) = smashPair (m := 1) (n := 1) (⟨0⟩, ⟨0⟩) :=
           ULift.down_injective (Fin.ext (by simp [smashPair, finProdFinEquiv]))
         rw [h0]
-        exact (smashFunctor_map_pair (𝟙 (FinitePointed.obj 1)) (pointInclusion n j) ⟨0⟩ ⟨0⟩).symm
+        exact (smashFunctor_map_pair (𝟙 (FinitePointed.obj 1)) (inclusion N j) ⟨0⟩ ⟨0⟩).symm
       · simp [hji]
         exact (smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 (FinitePointed.obj 1))
-          (pointInclusion n i))).map_point.symm
+          (inclusion N i))).map_point.symm
   have hlhsOver : EdgeOver p lhs
       (diagonal n ≫ smashFunctor.map (CategoryTheory.Prod.mkHom (ρ N i) (𝟙 N))) :=
     hβOver.comp τL (D.evalEdge_over (hr i).1 (𝟙 N))
@@ -377,7 +494,7 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
       (diagonal n ≫ smashFunctor.map (CategoryTheory.Prod.mkHom (ρ N i) (𝟙 N))) := by
     rw [hfEq]
     exact (D.edgeOver_map_evalOne (hr i).1).comp τR
-      (D.evalEdge_over (EdgeOver.id (D.fiberι_proj (a i))) (pointInclusion n i))
+      (D.evalEdge_over (EdgeOver.id (D.fiberι_proj (a i))) (inclusion N i))
   have hprod := hp.2.1 N oneN
     (diagonal n ≫ smashFunctor.map (CategoryTheory.Prod.mkHom (ρ N i) (𝟙 N)))
     (D.evalOne.app (op ⦋0⦌) Y) (D.evalVertex (D.fiberι.app (op ⦋0⦌) (a i)) N)
@@ -388,19 +505,19 @@ private theorem homMk_diagonal_comp_evalEdge_r_id (hp : IsInfinityOperad p)
   simp only [eOneN, Equiv.symm_apply_apply]
   rw [← homMk_comp_homMk τL, ← homMk_comp_homMk τR, Category.assoc, Category.assoc,
     D.comp_eval_left (r i) (ρ N k),
-    D.comp_eval_id_toOne (D.fiberι.app (op ⦋0⦌) (a i)) (pointInclusion n i) (ρ N k)]
+    D.comp_eval_id_toOne (D.fiberι.app (op ⦋0⦌) (a i)) (inclusion N i) (ρ N k)]
   by_cases hik : i = k
   · subst hik
     rw [hβ_self i]
     have hid : (D.evalEdge (Edge.id (D.fiberι.app (op ⦋0⦌) (a i)))
-        (pointInclusion n i ≫ ρ N i)).edge =
+        (inclusion N i ≫ ρ N i)).edge =
         (Edge.id (D.evalOne.app (op ⦋0⦌) (D.fiberι.app (op ⦋0⦌) (a i)))).edge := by
-      rw [pointInclusion_comp_ρ_self, D.evalEdge_id_id, D.evalVertex_one]
+      rw [inclusion_comp_ρ_self, D.evalEdge_id_id, D.evalVertex_one]
     rw [homMk_eq_of_edge_eq (e₂ := Edge.id _) hid, HomotopyCategory.homMk_id, Category.comp_id]
   · rw [hβ_ne hik, D.homMk_zero_eq_evalZero hp hp' hr hz0]
     congr 1
     apply homMk_eq_of_edge_eq
-    rw [pointInclusion_comp_ρ_ne hik]
+    rw [inclusion_comp_ρ_of_ne hik, ← collapse_eq_zero_comp]
 
 /-- Shuffle identity (b): `β ≫ D.eval(id Y, allToOne ⟨n⟩) = 𝟙 (D.evalOne Y)`. -/
 private theorem homMk_diagonal_comp_evalEdge_allToOne (hp : IsInfinityOperad p)
@@ -412,7 +529,7 @@ private theorem homMk_diagonal_comp_evalEdge_allToOne (hp : IsInfinityOperad p)
     (hβOver : EdgeOver p β (diagonal n))
     (hβ_r_id : ∀ i, homMk β ≫ homMk (D.evalEdge (r i) (𝟙 (FinitePointed.obj n))) =
       homMk ((r i).map D.evalOne) ≫ homMk (D.evalEdgeFromOne
-        (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (pointInclusion n i))) :
+        (Edge.id (D.fiberι.app (op ⦋0⦌) (a i))) (inclusion (FinitePointed.obj n) i))) :
     homMk β ≫ homMk (D.evalEdgeToOne (Edge.id Y) (allToOne (FinitePointed.obj n))) =
       𝟙 (HomotopyCategory.mk (D.evalOne.app (op ⦋0⦌) Y)) := by
   let N := FinitePointed.obj.{u} n
@@ -440,11 +557,11 @@ private theorem homMk_diagonal_comp_evalEdge_allToOne (hp : IsInfinityOperad p)
   rw [HomotopyCategory.homMk_id, Category.id_comp, ← homMk_comp_homMk τL, Category.assoc,
     D.comp_eval_right (r i) (allToOne N), ← D.comp_eval_left (r i) (allToOne N),
     ← Category.assoc, hβ_r_id i, Category.assoc,
-    D.comp_eval_id_toOne (D.fiberι.app (op ⦋0⦌) (a i)) (pointInclusion n i) (allToOne N)]
+    D.comp_eval_id_toOne (D.fiberι.app (op ⦋0⦌) (a i)) (inclusion N i) (allToOne N)]
   have hid : (D.evalEdge (Edge.id (D.fiberι.app (op ⦋0⦌) (a i)))
-      (pointInclusion n i ≫ allToOne N)).edge =
+      (inclusion N i ≫ allToOne N)).edge =
       (Edge.id (D.evalOne.app (op ⦋0⦌) (D.fiberι.app (op ⦋0⦌) (a i)))).edge := by
-    rw [pointInclusion_comp_allToOne, D.evalEdge_id_id, D.evalVertex_one]
+    rw [inclusion_comp_allToOne, D.evalEdge_id_id, D.evalVertex_one]
   rw [homMk_eq_of_edge_eq (e₂ := Edge.id _) hid, HomotopyCategory.homMk_id, Category.comp_id]
 
 /-- Shuffle identity (c): `β ≫ D.eval(id Y, ρ ⟨n⟩ k) = (r k ≫ uTilde k).map D.evalOne`. -/
@@ -456,7 +573,7 @@ private theorem homMk_diagonal_comp_evalEdge_ρ (hp : IsInfinityOperad p)
     (hrU_cocart : ∀ k, IsCocartesianLift p ((r k).map D.evalOne) (ρ (FinitePointed.obj n) k))
     {z0 : ∀ i k, Edge (D.fiberι.app (op ⦋0⦌) (a i)) (D.fiberι.app (op ⦋0⦌) (a k))}
     {uTilde : ∀ i, Edge (D.fiberι.app (op ⦋0⦌) (a i)) Y}
-    (huTildeOver : ∀ i, EdgeOver D.proj (uTilde i) (pointInclusion n i))
+    (huTildeOver : ∀ i, EdgeOver D.proj (uTilde i) (inclusion (FinitePointed.obj n) i))
     (huTildeSelf : ∀ i, Nonempty (Edge.CompStruct (uTilde i) (r i)
       (Edge.id (D.fiberι.app (op ⦋0⦌) (a i)))))
     (huTildeNe : ∀ i k, i ≠ k → Nonempty (Edge.CompStruct (uTilde i) (r k) (z0 i k)))
@@ -474,7 +591,7 @@ private theorem homMk_diagonal_comp_evalEdge_ρ (hp : IsInfinityOperad p)
   obtain ⟨lhs, ⟨τL⟩⟩ := exists_compStruct β (D.evalEdgeToOne (Edge.id Y) (ρ N k))
   obtain ⟨rhs, ⟨τR⟩⟩ := exists_compStruct ((r k).map D.evalOne) ((uTilde k).map D.evalOne)
   rw [homMk_comp_homMk τL, homMk_comp_homMk τR]
-  have hlhsOver : EdgeOver p lhs (ρ N k ≫ pointInclusion n k) :=
+  have hlhsOver : EdgeOver p lhs (ρ N k ≫ inclusion N k) :=
     edgeOver_transport_tgt (hβOver.comp τL (D.evalEdge_over (EdgeOver.id hY) (ρ N k)))
       (smash_obj_one_right N) (by
         apply Pointed.Hom.ext; funext x
@@ -482,11 +599,11 @@ private theorem homMk_diagonal_comp_evalEdge_ρ (hp : IsInfinityOperad p)
         | none =>
           exact (diagonal n ≫ smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 N) (ρ N k)) ≫
             eqToHom (smash_obj_one_right N)).map_point.trans
-            (ρ N k ≫ pointInclusion n k).map_point.symm
+            (ρ N k ≫ inclusion N k).map_point.symm
         | some j =>
           change (eqToHom (smash_obj_one_right N)).toFun
             ((smashFunctor.map (CategoryTheory.Prod.mkHom (𝟙 N) (ρ N k))).toFun
-              (some (smashPair (j, j)))) = (pointInclusion n k).toFun ((ρ N k).toFun (some j))
+              (some (smashPair (j, j)))) = (inclusion N k).toFun ((ρ N k).toFun (some j))
           rw [smashFunctor_map_pair, ρ_toFun]
           by_cases hjk : j = k
           · subst hjk
@@ -494,9 +611,9 @@ private theorem homMk_diagonal_comp_evalEdge_ρ (hp : IsInfinityOperad p)
             exact eqToHom_smash_right_pair N j
           · simp only [Option.some.injEq, hjk, ↓reduceIte, Option.map_none, Option.bind_fun_none]
             exact (eqToHom (smash_obj_one_right N)).map_point)
-  have hrhsOver : EdgeOver p rhs (ρ N k ≫ pointInclusion n k) :=
+  have hrhsOver : EdgeOver p rhs (ρ N k ≫ inclusion N k) :=
     (D.edgeOver_map_evalOne (hr k).1).comp τR (D.edgeOver_map_evalOne (huTildeOver k))
-  have hprod := hp.2.1 N N (ρ N k ≫ pointInclusion n k)
+  have hprod := hp.2.1 N N (ρ N k ≫ inclusion N k)
     (D.evalOne.app (op ⦋0⦌) Y) (D.evalOne.app (op ⦋0⦌) Y)
     (D.evalOne_proj Y hY) (D.evalOne_proj Y hY)
     (fun i ↦ D.evalOne.app (op ⦋0⦌) (D.fiberι.app (op ⦋0⦌) (a i)))
@@ -565,7 +682,7 @@ private theorem homMk_diagonal_comp_evalEdge_q_id (hp : IsInfinityOperad p)
     (fun k ↦ ⟨D.edgeOver_map_evalOne (D.coherentEdgeToFiber_over P (ρ N k)), by
       rw [yonedaEquiv_symm_edge_map]
       exact (D.isCocartesianEdge_iff_evalOne hp hp' _).1
-        (D.coherentEdgeToFiber_isCocartesianLift hp hp' P (ρ N k) (isInert_ρ N k)).2⟩)
+        (D.coherentEdgeToFiber_isCocartesianLift hp P (ρ N k) (isInert_ρ N k)).2⟩)
   refine hprod.homMk_eq hlhsOver (D.edgeOver_map_evalOne halphaOver) fun k ↦ ?_
   rw [← homMk_comp_homMk τL, Category.assoc]
   have hqN_ρ : homMk qN ≫ homMk ((D.coherentEdgeToFiber P (ρ N k)).map D.evalOne) =
@@ -593,13 +710,13 @@ theorem exists_coproductSetup (hp : IsInfinityOperad p) (hp' : IsCocartesianFibr
   obtain ⟨P, hPEq⟩ := exists_nerveFiber_vertex (p := D.proj) hqOver.target
   subst hPEq
   have hq : IsCocartesianLift D.proj q (allToOne N) := ⟨hqOver, hq.2⟩
-  choose z0 hz0 using fun i k ↦ D.exists_edge_zeroHom hp hp' (D.fiberι_proj (a i)) (a k)
+  choose z0 hz0 using fun i k ↦ D.exists_edge_collapse hp hp' (D.fiberι_proj (a i)) (a k)
   choose uTilde huTildeOver huTildeSelf huTildeNe using fun i ↦
-    D.exists_pointInclusion_lift hY hr hz0 i
+    D.exists_inclusion_lift hY hr hz0 i
   choose leg hlegComp using fun i ↦ exists_compStruct (uTilde i) q
   have hlegOver (i) : EdgeOver D.proj (leg i) (𝟙 (FinitePointed.obj 1)) := by
     have h := (huTildeOver i).comp (hlegComp i).some hq.1
-    rwa [pointInclusion_comp_allToOne] at h
+    rwa [inclusion_comp_allToOne] at h
   choose fiberLeg hfiberLeg using fun i ↦ D.exists_edge_fiber_of_edgeOver_id (leg i) (hlegOver i)
   choose rl hrlComp using fun i ↦ exists_compStruct (r i) (leg i)
   have hrlOver (i) : EdgeOver D.proj (rl i) (𝟙 N ≫ ρ N i) := by
@@ -609,7 +726,7 @@ theorem exists_coproductSetup (hp : IsInfinityOperad p) (hp' : IsCocartesianFibr
   have halphaProd := D.isInfinityOperad.2.1 N N (𝟙 N) Y (D.coherentVertex P N) hY
     (D.coherentVertex_proj P N) (fun _ ↦ D.fiberι.app (op ⦋0⦌) P)
     (fun i ↦ D.coherentEdgeToFiber P (ρ N i))
-    (fun i ↦ D.coherentEdgeToFiber_isCocartesianLift hp hp' P (ρ N i) (isInert_ρ N i))
+    (fun i ↦ D.coherentEdgeToFiber_isCocartesianLift hp P (ρ N i) (isInert_ρ N i))
   obtain ⟨alpha, halphaOver, halphaComp⟩ := halphaProd.exists_edge rl hrlOver
   have halpha_ρ (i) :
       homMk alpha ≫ homMk (D.coherentEdgeToFiber P (ρ N i)) = homMk (r i) ≫ homMk (leg i) := by
@@ -621,7 +738,7 @@ theorem exists_coproductSetup (hp : IsInfinityOperad p) (hp' : IsCocartesianFibr
   have hrU_cocart (i) : IsCocartesianLift p ((r i).map D.evalOne) (ρ N i) :=
     ⟨D.edgeOver_map_evalOne (hr i).1, by
       rw [yonedaEquiv_symm_edge_map]; exact (D.isCocartesianEdge_iff_evalOne hp hp' _).1 (hr i).2⟩
-  obtain ⟨β, hβOver, hβ_self, hβ_ne⟩ := D.exists_diagonal_lift hp hp' hY hr hz0
+  obtain ⟨β, hβOver, hβ_self, hβ_ne⟩ := D.exists_diagonal_lift hp hY hr hz0
   have hβ_r_id (i) := D.homMk_diagonal_comp_evalEdge_r_id hp hp' hY hr hz0 hβOver hβ_self hβ_ne i
   have hβ_allToOne := D.homMk_diagonal_comp_evalEdge_allToOne hp hY hrU_cocart hβOver hβ_r_id
   have hβ_id_ρ (k) := D.homMk_diagonal_comp_evalEdge_ρ hp hY hr hrU_cocart huTildeOver huTildeSelf
