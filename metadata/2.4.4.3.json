@@ -1,6 +1,6 @@
 {
   "ref": "2.4.4.3",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.wreathProductWeakEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.wreathProductWeakEquivalence",
   "implementation": "HigherAlgebra.Operad.CoproductDiagrams.simplicialGeometricWeakEquivalences_precomp_constant",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6900#issuecomment-8311546308",
+    "sha256": "57f5407d2951d703aee2bbdec4f96f9c66458290f082d78055cc575fc15be9cf"
+  }
 }
